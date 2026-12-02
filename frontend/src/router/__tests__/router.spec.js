@@ -54,7 +54,7 @@ describe('router', () => {
     expect(wrapper.text()).toContain('fathin')
   })
 
-  it('/admin memakai meta requiresAuth untuk guard login nanti', () => {
+  it('/admin dan semua child-nya memakai meta requiresAuth', () => {
     const route = makeRouter().resolve('/admin/media')
     expect(route.meta.requiresAuth).toBe(true)
   })

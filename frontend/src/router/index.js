@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { routes } from './routes'
+import { authGuard } from './guards'
 
 const SITE_NAME = 'Portofolio Kelompok 3'
 
@@ -12,6 +13,8 @@ const router = createRouter({
     return { top: 0 }
   },
 })
+
+router.beforeEach(authGuard)
 
 router.afterEach((to) => {
   const title = to.meta.title
