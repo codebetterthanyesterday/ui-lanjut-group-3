@@ -80,14 +80,14 @@ export const routes = [
         path: 'projects/new',
         name: 'admin-project-new',
         component: () => import('@/views/admin/ProjectEditorView.vue'),
-        meta: { title: 'Proyek Baru' },
+        meta: { parent: 'admin-projects', title: 'Proyek Baru' },
       },
       {
         path: 'projects/:id',
         name: 'admin-project-edit',
         component: () => import('@/views/admin/ProjectEditorView.vue'),
         props: true,
-        meta: { title: 'Ubah Proyek' },
+        meta: { parent: 'admin-projects', title: 'Ubah Proyek' },
       },
       {
         path: 'members',
@@ -99,14 +99,14 @@ export const routes = [
         path: 'members/new',
         name: 'admin-member-new',
         component: () => import('@/views/admin/MemberEditorView.vue'),
-        meta: { title: 'Anggota Baru' },
+        meta: { parent: 'admin-members', title: 'Anggota Baru' },
       },
       {
         path: 'members/:id',
         name: 'admin-member-edit',
         component: () => import('@/views/admin/MemberEditorView.vue'),
         props: true,
-        meta: { title: 'Ubah Anggota' },
+        meta: { parent: 'admin-members', title: 'Ubah Anggota' },
       },
       {
         path: 'messages',
