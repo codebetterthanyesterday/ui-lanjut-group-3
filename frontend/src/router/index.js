@@ -1,14 +1,21 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { routes } from './routes'
+
+const SITE_NAME = 'Portofolio Kelompok 3'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
-  routes: [
-    {
-      path: '/',
-      name: 'home',
-      component: () => import('@/views/public/HomeView.vue'),
-    },
-  ],
+  routes,
+  scrollBehavior(to, from, savedPosition) {
+    if (savedPosition) return savedPosition
+    if (to.hash) return { el: to.hash, behavior: 'smooth' }
+    return { top: 0 }
+  },
+})
+
+router.afterEach((to) => {
+  const title = to.meta.title
+  document.title = title ? `${title} · ${SITE_NAME}` : SITE_NAME
 })
 
 export default router
