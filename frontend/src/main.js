@@ -6,8 +6,8 @@ import { onUnauthorized } from './composables/useApi'
 // Token tidak berlaku lagi: kembali ke halaman login admin sambil mengingat tujuan.
 onUnauthorized(() => {
   const current = router.currentRoute.value
-  if (current.path.startsWith('/admin') && current.path !== '/admin/login') {
-    router.push({ path: '/admin/login', query: { redirect: current.fullPath } })
+  if (current.meta.requiresAuth) {
+    router.push({ name: 'admin-login', query: { redirect: current.fullPath } })
   }
 })
 

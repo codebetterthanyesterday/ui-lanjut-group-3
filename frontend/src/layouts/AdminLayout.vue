@@ -1,5 +1,14 @@
 <script setup>
-import { RouterLink, RouterView } from 'vue-router'
+import { RouterLink, RouterView, useRouter } from 'vue-router'
+import { useAuth } from '@/composables/useAuth'
+
+const router = useRouter()
+const { user, logout } = useAuth()
+
+async function handleLogout() {
+  await logout()
+  router.replace({ name: 'admin-login' })
+}
 
 const links = [
   { to: { name: 'admin-dashboard' }, label: 'Ikhtisar' },
@@ -20,7 +29,11 @@ const links = [
           {{ link.label }}
         </RouterLink>
       </nav>
-      <RouterLink :to="{ name: 'home' }" class="back">Lihat situs</RouterLink>
+      <div class="session">
+        <span v-if="user" class="who">{{ user.name }}</span>
+        <RouterLink :to="{ name: 'home' }">Lihat situs</RouterLink>
+        <button type="button" class="logout" @click="handleLogout">Keluar</button>
+      </div>
     </aside>
 
     <main class="admin-pane">
@@ -53,8 +66,17 @@ const links = [
   font-weight: 700;
 }
 
-.admin-rail .back {
+.session {
   margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.logout {
+  font: inherit;
+  cursor: pointer;
 }
 
 .admin-pane {
