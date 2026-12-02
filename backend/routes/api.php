@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\Admin\AuthController;
 use Illuminate\Support\Facades\Route;
 
 // Cek koneksi frontend ke backend (dipakai untuk uji CORS dari Vite).
@@ -8,3 +9,15 @@ Route::get('/ping', fn () => response()->json([
     'app' => config('app.name'),
     'time' => now()->toIso8601String(),
 ]))->name('ping');
+
+// Autentikasi admin CMS dengan token Sanctum.
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::post('/login', [AuthController::class, 'login'])
+        ->middleware('throttle:10,1')
+        ->name('login');
+
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::get('/me', [AuthController::class, 'me'])->name('me');
+        Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    });
+});

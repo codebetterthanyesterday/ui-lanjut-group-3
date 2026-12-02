@@ -44,6 +44,11 @@ php artisan test        # feature test memakai SQLite in-memory
 
 ## Endpoint saat ini
 
-| Metode | URL         | Keterangan                    |
-| ------ | ----------- | ----------------------------- |
+| Metode | URL                 | Keterangan                    |
+| ------ | ------------------- | ----------------------------- |
 | GET    | `/api/ping` | Cek koneksi frontend–backend  |
+| POST   | `/api/admin/login`  | Email + kata sandi → token Bearer (401 bila salah, 422 bila kosong) |
+| GET    | `/api/admin/me`     | Data admin yang sedang masuk (butuh token) |
+| POST   | `/api/admin/logout` | Cabut token yang sedang dipakai (butuh token) |
+
+Token berlaku `SANCTUM_EXPIRATION` menit (bawaan 1440 = 1 hari). Kirim di header `Authorization: Bearer <token>`.
