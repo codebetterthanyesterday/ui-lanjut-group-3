@@ -1,0 +1,10 @@
+/* Reset minimal. Token desain (warna, font, spacing) ditambahkan di tugas modul-2/design-token. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
