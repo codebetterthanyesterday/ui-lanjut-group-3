@@ -7,6 +7,7 @@ import SiteFooter from '@/components/public/SiteFooter.vue'
 import { useMembers } from '@/composables/useMembers'
 import { useProjectCount } from '@/composables/useProjects'
 import { useBreadcrumb, resetBreadcrumbLabel } from '@/composables/useBreadcrumb'
+import { pageLeft } from '@/router/transition'
 
 const route = useRoute()
 
@@ -24,7 +25,6 @@ const title = computed(() => (route.name === 'home' ? '' : (items.value.at(-1)?.
 
 watch(() => route.fullPath, resetBreadcrumbLabel)
 
-const showFooter = computed(() => route.name !== 'not-found')
 </script>
 
 <template>
@@ -32,8 +32,16 @@ const showFooter = computed(() => route.name !== 'not-found')
     <SiteHeader :title="title" :members="members" :project-count="projectCount" />
 
     <main class="pub">
-      <RouterView />
-      <SiteFooter v-if="showFooter" />
+      <!-- Halaman lama keluar dulu (out-in), baru scroll dipindah dan halaman baru masuk.
+           Footer ikut bertransisi bersama halaman agar tidak melompat ke atas saat jeda. -->
+      <RouterView v-slot="{ Component, route: page }">
+        <Transition name="pg" mode="out-in" @after-leave="pageLeft">
+          <div :key="page.path">
+            <component :is="Component" />
+            <SiteFooter v-if="page.name !== 'not-found'" />
+          </div>
+        </Transition>
+      </RouterView>
     </main>
 
     <SiteDock />

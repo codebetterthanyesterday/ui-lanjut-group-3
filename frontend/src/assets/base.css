@@ -161,3 +161,52 @@ textarea {
     margin-top: 8px;
   }
 }
+
+/* ---------- Transisi isi halaman (dipakai <Transition> di layout) ----------
+ * pg   : halaman publik, halaman lama memudar lalu halaman baru naik pelan.
+ * fade : pane admin, lebih ringan.
+ */
+.pg-enter-active {
+  transition:
+    opacity var(--duration-slow) ease 0.05s,
+    transform 0.6s var(--ease-out) 0.05s;
+}
+
+.pg-leave-active {
+  transition: opacity 0.25s ease;
+}
+
+.pg-enter-from {
+  opacity: 0;
+  transform: translateY(28px);
+}
+
+.pg-leave-to {
+  opacity: 0;
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition:
+    opacity var(--duration-fast),
+    transform 0.35s var(--ease-out);
+}
+
+.fade-enter-from {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+.fade-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pg-enter-active,
+  .pg-leave-active,
+  .fade-enter-active,
+  .fade-leave-active {
+    transition: none;
+  }
+}

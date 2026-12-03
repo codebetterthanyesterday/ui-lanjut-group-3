@@ -1,5 +1,6 @@
 import { computed, ref } from 'vue'
 import { apiFetch, useApi } from './useApi'
+import { rememberProjects } from '@/router/transition'
 
 /** Data proyek publik (hanya yang berstatus Terbit). */
 export function useProjects() {
@@ -9,7 +10,7 @@ export function useProjects() {
   const meta = computed(() => api.data.value?.meta ?? null)
 
   function fetchProjects(filters = {}) {
-    return api.get('/projects', filters)
+    return api.get('/projects', filters).then(remember)
   }
 
   const loaded = computed(() => api.data.value !== null)
@@ -30,7 +31,7 @@ export function useProject() {
   const project = computed(() => api.data.value?.data ?? null)
 
   function fetchProject(slug) {
-    return api.get(`/projects/${encodeURIComponent(slug)}`)
+    return api.get(`/projects/${encodeURIComponent(slug)}`).then(remember)
   }
 
   return { project, loading: api.loading, error: api.error, fetchProject }
@@ -46,6 +47,7 @@ export function useProjectCount() {
     countRequest ??= apiFetch('/projects')
       .then((payload) => {
         projectCount.value = payload?.meta?.total ?? payload?.data?.length ?? null
+        remember(payload)
       })
       .catch(() => {
         countRequest = null
@@ -60,4 +62,10 @@ export function useProjectCount() {
 export function resetProjectCount() {
   projectCount.value = null
   countRequest = null
+}
+
+// Catat judul & warna proyek untuk tirai perpindahan halaman.
+function remember(payload) {
+  rememberProjects(payload?.data)
+  return payload
 }

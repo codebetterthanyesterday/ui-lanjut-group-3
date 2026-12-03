@@ -19,6 +19,11 @@ const { projectCount, loadProjectCount } = useProjectCount()
 
 const availableCount = computed(() => team.members.value.filter((m) => m.available).length)
 
+// Pita anggota tampil selebar layar; skeleton, error, dan kosong tetap di dalam .wrap.
+const bandsReady = computed(
+  () => team.loaded.value && !team.error.value && team.members.value.length > 0,
+)
+
 function loadFeatured() {
   return featured.fetchProjects({ featured: 1 })
 }
@@ -41,7 +46,7 @@ onMounted(() => {
       :member-count="team.members.value.length || null"
     />
 
-    <section class="bands-wrap">
+    <section class="bands-wrap" :class="{ wrap: !bandsReady }">
       <UiState
         :loading="team.loading.value || (!team.loaded.value && !team.error.value)"
         :error="team.error.value"
@@ -50,11 +55,10 @@ onMounted(() => {
         error-title="Gagal memuat anggota"
         empty-title="Belum ada anggota"
         empty-icon="users"
-        class="wrap"
         @retry="team.fetchMembers"
       >
         <template #loading>
-          <div class="wrap"><div class="sk-bands" aria-hidden="true"></div></div>
+          <div class="sk-bands" aria-hidden="true"></div>
         </template>
         <MemberBands :members="team.members.value" />
       </UiState>

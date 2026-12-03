@@ -10,6 +10,7 @@ import { SITE } from '@/config/site'
 import { useAuth } from '@/composables/useAuth'
 import { useBreadcrumb, resetBreadcrumbLabel } from '@/composables/useBreadcrumb'
 import { useToast } from '@/composables/useToast'
+import { pageLeft } from '@/router/transition'
 
 const route = useRoute()
 const router = useRouter()
@@ -114,7 +115,11 @@ async function handleLogout() {
 
     <main class="admin-pane">
       <AdminBreadcrumb :items="breadcrumb" class="pane-crumbs" />
-      <RouterView />
+      <RouterView v-slot="{ Component, route: page }">
+        <Transition name="fade" mode="out-in" @after-leave="pageLeft">
+          <component :is="Component" :key="page.path" />
+        </Transition>
+      </RouterView>
     </main>
 
     <!-- HP: dock bawah -->
