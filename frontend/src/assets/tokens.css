@@ -42,6 +42,8 @@
   /* Status */
   --color-danger: light-dark(#b3261e, #ffb4ab);
   --color-danger-bg: light-dark(#fbe9e7, #3a2220);
+  --color-on-danger: light-dark(#ffffff, #2a0d0a);
+  --color-toast-bad: #ffb4ab;
   --color-success: light-dark(#2e6b34, #a8d5a2);
   --color-success-bg: light-dark(#e6f1e3, #1f3320);
 
@@ -111,6 +113,9 @@
 
   --shadow-pop: 0 30px 60px -30px rgb(0 0 0 / 0.4);
   --shadow-float: 0 18px 40px -14px rgb(0 0 0 / 0.55);
+  --shadow-sheet: 0 40px 100px -30px rgb(0 0 0 / 0.6);
+  --shadow-toast: 0 16px 40px -16px rgb(0 0 0 / 0.5);
+  --color-scrim: rgb(18 18 20 / 0.42);
 
   /* ---------- 6. Gerak ---------- */
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -122,8 +127,8 @@
   /* ---------- 7. Lapisan (z-index) ---------- */
   --z-header: 40;
   --z-dock: 45;
-  --z-modal: 100;
-  --z-toast: 200;
+  --z-modal: 80;
+  --z-toast: 90;
 }
 
 :root[data-theme='light'] {

@@ -1,5 +1,6 @@
 <script setup>
 import { useRoute } from 'vue-router'
+import AppButton from '@/components/AppButton.vue'
 
 const route = useRoute()
 </script>
@@ -11,7 +12,7 @@ const route = useRoute()
     <p>
       Alamat <code>{{ route.fullPath }}</code> tidak ada atau sudah dipindahkan.
     </p>
-    <RouterLink :to="{ name: 'home' }">Kembali ke Beranda</RouterLink>
+    <AppButton :to="{ name: 'home' }" icon="home">Ke beranda</AppButton>
   </section>
 </template>
 
@@ -19,6 +20,10 @@ const route = useRoute()
 .not-found {
   text-align: center;
   padding-block: 4rem;
+}
+
+.not-found p:not(.code) {
+  margin-bottom: var(--space-5);
 }
 
 .code {

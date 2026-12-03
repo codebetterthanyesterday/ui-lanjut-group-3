@@ -100,7 +100,10 @@ test.describe('Login admin dan proteksi /admin', () => {
     expect(calls).toEqual([])
   })
 
-  test('keluar mengakhiri sesi dan /admin kembali terkunci', async ({ page, isMobile }) => {
+  test('keluar lewat modal konfirmasi mengakhiri sesi dan /admin kembali terkunci', async ({
+    page,
+    isMobile,
+  }) => {
     const calls = await mockApi(page)
     await page.goto('/admin/login')
     await fillLogin(page, ADMIN.email, ADMIN.password)
@@ -108,6 +111,10 @@ test.describe('Login admin dan proteksi /admin', () => {
 
     const logout = isMobile ? '.admin-appbar button.logout' : '.me button.logout'
     await page.locator(logout).click()
+    const dialog = page.getByRole('dialog', { name: 'Keluar dari dashboard?' })
+    await expect(dialog).toBeVisible()
+    await dialog.getByRole('button', { name: 'Keluar' }).click()
+    await expect(page.getByText('Kamu sudah keluar')).toBeVisible()
 
     await expect(page).toHaveURL(/\/admin\/login$/)
     expect(calls).toContain('POST /admin/logout')
