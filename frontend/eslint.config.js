@@ -26,6 +26,12 @@ export default defineConfig([
   ...pluginVue.configs['flat/essential'],
 
   {
+    name: 'app/e2e',
+    files: ['e2e/**', 'playwright.config.js'],
+    languageOptions: { globals: { ...globals.node } },
+  },
+
+  {
     ...pluginVitest.configs.recommended,
     files: ['src/**/__tests__/*'],
   },

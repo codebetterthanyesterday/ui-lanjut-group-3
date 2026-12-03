@@ -15,6 +15,7 @@ npm run dev            # http://localhost:5173
 | `npm run dev`       | Server pengembangan dengan hot reload |
 | `npm run build`     | Build produksi ke `dist/`            |
 | `npm run test:unit` | Unit test Vitest                     |
+| `npm run test:e2e`  | Functional test Playwright (`e2e/`)  |
 | `npm run lint`      | Oxlint + ESLint                      |
 | `npm run format`    | Prettier untuk folder `src/`         |
 
@@ -33,3 +34,13 @@ src/
 ```
 
 Unit test diletakkan di folder `__tests__/` di samping file yang diuji.
+
+## Functional test (Playwright)
+
+```sh
+npx playwright install chromium   # sekali saja, mengunduh browser
+npm run test:e2e                  # menyalakan Vite otomatis di port 4173
+npx playwright show-report        # laporan HTML hasil terakhir
+```
+
+API Laravel ditiru dengan `page.route` di `e2e/support/mock-api.js`, jadi backend tidak perlu dijalankan. Tiap test berjalan di dua ukuran layar: `desktop` (1280px) dan `mobile` (Pixel 7).
