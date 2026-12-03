@@ -3,6 +3,7 @@ import { mount, flushPromises } from '@vue/test-utils'
 import { createRouter, createMemoryHistory } from 'vue-router'
 import { routes } from '@/router/routes'
 import App from '@/App.vue'
+import { resetProjectCount } from '@/composables/useProjects'
 
 const MEMBERS = [
   {
@@ -34,6 +35,7 @@ async function mountAt(path) {
 let wrapper
 
 beforeEach(() => {
+  resetProjectCount()
   vi.stubGlobal(
     'fetch',
     vi.fn((url) =>
@@ -55,6 +57,19 @@ describe('PublicLayout', () => {
     const links = wrapper.findAll('.navlinks > a, .navlinks > .dd > a').map((a) => a.text())
 
     expect(links).toEqual(['Tentang', 'Tim2', 'Karya', 'Kontak'])
+  })
+
+  it('angka kecil di Karya = jumlah karya dari API', async () => {
+    fetch.mockImplementation((url) =>
+      Promise.resolve(
+        String(url).endsWith('/projects')
+          ? jsonResponse(200, { data: [{ slug: 'a' }, { slug: 'b' }, { slug: 'c' }] })
+          : jsonResponse(200, { data: MEMBERS }),
+      ),
+    )
+    ;({ wrapper } = await mountAt('/'))
+
+    expect(wrapper.find('.navlinks a[href="/projects"] sup').text()).toBe('3')
   })
 
   it('tautan Tim tetap aktif di halaman detail anggota', async () => {

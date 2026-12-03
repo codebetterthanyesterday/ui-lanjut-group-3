@@ -10,11 +10,12 @@ import FeaturedStack from '@/components/home/FeaturedStack.vue'
 import ServiceList from '@/components/home/ServiceList.vue'
 import ContactCta from '@/components/home/ContactCta.vue'
 import { useMembers } from '@/composables/useMembers'
-import { useProjects } from '@/composables/useProjects'
+import { useProjectCount, useProjects } from '@/composables/useProjects'
 import { HOME } from '@/config/home'
 
 const team = useMembers()
 const featured = useProjects()
+const { projectCount, loadProjectCount } = useProjectCount()
 
 const availableCount = computed(() => team.members.value.filter((m) => m.available).length)
 
@@ -25,6 +26,7 @@ function loadFeatured() {
 onMounted(() => {
   team.fetchMembers()
   loadFeatured()
+  loadProjectCount()
 })
 </script>
 
@@ -83,7 +85,7 @@ onMounted(() => {
       <div class="all">
         <RouterLink :to="{ name: 'projects' }" class="biglink">
           <span class="t"
-            >Semua karya<template v-if="totalProjects"> ({{ totalProjects }})</template></span
+            >Semua karya<template v-if="projectCount"> ({{ projectCount }})</template></span
           >
           <span class="circ"><AppIcon name="arrowR" :size="22" /></span>
         </RouterLink>

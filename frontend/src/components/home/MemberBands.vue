@@ -90,7 +90,7 @@ const number = (i) => String(i + 1).padStart(2, '0')
   color: var(--color-on-accent);
   transition: flex 0.7s var(--ease-out);
   display: block;
-  border-right: 1px solid rgb(33 33 33 / 0.12);
+  border-right: 1px solid var(--color-band-line);
   text-decoration: none;
 }
 
@@ -194,7 +194,7 @@ h3 {
 }
 
 .skills :deep(.chip) {
-  background: rgb(255 255 255 / 0.55);
+  background: var(--color-veil-strong);
   color: var(--color-on-accent);
 }
 
@@ -213,7 +213,7 @@ h3 {
   width: 220px;
   height: 220px;
   border-radius: 50%;
-  background: rgb(255 255 255 / 0.35);
+  background: var(--color-veil);
   transition: transform 0.9s var(--ease-out);
 }
 
@@ -232,7 +232,7 @@ h3 {
     height: 76px;
     transition: height 0.6s var(--ease-out);
     border-right: 0;
-    border-bottom: 1px solid rgb(33 33 33 / 0.12);
+    border-bottom: 1px solid var(--color-band-line);
   }
 
   .band.open {

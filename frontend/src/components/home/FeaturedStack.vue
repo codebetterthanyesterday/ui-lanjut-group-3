@@ -52,7 +52,7 @@ const TONES = {
   border-radius: 28px;
   overflow: hidden;
   color: var(--color-on-accent);
-  box-shadow: 0 -14px 40px -24px rgb(0 0 0 / 0.35);
+  box-shadow: var(--shadow-stack);
   transform-origin: top center;
   text-decoration: none;
 }

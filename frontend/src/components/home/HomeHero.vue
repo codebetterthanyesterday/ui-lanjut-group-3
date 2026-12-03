@@ -102,15 +102,15 @@ const longest = props.words.reduce((a, b) => (b.length > a.length ? b : a), '')
 
 @keyframes pulse {
   0% {
-    box-shadow: 0 0 0 0 rgb(90 163 106 / 0.55);
+    box-shadow: 0 0 0 0 var(--color-status-pulse);
   }
 
   70% {
-    box-shadow: 0 0 0 9px rgb(90 163 106 / 0);
+    box-shadow: 0 0 0 9px var(--color-status-pulse-end);
   }
 
   100% {
-    box-shadow: 0 0 0 0 rgb(90 163 106 / 0);
+    box-shadow: 0 0 0 0 var(--color-status-pulse-end);
   }
 }
 

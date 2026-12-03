@@ -1,5 +1,5 @@
-import { computed } from 'vue'
-import { useApi } from './useApi'
+import { computed, ref } from 'vue'
+import { apiFetch, useApi } from './useApi'
 
 /** Data proyek publik (hanya yang berstatus Terbit). */
 export function useProjects() {
@@ -34,4 +34,30 @@ export function useProject() {
   }
 
   return { project, loading: api.loading, error: api.error, fetchProject }
+}
+
+// Jumlah karya terbit, dibagi ke navbar ("Karya⁶") dan Beranda ("Semua karya (6)").
+// Singleton: diambil sekali per kunjungan, null bila belum ada / API gagal (angka disembunyikan).
+const projectCount = ref(null)
+let countRequest = null
+
+export function useProjectCount() {
+  function loadProjectCount() {
+    countRequest ??= apiFetch('/projects')
+      .then((payload) => {
+        projectCount.value = payload?.meta?.total ?? payload?.data?.length ?? null
+      })
+      .catch(() => {
+        countRequest = null
+      })
+    return countRequest
+  }
+
+  return { projectCount, loadProjectCount }
+}
+
+/** Hanya untuk test: kosongkan cache jumlah karya. */
+export function resetProjectCount() {
+  projectCount.value = null
+  countRequest = null
 }
