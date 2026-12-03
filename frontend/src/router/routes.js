@@ -1,4 +1,5 @@
 // Rute aplikasi. Semua halaman dimuat malas (lazy loading) agar bundel awal kecil.
+// meta.depth/tab menentukan arah tirai, meta.wipe warna & judul tirai (lihat transition.js).
 const PublicLayout = () => import('@/layouts/PublicLayout.vue')
 const AdminLayout = () => import('@/layouts/AdminLayout.vue')
 
@@ -11,45 +12,45 @@ export const routes = [
         path: '',
         name: 'home',
         component: () => import('@/views/public/HomeView.vue'),
-        meta: { title: 'Beranda' },
+        meta: { title: 'Beranda', depth: 0, tab: 0, wipe: { tone: 'lime' } },
       },
       {
         path: 'about',
         name: 'about',
         component: () => import('@/views/public/AboutView.vue'),
-        meta: { title: 'Tentang', parent: 'home' },
+        meta: { title: 'Tentang', parent: 'home', depth: 1, wipe: { tone: 'sage' } },
       },
       {
         path: 'team',
         name: 'team',
         component: () => import('@/views/public/TeamView.vue'),
-        meta: { title: 'Tim' },
+        meta: { title: 'Tim', depth: 1, tab: 1, wipe: { tone: 'blue' } },
       },
       {
         path: 'team/:slug',
         name: 'member-detail',
         component: () => import('@/views/public/MemberDetailView.vue'),
         props: true,
-        meta: { title: 'Profil Anggota', parent: 'team' },
+        meta: { title: 'Profil Anggota', parent: 'team', depth: 2, wipe: { tone: 'lime' } },
       },
       {
         path: 'projects',
         name: 'projects',
         component: () => import('@/views/public/ProjectsView.vue'),
-        meta: { title: 'Karya' },
+        meta: { title: 'Karya', depth: 1, tab: 2, wipe: { tone: 'sage' } },
       },
       {
         path: 'projects/:slug',
         name: 'project-detail',
         component: () => import('@/views/public/ProjectDetailView.vue'),
         props: true,
-        meta: { title: 'Detail Proyek', parent: 'projects' },
+        meta: { title: 'Detail Proyek', parent: 'projects', depth: 2, wipe: { tone: 'lime' } },
       },
       {
         path: 'contact',
         name: 'contact',
         component: () => import('@/views/public/ContactView.vue'),
-        meta: { title: 'Kontak' },
+        meta: { title: 'Kontak', depth: 1, tab: 3, wipe: { tone: 'lime' } },
       },
     ],
   },
@@ -57,12 +58,12 @@ export const routes = [
     path: '/admin/login',
     name: 'admin-login',
     component: () => import('@/views/admin/LoginView.vue'),
-    meta: { title: 'Masuk Admin' },
+    meta: { title: 'Masuk Admin', depth: 1, wipe: { tone: 'lime', title: 'Masuk' } },
   },
   {
     path: '/admin',
     component: AdminLayout,
-    meta: { requiresAuth: true },
+    meta: { requiresAuth: true, depth: 3 },
     children: [
       {
         path: '',
@@ -137,7 +138,12 @@ export const routes = [
         path: '',
         name: 'not-found',
         component: () => import('@/views/NotFoundView.vue'),
-        meta: { title: 'Halaman tidak ditemukan', parent: 'home' },
+        meta: {
+          title: 'Halaman tidak ditemukan',
+          parent: 'home',
+          depth: 1,
+          wipe: { tone: 'lime', title: '404' },
+        },
       },
     ],
   },
