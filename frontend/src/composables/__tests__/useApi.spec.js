@@ -136,6 +136,107 @@ describe('useApi', () => {
   })
 })
 
+describe('useApi: kondisi gagal dan pembatalan', () => {
+  it('fetch gagal (jaringan putus) menjadi state error, loading kembali false', async () => {
+    fetchMock.mockRejectedValue(new TypeError('Failed to fetch'))
+    const api = useApi()
+
+    const result = await api.get('/projects')
+
+    expect(result).toBeNull()
+    expect(api.loading.value).toBe(false)
+    expect(api.data.value).toBeNull()
+    expect(api.error.value.status).toBe(0)
+    expect(api.error.value.message).toMatch(/Tidak dapat terhubung/)
+  })
+
+  it('error lama dibersihkan saat permintaan berikutnya berhasil', async () => {
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(500, {}))
+      .mockResolvedValueOnce(jsonResponse(200, { data: [] }))
+    const api = useApi()
+
+    await api.get('/projects')
+    expect(api.error.value.status).toBe(500)
+
+    await api.get('/projects')
+    expect(api.error.value).toBeNull()
+    expect(api.data.value).toEqual({ data: [] })
+  })
+
+  it('permintaan baru membatalkan permintaan lama (hasil lama tidak menimpa)', async () => {
+    let resolveFirst
+    fetchMock
+      .mockImplementationOnce(
+        (url, init) =>
+          new Promise((resolve, reject) => {
+            resolveFirst = resolve
+            init.signal.addEventListener('abort', () =>
+              reject(new DOMException('aborted', 'AbortError')),
+            )
+          }),
+      )
+      .mockResolvedValueOnce(jsonResponse(200, { data: ['baru'] }))
+    const api = useApi()
+
+    const first = api.get('/projects', { search: 'la' })
+    const second = api.get('/projects', { search: 'lama' })
+
+    expect(await first).toBeNull()
+    await second
+    resolveFirst?.(jsonResponse(200, { data: ['lama'] }))
+
+    expect(api.data.value).toEqual({ data: ['baru'] })
+    expect(api.error.value).toBeNull()
+    expect(api.loading.value).toBe(false)
+  })
+
+  it('404 tidak memicu logout', async () => {
+    setAuthToken('masih-berlaku')
+    const handler = vi.fn()
+    onUnauthorized(handler)
+    fetchMock.mockResolvedValue(jsonResponse(404, { message: 'Not Found' }))
+
+    await useApi().get('/projects/tidak-ada')
+
+    expect(handler).not.toHaveBeenCalled()
+    expect(authToken.value).toBe('masih-berlaku')
+  })
+
+  it('FormData dikirim apa adanya tanpa Content-Type JSON', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(201, { data: { id: 9 } }))
+    const body = new FormData()
+    body.append('file', new Blob(['x']), 'foto.png')
+
+    await useApi().post('/admin/media', body)
+
+    const [, init] = fetchMock.mock.calls[0]
+    expect(init.body).toBe(body)
+    expect(init.headers['Content-Type']).toBeUndefined()
+  })
+
+  it.each([
+    ['put', 'PUT'],
+    ['patch', 'PATCH'],
+  ])('%s mengirim metode %s dengan body JSON', async (fn, method) => {
+    fetchMock.mockResolvedValue(jsonResponse(200, { data: {} }))
+    await useApi()[fn]('/admin/projects/1', { title: 'Baru' })
+
+    const [, init] = fetchMock.mock.calls[0]
+    expect(init.method).toBe(method)
+    expect(init.body).toBe('{"title":"Baru"}')
+  })
+
+  it('del mengirim DELETE tanpa body', async () => {
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }))
+    await useApi().del('/admin/projects/1')
+
+    const [, init] = fetchMock.mock.calls[0]
+    expect(init.method).toBe('DELETE')
+    expect(init).not.toHaveProperty('body')
+  })
+})
+
 describe('composable turunan', () => {
   it('useProjects memakai useApi dan meneruskan filter', async () => {
     fetchMock.mockResolvedValue(jsonResponse(200, { data: [{ slug: 'a' }], meta: { total: 1 } }))
