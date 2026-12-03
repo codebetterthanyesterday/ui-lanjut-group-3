@@ -10,7 +10,16 @@ export function useMembers() {
     return api.get('/members')
   }
 
-  return { members, loading: api.loading, error: api.error, fetchMembers }
+  const loaded = computed(() => api.data.value !== null)
+
+  return {
+    members,
+    loading: api.loading,
+    /** false sampai respons pertama berhasil diterima */
+    loaded,
+    error: api.error,
+    fetchMembers,
+  }
 }
 
 export function useMember() {

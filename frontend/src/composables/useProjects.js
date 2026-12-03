@@ -12,7 +12,17 @@ export function useProjects() {
     return api.get('/projects', filters)
   }
 
-  return { projects, meta, loading: api.loading, error: api.error, fetchProjects }
+  const loaded = computed(() => api.data.value !== null)
+
+  return {
+    projects,
+    meta,
+    loading: api.loading,
+    /** false sampai respons pertama berhasil diterima */
+    loaded,
+    error: api.error,
+    fetchProjects,
+  }
 }
 
 export function useProject() {

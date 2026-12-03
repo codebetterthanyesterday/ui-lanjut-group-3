@@ -36,7 +36,7 @@ export const routes = [
         path: 'projects',
         name: 'projects',
         component: () => import('@/views/public/ProjectsView.vue'),
-        meta: { title: 'Proyek' },
+        meta: { title: 'Karya' },
       },
       {
         path: 'projects/:slug',
