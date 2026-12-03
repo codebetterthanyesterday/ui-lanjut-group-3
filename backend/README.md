@@ -50,5 +50,6 @@ php artisan test        # feature test memakai SQLite in-memory
 | POST   | `/api/admin/login`  | Email + kata sandi → token Bearer (401 bila salah, 422 bila kosong) |
 | GET    | `/api/admin/me`     | Data admin yang sedang masuk (butuh token) |
 | POST   | `/api/admin/logout` | Cabut token yang sedang dipakai (butuh token) |
+| PUT    | `/api/admin/password` | Ganti kata sandi: `current_password`, `password`, `password_confirmation` (butuh token) |
 
 Token berlaku `SANCTUM_EXPIRATION` menit (bawaan 1440 = 1 hari). Kirim di header `Authorization: Bearer <token>`.
