@@ -2,6 +2,7 @@
 import { computed, watch } from 'vue'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
+import ThemeToggle from '@/components/ThemeToggle.vue'
 import AdminBreadcrumb from '@/components/admin/AdminBreadcrumb.vue'
 import { useAuth } from '@/composables/useAuth'
 import { useBreadcrumb, resetBreadcrumbLabel } from '@/composables/useBreadcrumb'
@@ -72,6 +73,7 @@ async function handleLogout() {
           <b>{{ user?.name ?? 'Admin' }}</b>
           <small v-if="user?.email">{{ user.email }}</small>
         </div>
+        <ThemeToggle />
         <button
           type="button"
           class="icon-btn logout"
@@ -90,6 +92,7 @@ async function handleLogout() {
         CMS
       </RouterLink>
       <span class="appbar-title">{{ route.meta.title }}</span>
+      <ThemeToggle />
       <RouterLink :to="{ name: 'admin-account' }" class="icon-btn" aria-label="Akun">
         <AppIcon name="user" />
       </RouterLink>
@@ -121,17 +124,8 @@ async function handleLogout() {
 </template>
 
 <style scoped>
-/*
- * Warna sementara mengikuti palet prototype. Ganti dengan variabel dari token desain
- * (tugas modul-2/design-token) begitu sudah tersedia.
- */
+/* Semua nilai visual diambil dari token desain (src/assets/tokens.css). */
 .admin-layout {
-  --admin-ink: #212121;
-  --admin-paper: #f6f5fa;
-  --admin-lime: #eff0a3;
-  --admin-muted: #a6a6ad;
-  --admin-ease: cubic-bezier(0.22, 1, 0.36, 1);
-
   display: grid;
   grid-template-columns: 270px minmax(0, 1fr);
   min-height: 100vh;
@@ -146,12 +140,12 @@ async function handleLogout() {
   flex-direction: column;
   gap: 6px;
   padding: 24px 16px 18px;
-  background: var(--admin-ink);
-  color: var(--admin-paper);
+  background: var(--color-rail-bg);
+  color: var(--color-rail-ink);
 }
 
 .brand {
-  font-weight: 900;
+  font-weight: var(--weight-black);
   letter-spacing: -0.02em;
   text-decoration: none;
   color: inherit;
@@ -170,7 +164,7 @@ async function handleLogout() {
 .rail-nav.secondary {
   margin-top: 16px;
   padding-top: 16px;
-  border-top: 1px solid rgb(255 255 255 / 0.1);
+  border-top: 1px solid var(--color-rail-line);
 }
 
 .rail-nav a {
@@ -179,23 +173,23 @@ async function handleLogout() {
   gap: 12px;
   height: 48px;
   padding: 0 14px;
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   font-weight: 700;
-  color: var(--admin-muted);
+  color: var(--color-rail-muted);
   text-decoration: none;
   transition:
-    background 0.25s,
-    color 0.25s;
+    background var(--duration-fast),
+    color var(--duration-fast);
 }
 
 .rail-nav a:hover {
-  background: rgb(255 255 255 / 0.06);
-  color: var(--admin-paper);
+  background: var(--color-rail-hover);
+  color: var(--color-rail-ink);
 }
 
 .rail-nav a.active {
-  background: var(--admin-lime);
-  color: var(--admin-ink);
+  background: var(--color-accent-lime);
+  color: var(--color-on-accent);
 }
 
 .me {
@@ -205,7 +199,7 @@ async function handleLogout() {
   gap: 10px;
   padding: 12px;
   border-radius: 18px;
-  background: rgb(255 255 255 / 0.06);
+  background: var(--color-rail-hover);
 }
 
 .avatar {
@@ -215,9 +209,9 @@ async function handleLogout() {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: var(--admin-lime);
-  color: var(--admin-ink);
-  font-weight: 900;
+  background: var(--color-accent-lime);
+  color: var(--color-on-accent);
+  font-weight: var(--weight-black);
 }
 
 .who {
@@ -234,8 +228,8 @@ async function handleLogout() {
 }
 
 .who small {
-  font-size: 13px;
-  color: var(--admin-muted);
+  font-size: var(--text-xs);
+  color: var(--color-rail-muted);
 }
 
 .icon-btn {
@@ -252,7 +246,7 @@ async function handleLogout() {
 }
 
 .icon-btn:hover {
-  background: rgb(127 127 127 / 0.15);
+  background: var(--color-line-strong);
 }
 
 /* ---------- pane ---------- */
@@ -260,11 +254,11 @@ async function handleLogout() {
   width: 100%;
   max-width: 1200px;
   min-width: 0;
-  padding: 18px 36px 72px;
+  padding: 18px 36px var(--space-8);
 }
 
 .pane-crumbs {
-  margin-bottom: 24px;
+  margin-bottom: var(--space-5);
 }
 
 /* ---------- elemen khusus HP (tersembunyi di desktop) ---------- */
@@ -287,14 +281,14 @@ async function handleLogout() {
   .admin-appbar {
     position: sticky;
     top: 0;
-    z-index: 40;
+    z-index: var(--z-header);
     display: flex;
     align-items: center;
     gap: 4px;
     padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px 10px 16px;
-    background: var(--admin-paper);
-    color: var(--admin-ink);
-    border-bottom: 1px solid rgb(0 0 0 / 0.08);
+    background: var(--color-bg);
+    color: var(--color-ink);
+    border-bottom: 1px solid var(--color-line);
   }
 
   .appbar-title {
@@ -312,7 +306,7 @@ async function handleLogout() {
 
   .admin-dock {
     position: fixed;
-    z-index: 45;
+    z-index: var(--z-dock);
     left: 50%;
     bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
     translate: -50% 0;
@@ -320,9 +314,9 @@ async function handleLogout() {
     gap: 4px;
     max-width: calc(100% - 24px);
     padding: 6px;
-    border-radius: 999px;
-    background: var(--admin-ink);
-    box-shadow: 0 18px 40px -14px rgb(0 0 0 / 0.55);
+    border-radius: var(--radius-pill);
+    background: var(--color-rail-bg);
+    box-shadow: var(--shadow-float);
   }
 
   .admin-dock a {
@@ -330,16 +324,16 @@ async function handleLogout() {
     align-items: center;
     height: 48px;
     padding: 0 13px;
-    border-radius: 999px;
-    color: var(--admin-muted);
-    font-weight: 800;
+    border-radius: var(--radius-pill);
+    color: var(--color-rail-muted);
+    font-weight: var(--weight-bold);
     font-size: 14px;
     text-decoration: none;
     white-space: nowrap;
     transition:
-      background 0.45s var(--admin-ease),
-      color 0.3s,
-      padding 0.45s var(--admin-ease);
+      background var(--duration-slow) var(--ease-out),
+      color var(--duration-base),
+      padding var(--duration-slow) var(--ease-out);
   }
 
   .dock-label {
@@ -347,15 +341,15 @@ async function handleLogout() {
     overflow: hidden;
     opacity: 0;
     transition:
-      max-width 0.45s var(--admin-ease),
-      opacity 0.3s,
-      margin 0.45s var(--admin-ease);
+      max-width var(--duration-slow) var(--ease-out),
+      opacity var(--duration-base),
+      margin var(--duration-slow) var(--ease-out);
   }
 
   .admin-dock a.active {
     padding: 0 16px 0 14px;
-    background: var(--admin-lime);
-    color: var(--admin-ink);
+    background: var(--color-accent-lime);
+    color: var(--color-on-accent);
   }
 
   .admin-dock a.active .dock-label {

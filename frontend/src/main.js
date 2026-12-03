@@ -1,3 +1,5 @@
+import '@fontsource-variable/urbanist'
+import './assets/tokens.css'
 import './assets/base.css'
 import { createApp } from 'vue'
 import App from './App.vue'
