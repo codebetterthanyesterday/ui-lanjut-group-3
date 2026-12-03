@@ -57,6 +57,13 @@
   /* Titik ketersediaan anggota */
   --color-status-on: #5aa36a;
   --color-status-off: #c9a227;
+  --color-status-pulse: rgb(90 163 106 / 0.55);
+  --color-status-pulse-end: rgb(90 163 106 / 0);
+
+  /* Lapisan putih/gelap transparan di atas kartu pastel */
+  --color-veil: rgb(255 255 255 / 0.35);
+  --color-veil-strong: rgb(255 255 255 / 0.55);
+  --color-band-line: rgb(33 33 33 / 0.12);
 
   /* Rail/sidebar admin selalu gelap */
   --color-rail-bg: var(--palette-dark);
@@ -122,6 +129,7 @@
   --shadow-float: 0 18px 40px -14px rgb(0 0 0 / 0.55);
   --shadow-sheet: 0 40px 100px -30px rgb(0 0 0 / 0.6);
   --shadow-toast: 0 16px 40px -16px rgb(0 0 0 / 0.5);
+  --shadow-stack: 0 -14px 40px -24px rgb(0 0 0 / 0.35);
   --color-scrim: rgb(18 18 20 / 0.42);
 
   /* ---------- 6. Gerak ---------- */

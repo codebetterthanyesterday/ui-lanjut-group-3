@@ -3,6 +3,7 @@ import { mount, flushPromises } from '@vue/test-utils'
 import { createRouter, createMemoryHistory } from 'vue-router'
 import { routes } from '@/router/routes'
 import HomeView from '../HomeView.vue'
+import { resetProjectCount } from '@/composables/useProjects'
 
 const MEMBERS = [
   {
@@ -64,6 +65,7 @@ async function mountHome() {
 }
 
 beforeEach(() => {
+  resetProjectCount()
   fetchMock = vi.fn()
   vi.stubGlobal('fetch', fetchMock)
 })
@@ -106,6 +108,7 @@ describe('HomeView', () => {
       'Aplikasi Kasir',
       'Pantau Banjir',
     ])
+    expect(wrapper.find('.biglink').text()).toBe('Semua karya (2)')
   })
 
   it('kosong: empty state karya pilihan', async () => {

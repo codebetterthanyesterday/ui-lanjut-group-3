@@ -5,13 +5,18 @@ import SiteHeader from '@/components/public/SiteHeader.vue'
 import SiteDock from '@/components/public/SiteDock.vue'
 import SiteFooter from '@/components/public/SiteFooter.vue'
 import { useMembers } from '@/composables/useMembers'
+import { useProjectCount } from '@/composables/useProjects'
 import { useBreadcrumb, resetBreadcrumbLabel } from '@/composables/useBreadcrumb'
 
 const route = useRoute()
 
 // Data anggota untuk dropdown Tim. Kalau API gagal, dropdown cukup berisi "Lihat seluruh tim".
 const { members, fetchMembers } = useMembers()
-onMounted(fetchMembers)
+const { projectCount, loadProjectCount } = useProjectCount()
+onMounted(() => {
+  fetchMembers()
+  loadProjectCount()
+})
 
 // Judul app bar HP: label dinamis halaman (mis. nama anggota) atau meta.title. Beranda tanpa judul.
 const { items } = useBreadcrumb('Beranda', 'home')
@@ -24,7 +29,7 @@ const showFooter = computed(() => route.name !== 'not-found')
 
 <template>
   <div class="public-layout">
-    <SiteHeader :title="title" :members="members" />
+    <SiteHeader :title="title" :members="members" :project-count="projectCount" />
 
     <main class="pub">
       <RouterView />
