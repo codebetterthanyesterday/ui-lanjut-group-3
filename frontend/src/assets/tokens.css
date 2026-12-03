@@ -1,0 +1,130 @@
+/*
+ * Token desain portofolio Kelompok 3.
+ * Semua warna, jarak, ukuran huruf, radius, dan gerak diambil dari sini.
+ * Komponen tidak boleh menulis nilai mentah (mis. #212121 atau 13px); pakai var(--...).
+ *
+ * Tema: light-dark(terang, gelap) memilih nilai sesuai color-scheme.
+ * - Tanpa data-theme  -> mengikuti pengaturan sistem (color-scheme: light dark)
+ * - data-theme="light" / "dark" -> dipaksa oleh pilihan pengguna (lihat useTheme.js)
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* ---------- 1. Palet dasar (nilai mentah, hanya dipakai di file ini) ---------- */
+  --palette-blue: #d8dfe9;
+  --palette-sage: #cfdeca;
+  --palette-lime: #eff0a3;
+  --palette-dark: #212121;
+  --palette-paper: #f6f5fa;
+  --palette-night: #171717;
+  --palette-white: #ffffff;
+
+  /* ---------- 2. Warna semantik (ini yang dipakai komponen) ---------- */
+  --color-bg: light-dark(var(--palette-paper), var(--palette-night));
+  --color-surface: light-dark(var(--palette-white), var(--palette-dark));
+  --color-surface-2: light-dark(#ecebf1, #2a2a2a);
+  --color-ink: light-dark(var(--palette-dark), var(--palette-paper));
+  --color-muted: light-dark(#66666e, #a6a6ad);
+  --color-line: light-dark(rgb(33 33 33 / 0.1), rgb(246 245 250 / 0.1));
+  --color-line-strong: light-dark(rgb(33 33 33 / 0.22), rgb(246 245 250 / 0.22));
+
+  /* Aksen kartu (warna pastel tetap sama di dua tema, teks di atasnya selalu gelap) */
+  --color-accent-blue: var(--palette-blue);
+  --color-accent-sage: var(--palette-sage);
+  --color-accent-lime: var(--palette-lime);
+  --color-on-accent: var(--palette-dark);
+
+  /* Tombol utama: gelap di tema terang, lime di tema gelap */
+  --color-primary: light-dark(var(--palette-dark), var(--palette-lime));
+  --color-on-primary: light-dark(var(--palette-paper), var(--palette-dark));
+
+  /* Status */
+  --color-danger: light-dark(#b3261e, #ffb4ab);
+  --color-danger-bg: light-dark(#fbe9e7, #3a2220);
+  --color-success: light-dark(#2e6b34, #a8d5a2);
+  --color-success-bg: light-dark(#e6f1e3, #1f3320);
+
+  /* Rail/sidebar admin selalu gelap */
+  --color-rail-bg: var(--palette-dark);
+  --color-rail-ink: var(--palette-paper);
+  --color-rail-muted: #a6a6ad;
+  --color-rail-line: rgb(255 255 255 / 0.1);
+  --color-rail-hover: rgb(255 255 255 / 0.06);
+
+  /* ---------- 3. Spacing (kelipatan 4px) ---------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 72px;
+  --gutter: max(5vw, 16px);
+  --container: 1320px;
+
+  /* ---------- 4. Tipografi ---------- */
+  --font-sans: 'Urbanist Variable', 'Urbanist', system-ui, sans-serif;
+
+  --text-xs: 13px; /* label kecil, meta */
+  --text-sm: 15px; /* teks sekunder */
+  --text-md: 17px; /* teks isi */
+  --text-lg: 20px; /* judul kartu */
+  --text-xl: 24px; /* subjudul */
+  --text-2xl: 32px; /* judul bagian */
+  --text-3xl: 48px; /* judul halaman */
+  --text-4xl: 72px; /* angka statistik */
+  --text-display: clamp(56px, 9vw, 140px); /* hero katalog */
+
+  --weight-thin: 300;
+  --weight-regular: 500;
+  --weight-semibold: 600;
+  --weight-bold: 800;
+  --weight-black: 900;
+
+  --leading-tight: 1.02;
+  --leading-body: 1.55;
+  --tracking-tight: -0.03em;
+  --tracking-display: -0.06em;
+
+  /* ---------- 5. Radius & bayangan ---------- */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  --radius-2xl: 30px;
+  --radius-pill: 999px;
+
+  --shadow-pop: 0 30px 60px -30px rgb(0 0 0 / 0.4);
+  --shadow-float: 0 18px 40px -14px rgb(0 0 0 / 0.55);
+
+  /* ---------- 6. Gerak ---------- */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --duration-fast: 0.2s;
+  --duration-base: 0.3s;
+  --duration-slow: 0.45s;
+
+  /* ---------- 7. Lapisan (z-index) ---------- */
+  --z-header: 40;
+  --z-dock: 45;
+  --z-modal: 100;
+  --z-toast: 200;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0s;
+    --duration-base: 0s;
+    --duration-slow: 0s;
+  }
+}
