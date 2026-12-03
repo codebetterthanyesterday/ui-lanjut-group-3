@@ -51,8 +51,14 @@
   --color-rail-muted: #a6a6ad;
   --color-rail-line: rgb(255 255 255 / 0.1);
   --color-rail-hover: rgb(255 255 255 / 0.06);
+  --color-dock-muted: #b8b8bf;
+  --color-dock-edge: rgb(255 255 255 / 0.08);
 
-  /* ---------- 3. Spacing (kelipatan 4px) ---------- */
+  /* ---------- 3. Spacing ----------
+   * Skala kelipatan 4px untuk jarak antarbagian. Jarak kecil yang khas prototype
+   * (mis. 6px, 10px, 14px) boleh ditulis langsung di komponen agar tampilan sama persis
+   * dengan prototype final; aturan "tanpa nilai mentah" berlaku penuh untuk warna.
+   */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -67,14 +73,16 @@
   /* ---------- 4. Tipografi ---------- */
   --font-sans: 'Urbanist Variable', 'Urbanist', system-ui, sans-serif;
 
+  /* Skala diambil dari ukuran yang paling sering dipakai di prototype final. */
   --text-xs: 13px; /* label kecil, meta */
-  --text-sm: 15px; /* teks sekunder */
-  --text-md: 17px; /* teks isi */
+  --text-sm: 14px; /* teks sekunder, tombol kecil */
+  --text-base: 16px; /* teks isi (body) */
+  --text-md: 18px; /* paragraf pengantar */
   --text-lg: 20px; /* judul kartu */
   --text-xl: 24px; /* subjudul */
-  --text-2xl: 32px; /* judul bagian */
-  --text-3xl: 48px; /* judul halaman */
-  --text-4xl: 72px; /* angka statistik */
+  --text-2xl: 30px; /* judul bagian */
+  --text-3xl: 40px; /* judul halaman */
+  --text-4xl: 56px; /* angka statistik */
   --text-display: clamp(56px, 9vw, 140px); /* hero katalog */
 
   --weight-thin: 300;
@@ -91,9 +99,10 @@
   /* ---------- 5. Radius & bayangan ---------- */
   --radius-sm: 6px;
   --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 22px;
-  --radius-2xl: 30px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-2xl: 22px;
+  --radius-3xl: 30px;
   --radius-pill: 999px;
 
   --shadow-pop: 0 30px 60px -30px rgb(0 0 0 / 0.4);

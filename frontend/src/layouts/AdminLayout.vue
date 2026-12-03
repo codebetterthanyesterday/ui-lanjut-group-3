@@ -316,7 +316,9 @@ async function handleLogout() {
     padding: 6px;
     border-radius: var(--radius-pill);
     background: var(--color-rail-bg);
-    box-shadow: var(--shadow-float);
+    box-shadow:
+      var(--shadow-float),
+      inset 0 0 0 1px var(--color-dock-edge);
   }
 
   .admin-dock a {
@@ -325,7 +327,7 @@ async function handleLogout() {
     height: 48px;
     padding: 0 13px;
     border-radius: var(--radius-pill);
-    color: var(--color-rail-muted);
+    color: var(--color-dock-muted);
     font-weight: var(--weight-bold);
     font-size: 14px;
     text-decoration: none;
