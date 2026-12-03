@@ -36,6 +36,7 @@
   --color-on-accent: var(--palette-dark);
   --color-on-accent-muted: #3b3b40;
   --color-cta-text: #c9c9cf;
+  --color-step-text: #45454b;
 
   /* Tombol utama: gelap di tema terang, lime di tema gelap */
   --color-primary: light-dark(var(--palette-dark), var(--palette-lime));
