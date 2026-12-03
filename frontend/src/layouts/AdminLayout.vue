@@ -4,6 +4,7 @@ import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 import AdminBreadcrumb from '@/components/admin/AdminBreadcrumb.vue'
+import { SITE } from '@/config/site'
 import { useAuth } from '@/composables/useAuth'
 import { useBreadcrumb, resetBreadcrumbLabel } from '@/composables/useBreadcrumb'
 
@@ -41,7 +42,7 @@ async function handleLogout() {
   <div class="admin-layout">
     <!-- Desktop: rail kiri -->
     <aside class="admin-rail" aria-label="Menu admin">
-      <RouterLink :to="{ name: 'admin-dashboard' }" class="brand">CMS Kelompok 3</RouterLink>
+      <RouterLink :to="{ name: 'admin-dashboard' }" class="brand">{{ SITE.adminName }}</RouterLink>
 
       <nav class="rail-nav" aria-label="Navigasi admin">
         <RouterLink
