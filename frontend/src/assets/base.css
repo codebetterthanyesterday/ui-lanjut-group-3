@@ -107,3 +107,57 @@ textarea {
   background: var(--color-surface);
   border: 1px solid var(--color-line);
 }
+
+/* ---------- Tipografi halaman (dipakai bersama halaman publik) ---------- */
+.page {
+  padding-block: 12px 96px;
+}
+
+.ptitle {
+  font-size: clamp(56px, 11vw, 168px);
+  font-weight: var(--weight-black);
+  letter-spacing: -0.055em;
+  line-height: 0.88;
+  margin-top: 22px;
+}
+
+.ptitle .thin {
+  letter-spacing: -0.05em;
+}
+
+.thin {
+  font-weight: var(--weight-thin);
+}
+
+.sec {
+  padding-block: clamp(56px, 8vw, 120px);
+}
+
+.sec-t {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: clamp(28px, 4vw, 48px);
+}
+
+.h2 {
+  font-size: clamp(40px, 6.4vw, 96px);
+  font-weight: var(--weight-black);
+  letter-spacing: -0.05em;
+  line-height: 0.9;
+}
+
+.sec-t .note {
+  font-weight: var(--weight-semibold);
+  color: var(--color-muted);
+  max-width: 30ch;
+  font-size: var(--text-base);
+}
+
+@media (max-width: 900px) {
+  .ptitle {
+    margin-top: 8px;
+  }
+}
