@@ -34,6 +34,8 @@
   --color-accent-sage: var(--palette-sage);
   --color-accent-lime: var(--palette-lime);
   --color-on-accent: var(--palette-dark);
+  --color-on-accent-muted: #3b3b40;
+  --color-cta-text: #c9c9cf;
 
   /* Tombol utama: gelap di tema terang, lime di tema gelap */
   --color-primary: light-dark(var(--palette-dark), var(--palette-lime));
@@ -46,6 +48,10 @@
   --color-toast-bad: #ffb4ab;
   --color-success: light-dark(#2e6b34, #a8d5a2);
   --color-success-bg: light-dark(#e6f1e3, #1f3320);
+
+  /* Abu-abu di ilustrasi proyek */
+  --color-art-grey: #bdbdc4;
+  --color-art-grey-dark: #777777;
 
   /* Titik ketersediaan anggota */
   --color-status-on: #5aa36a;
