@@ -65,6 +65,7 @@ async function handleLogout() {
           <AppIcon name="globe" />
           Lihat situs
         </RouterLink>
+        <ThemeToggle label />
       </nav>
 
       <div class="me">
@@ -73,7 +74,6 @@ async function handleLogout() {
           <b>{{ user?.name ?? 'Admin' }}</b>
           <small v-if="user?.email">{{ user.email }}</small>
         </div>
-        <ThemeToggle />
         <button
           type="button"
           class="icon-btn logout"

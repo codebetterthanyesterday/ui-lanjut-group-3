@@ -69,3 +69,41 @@ textarea {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* Kontainer halaman: lebar maksimum + gutter yang aman untuk notch HP */
+.wrap {
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+}
+
+/* Tombol ikon bulat 42px (header, toolbar) */
+.iconbtn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex: none;
+  color: var(--color-ink);
+  transition:
+    background var(--duration-fast),
+    transform var(--duration-fast) var(--ease-spring);
+}
+
+.iconbtn:hover {
+  background: var(--color-surface-2);
+}
+
+.iconbtn:active {
+  transform: scale(0.88);
+}
+
+.iconbtn.solid {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+}

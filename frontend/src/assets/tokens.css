@@ -45,6 +45,10 @@
   --color-success: light-dark(#2e6b34, #a8d5a2);
   --color-success-bg: light-dark(#e6f1e3, #1f3320);
 
+  /* Titik ketersediaan anggota */
+  --color-status-on: #5aa36a;
+  --color-status-off: #c9a227;
+
   /* Rail/sidebar admin selalu gelap */
   --color-rail-bg: var(--palette-dark);
   --color-rail-ink: var(--palette-paper);

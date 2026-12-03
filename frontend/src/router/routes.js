@@ -17,7 +17,7 @@ export const routes = [
         path: 'about',
         name: 'about',
         component: () => import('@/views/public/AboutView.vue'),
-        meta: { title: 'Tentang' },
+        meta: { title: 'Tentang', parent: 'home' },
       },
       {
         path: 'team',
@@ -30,7 +30,7 @@ export const routes = [
         name: 'member-detail',
         component: () => import('@/views/public/MemberDetailView.vue'),
         props: true,
-        meta: { title: 'Profil Anggota' },
+        meta: { title: 'Profil Anggota', parent: 'team' },
       },
       {
         path: 'projects',
@@ -43,7 +43,7 @@ export const routes = [
         name: 'project-detail',
         component: () => import('@/views/public/ProjectDetailView.vue'),
         props: true,
-        meta: { title: 'Detail Proyek' },
+        meta: { title: 'Detail Proyek', parent: 'projects' },
       },
       {
         path: 'contact',
@@ -137,7 +137,7 @@ export const routes = [
         path: '',
         name: 'not-found',
         component: () => import('@/views/NotFoundView.vue'),
-        meta: { title: 'Halaman tidak ditemukan' },
+        meta: { title: 'Halaman tidak ditemukan', parent: 'home' },
       },
     ],
   },
