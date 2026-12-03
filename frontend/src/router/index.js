@@ -1,8 +1,9 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { routes } from './routes'
 import { authGuard } from './guards'
+import { SITE } from '@/config/site'
 
-const SITE_NAME = 'Portofolio Kelompok 3'
+const SITE_NAME = SITE.name
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
