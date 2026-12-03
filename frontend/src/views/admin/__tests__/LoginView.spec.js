@@ -90,7 +90,7 @@ describe('LoginView', () => {
     expect(wrapper.find('.admin-layout').exists()).toBe(true)
   })
 
-  it('tombol Keluar di AdminLayout mengakhiri sesi', async () => {
+  it('tombol Keluar di AdminLayout meminta konfirmasi lalu mengakhiri sesi', async () => {
     fetchMock
       .mockResolvedValueOnce(jsonResponse(200, { token: '1|abc', user: { id: 1, name: 'Admin' } }))
       .mockResolvedValueOnce(new Response(null, { status: 204 }))
@@ -98,6 +98,8 @@ describe('LoginView', () => {
     const { wrapper, router } = await mountAt('/admin')
 
     await wrapper.find('button.logout').trigger('click')
+    // Konfirmasi lewat modal (di-teleport ke body)
+    document.body.querySelector('.confirm-logout').click()
 
     await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('admin-login'))
     expect(useAuth().isAuthenticated.value).toBe(false)

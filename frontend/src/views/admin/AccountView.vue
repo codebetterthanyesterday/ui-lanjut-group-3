@@ -1,4 +1,6 @@
 <script setup>
+import AppButton from '@/components/AppButton.vue'
+import { useToast } from '@/composables/useToast'
 import { reactive, ref } from 'vue'
 import { useApi } from '@/composables/useApi'
 import { useAuth } from '@/composables/useAuth'
@@ -11,6 +13,7 @@ const FIELDS = ['current_password', 'password', 'password_confirmation']
 const form = reactive({ current_password: '', password: '', password_confirmation: '' })
 const localErrors = reactive({ current_password: '', password: '', password_confirmation: '' })
 const success = ref('')
+const { toast } = useToast()
 
 function validate() {
   localErrors.current_password = form.current_password ? '' : 'Kata sandi lama wajib diisi.'
@@ -35,6 +38,7 @@ async function submit() {
   const result = await put('/admin/password', { ...form })
   if (result) {
     success.value = result.message ?? 'Kata sandi berhasil diganti.'
+    toast(success.value)
     FIELDS.forEach((field) => (form[field] = ''))
   }
 }
@@ -102,9 +106,7 @@ async function submit() {
         errorFor('password_confirmation')
       }}</small>
 
-      <button type="submit" :disabled="loading">
-        {{ loading ? 'Menyimpan…' : 'Simpan kata sandi' }}
-      </button>
+      <AppButton type="submit" :loading="loading" icon="check">Simpan kata sandi</AppButton>
     </form>
   </section>
 </template>
@@ -160,16 +162,5 @@ async function submit() {
 .notice {
   margin: 0 0 0.75rem;
   font-weight: 600;
-}
-
-.password-form button {
-  font: inherit;
-  padding: 0.75rem;
-  cursor: pointer;
-}
-
-.password-form button:disabled {
-  cursor: progress;
-  opacity: 0.6;
 }
 </style>

@@ -1,4 +1,5 @@
 <script setup>
+import AppButton from '@/components/AppButton.vue'
 import { reactive } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuth } from '@/composables/useAuth'
@@ -60,7 +61,7 @@ async function submit() {
       />
       <small id="login-password-error" class="field-error">{{ errorFor('password') }}</small>
 
-      <button type="submit" :disabled="loading">{{ loading ? 'Memproses…' : 'Masuk' }}</button>
+      <AppButton type="submit" block :loading="loading" icon-right="arrowR">Masuk</AppButton>
       <RouterLink :to="{ name: 'home' }" class="back">Kembali ke situs</RouterLink>
     </form>
   </main>
@@ -97,17 +98,6 @@ async function submit() {
 .field-error {
   min-height: 1.25em;
   margin-bottom: 0.5rem;
-}
-
-.login-card button {
-  font: inherit;
-  padding: 0.75rem;
-  cursor: pointer;
-}
-
-.login-card button:disabled {
-  cursor: progress;
-  opacity: 0.6;
 }
 
 .back {

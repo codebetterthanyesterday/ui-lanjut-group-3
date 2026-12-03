@@ -1,11 +1,14 @@
 <script setup>
-import { computed, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
+import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
+import AppModal from '@/components/AppModal.vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 import AdminBreadcrumb from '@/components/admin/AdminBreadcrumb.vue'
 import { useAuth } from '@/composables/useAuth'
 import { useBreadcrumb, resetBreadcrumbLabel } from '@/composables/useBreadcrumb'
+import { useToast } from '@/composables/useToast'
 
 const route = useRoute()
 const router = useRouter()
@@ -31,8 +34,15 @@ const initial = computed(() => (user.value?.name ?? 'A').trim().charAt(0).toUppe
 // Label dinamis breadcrumb milik halaman sebelumnya tidak boleh terbawa.
 watch(() => route.fullPath, resetBreadcrumbLabel)
 
+const { toast } = useToast()
+
+// Keluar lewat modal konfirmasi agar tidak terpencet tanpa sengaja.
+const askLogout = ref(false)
+
 async function handleLogout() {
+  askLogout.value = false
   await logout()
+  toast('Kamu sudah keluar')
   router.replace({ name: 'admin-login' })
 }
 </script>
@@ -79,7 +89,7 @@ async function handleLogout() {
           class="icon-btn logout"
           aria-label="Keluar"
           title="Keluar"
-          @click="handleLogout"
+          @click="askLogout = true"
         >
           <AppIcon name="logout" :size="19" />
         </button>
@@ -96,7 +106,7 @@ async function handleLogout() {
       <RouterLink :to="{ name: 'admin-account' }" class="icon-btn" aria-label="Akun">
         <AppIcon name="user" />
       </RouterLink>
-      <button type="button" class="icon-btn logout" aria-label="Keluar" @click="handleLogout">
+      <button type="button" class="icon-btn logout" aria-label="Keluar" @click="askLogout = true">
         <AppIcon name="logout" />
       </button>
     </header>
@@ -120,6 +130,14 @@ async function handleLogout() {
         <span class="dock-label">{{ tab.short }}</span>
       </RouterLink>
     </nav>
+
+    <AppModal :open="askLogout" title="Keluar dari dashboard?" @close="askLogout = false">
+      <p class="sb2">Kamu perlu masuk lagi untuk mengelola portofolio.</p>
+      <template #footer>
+        <AppButton variant="ghost" @click="askLogout = false">Batal</AppButton>
+        <AppButton icon="logout" class="confirm-logout" @click="handleLogout">Keluar</AppButton>
+      </template>
+    </AppModal>
   </div>
 </template>
 
