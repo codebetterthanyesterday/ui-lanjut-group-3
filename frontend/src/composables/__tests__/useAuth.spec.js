@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { useAuth } from '../useAuth'
-import { authToken } from '../useApi'
+import { authToken, apiFetch } from '../useApi'
 
 function jsonResponse(status, body) {
   return new Response(body === undefined ? null : JSON.stringify(body), {
@@ -105,5 +105,63 @@ describe('useAuth', () => {
     await auth.logout()
 
     expect(auth.isAuthenticated.value).toBe(false)
+  })
+
+  it('fetchMe memuat data admin dari token yang tersimpan', async () => {
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(200, { token: '1|abc', user: { id: 1 } }))
+      .mockResolvedValueOnce(jsonResponse(200, { data: { id: 1, name: 'Fathin' } }))
+    const auth = useAuth()
+    await auth.login({ email: 'a@b.c', password: 'x' })
+    auth.user.value = null // seperti setelah halaman dimuat ulang
+
+    expect(await auth.fetchMe()).toBe(true)
+    expect(auth.user.value.name).toBe('Fathin')
+  })
+
+  it('fetchMe tanpa token tidak memanggil API', async () => {
+    expect(await useAuth().fetchMe()).toBe(false)
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('balasan 401 dari panggilan API mana pun mengosongkan sesi', async () => {
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(200, { token: '1|abc', user: { id: 1 } }))
+      .mockResolvedValueOnce(jsonResponse(401, { message: 'Unauthenticated.' }))
+    const auth = useAuth()
+    await auth.login({ email: 'a@b.c', password: 'x' })
+
+    await expect(apiFetch('/admin/projects')).rejects.toMatchObject({ status: 401 })
+
+    expect(auth.isAuthenticated.value).toBe(false)
+    expect(auth.user.value).toBeNull()
+    expect(localStorage.getItem('portofolio.token')).toBeNull()
+  })
+
+  it('error login sebelumnya hilang saat login berikutnya berhasil', async () => {
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(401, { message: 'x' }))
+      .mockResolvedValueOnce(jsonResponse(200, { token: '1|abc', user: { id: 1 } }))
+    const auth = useAuth()
+
+    await auth.login({ email: 'a@b.c', password: 'salah' })
+    expect(auth.error.value).not.toBeNull()
+
+    await auth.login({ email: 'a@b.c', password: 'benar' })
+    expect(auth.error.value).toBeNull()
+    expect(auth.fieldErrors.value).toEqual({})
+  })
+
+  it('tombol login nonaktif selama permintaan berjalan (loading)', async () => {
+    let resolve
+    fetchMock.mockReturnValue(new Promise((r) => (resolve = r)))
+    const auth = useAuth()
+
+    const pending = auth.login({ email: 'a@b.c', password: 'x' })
+    expect(auth.loading.value).toBe(true)
+
+    resolve(jsonResponse(200, { token: '1|abc', user: { id: 1 } }))
+    await pending
+    expect(auth.loading.value).toBe(false)
   })
 })
