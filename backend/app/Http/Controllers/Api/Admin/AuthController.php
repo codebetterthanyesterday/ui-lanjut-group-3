@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\LoginRequest;
+use App\Http\Requests\Admin\UpdatePasswordRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -53,5 +54,23 @@ class AuthController extends Controller
         $request->user()->currentAccessToken()->delete();
 
         return response()->noContent();
+    }
+
+    /**
+     * PUT /api/admin/password
+     * Ganti kata sandi, lalu cabut token di perangkat lain. Sesi saat ini tetap berlaku.
+     */
+    public function updatePassword(UpdatePasswordRequest $request): JsonResponse
+    {
+        $user = $request->user();
+        $user->update(['password' => $request->validated('password')]);
+
+        $user->tokens()
+            ->whereKeyNot($user->currentAccessToken()->getKey())
+            ->delete();
+
+        return response()->json([
+            'message' => 'Kata sandi berhasil diganti.',
+        ]);
     }
 }
