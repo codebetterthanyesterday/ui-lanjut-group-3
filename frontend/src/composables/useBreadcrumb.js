@@ -26,7 +26,7 @@ export function useBreadcrumb(rootLabel = 'Admin', rootName = 'admin-dashboard')
   const items = computed(() => {
     const crumbs = [{ label: rootLabel, to: { name: rootName } }]
     const parentName = route.meta.parent
-    if (parentName) {
+    if (parentName && parentName !== rootName) {
       const parent = router.getRoutes().find((r) => r.name === parentName)
       crumbs.push({ label: parent?.meta.title ?? parentName, to: { name: parentName } })
     }
