@@ -1,5 +1,12 @@
-// Konten halaman Tentang. TODO isi dari tim: perjalanan (tahun & peristiwa nyata).
+// Konten halaman Tentang. TODO isi dari tim: foto tim dan perjalanan (tahun & peristiwa nyata).
 export const ABOUT = {
+  // Taruh foto di frontend/public/images/ lalu isi src, mis. '/images/tim.jpg'.
+  // Selama kosong, halaman menampilkan kolase avatar anggota dari API.
+  teamPhoto: {
+    src: '',
+    alt: "Foto bersama enam anggota 3's Studio",
+    caption: "Tim 3's Studio, 2026",
+  },
   values: [
     {
       title: 'Mulai dari pengguna',

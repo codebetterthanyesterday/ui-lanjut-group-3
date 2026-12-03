@@ -1,5 +1,6 @@
 <script setup>
 import PageBreadcrumb from '@/components/public/PageBreadcrumb.vue'
+import TeamPhoto from '@/components/public/TeamPhoto.vue'
 import { ABOUT } from '@/config/about'
 
 const TONES = {
@@ -31,6 +32,9 @@ const STEP_CLASSES = ['lime', 'sage', 'blue', 'dark']
         <p>{{ v.text }}</p>
       </div>
     </div>
+
+    <!-- Tambahan dari backlog (tidak ada di prototype): foto tim -->
+    <TeamPhoto v-bind="ABOUT.teamPhoto" />
 
     <section class="sec no-bottom">
       <div class="sec-t">
