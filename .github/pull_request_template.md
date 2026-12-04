@@ -2,9 +2,11 @@
 
 <!-- Apa yang berubah dan kenapa, 1–3 kalimat. -->
 
-## Tiket Jira
+## Issue
 
-<!-- Contoh: E1-08 Halaman Akun: ganti kata sandi -->
+<!-- Tulis nomor issue agar tertutup otomatis saat PR di-merge. Contoh: Closes #58 (E5-04 Halaman Tim) -->
+
+Closes #
 
 ## Jenis perubahan
 
@@ -23,10 +25,11 @@
 
 ## Checklist
 
-- [ ] Branch dibuat dari `main` terbaru dan namanya sesuai tiket
+- [ ] Branch dibuat dari `main` terbaru dan namanya sesuai issue
 - [ ] `npm run lint` dan `npm run test:unit` lulus (frontend)
 - [ ] `php artisan test` lulus (backend, bila ada perubahan API)
-- [ ] Tampilan dicek di lebar 375px dan 1280px (bila ada perubahan UI)
+- [ ] Tampilan sesuai prototype di lebar 375px dan 1280px, tema terang dan gelap (bila ada perubahan UI)
+- [ ] Halaman yang memuat data menangani 4 keadaan: memuat, gagal, kosong, berhasil
 - [ ] Tidak ada warna/ukuran hardcode di luar token desain
 - [ ] Sudah meminta 1 reviewer
 
