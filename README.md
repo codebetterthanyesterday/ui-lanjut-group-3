@@ -1,39 +1,66 @@
-# Web Portofolio Kelompok 3
+# 3's Studio: Web Portofolio Kelompok 3
 
-Tugas besar mata kuliah Pengembangan UI Lanjut: web portofolio tim dan portofolio detail per anggota, dengan data dinamis dari API.
+Tugas besar mata kuliah Pengembangan UI Lanjut. Web portofolio tim **3's Studio** beserta portofolio detail tiap anggota, lengkap dengan dashboard admin (CMS) untuk mengelola isinya. Semua data tampil dinamis dari REST API.
 
-## Struktur repo
+| Bagian        | Teknologi                                                                 |
+| ------------- | ------------------------------------------------------------------------- |
+| `frontend/`   | Vue 3 + Vite, Vue Router, state lewat composable, Vitest, Playwright      |
+| `backend/`    | Laravel 11 + Sanctum (token Bearer), SQLite lokal, PHPUnit                |
+| `docs/`       | Panduan tim: arsitektur, panduan UI, peta tugas, pemetaan modul, testing  |
 
-| Folder      | Isi                                                     |
-| ----------- | ------------------------------------------------------- |
-| `frontend/` | Vue 3 + Vite (Vue Router, ESLint, Prettier, Vitest)     |
-| `backend/`  | Laravel 11 + Sanctum, menyediakan REST API untuk Vue    |
+## Mulai di sini
 
-## Alur kerja
+Anggota yang baru mengambil tugas cukup membaca dokumen berikut secara berurutan:
 
-1. Ambil tugas dari board Jira, buat branch sesuai nama di tiket (mis. `modul-1/router`).
-2. Commit kecil dengan pesan gaya konvensional (`feat:`, `fix:`, `test:`, `docs:`, `chore:`).
-3. Push branch lalu buka pull request ke `main`, minta minimal 1 reviewer.
+1. [CONTRIBUTING.md](CONTRIBUTING.md): alur kerja dari issue sampai pull request, konvensi branch dan commit.
+2. [docs/peta-tugas.md](docs/peta-tugas.md): status tiap epic, urutan pengerjaan, dan apa yang sudah tersedia untuk tugasmu.
+3. [docs/arsitektur.md](docs/arsitektur.md): struktur kode, alur data, dan kontrak API.
+4. [docs/panduan-ui.md](docs/panduan-ui.md): prototype sebagai acuan tampilan, token desain, dan komponen dasar yang wajib dipakai.
+5. [docs/testing.md](docs/testing.md): cara menulis dan menjalankan unit test, functional test, dan test backend.
+6. [docs/pemetaan-modul.md](docs/pemetaan-modul.md): materi Modul 0 sampai 6 diterapkan di file mana (bahan presentasi).
+
+Backlog ada di [GitHub Issues](https://github.com/codebetterthanyesterday/ui-lanjut-group-3/issues) dan board [GitHub Projects](https://github.com/users/codebetterthanyesterday/projects/1).
 
 ## Menjalankan lokal
 
-Butuh Node.js 22+, PHP 8.2+ dan Composer. Jalankan backend dan frontend di dua terminal.
+Butuh Node.js 22.18+ (atau 24.12+), PHP 8.2 sampai 8.4 dengan ekstensi `pdo_sqlite`, dan Composer 2. Jalankan backend dan frontend di dua terminal.
 
 ```sh
-# Terminal 1: API Laravel di http://localhost:8000
+# Terminal 1: API Laravel
 cd backend
 composer install
 cp .env.example .env
 php artisan key:generate
-touch database/database.sqlite
-php artisan migrate --seed
-php artisan serve
+touch database/database.sqlite          # Windows: type nul > database\database.sqlite
+php artisan migrate:fresh --seed        # skema + akun admin + 6 anggota + 7 proyek contoh
+php artisan serve --port=8000           # http://localhost:8000/api/ping
 
-# Terminal 2: Vue di http://localhost:5173
+# Terminal 2: Vue
 cd frontend
 npm install
-cp .env.example .env
-npm run dev
+cp .env.example .env                    # VITE_API_URL harus sama dengan port backend
+npm run dev                             # http://localhost:5173
 ```
 
-Detail lain ada di `frontend/README.md` dan `backend/README.md`.
+Masuk ke dashboard di `http://localhost:5173/admin/login` dengan `admin@portofolio.test` / `password` (diatur lewat `ADMIN_EMAIL` dan `ADMIN_PASSWORD` di `backend/.env`).
+
+Setiap kali menarik `main` yang berisi migrasi atau seeder baru, jalankan ulang `php artisan migrate:fresh --seed`. Perintah ini menghapus isi database lokal lalu mengisinya lagi dari seeder.
+
+Masalah yang sering muncul:
+
+- **Port 8000 sudah dipakai.** Jalankan `php artisan serve --port=8001`, lalu ubah `VITE_API_URL=http://localhost:8001/api` di `frontend/.env` dan jalankan ulang `npm run dev`.
+- **Muncul peringatan `Deprecated: PDO::MYSQL_ATTR_SSL_CA` di PHP 8.5.** Laravel 11 belum mendukung PHP 8.5. Pakai PHP 8.4 (mis. PHP bawaan MAMP/Laragon/Herd) dengan menaruh foldernya di awal `PATH`.
+- **Halaman publik menampilkan "Gagal memuat".** Backend belum jalan, atau `VITE_API_URL` tidak sama dengan port backend.
+
+## Tim
+
+| Anggota   | GitHub          | Epic utama                                   |
+| --------- | --------------- | -------------------------------------------- |
+| Fathin    | `codebetterthanyesterday` | E1 Fondasi, Routing & Autentikasi, E8 Scrum & presentasi |
+| Yudi      | `Hokaino21`     | E2 Halaman Publik & Sistem Desain            |
+| Adam      | `AdamPriyatna`  | E3 Katalog & Kelola Proyek                   |
+| Deopatria | `deopatriap`    | E4 Editor Proyek & Media                     |
+| Junhaikal | `JunHaikal`     | E5 Profil Anggota Tim, E7 setup Playwright   |
+| Rizki     | `Rizki061005`   | E6 Kontak, Kotak Pesan & Ikhtisar            |
+
+Setiap anggota juga menulis test untuk fiturnya sendiri (epic E7) dan menyiapkan slide modulnya (epic E8). Rinciannya ada di [docs/peta-tugas.md](docs/peta-tugas.md).

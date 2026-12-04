@@ -14,7 +14,7 @@ composer install
 cp .env.example .env
 php artisan key:generate
 touch database/database.sqlite        # Windows: type nul > database\database.sqlite
-php artisan migrate --seed
+php artisan migrate:fresh --seed     # ulangi setiap ada migrasi/seeder baru
 php artisan serve                     # http://localhost:8000
 ```
 
@@ -42,14 +42,6 @@ php artisan test        # feature test memakai SQLite in-memory
 ./vendor/bin/pint       # merapikan gaya kode
 ```
 
-## Endpoint saat ini
+## Endpoint
 
-| Metode | URL                 | Keterangan                    |
-| ------ | ------------------- | ----------------------------- |
-| GET    | `/api/ping` | Cek koneksi frontend–backend  |
-| POST   | `/api/admin/login`  | Email + kata sandi → token Bearer (401 bila salah, 422 bila kosong) |
-| GET    | `/api/admin/me`     | Data admin yang sedang masuk (butuh token) |
-| POST   | `/api/admin/logout` | Cabut token yang sedang dipakai (butuh token) |
-| PUT    | `/api/admin/password` | Ganti kata sandi: `current_password`, `password`, `password_confirmation` (butuh token) |
-
-Token berlaku `SANCTUM_EXPIRATION` menit (bawaan 1440 = 1 hari). Kirim di header `Authorization: Bearer <token>`.
+Daftar endpoint, skema tabel, dan bentuk JSON ada di [docs/arsitektur.md](../docs/arsitektur.md#backend-backend). Token login admin berlaku `SANCTUM_EXPIRATION` menit (bawaan 1440 = 1 hari) dan dikirim di header `Authorization: Bearer <token>`.

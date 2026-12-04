@@ -1,0 +1,86 @@
+# Testing
+
+Rubrik menilai dua jenis test: **unit test** dan **functional test**. Backend juga punya feature test sendiri. Setiap anggota menulis test untuk fiturnya (issue E7 dengan label `anggota: Nama`).
+
+| Jenis            | Alat                         | Lokasi                                   | Perintah |
+| ---------------- | ---------------------------- | ---------------------------------------- | -------- |
+| Unit test        | Vitest + Vue Test Utils      | `frontend/src/**/__tests__/*.spec.js`    | `npm run test:unit` |
+| Functional (E2E) | Playwright                   | `frontend/e2e/*.spec.js`                 | `npm run test:e2e` |
+| Feature test API | PHPUnit (Laravel)            | `backend/tests/Feature/*Test.php`        | `php artisan test` |
+
+## Unit test (Vitest)
+
+```sh
+cd frontend
+npm run test:unit                 # mode watch
+npx vitest run                    # sekali jalan
+npx vitest run src/composables    # hanya satu folder
+```
+
+Letakkan file test di folder `__tests__/` di samping file yang diuji, dengan nama `NamaFile.spec.js`.
+
+**Menguji composable yang memanggil API.** Ganti `fetch` global dengan fungsi tiruan, lalu periksa state composable. Contoh lengkap ada di `src/composables/__tests__/useApi.spec.js`.
+
+```js
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { useMembers } from '../useMembers'
+
+const json = (status, body) =>
+  new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
+
+beforeEach(() => vi.stubGlobal('fetch', vi.fn()))
+
+it('memuat anggota dari API', async () => {
+  fetch.mockResolvedValueOnce(json(200, { data: [{ slug: 'yudi', name: 'Yudi' }] }))
+  const { members, fetchMembers } = useMembers()
+  await fetchMembers()
+  expect(members.value).toHaveLength(1)
+})
+```
+
+**Menguji komponen.** Pakai `mount` dari `@vue/test-utils`, isi props atau slot, lalu periksa teks, kelas, atau event yang dipancarkan. Contoh: `src/components/__tests__/AppModal.spec.js` (slot footer dan event `close`), `StatusBadge.spec.js`, `UiState.spec.js`.
+
+Jika komposable menyimpan state singleton (mis. `useToast`), kosongkan state di `beforeEach` agar test tidak saling memengaruhi.
+
+## Functional test (Playwright)
+
+```sh
+cd frontend
+npx playwright install chromium   # sekali saja
+npm run test:e2e                  # Vite dinyalakan otomatis di port 4173
+npx playwright test e2e/admin-login.spec.js --project=desktop   # satu file, satu ukuran layar
+npx playwright show-report        # laporan HTML hasil terakhir
+```
+
+Setiap test berjalan dua kali: `desktop` (1280×800) dan `mobile` (Pixel 7). Gunakan `isMobile` dari argumen test bila alurnya berbeda di HP (mis. navigasi lewat dock).
+
+**Backend tidak perlu dijalankan.** API ditiru dengan `page.route`, sehingga test cepat dan hasilnya selalu sama. Ada dua contoh:
+
+- `e2e/support/mock-api.js` meniru login admin (`POST /admin/login`, `GET /admin/me`, `POST /admin/logout`) dan memeriksa token. Fungsi `mockApi(page)` mengembalikan daftar panggilan API untuk diperiksa, dan `seedSession(page, token)` menyimulasikan admin yang sudah login.
+- `e2e/transisi.spec.js` meniru API publik (`/members`, `/projects`) langsung di dalam file test.
+
+Untuk fitur baru, tambahkan endpoint tiruan yang kamu butuhkan. Jika endpoint itu juga berguna untuk anggota lain (mis. data anggota dan proyek publik), tambahkan di `e2e/support/` agar bisa dipakai bersama. Ikuti bentuk JSON di [arsitektur.md](arsitektur.md).
+
+Tips menulis E2E:
+
+- Cari elemen lewat peran dan teks yang dilihat pengguna: `page.getByRole('button', { name: 'Kirim' })`, `page.getByLabel('Email')`.
+- Tunggu hasil dengan `expect(...).toBeVisible()`, bukan `waitForTimeout`.
+- Uji satu alur pengguna per test, sesuai judul issue (mis. "kirim form kontak sampai tiket").
+
+## Feature test backend (PHPUnit)
+
+```sh
+cd backend
+php artisan test                         # semua test, SQLite in-memory
+php artisan test --filter=PublicProjectApiTest
+./vendor/bin/pint                        # merapikan gaya kode PHP
+```
+
+Test memakai database di memori, jadi tidak mengubah `database.sqlite`. Contoh pola: `tests/Feature/AdminMemberApiTest.php` (401 tanpa token, 422 data salah, 201 saat membuat, 204 saat menghapus) dan `PublicProjectApiTest.php` (draf tidak tampil di publik).
+
+## Sebelum membuka pull request
+
+```sh
+cd frontend && npm run lint && npx vitest run && npm run test:e2e
+cd backend && php artisan test           # bila ada perubahan backend
+```
