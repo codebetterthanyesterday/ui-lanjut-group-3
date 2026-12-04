@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Api\Admin\AuthController;
+use App\Http\Controllers\Api\Admin\MemberController as AdminMemberController;
+use App\Http\Controllers\Api\MemberController;
 use App\Http\Controllers\Api\ProjectController;
 use Illuminate\Support\Facades\Route;
 
@@ -14,6 +16,8 @@ Route::get('/ping', fn () => response()->json([
 // API publik: hanya membaca konten yang sudah Terbit.
 Route::get('/projects', [ProjectController::class, 'index'])->name('projects.index');
 Route::get('/projects/{slug}', [ProjectController::class, 'show'])->name('projects.show');
+Route::get('/members', [MemberController::class, 'index'])->name('members.index');
+Route::get('/members/{slug}', [MemberController::class, 'show'])->name('members.show');
 
 // Autentikasi admin CMS dengan token Sanctum.
 Route::prefix('admin')->name('admin.')->group(function () {
@@ -25,5 +29,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/me', [AuthController::class, 'me'])->name('me');
         Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
         Route::put('/password', [AuthController::class, 'updatePassword'])->name('password');
+
+        Route::apiResource('members', AdminMemberController::class);
     });
 });

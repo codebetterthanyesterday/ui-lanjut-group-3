@@ -1,0 +1,86 @@
+<?php
+
+namespace App\Http\Controllers\Api\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreMemberRequest;
+use App\Http\Requests\Admin\UpdateMemberRequest;
+use App\Http\Resources\MemberResource;
+use App\Models\Member;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * CRUD anggota untuk CMS (di balik auth:sanctum).
+ */
+class MemberController extends Controller
+{
+    /** GET /api/admin/members */
+    public function index(): AnonymousResourceCollection
+    {
+        return MemberResource::collection(Member::ordered()->withCount('projects')->get());
+    }
+
+    /** POST /api/admin/members */
+    public function store(StoreMemberRequest $request): JsonResponse
+    {
+        $member = DB::transaction(function () use ($request) {
+            $data = $request->safe()->except('experiences');
+            $data['sort_order'] ??= (int) Member::max('sort_order') + 1;
+
+            $member = Member::create($data);
+            $this->syncExperiences($member, $request->validated('experiences'));
+
+            return $member;
+        });
+
+        return $this->detail($member)->response()->setStatusCode(Response::HTTP_CREATED);
+    }
+
+    /** GET /api/admin/members/{member} */
+    public function show(Member $member): MemberResource
+    {
+        return $this->detail($member);
+    }
+
+    /** PUT/PATCH /api/admin/members/{member} */
+    public function update(UpdateMemberRequest $request, Member $member): MemberResource
+    {
+        DB::transaction(function () use ($request, $member) {
+            $member->update($request->safe()->except('experiences'));
+
+            if ($request->has('experiences')) {
+                $this->syncExperiences($member, $request->validated('experiences'));
+            }
+        });
+
+        return $this->detail($member);
+    }
+
+    /** DELETE /api/admin/members/{member}: soft delete, bisa dipulihkan. */
+    public function destroy(Member $member): Response
+    {
+        $member->delete();
+
+        return response()->noContent();
+    }
+
+    /** Pengalaman disimpan ulang sesuai urutan dari RepeaterField. */
+    private function syncExperiences(Member $member, ?array $experiences): void
+    {
+        $member->experiences()->delete();
+
+        foreach ($experiences ?? [] as $i => $experience) {
+            $member->experiences()->create([...$experience, 'sort_order' => $i]);
+        }
+    }
+
+    private function detail(Member $member): MemberResource
+    {
+        return new MemberResource(
+            $member->fresh()->load(['experiences', 'projects.category'])->loadCount('projects'),
+        );
+    }
+}

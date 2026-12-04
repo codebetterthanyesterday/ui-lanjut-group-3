@@ -1,0 +1,54 @@
+<?php
+
+namespace App\Http\Resources;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/**
+ * Bentuk data anggota yang dibaca frontend (pita warna, halaman Tim, profil, CMS).
+ */
+class MemberResource extends JsonResource
+{
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => $this->id,
+            'slug' => $this->slug,
+            'name' => $this->name,
+            'role' => $this->role,
+            'role_key' => $this->role_key,
+            'bio' => $this->bio,
+            'about' => $this->about,
+            'city' => $this->city,
+            'email' => $this->email,
+            'tone' => $this->tone,
+            'available' => $this->is_available,
+            'sort_order' => $this->sort_order,
+            'skills' => $this->skills ?? [],
+            'socials' => (object) ($this->socials ?? []),
+            'photo_media_id' => $this->photo_media_id,
+            'project_count' => $this->whenCounted('projects'),
+            'experiences' => $this->whenLoaded('experiences', fn () => $this->experiences->map(fn ($exp) => [
+                'id' => $exp->id,
+                'period' => $exp->period,
+                'title' => $exp->title,
+                'org' => $exp->org,
+                'description' => $exp->description,
+            ])),
+            'projects' => $this->whenLoaded('projects', fn () => $this->projects->map(fn ($project) => [
+                'slug' => $project->slug,
+                'title' => $project->title,
+                'category' => $project->category?->name,
+                'year' => $project->year,
+                'tone' => $project->tone,
+                'contribution' => $project->pivot->contribution,
+                // CMS juga melihat proyek draf/arsip milik anggota ini.
+                ...($request->is('api/admin/*') ? ['status' => $project->status] : []),
+            ])),
+        ];
+    }
+}
