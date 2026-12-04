@@ -7,6 +7,7 @@ use Database\Factories\MemberFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -54,6 +55,11 @@ class Member extends Model
     public function experiences(): HasMany
     {
         return $this->hasMany(MemberExperience::class)->orderBy('sort_order');
+    }
+
+    public function projects(): BelongsToMany
+    {
+        return $this->belongsToMany(Project::class, 'project_member')->withPivot(['contribution', 'sort_order']);
     }
 
     /** Urutan tampil di halaman Tim. */
