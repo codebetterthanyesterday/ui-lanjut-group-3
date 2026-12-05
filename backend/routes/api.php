@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\Admin\AuthController;
 use App\Http\Controllers\Api\Admin\MemberController as AdminMemberController;
 use App\Http\Controllers\Api\MemberController;
 use App\Http\Controllers\Api\ProjectController;
+use App\Http\Controllers\Api\SiteSettingsController;
 use Illuminate\Support\Facades\Route;
 
 // Cek koneksi frontend ke backend (dipakai untuk uji CORS dari Vite).
@@ -19,6 +20,8 @@ Route::get('/projects/{slug}', [ProjectController::class, 'show'])->name('projec
 Route::get('/members', [MemberController::class, 'index'])->name('members.index');
 Route::get('/members/{slug}', [MemberController::class, 'show'])->name('members.show');
 
+Route::get('/site-settings', [SiteSettingsController::class, 'show'])->name('site-settings.show');
+
 // Autentikasi admin CMS dengan token Sanctum.
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])
@@ -29,6 +32,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/me', [AuthController::class, 'me'])->name('me');
         Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
         Route::put('/password', [AuthController::class, 'updatePassword'])->name('password');
+
+        Route::put('/site-settings', [SiteSettingsController::class, 'update'])->name('site-settings.update');
 
         Route::apiResource('members', AdminMemberController::class);
     });

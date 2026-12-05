@@ -48,10 +48,12 @@ const json = (status, body) =>
 let fetchMock
 
 function respond({
+  settings = [200, { data: {} }],
   members = [200, { data: MEMBERS }],
   projects = [200, { data: PROJECTS }],
 } = {}) {
   fetchMock.mockImplementation((url) => {
+    if (String(url).endsWith('/site-settings')) return Promise.resolve(json(...settings))
     const [status, body] = String(url).includes('/members') ? members : projects
     return Promise.resolve(json(status, body))
   })
@@ -80,6 +82,15 @@ describe('HomeView', () => {
     expect(wrapper.find('h1.mega').text()).toContain('produk digital')
     const ctas = wrapper.findAll('.ctas a').map((a) => a.attributes('href'))
     expect(ctas).toEqual(['/projects', '/contact'])
+  })
+
+  it('menampilkan pengantar hero dari pengaturan situs', async () => {
+    respond({ settings: [200, { data: { hero: { lede: 'Kenali karya tim kami.' } } }] })
+    const wrapper = await mountHome()
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Kenali karya tim kami.')
+    wrapper.unmount()
   })
 
   it('mengambil karya pilihan dengan ?featured=1', async () => {

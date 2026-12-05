@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { describe, it, expect, vi } from 'vitest'
+import { mount, flushPromises } from '@vue/test-utils'
 import { createRouter, createMemoryHistory } from 'vue-router'
 import { routes } from '@/router/routes'
 import AboutView from '../AboutView.vue'
@@ -27,6 +27,33 @@ describe('AboutView', () => {
     expect(wrapper.find('.manifesto').text()).toContain('pertanyaan')
   })
 
+  it('menampilkan manifesto dari pengaturan situs', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url) =>
+        Promise.resolve(
+          new Response(
+            JSON.stringify({
+              data: String(url).endsWith('/site-settings')
+                ? { about: { manifesto: 'Kami merancang bersama pengguna.' } }
+                : [],
+            }),
+          ),
+        ),
+      ),
+    )
+
+    try {
+      const wrapper = await mountAbout()
+      await flushPromises()
+
+      expect(wrapper.find('.manifesto').text()).toBe('Kami merancang bersama pengguna.')
+      wrapper.unmount()
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('nilai, tahap kerja, dan perjalanan dirender dari config', async () => {
     const wrapper = await mountAbout()
 
@@ -41,8 +68,6 @@ describe('AboutView', () => {
 
 describe('TeamPhoto', () => {
   it('tanpa foto: kolase avatar anggota dari API', async () => {
-    const { vi } = await import('vitest')
-    const { flushPromises } = await import('@vue/test-utils')
     vi.stubGlobal(
       'fetch',
       vi.fn(() =>
