@@ -122,6 +122,12 @@ export const routes = [
         meta: { title: 'Media' },
       },
       {
+        path: 'settings',
+        name: 'admin-settings',
+        component: () => import('@/views/admin/SettingsView.vue'),
+        meta: { title: 'Pengaturan situs' },
+      },
+      {
         path: 'account',
         name: 'admin-account',
         component: () => import('@/views/admin/AccountView.vue'),
