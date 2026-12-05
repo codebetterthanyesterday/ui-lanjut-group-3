@@ -1,7 +1,10 @@
 <script setup>
 import PageBreadcrumb from '@/components/public/PageBreadcrumb.vue'
 import TeamPhoto from '@/components/public/TeamPhoto.vue'
+import { useSiteSettings } from '@/composables/useSiteSettings'
 import { ABOUT } from '@/config/about'
+
+const settings = useSiteSettings()
 
 const TONES = {
   blue: 'var(--palette-blue)',
@@ -17,7 +20,8 @@ const STEP_CLASSES = ['lime', 'sage', 'blue', 'dark']
     <PageBreadcrumb />
     <h1 class="ptitle">Tentang<br /><span class="thin">kami.</span></h1>
 
-    <p class="manifesto">
+    <p v-if="settings.about?.manifesto" class="manifesto">{{ settings.about.manifesto }}</p>
+    <p v-else class="manifesto">
       Kami percaya produk yang baik dimulai dari <span class="thin">pertanyaan</span> yang tepat,
       lalu dirawat dengan kode yang <span class="thin">rapi.</span>
     </p>

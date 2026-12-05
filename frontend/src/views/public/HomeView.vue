@@ -11,8 +11,10 @@ import ServiceList from '@/components/home/ServiceList.vue'
 import ContactCta from '@/components/home/ContactCta.vue'
 import { useMembers } from '@/composables/useMembers'
 import { useProjectCount, useProjects } from '@/composables/useProjects'
+import { useSiteSettings } from '@/composables/useSiteSettings'
 import { HOME } from '@/config/home'
 
+const settings = useSiteSettings()
 const team = useMembers()
 const featured = useProjects()
 const { projectCount, loadProjectCount } = useProjectCount()
@@ -39,7 +41,7 @@ onMounted(() => {
   <div class="home">
     <HomeHero
       :words="HOME.words"
-      :lede="HOME.lede"
+      :lede="settings.hero?.lede ?? HOME.lede"
       :cities="HOME.cities"
       :since="HOME.since"
       :available-count="availableCount"
