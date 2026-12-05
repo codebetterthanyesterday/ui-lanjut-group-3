@@ -1,10 +1,22 @@
 <script setup>
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
+import { useSiteSettings } from '@/composables/useSiteSettings'
 import { SITE } from '@/config/site'
 
 // Wordmark dipecah per huruf supaya tiap huruf bisa bergoyang sendiri saat hover.
 const letters = computed(() => [...SITE.wordmark])
+const settings = useSiteSettings()
+const socials = [
+  { key: 'github', name: 'GitHub' },
+  { key: 'instagram', name: 'Instagram' },
+  { key: 'linkedin', name: 'LinkedIn' },
+]
+const socialLinks = computed(() =>
+  socials
+    .map(({ key, name }) => ({ name, url: settings.value.social?.[key] }))
+    .filter(({ url }) => url && /^https?:\/\//i.test(url)),
+)
 </script>
 
 <template>
@@ -23,7 +35,8 @@ const letters = computed(() => [...SITE.wordmark])
         <div>
           <h4>Hubungi</h4>
           <RouterLink :to="{ name: 'contact' }">Form kontak</RouterLink>
-          <span class="t">{{ SITE.email }}</span>
+          <span class="t">{{ settings.contact?.email ?? SITE.email }}</span>
+          <a v-for="link in socialLinks" :key="link.name" :href="link.url">{{ link.name }}</a>
         </div>
         <div>
           <h4>Tim</h4>
