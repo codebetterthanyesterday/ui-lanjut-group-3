@@ -6,7 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * Bentuk data proyek yang dibaca frontend (kartu karya, tumpukan unggulan, detail).
+ * Bentuk data proyek yang dibaca frontend (kartu karya, tumpukan unggulan, detail, dan CMS).
  */
 class ProjectResource extends JsonResource
 {
@@ -15,6 +15,8 @@ class ProjectResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $isAdmin = $request->is('api/admin/*');
+
         return [
             'id' => $this->id,
             'slug' => $this->slug,
@@ -30,7 +32,18 @@ class ProjectResource extends JsonResource
             'highlights' => $this->highlights ?? [],
             'stack' => $this->stack ?? [],
             'published_at' => $this->published_at?->toIso8601String(),
+            $this->mergeWhen($isAdmin, fn () => [
+                'category_id' => $this->category_id,
+                'status' => $this->status,
+                'sort_order' => $this->sort_order,
+                'cover_media_id' => $this->cover_media_id,
+                'seo_title' => $this->seo_title,
+                'seo_description' => $this->seo_description,
+                'created_at' => $this->created_at?->toIso8601String(),
+                'updated_at' => $this->updated_at?->toIso8601String(),
+            ]),
             'members' => $this->whenLoaded('members', fn () => $this->members->map(fn ($member) => [
+                ...($isAdmin ? ['id' => $member->id] : []),
                 'slug' => $member->slug,
                 'name' => $member->name,
                 'role' => $member->role,
