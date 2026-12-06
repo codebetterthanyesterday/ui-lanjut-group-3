@@ -61,8 +61,10 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  vi.useRealTimers()
   setAuthToken(null)
   vi.unstubAllGlobals()
+  document.body.innerHTML = ''
 })
 
 describe('ProjectListView', () => {
@@ -214,5 +216,94 @@ describe('ProjectListView', () => {
 
     expect(statusSelect.element.value).toBe('draft')
     expect(useToast().toasts.value[0].bad).toBe(true)
+  })
+
+  it('hapus proyek membuka AppModal, menghapus di tampilan, dan memanggil DELETE setelah 6 detik', async () => {
+    vi.useFakeTimers()
+    fetchMock
+      .mockResolvedValueOnce(
+        jsonResponse(200, { data: PROJECTS, meta: { current_page: 1, last_page: 1, total: 2 } }),
+      )
+      .mockResolvedValueOnce(new Response(null, { status: 204 }))
+
+    const { wrapper } = await mountList()
+
+    await wrapper.find('button[aria-label="Hapus Kopi Kala POS"]').trigger('click')
+    const dialog = document.body.querySelector('[role="dialog"]')
+    expect(dialog).not.toBeNull()
+    expect(dialog.textContent).toContain('Kopi Kala POS')
+
+    dialog.querySelector('.confirm-delete').click()
+    await flushPromises()
+
+    // Baris langsung hilang, DELETE belum dipanggil, toast Urungkan tersedia
+    expect(wrapper.findAll('tbody tr')).toHaveLength(1)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    const toastState = useToast()
+    expect(toastState.toasts.value[0].action.label).toBe('Urungkan')
+
+    // Setelah 6 detik tanpa diurungkan, DELETE dipanggil
+    await vi.advanceTimersByTimeAsync(6000)
+    await flushPromises()
+
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(fetchMock.mock.calls[1][0]).toMatch(/\/admin\/projects\/2$/)
+    expect(fetchMock.mock.calls[1][1].method).toBe('DELETE')
+
+    wrapper.unmount()
+  })
+
+  it('menekan Urungkan memulihkan proyek ke daftar dan membatalkan DELETE', async () => {
+    vi.useFakeTimers()
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse(200, { data: PROJECTS, meta: { current_page: 1, last_page: 1, total: 2 } }),
+    )
+
+    const { wrapper } = await mountList()
+
+    await wrapper.find('button[aria-label="Hapus Gatra Tiket"]').trigger('click')
+    document.body.querySelector('.confirm-delete').click()
+    await flushPromises()
+
+    expect(wrapper.findAll('tbody tr')).toHaveLength(1)
+
+    const toastState = useToast()
+    toastState.runAction(toastState.toasts.value[0])
+    await flushPromises()
+
+    expect(wrapper.findAll('tbody tr')).toHaveLength(2)
+    expect(wrapper.findAll('tbody tr')[0].text()).toContain('Gatra Tiket')
+
+    await vi.advanceTimersByTimeAsync(6000)
+    await flushPromises()
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    wrapper.unmount()
+  })
+
+  it('memulihkan proyek dan menampilkan toast error bila DELETE gagal', async () => {
+    vi.useFakeTimers()
+    fetchMock
+      .mockResolvedValueOnce(
+        jsonResponse(200, { data: PROJECTS, meta: { current_page: 1, last_page: 1, total: 2 } }),
+      )
+      .mockResolvedValueOnce(jsonResponse(500, { message: 'Gagal menghapus' }))
+
+    const { wrapper } = await mountList()
+
+    await wrapper.find('button[aria-label="Hapus Kopi Kala POS"]').trigger('click')
+    document.body.querySelector('.confirm-delete').click()
+    await flushPromises()
+
+    expect(wrapper.findAll('tbody tr')).toHaveLength(1)
+
+    await vi.advanceTimersByTimeAsync(6000)
+    await flushPromises()
+
+    expect(wrapper.findAll('tbody tr')).toHaveLength(2)
+    expect(
+      useToast().toasts.value.some((t) => t.bad && t.text.includes('Terjadi kesalahan pada server')),
+    ).toBe(true)
+    wrapper.unmount()
   })
 })
