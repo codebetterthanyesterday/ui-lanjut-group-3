@@ -3,6 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
+import AppModal from '@/components/AppModal.vue'
 import ProjectArt from '@/components/ProjectArt.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
 import UiState from '@/components/UiState.vue'
@@ -12,6 +13,7 @@ import { useProjects } from '@/composables/useProjects'
 import { useToast } from '@/composables/useToast'
 
 const DEFAULT_SORT = 'featured'
+const UNDO_DELAY_MS = 6000
 const STATUS_LABELS = {
   draft: 'Draf',
   published: 'Terbit',
@@ -33,9 +35,14 @@ const {
   fetchAdminProjects,
   updateProjectStatus,
   toggleProjectFeatured,
+  deleteProject,
+  removeLocalProject,
+  restoreLocalProject,
 } = useProjects()
 
 const busyId = ref(null)
+const deleteTarget = ref(null)
+const pendingDeletes = new Map()
 
 function readFilters(query) {
   return {
@@ -136,7 +143,12 @@ async function load() {
     sort: filters.value.sort,
     page: page.value,
   })
-  if (payload) rememberCategories()
+  if (payload) {
+    rememberCategories()
+    for (const id of pendingDeletes.keys()) {
+      removeLocalProject(id)
+    }
+  }
 }
 
 function syncUrlAndLoad() {
@@ -196,6 +208,50 @@ async function handleToggleFeatured(row) {
       ? `"${updated.title}" ditandai sebagai karya pilihan`
       : `"${updated.title}" dihapus dari karya pilihan`,
   )
+}
+
+async function commitDelete(projectId) {
+  const pending = pendingDeletes.get(projectId)
+  if (!pending) return
+  pendingDeletes.delete(projectId)
+  clearTimeout(pending.timerId)
+
+  const deleted = await deleteProject(projectId)
+  if (!deleted) {
+    restoreLocalProject(pending.snapshot.project, pending.snapshot.index)
+    toast(saveError.value?.message || `Gagal menghapus "${pending.snapshot.project.title}".`, {
+      bad: true,
+    })
+  }
+}
+
+function undoDelete(projectId) {
+  const pending = pendingDeletes.get(projectId)
+  if (!pending) return
+  pendingDeletes.delete(projectId)
+  clearTimeout(pending.timerId)
+  restoreLocalProject(pending.snapshot.project, pending.snapshot.index)
+  toast(`Penghapusan "${pending.snapshot.project.title}" dibatalkan`)
+}
+
+function confirmDelete() {
+  const target = deleteTarget.value
+  if (!target) return
+  deleteTarget.value = null
+
+  const snapshot = removeLocalProject(target.id)
+  if (!snapshot) return
+
+  const timerId = setTimeout(() => commitDelete(target.id), UNDO_DELAY_MS)
+  pendingDeletes.set(target.id, { timerId, snapshot })
+
+  toast(`"${target.title}" dihapus`, {
+    duration: UNDO_DELAY_MS,
+    action: {
+      label: 'Urungkan',
+      onClick: () => undoDelete(target.id),
+    },
+  })
 }
 
 // Ikuti perubahan route.query dari tombol Back/Forward browser atau menu rail.
@@ -346,6 +402,16 @@ onMounted(load)
             >
               <AppIcon name="arrowUR" :size="18" />
             </RouterLink>
+            <button
+              type="button"
+              class="iconbtn delete-btn"
+              :disabled="busyId === row.id"
+              :aria-label="`Hapus ${row.title}`"
+              title="Hapus"
+              @click="deleteTarget = row"
+            >
+              <AppIcon name="trash" :size="18" />
+            </button>
           </div>
         </template>
       </AdminTable>
@@ -377,6 +443,19 @@ onMounted(load)
         </div>
       </nav>
     </UiState>
+
+    <AppModal :open="Boolean(deleteTarget)" title="Hapus proyek ini?" @close="deleteTarget = null">
+      <p class="sb2">
+        “{{ deleteTarget?.title }}” akan dihapus dari daftar. Kamu punya 6 detik untuk
+        mengurungkannya.
+      </p>
+      <template #footer>
+        <AppButton variant="ghost" @click="deleteTarget = null">Batal</AppButton>
+        <AppButton variant="danger" icon="trash" class="confirm-delete" @click="confirmDelete">
+          Hapus
+        </AppButton>
+      </template>
+    </AppModal>
   </section>
 </template>
 
@@ -510,6 +589,10 @@ onMounted(load)
 .iconbtn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.iconbtn.delete-btn:hover {
+  color: var(--color-danger);
 }
 
 .pager {
