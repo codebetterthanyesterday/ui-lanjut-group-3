@@ -31,7 +31,7 @@ class MemberController extends Controller
         $member = Member::where('slug', $slug)
             ->with([
                 'experiences',
-                'projects' => fn ($query) => $query->published()->with('category')->ordered(),
+                'projects' => fn ($query) => $query->published()->with(['category', 'members'])->ordered(),
             ])
             ->first();
 

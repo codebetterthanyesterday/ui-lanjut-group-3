@@ -38,6 +38,8 @@ const {
   deleteProject,
   removeLocalProject,
   restoreLocalProject,
+  setLocalProjectOrder,
+  reorderProjects,
 } = useProjects()
 
 const busyId = ref(null)
@@ -125,6 +127,32 @@ const hasActiveFilter = computed(
     Boolean(filters.value.category) ||
     filters.value.sort !== DEFAULT_SORT,
 )
+
+const featuredProjects = computed(() => projects.value.filter((p) => Boolean(p.featured)))
+const canReorderFeatured = computed(
+  () => !hasActiveFilter.value && featuredProjects.value.length > 1,
+)
+
+async function moveFeaturedProject(fromIndex, toIndex) {
+  if (!canReorderFeatured.value) return
+  const list = [...featuredProjects.value]
+  if (fromIndex < 0 || fromIndex >= list.length) return
+  const clampedTo = Math.max(0, Math.min(toIndex, list.length - 1))
+  if (fromIndex === clampedTo) return
+
+  const snapshot = [...list]
+  const [moved] = list.splice(fromIndex, 1)
+  list.splice(clampedTo, 0, moved)
+
+  setLocalProjectOrder(list)
+  const saved = await reorderProjects(list.map((p) => p.id))
+  if (!saved) {
+    setLocalProjectOrder(snapshot)
+    toast(saveError.value?.message || 'Gagal menyimpan urutan karya pilihan.', { bad: true })
+    return
+  }
+  toast('Urutan karya pilihan disimpan')
+}
 
 function rememberCategories() {
   if (!categories.value.length) return
@@ -317,9 +345,28 @@ onMounted(load)
         </AppButton>
       </template>
 
-      <AdminTable :columns="columns" :rows="projects" caption="Daftar proyek portofolio">
+      <p v-if="canReorderFeatured" class="reorder-hint">
+        <AppIcon name="grip" :size="15" />
+        Seret proyek pilihan untuk mengatur urutan tampil di beranda.
+      </p>
+
+      <AdminTable
+        :columns="columns"
+        :rows="projects"
+        :draggable-rows="(row) => canReorderFeatured && Boolean(row.featured)"
+        caption="Daftar proyek portofolio"
+        @reorder="({ fromIndex, toIndex }) => moveFeaturedProject(fromIndex, toIndex)"
+      >
         <template #cell-title="{ row }">
           <div class="proj-cell">
+            <span
+              v-if="canReorderFeatured && row.featured"
+              class="drag-handle"
+              aria-hidden="true"
+              title="Seret untuk urutkan pilihan"
+            >
+              <AppIcon name="grip" :size="16" />
+            </span>
             <div class="thumb" aria-hidden="true">
               <ProjectArt :project="row" />
             </div>
@@ -367,8 +414,30 @@ onMounted(load)
           </div>
         </template>
 
-        <template #cell-actions="{ row }">
+        <template #cell-actions="{ row, index }">
           <div class="acts">
+            <template v-if="canReorderFeatured && row.featured">
+              <button
+                type="button"
+                class="iconbtn"
+                :disabled="index === 0 || busyId === row.id"
+                :aria-label="`Naikkan urutan pilihan ${row.title}`"
+                title="Naikkan urutan pilihan"
+                @click="moveFeaturedProject(index, index - 1)"
+              >
+                <AppIcon name="chevU" :size="17" />
+              </button>
+              <button
+                type="button"
+                class="iconbtn"
+                :disabled="index === featuredProjects.length - 1 || busyId === row.id"
+                :aria-label="`Turunkan urutan pilihan ${row.title}`"
+                title="Turunkan urutan pilihan"
+                @click="moveFeaturedProject(index, index + 1)"
+              >
+                <AppIcon name="chevD" :size="17" />
+              </button>
+            </template>
             <button
               type="button"
               class="iconbtn star"
@@ -495,6 +564,23 @@ onMounted(load)
   align-items: center;
   gap: var(--space-3);
   min-width: 220px;
+}
+
+.reorder-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-muted);
+  margin-bottom: var(--space-2);
+}
+
+.drag-handle {
+  color: var(--color-muted);
+  display: grid;
+  place-items: center;
+  flex: none;
 }
 
 .thumb {

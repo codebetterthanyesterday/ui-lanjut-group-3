@@ -1,7 +1,9 @@
 <script setup>
+import { ref } from 'vue'
+
 /**
- * Tabel admin serbaguna dengan slot sel per kolom (#cell-<key>).
- * Dipakai oleh CMS proyek (E3-07), CMS anggota (E5-06), dan kotak pesan (E6-06).
+ * Tabel admin serbaguna dengan slot sel per kolom (#cell-<key>) dan dukungan drag-and-drop baris.
+ * Dipakai oleh CMS proyek (E3-07, E5-08), CMS anggota (E5-06, E5-08), dan kotak pesan (E6-06).
  */
 const props = defineProps({
   columns: { type: Array, required: true },
@@ -9,11 +11,69 @@ const props = defineProps({
   rowKey: { type: [String, Function], default: 'id' },
   caption: { type: String, default: '' },
   rowClass: { type: Function, default: null },
+  draggableRows: { type: [Boolean, Function], default: false },
 })
+
+const emit = defineEmits(['reorder'])
+
+const dragIndex = ref(null)
+const overIndex = ref(null)
 
 function keyFor(row, index) {
   if (typeof props.rowKey === 'function') return props.rowKey(row, index)
   return row?.[props.rowKey] ?? index
+}
+
+function isRowDraggable(row, index) {
+  if (typeof props.draggableRows === 'function') return Boolean(props.draggableRows(row, index))
+  return Boolean(props.draggableRows)
+}
+
+function onDragStart(event, row, index) {
+  if (!isRowDraggable(row, index)) {
+    event.preventDefault()
+    return
+  }
+  dragIndex.value = index
+  if (event.dataTransfer) {
+    event.dataTransfer.effectAllowed = 'move'
+    event.dataTransfer.setData('text/plain', String(index))
+  }
+}
+
+function onDragOver(event, row, index) {
+  if (dragIndex.value === null || !isRowDraggable(row, index)) return
+  event.preventDefault()
+  if (event.dataTransfer) event.dataTransfer.dropEffect = 'move'
+  overIndex.value = index
+}
+
+function onDrop(event, row, index) {
+  if (!isRowDraggable(row, index)) return
+  event.preventDefault()
+  const rawFrom = event.dataTransfer?.getData('text/plain')
+  const fromIndex = dragIndex.value ?? (rawFrom !== '' && rawFrom != null ? Number(rawFrom) : null)
+  const toIndex = index
+  dragIndex.value = null
+  overIndex.value = null
+
+  if (fromIndex == null || Number.isNaN(fromIndex) || fromIndex === toIndex) return
+  if (!isRowDraggable(props.rows[fromIndex], fromIndex)) return
+  emit('reorder', { fromIndex, toIndex })
+}
+
+function onDragEnd() {
+  dragIndex.value = null
+  overIndex.value = null
+}
+
+function rowClasses(row, index) {
+  return [
+    props.rowClass ? props.rowClass(row, index) : null,
+    isRowDraggable(row, index) ? 'is-draggable' : null,
+    dragIndex.value === index ? 'is-dragging' : null,
+    overIndex.value === index && dragIndex.value !== index ? 'is-drag-over' : null,
+  ]
 }
 </script>
 
@@ -42,7 +102,12 @@ function keyFor(row, index) {
         <tr
           v-for="(row, index) in rows"
           :key="keyFor(row, index)"
-          :class="rowClass ? rowClass(row, index) : undefined"
+          :class="rowClasses(row, index)"
+          :draggable="isRowDraggable(row, index)"
+          @dragstart="onDragStart($event, row, index)"
+          @dragover="onDragOver($event, row, index)"
+          @drop="onDrop($event, row, index)"
+          @dragend="onDragEnd"
         >
           <td
             v-for="col in columns"
@@ -95,6 +160,20 @@ tbody tr {
 
 tbody tr:hover {
   background: color-mix(in srgb, var(--color-surface-2) 65%, transparent);
+}
+
+tbody tr.is-draggable {
+  cursor: grab;
+}
+
+tbody tr.is-dragging {
+  opacity: 0.45;
+  cursor: grabbing;
+}
+
+tbody tr.is-drag-over {
+  background: color-mix(in srgb, var(--color-accent-lime) 35%, transparent);
+  box-shadow: inset 0 2px 0 var(--color-ink);
 }
 
 .center {

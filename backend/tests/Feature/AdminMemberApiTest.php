@@ -121,6 +121,29 @@ class AdminMemberApiTest extends TestCase
             ->assertJsonCount(1, 'data.experiences');
     }
 
+    public function test_reorder_updates_sort_order_and_requires_valid_ids(): void
+    {
+        $a = Member::factory()->create(['name' => 'Pertama', 'sort_order' => 0]);
+        $b = Member::factory()->create(['name' => 'Kedua', 'sort_order' => 1]);
+        $c = Member::factory()->create(['name' => 'Ketiga', 'sort_order' => 2]);
+
+        $this->patchJson('/api/admin/members/reorder', ['ids' => [$c->id, $a->id, $b->id]])
+            ->assertUnauthorized();
+
+        $this->patchJson('/api/admin/members/reorder', ['ids' => []], $this->auth)
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('ids');
+
+        $this->patchJson('/api/admin/members/reorder', ['ids' => [$c->id, $a->id, $b->id]], $this->auth)
+            ->assertOk()
+            ->assertJsonPath('data.0.id', $c->id)
+            ->assertJsonPath('data.1.id', $a->id)
+            ->assertJsonPath('data.2.id', $b->id);
+
+        $publicSlugs = collect($this->getJson('/api/members')->json('data'))->pluck('id')->all();
+        $this->assertSame([$c->id, $a->id, $b->id], $publicSlugs);
+    }
+
     public function test_update_replaces_experiences_in_the_given_order(): void
     {
         $member = Member::factory()->create();

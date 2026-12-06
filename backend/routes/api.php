@@ -36,7 +36,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::put('/site-settings', [SiteSettingsController::class, 'update'])->name('site-settings.update');
 
+        Route::patch('/members/reorder', [AdminMemberController::class, 'reorder'])->name('members.reorder');
         Route::apiResource('members', AdminMemberController::class);
+        Route::patch('/projects/reorder', [AdminProjectController::class, 'reorder'])->name('projects.reorder');
         Route::apiResource('projects', AdminProjectController::class);
     });
 });

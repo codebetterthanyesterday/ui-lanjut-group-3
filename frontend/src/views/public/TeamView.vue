@@ -1,22 +1,165 @@
 <script setup>
-import { onMounted } from 'vue'
-import { RouterLink } from 'vue-router'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import AppButton from '@/components/AppButton.vue'
-import StatusBadge from '@/components/StatusBadge.vue'
+import AppIcon from '@/components/AppIcon.vue'
+import CategoryFilter from '@/components/CategoryFilter.vue'
+import EmptyState from '@/components/EmptyState.vue'
+import MemberAvatar from '@/components/MemberAvatar.vue'
+import MemberCard from '@/components/MemberCard.vue'
 import UiState from '@/components/UiState.vue'
-import { useMembers } from '@/composables/useMembers'
+import PageBreadcrumb from '@/components/public/PageBreadcrumb.vue'
+import { getSkillName, useMembers } from '@/composables/useMembers'
 
-const { members, loading, loaded, error, fetchMembers } = useMembers()
+const COUNT_WORDS = [
+  'Tim',
+  'Satu',
+  'Dua',
+  'Tiga',
+  'Empat',
+  'Lima',
+  'Enam',
+  'Tujuh',
+  'Delapan',
+  'Sembilan',
+  'Sepuluh',
+]
 
-onMounted(fetchMembers)
+const {
+  members,
+  loading,
+  loaded,
+  error,
+  search,
+  roleKey,
+  sortBy,
+  availableCount,
+  roles,
+  sortedMembers,
+  resetFilters,
+  fetchMembers,
+} = useMembers()
+
+const titleLead = computed(() => {
+  const n = members.value.length
+  if (!loaded.value || n === 0 || n >= COUNT_WORDS.length) return 'Tim'
+  return COUNT_WORDS[n]
+})
+
+const titleSub = computed(() => {
+  const n = members.value.length
+  if (!loaded.value || n === 0 || n >= COUNT_WORDS.length) return 'kami.'
+  return 'orang.'
+})
+
+const roleOptions = computed(() => [
+  { value: 'all', label: 'Semua', count: members.value.length },
+  ...roles.value.map((r) => ({ value: r.key, label: r.label, count: r.count })),
+])
+
+const activeRoleLabel = computed(
+  () => roles.value.find((r) => r.key === roleKey.value)?.label ?? '',
+)
+
+const hasRoleTabs = computed(() => roleOptions.value.length > 1)
+
+// Preview kartu melayang mengikuti kursor di desktop (pointer: fine).
+const peekMember = ref(null)
+const peekEl = ref(null)
+
+const peekSkills = computed(() =>
+  (peekMember.value?.skills ?? []).slice(0, 2).map(getSkillName).filter(Boolean).join(' · '),
+)
+
+let x = 0
+let y = 0
+let cx = 0
+let cy = 0
+let raf = 0
+
+function movePeek(event) {
+  x = event.clientX
+  y = event.clientY
+}
+
+function tickPeek() {
+  cx += (x - cx) * 0.14
+  cy += (y - cy) * 0.14
+  if (peekEl.value) {
+    peekEl.value.style.transform = `translate(${cx + 28}px, ${cy - 150}px) rotate(${(x - cx) * 0.04}deg)`
+  }
+  raf = requestAnimationFrame(tickPeek)
+}
+
+onMounted(() => {
+  fetchMembers()
+  const finePointer =
+    typeof window !== 'undefined' &&
+    window.matchMedia?.('(pointer: fine)').matches &&
+    !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  if (finePointer) {
+    raf = requestAnimationFrame(tickPeek)
+  }
+})
+
+onUnmounted(() => {
+  if (raf) cancelAnimationFrame(raf)
+})
 </script>
 
 <template>
   <section class="page wrap">
-    <h1>Tim</h1>
-    <p>Daftar anggota tim beserta peran masing-masing.</p>
+    <PageBreadcrumb />
+    <h1 class="ptitle">
+      {{ titleLead }}<br /><span class="thin">{{ titleSub }}</span>
+    </h1>
 
-    <!-- Belum pernah berhasil dimuat dan belum error = masih memuat (skeleton) -->
+    <div class="psub">
+      <p>
+        Setiap orang punya peran yang jelas.
+        <template v-if="loaded">{{ availableCount }} sedang menerima proyek baru.</template>
+      </p>
+
+      <label v-if="members.length > 1" class="sort-ctl">
+        <span class="sr-only">Urutkan anggota</span>
+        <select v-model="sortBy" aria-label="Urutkan anggota">
+          <option value="order">Urutan tim</option>
+          <option value="name-asc">Nama A–Z</option>
+          <option value="name-desc">Nama Z–A</option>
+          <option value="available-first">Tersedia dulu</option>
+          <option value="projects-desc">Karya terbanyak</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="tools">
+      <label class="search">
+        <span class="sr-only">Cari anggota</span>
+        <AppIcon name="search" :size="20" />
+        <input
+          v-model="search"
+          type="search"
+          placeholder="Cari nama atau skill"
+          aria-label="Cari nama atau skill"
+        />
+        <button
+          v-if="search"
+          type="button"
+          class="iconbtn"
+          aria-label="Hapus pencarian"
+          @click="search = ''"
+        >
+          <AppIcon name="x" :size="18" />
+        </button>
+      </label>
+
+      <CategoryFilter
+        v-if="hasRoleTabs"
+        v-model="roleKey"
+        :options="roleOptions"
+        label="Filter peran"
+      />
+    </div>
+
     <UiState
       :loading="loading || (!loaded && !error)"
       :error="error"
@@ -32,53 +175,186 @@ onMounted(fetchMembers)
         <AppButton :to="{ name: 'admin-members' }" variant="ghost">Buka dashboard</AppButton>
       </template>
 
-      <!-- Tampilan daftar sementara; desain indeks tim dibuat di E5-04 -->
-      <ul class="list">
-        <li v-for="m in members" :key="m.slug">
-          <RouterLink :to="{ name: 'member-detail', params: { slug: m.slug } }">{{
-            m.name
-          }}</RouterLink>
-          <span class="muted">{{ m.role }}</span>
-          <StatusBadge kind="member" :status="Boolean(m.available)" />
-        </li>
-      </ul>
+      <EmptyState
+        v-if="sortedMembers.length === 0"
+        title="Tidak ada yang cocok"
+        :text="`Tidak ada anggota untuk “${search || activeRoleLabel}”. Coba kata lain atau hapus filter.`"
+      >
+        <AppButton variant="ghost" @click="resetFilters">Hapus filter</AppButton>
+      </EmptyState>
+
+      <div v-else class="idx list" @mousemove="movePeek">
+        <MemberCard
+          v-for="(m, i) in sortedMembers"
+          :key="m.slug || m.id"
+          :member="m"
+          :no="i + 1"
+          @peek="peekMember = $event"
+        />
+      </div>
     </UiState>
+
+    <div
+      ref="peekEl"
+      class="peek"
+      :style="{ opacity: peekMember ? 1 : 0, scale: peekMember ? 1 : 0.6 }"
+      aria-hidden="true"
+    >
+      <template v-if="peekMember">
+        <MemberAvatar :member="peekMember" />
+        <div class="pk">
+          <b v-if="peekSkills">{{ peekSkills }}</b>
+          <b v-else>{{ peekMember.role }}</b>
+          <span>
+            {{ peekMember.city || 'Indonesia' }} · {{ peekMember.project_count ?? 0 }} proyek aktif
+          </span>
+        </div>
+      </template>
+    </div>
   </section>
 </template>
 
 <style scoped>
-.page {
-  padding-block: 12px 96px;
-}
-
-h1 + p {
-  color: var(--color-muted);
-  margin-bottom: var(--space-5);
-}
-
-.list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.list li {
+.psub {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-4) 0;
-  border-bottom: 1.5px solid var(--color-line-strong);
+  justify-content: space-between;
+  gap: var(--space-4);
+  align-items: flex-end;
+  margin-top: var(--space-6);
+  padding-bottom: var(--space-5);
+  border-bottom: 1.5px solid var(--color-ink);
 }
 
-.list a {
+.psub p {
+  font-size: 19px;
+  max-width: 44ch;
+  line-height: 1.45;
+}
+
+.sort-ctl select {
+  height: 38px;
+  padding: 0 var(--space-3);
+  border: 1.5px solid var(--color-line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: var(--text-sm);
   font-weight: var(--weight-bold);
-  font-size: var(--text-lg);
-  text-decoration: none;
+  cursor: pointer;
 }
 
-.muted {
+.sort-ctl select:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 28px;
+  align-items: center;
+  justify-content: space-between;
+  margin-block: 26px 10px;
+}
+
+.search {
+  position: relative;
+  flex: 0 1 380px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   color: var(--color-muted);
+  border-bottom: 1.5px solid var(--color-line-strong);
+  transition: border-color var(--duration-base);
+}
+
+.search:focus-within {
+  border-color: var(--color-ink);
+  color: var(--color-ink);
+}
+
+.search input {
   flex: 1;
+  min-width: 0;
+  height: 50px;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font-size: 19px;
+  font-weight: var(--weight-semibold);
+  outline: none;
+}
+
+.search input::placeholder {
+  color: var(--color-muted);
+  font-weight: var(--weight-regular);
+}
+
+.search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.idx {
+  margin-top: 14px;
+  position: relative;
+}
+
+.peek {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 30;
+  width: 230px;
+  pointer-events: none;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-pop);
+  transform-origin: center;
+  transition:
+    opacity 0.25s,
+    scale 0.35s var(--ease-spring);
+}
+
+.peek :deep(.av) {
+  width: 100%;
+  height: 270px;
+  display: block;
+}
+
+.peek .pk {
+  background: var(--palette-dark);
+  color: var(--palette-paper);
+  padding: 12px 14px;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.peek .pk b {
+  color: var(--palette-lime);
+  display: block;
+  font-size: 15px;
+}
+
+@media (max-width: 900px) {
+  .psub p {
+    font-size: 17px;
+  }
+
+  .search {
+    flex-basis: 100%;
+  }
+}
+
+@media (pointer: coarse) {
+  .peek {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .peek {
+    transition: none;
+  }
 }
 </style>

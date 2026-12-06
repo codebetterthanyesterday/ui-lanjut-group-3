@@ -253,6 +253,37 @@ export function useProjects() {
     items.value = next
   }
 
+  function setLocalProjectOrder(orderedFeatured) {
+    const orderedIds = orderedFeatured.map((p) => p.id)
+    const idSet = new Set(orderedIds)
+    const rest = items.value.filter((project) => !idSet.has(project.id))
+    const reordered = orderedFeatured.map((project, index) => ({
+      ...project,
+      sort_order: index,
+    }))
+    items.value = [...reordered, ...rest]
+  }
+
+  async function reorderProjects(orderedIds) {
+    const result = await mutationApi.patch('/admin/projects/reorder', { ids: orderedIds })
+    if (!result?.data) return null
+    const updatedMap = new Map(result.data.map((item) => [item.id, item]))
+    const reordered = orderedIds
+      .map((id, index) => {
+        const existing = items.value.find((p) => p.id === id)
+        const fresh = updatedMap.get(id)
+        if (!existing && !fresh) return null
+        return { ...existing, ...fresh, sort_order: index }
+      })
+      .filter(Boolean)
+    const idSet = new Set(orderedIds)
+    const rest = items.value.filter((project) => !idSet.has(project.id))
+    items.value = [...reordered, ...rest]
+    remember(result)
+    resetProjectCount()
+    return result.data
+  }
+
   return {
     // State data & metadata
     projects,
@@ -297,6 +328,8 @@ export function useProjects() {
     deleteProject,
     removeLocalProject,
     restoreLocalProject,
+    setLocalProjectOrder,
+    reorderProjects,
   }
 }
 
