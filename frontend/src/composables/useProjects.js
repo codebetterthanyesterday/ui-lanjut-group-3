@@ -28,12 +28,19 @@ function matchesSearch(project, query) {
   return haystack.includes(needle)
 }
 
+function toCategorySlug(name) {
+  return normalizeText(name)
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+}
+
 function matchesCategory(project, selectedCategory) {
   const target = normalizeText(selectedCategory)
   if (!target || target === 'all' || target === 'semua') return true
-  return (
-    normalizeText(project?.category_slug) === target || normalizeText(project?.category) === target
-  )
+  const slug = project?.category_slug
+    ? normalizeText(project.category_slug)
+    : toCategorySlug(project?.category)
+  return slug === target || normalizeText(project?.category) === target
 }
 
 function matchesStatus(project, selectedStatus) {
@@ -141,11 +148,7 @@ export function useProjects() {
     const map = new Map()
     for (const project of items.value) {
       const name = project?.category
-      const slug =
-        project?.category_slug ||
-        normalizeText(name)
-          .replace(/[^a-z0-9]+/g, '-')
-          .replace(/^-|-$/g, '')
+      const slug = project?.category_slug || toCategorySlug(name)
       if (!name && !slug) continue
       const key = slug || name
       const entry = map.get(key)
