@@ -1,6 +1,413 @@
+<script setup>
+import { computed, onMounted, ref, watch } from 'vue'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
+import AppButton from '@/components/AppButton.vue'
+import AppIcon from '@/components/AppIcon.vue'
+import ProjectArt from '@/components/ProjectArt.vue'
+import StatusBadge from '@/components/StatusBadge.vue'
+import UiState from '@/components/UiState.vue'
+import AdminTable from '@/components/admin/AdminTable.vue'
+import FilterBar from '@/components/admin/FilterBar.vue'
+import { useProjects } from '@/composables/useProjects'
+
+const DEFAULT_SORT = 'featured'
+
+const route = useRoute()
+const router = useRouter()
+
+const { projects, meta, loading, loaded, error, categories, fetchAdminProjects } = useProjects()
+
+function readFilters(query) {
+  return {
+    search: typeof query.search === 'string' ? query.search : '',
+    status: typeof query.status === 'string' ? query.status : '',
+    category: typeof query.category === 'string' ? query.category : '',
+    sort: typeof query.sort === 'string' && query.sort ? query.sort : DEFAULT_SORT,
+  }
+}
+
+function readPage(query) {
+  const num = Number(query.page)
+  return Number.isInteger(num) && num > 1 ? num : 1
+}
+
+function toQuery(nextFilters, nextPage) {
+  const query = {}
+  if (nextFilters.search.trim()) query.search = nextFilters.search.trim()
+  if (nextFilters.status) query.status = nextFilters.status
+  if (nextFilters.category) query.category = nextFilters.category
+  if (nextFilters.sort && nextFilters.sort !== DEFAULT_SORT) query.sort = nextFilters.sort
+  if (nextPage > 1) query.page = String(nextPage)
+  return query
+}
+
+const filters = ref(readFilters(route.query))
+const page = ref(readPage(route.query))
+
+// Simpan kategori yang pernah dilihat agar opsi dropdown tidak hilang saat tabel difilter.
+const knownCategories = ref(new Map())
+
+const categoryOptions = computed(() => [...knownCategories.value.values()])
+
+const filterFields = computed(() => [
+  {
+    key: 'status',
+    label: 'Filter status',
+    options: [
+      { value: '', label: 'Semua status' },
+      { value: 'published', label: 'Terbit' },
+      { value: 'draft', label: 'Draf' },
+      { value: 'archived', label: 'Arsip' },
+    ],
+  },
+  {
+    key: 'category',
+    label: 'Filter kategori',
+    options: [
+      { value: '', label: 'Semua kategori' },
+      ...categoryOptions.value.map((c) => ({ value: c.slug, label: c.name })),
+    ],
+  },
+  {
+    key: 'sort',
+    label: 'Urutkan proyek',
+    defaultValue: DEFAULT_SORT,
+    options: [
+      { value: 'featured', label: 'Unggulan dulu' },
+      { value: 'newest', label: 'Tahun terbaru' },
+      { value: 'oldest', label: 'Tahun terlama' },
+      { value: 'title_asc', label: 'Judul A–Z' },
+      { value: 'title_desc', label: 'Judul Z–A' },
+      { value: 'updated', label: 'Terakhir diubah' },
+    ],
+  },
+])
+
+const columns = [
+  { key: 'title', label: 'Proyek' },
+  { key: 'category', label: 'Kategori' },
+  { key: 'year', label: 'Tahun', align: 'center' },
+  { key: 'status', label: 'Status' },
+  { key: 'actions', label: 'Aksi', align: 'right' },
+]
+
+const hasActiveFilter = computed(
+  () =>
+    Boolean(filters.value.search.trim()) ||
+    Boolean(filters.value.status) ||
+    Boolean(filters.value.category) ||
+    filters.value.sort !== DEFAULT_SORT,
+)
+
+function rememberCategories() {
+  if (!categories.value.length) return
+  const next = new Map(knownCategories.value)
+  for (const item of categories.value) {
+    next.set(item.slug, { slug: item.slug, name: item.name })
+  }
+  knownCategories.value = next
+}
+
+async function load() {
+  const payload = await fetchAdminProjects({
+    search: filters.value.search.trim(),
+    status: filters.value.status,
+    category: filters.value.category,
+    sort: filters.value.sort,
+    page: page.value,
+  })
+  if (payload) rememberCategories()
+}
+
+function syncUrlAndLoad() {
+  router.replace({ query: toQuery(filters.value, page.value) })
+  load()
+}
+
+function onFilterUpdate(nextFilters) {
+  filters.value = nextFilters
+  page.value = 1
+  syncUrlAndLoad()
+}
+
+function resetAll() {
+  filters.value = { search: '', status: '', category: '', sort: DEFAULT_SORT }
+  page.value = 1
+  syncUrlAndLoad()
+}
+
+function goToPage(nextPage) {
+  if (nextPage < 1 || (meta.value?.last_page && nextPage > meta.value.last_page)) return
+  page.value = nextPage
+  syncUrlAndLoad()
+}
+
+// Ikuti perubahan route.query dari tombol Back/Forward browser atau menu rail.
+watch(
+  () => route.query,
+  (query) => {
+    const nextFilters = readFilters(query)
+    const nextPage = readPage(query)
+    const currentKey = JSON.stringify(toQuery(filters.value, page.value))
+    const targetKey = JSON.stringify(toQuery(nextFilters, nextPage))
+    if (currentKey === targetKey) return
+    filters.value = nextFilters
+    page.value = nextPage
+    load()
+  },
+)
+
+onMounted(load)
+</script>
+
 <template>
   <section class="page">
-    <h1>Proyek</h1>
-    <p>Kelola daftar proyek: cari, saring, ubah status.</p>
+    <header class="ahead">
+      <div>
+        <small>Konten</small>
+        <h1>Proyek</h1>
+        <p>Kelola daftar proyek: cari, saring, dan atur urutan tampil.</p>
+      </div>
+      <AppButton :to="{ name: 'admin-project-new' }" variant="accent" icon="plus">
+        Tambah proyek
+      </AppButton>
+    </header>
+
+    <FilterBar
+      :model-value="filters"
+      :fields="filterFields"
+      search-placeholder="Cari judul, ringkasan, atau klien..."
+      @update:model-value="onFilterUpdate"
+      @reset="resetAll"
+    />
+
+    <UiState
+      :loading="loading || (!loaded && !error)"
+      :error="error"
+      :empty="projects.length === 0"
+      :rows="5"
+      error-title="Gagal memuat daftar proyek"
+      :empty-title="hasActiveFilter ? 'Tidak ada proyek yang cocok' : 'Belum ada proyek'"
+      :empty-text="
+        hasActiveFilter
+          ? 'Coba ubah kata kunci atau hapus filter yang aktif.'
+          : 'Tambahkan proyek pertama untuk ditampilkan di portofolio.'
+      "
+      :empty-icon="hasActiveFilter ? 'search' : 'grid'"
+      @retry="load"
+    >
+      <template #empty-actions>
+        <AppButton v-if="hasActiveFilter" variant="ghost" @click="resetAll">
+          Hapus filter
+        </AppButton>
+        <AppButton v-else :to="{ name: 'admin-project-new' }" icon="plus">
+          Tambah proyek
+        </AppButton>
+      </template>
+
+      <AdminTable :columns="columns" :rows="projects" caption="Daftar proyek portofolio">
+        <template #cell-title="{ row }">
+          <div class="proj-cell">
+            <div class="thumb" aria-hidden="true">
+              <ProjectArt :project="row" />
+            </div>
+            <div class="proj-meta">
+              <div class="proj-name">
+                <b>{{ row.title }}</b>
+                <span v-if="row.featured" class="feat-badge" title="Karya pilihan">
+                  <AppIcon name="star" :size="13" :stroke-width="2.6" />
+                  Pilihan
+                </span>
+              </div>
+              <small v-if="row.client || row.members?.length">
+                {{
+                  [row.client, row.members?.length ? `${row.members.length} anggota` : '']
+                    .filter(Boolean)
+                    .join(' · ')
+                }}
+              </small>
+            </div>
+          </div>
+        </template>
+
+        <template #cell-category="{ row }">
+          {{ row.category || '—' }}
+        </template>
+
+        <template #cell-year="{ row }">
+          {{ row.year || '—' }}
+        </template>
+
+        <template #cell-status="{ row }">
+          <StatusBadge kind="project" :status="row.status || 'draft'" />
+        </template>
+
+        <template #cell-actions="{ row }">
+          <div class="acts">
+            <RouterLink
+              :to="{ name: 'admin-project-edit', params: { id: row.id } }"
+              class="iconbtn"
+              aria-label="Ubah proyek"
+              title="Ubah"
+            >
+              <AppIcon name="edit" :size="18" />
+            </RouterLink>
+            <RouterLink
+              v-if="row.status === 'published' && row.slug"
+              :to="{ name: 'project-detail', params: { slug: row.slug } }"
+              class="iconbtn"
+              aria-label="Lihat di situs"
+              title="Lihat di situs"
+            >
+              <AppIcon name="arrowUR" :size="18" />
+            </RouterLink>
+          </div>
+        </template>
+      </AdminTable>
+
+      <nav v-if="meta && meta.last_page > 1" class="pager" aria-label="Paginasi proyek">
+        <span class="pager-info">
+          Halaman {{ meta.current_page }} dari {{ meta.last_page }}
+          <template v-if="meta.total != null"> ({{ meta.total }} proyek)</template>
+        </span>
+        <div class="pager-btns">
+          <AppButton
+            variant="soft"
+            size="sm"
+            icon="chevL"
+            :disabled="meta.current_page <= 1"
+            @click="goToPage(meta.current_page - 1)"
+          >
+            Sebelumnya
+          </AppButton>
+          <AppButton
+            variant="soft"
+            size="sm"
+            icon-right="chevR"
+            :disabled="meta.current_page >= meta.last_page"
+            @click="goToPage(meta.current_page + 1)"
+          >
+            Berikutnya
+          </AppButton>
+        </div>
+      </nav>
+    </UiState>
   </section>
 </template>
+
+<style scoped>
+.ahead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  padding-bottom: var(--space-4);
+  border-bottom: 1.5px solid var(--color-ink);
+  margin-bottom: var(--space-5);
+}
+
+.ahead small {
+  font-weight: 700;
+  color: var(--color-muted);
+}
+
+.ahead h1 {
+  font-size: clamp(36px, 5vw, 64px);
+  font-weight: var(--weight-black);
+  letter-spacing: -0.05em;
+  line-height: 0.92;
+  margin-top: 6px;
+}
+
+.ahead p {
+  color: var(--color-muted);
+  margin-top: var(--space-2);
+  font-weight: var(--weight-semibold);
+}
+
+.proj-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 220px;
+}
+
+.thumb {
+  position: relative;
+  flex: none;
+  width: 68px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.thumb :deep(svg) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.proj-meta {
+  min-width: 0;
+}
+
+.proj-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.proj-meta b {
+  font-weight: 700;
+}
+
+.proj-meta small {
+  display: block;
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+
+.feat-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--color-accent-lime);
+  color: var(--color-on-accent);
+}
+
+.acts {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.pager-info {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-muted);
+}
+
+.pager-btns {
+  display: flex;
+  gap: var(--space-2);
+}
+</style>
