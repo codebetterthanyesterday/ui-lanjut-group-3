@@ -233,4 +233,25 @@ class AdminProjectApiTest extends TestCase
         $this->getJson("/api/projects/{$project->slug}")->assertNotFound();
         $this->getJson("/api/admin/projects/{$project->id}", $this->auth)->assertNotFound();
     }
+
+    public function test_reorder_updates_featured_project_sort_order(): void
+    {
+        $first = Project::factory()->featured()->create(['title' => 'Baru', 'year' => 2026, 'sort_order' => 0]);
+        $second = Project::factory()->featured()->create(['title' => 'Lama', 'year' => 2024, 'sort_order' => 1]);
+
+        $this->patchJson('/api/admin/projects/reorder', ['ids' => [$second->id, $first->id]])
+            ->assertUnauthorized();
+
+        $this->patchJson('/api/admin/projects/reorder', ['ids' => [$second->id, $second->id]], $this->auth)
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('ids.0');
+
+        $this->patchJson('/api/admin/projects/reorder', ['ids' => [$second->id, $first->id]], $this->auth)
+            ->assertOk()
+            ->assertJsonPath('data.0.id', $second->id)
+            ->assertJsonPath('data.1.id', $first->id);
+
+        $featuredIds = collect($this->getJson('/api/projects?featured=1')->json('data'))->pluck('id')->all();
+        $this->assertSame([$second->id, $first->id], $featuredIds);
+    }
 }

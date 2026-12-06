@@ -8,9 +8,11 @@ use App\Http\Requests\Admin\UpdateMemberRequest;
 use App\Http\Resources\MemberResource;
 use App\Models\Member;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 /**
  * CRUD anggota untuk CMS (di balik auth:sanctum).
@@ -57,6 +59,29 @@ class MemberController extends Controller
         });
 
         return $this->detail($member);
+    }
+
+    /** PATCH /api/admin/members/reorder */
+    public function reorder(Request $request): AnonymousResourceCollection
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['required', 'integer', 'distinct', Rule::exists('members', 'id')->whereNull('deleted_at')],
+        ], [
+            'ids.required' => 'Daftar urutan anggota wajib diisi.',
+            'ids.array' => 'Daftar urutan anggota tidak valid.',
+            'ids.min' => 'Minimal satu anggota untuk diurutkan.',
+            'ids.*.exists' => 'Anggota tidak ditemukan.',
+            'ids.*.distinct' => 'Daftar urutan anggota tidak boleh duplikat.',
+        ]);
+
+        DB::transaction(function () use ($validated) {
+            foreach ($validated['ids'] as $order => $id) {
+                Member::whereKey($id)->update(['sort_order' => $order]);
+            }
+        });
+
+        return MemberResource::collection(Member::ordered()->withCount('projects')->get());
     }
 
     /** DELETE /api/admin/members/{member}: soft delete, bisa dipulihkan. */

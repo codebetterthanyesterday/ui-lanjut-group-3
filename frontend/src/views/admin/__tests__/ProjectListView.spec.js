@@ -306,4 +306,33 @@ describe('ProjectListView', () => {
     ).toBe(true)
     wrapper.unmount()
   })
+
+  it('drag-and-drop proyek unggulan mengirim PATCH /admin/projects/reorder', async () => {
+    const twoFeatured = [
+      PROJECTS[0],
+      { ...PROJECTS[1], status: 'published', featured: true, sort_order: 1 },
+    ]
+    fetchMock
+      .mockResolvedValueOnce(
+        jsonResponse(200, { data: twoFeatured, meta: { current_page: 1, last_page: 1, total: 2 } }),
+      )
+      .mockResolvedValueOnce(
+        jsonResponse(200, { data: [twoFeatured[1], twoFeatured[0]] }),
+      )
+
+    const { wrapper } = await mountList()
+    const rows = wrapper.findAll('tbody tr')
+    expect(rows[0].attributes('draggable')).toBe('true')
+
+    await rows[0].trigger('dragstart')
+    await rows[1].trigger('dragover')
+    await rows[1].trigger('drop')
+    await flushPromises()
+
+    expect(fetchMock.mock.calls[1][0]).toMatch(/\/admin\/projects\/reorder$/)
+    expect(fetchMock.mock.calls[1][1].method).toBe('PATCH')
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({ ids: [2, 1] })
+    expect(wrapper.findAll('tbody tr')[0].text()).toContain('Kopi Kala POS')
+    expect(useToast().toasts.value[0].text).toBe('Urutan karya pilihan disimpan')
+  })
 })

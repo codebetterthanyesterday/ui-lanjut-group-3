@@ -40,12 +40,25 @@ class MemberResource extends JsonResource
                 'description' => $exp->description,
             ])),
             'projects' => $this->whenLoaded('projects', fn () => $this->projects->map(fn ($project) => [
+                'id' => $project->id,
                 'slug' => $project->slug,
                 'title' => $project->title,
+                'summary' => $project->summary,
                 'category' => $project->category?->name,
+                'category_slug' => $project->category?->slug,
                 'year' => $project->year,
                 'tone' => $project->tone,
+                'featured' => $project->is_featured,
+                'stack' => $project->stack ?? [],
                 'contribution' => $project->pivot->contribution,
+                ...($project->relationLoaded('members') ? [
+                    'members' => $project->members->map(fn ($m) => [
+                        'slug' => $m->slug,
+                        'name' => $m->name,
+                        'role' => $m->role,
+                        'tone' => $m->tone,
+                    ]),
+                ] : []),
                 // CMS juga melihat proyek draf/arsip milik anggota ini.
                 ...($request->is('api/admin/*') ? ['status' => $project->status] : []),
             ])),

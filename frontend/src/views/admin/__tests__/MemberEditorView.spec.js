@@ -1,0 +1,144 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { mount, flushPromises } from '@vue/test-utils'
+import { createRouter, createMemoryHistory } from 'vue-router'
+import { routes } from '@/router/routes'
+import { setAuthToken } from '@/composables/useApi'
+import { useToast } from '@/composables/useToast'
+import MemberEditorView from '../MemberEditorView.vue'
+
+const EXISTING = {
+  id: 5,
+  slug: 'junhaikal',
+  name: 'Junhaikal',
+  role: 'Backend Developer',
+  role_key: 'backend',
+  tone: 'blue',
+  city: 'Bandung',
+  email: 'junhaikal@3s-studio.test',
+  bio: 'Merawat API yang rapi.',
+  about: 'Fokus di backend Laravel.',
+  available: true,
+  skills: [{ name: 'Laravel', level: 85 }],
+  socials: { github: 'JunHaikal', website: 'https://junhaikal.test' },
+  experiences: [
+    {
+      id: 1,
+      period: '2026',
+      title: 'Backend Developer',
+      org: "3's Studio",
+      description: 'Membangun API anggota.',
+    },
+  ],
+}
+
+function jsonResponse(status, body) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  })
+}
+
+async function mountEditor(path = '/admin/members/new', id = null) {
+  const router = createRouter({ history: createMemoryHistory(), routes })
+  router.push(path)
+  await router.isReady()
+  const wrapper = mount(MemberEditorView, {
+    props: { id },
+    global: { plugins: [router] },
+  })
+  await flushPromises()
+  return { wrapper, router }
+}
+
+let fetchMock
+
+beforeEach(() => {
+  fetchMock = vi.fn()
+  vi.stubGlobal('fetch', fetchMock)
+  setAuthToken('token-admin')
+  useToast().toasts.value = []
+})
+
+afterEach(() => {
+  setAuthToken(null)
+  vi.unstubAllGlobals()
+  document.body.innerHTML = ''
+})
+
+describe('MemberEditorView', () => {
+  it('menambah anggota baru beserta skill chip dan pengalaman lalu redirect ke daftar', async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse(201, { data: { ...EXISTING, id: 10 } }))
+
+    const { wrapper, router } = await mountEditor()
+    await wrapper.find('input[placeholder="Contoh: Junhaikal"]').setValue('Junhaikal')
+    await wrapper.find('input[placeholder="Contoh: Vue.js"]').setValue('Playwright')
+    await wrapper.find('.chip-input button').trigger('click')
+
+    // Tambah 1 pengalaman lewat RepeaterField
+    const addExpBtn = wrapper.findAll('button').find((b) => b.text().includes('Tambah pengalaman'))
+    await addExpBtn.trigger('click')
+    await wrapper.find('input[placeholder="2025 - kini"]').setValue('2026')
+    await wrapper.find('input[placeholder="Contoh: Frontend Lead"]').setValue('QA Engineer')
+    await wrapper.find('input[placeholder="3\'s Studio"]').setValue("3's Studio")
+
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(fetchMock.mock.calls[0][0]).toMatch(/\/admin\/members$/)
+    expect(fetchMock.mock.calls[0][1].method).toBe('POST')
+    const sent = JSON.parse(fetchMock.mock.calls[0][1].body)
+    expect(sent.name).toBe('Junhaikal')
+    expect(sent.skills).toEqual([{ name: 'Playwright', level: 80 }])
+    expect(sent.experiences).toEqual([
+      { period: '2026', title: 'QA Engineer', org: "3's Studio", description: null },
+    ])
+    await vi.waitFor(() => {
+      expect(router.currentRoute.value.name).toBe('admin-members')
+    })
+  })
+
+  it('mode edit memuat data anggota dan menyimpan perubahan via PUT', async () => {
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(200, { data: EXISTING }))
+      .mockResolvedValueOnce(jsonResponse(200, { data: { ...EXISTING, city: 'Jakarta' } }))
+
+    const { wrapper } = await mountEditor('/admin/members/5', '5')
+    expect(wrapper.find('input[placeholder="Contoh: Junhaikal"]').element.value).toBe('Junhaikal')
+    expect(wrapper.find('.chip-item').text()).toContain('Laravel')
+    expect(wrapper.find('.rep-row').text()).toContain('Backend Developer')
+
+    await wrapper.find('input[placeholder="Bandung"]').setValue('Jakarta')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+
+    expect(fetchMock.mock.calls[1][0]).toMatch(/\/admin\/members\/5$/)
+    expect(fetchMock.mock.calls[1][1].method).toBe('PUT')
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body).city).toBe('Jakarta')
+  })
+
+  it('menampilkan error validasi lokal dan 422 dari server per kolom', async () => {
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse(422, {
+        message: 'Periksa kembali isian yang ditandai.',
+        errors: { email: ['Format email tidak valid.'] },
+      }),
+    )
+
+    const { wrapper } = await mountEditor()
+
+    // Submit kosong -> validasi lokal mencegah request
+    await wrapper.find('form').trigger('submit')
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(wrapper.text()).toContain('Nama wajib diisi.')
+
+    // Isi nama, lalu kirim email salah -> 422 server tampil di bawah kolom email
+    await wrapper.find('input[placeholder="Contoh: Junhaikal"]').setValue('Rizki')
+    await wrapper.find('input[type="email"]').setValue('bukan-email')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(wrapper.text()).toContain('Format email tidak valid.')
+  })
+})

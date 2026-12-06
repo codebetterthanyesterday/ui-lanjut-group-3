@@ -91,12 +91,12 @@ class Project extends Model
         return $query->where('status', self::STATUS_PUBLISHED);
     }
 
-    /** Unggulan dulu, lalu tahun terbaru, lalu urutan manual. */
+    /** Unggulan dulu, lalu urutan manual, lalu tahun terbaru. */
     public function scopeOrdered(Builder $query): Builder
     {
         return $query->orderByDesc('is_featured')
-            ->orderByDesc('year')
             ->orderBy('sort_order')
+            ->orderByDesc('year')
             ->orderBy('title');
     }
 }

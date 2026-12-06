@@ -110,6 +110,35 @@ class ProjectController extends Controller
         return $this->detail($project);
     }
 
+    /** PATCH /api/admin/projects/reorder */
+    public function reorder(Request $request): AnonymousResourceCollection
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['required', 'integer', 'distinct', Rule::exists('projects', 'id')->whereNull('deleted_at')],
+        ], [
+            'ids.required' => 'Daftar urutan proyek wajib diisi.',
+            'ids.array' => 'Daftar urutan proyek tidak valid.',
+            'ids.min' => 'Minimal satu proyek untuk diurutkan.',
+            'ids.*.exists' => 'Proyek tidak ditemukan.',
+            'ids.*.distinct' => 'Daftar urutan proyek tidak boleh duplikat.',
+        ]);
+
+        DB::transaction(function () use ($validated) {
+            foreach ($validated['ids'] as $order => $id) {
+                Project::whereKey($id)->update(['sort_order' => $order]);
+            }
+        });
+
+        $projects = Project::query()
+            ->with(['category', 'members'])
+            ->whereIn('id', $validated['ids'])
+            ->ordered()
+            ->get();
+
+        return ProjectResource::collection($projects);
+    }
+
     /** DELETE /api/admin/projects/{project}: soft delete. */
     public function destroy(Project $project): Response
     {

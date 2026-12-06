@@ -47,9 +47,10 @@ export const routes = [
         meta: { title: 'Detail Proyek', parent: 'projects', depth: 2, wipe: { tone: 'lime' } },
       },
       {
-        path: 'contact',
+        path: 'contact/:slug?',
         name: 'contact',
         component: () => import('@/views/public/ContactView.vue'),
+        props: true,
         meta: { title: 'Kontak', depth: 1, tab: 3, wipe: { tone: 'lime' } },
       },
     ],

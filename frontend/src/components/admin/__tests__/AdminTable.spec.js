@@ -36,4 +36,26 @@ describe('AdminTable', () => {
     ])
     expect(rows[1].findAll('td')[1].text()).toBe('Status: kosong')
   })
+
+  it('memancarkan event reorder saat baris di-drag dan di-drop', async () => {
+    const wrapper = mount(AdminTable, {
+      props: {
+        columns: [{ key: 'title', label: 'Judul' }],
+        rows: [
+          { id: 1, title: 'Pertama' },
+          { id: 2, title: 'Kedua' },
+        ],
+        draggableRows: true,
+      },
+    })
+
+    const rows = wrapper.findAll('tbody tr')
+    expect(rows[0].attributes('draggable')).toBe('true')
+
+    await rows[0].trigger('dragstart')
+    await rows[1].trigger('dragover')
+    await rows[1].trigger('drop')
+
+    expect(wrapper.emitted('reorder')).toEqual([[{ fromIndex: 0, toIndex: 1 }]])
+  })
 })
