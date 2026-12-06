@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\Admin\AuthController;
 use App\Http\Controllers\Api\Admin\MemberController as AdminMemberController;
+use App\Http\Controllers\Api\Admin\ProjectController as AdminProjectController;
 use App\Http\Controllers\Api\MemberController;
 use App\Http\Controllers\Api\ProjectController;
 use App\Http\Controllers\Api\SiteSettingsController;
@@ -36,5 +37,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('/site-settings', [SiteSettingsController::class, 'update'])->name('site-settings.update');
 
         Route::apiResource('members', AdminMemberController::class);
+        Route::apiResource('projects', AdminProjectController::class);
     });
 });
