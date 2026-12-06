@@ -3,6 +3,7 @@ import { mount, flushPromises } from '@vue/test-utils'
 import { createRouter, createMemoryHistory } from 'vue-router'
 import { routes } from '@/router/routes'
 import { setAuthToken } from '@/composables/useApi'
+import { useToast } from '@/composables/useToast'
 import ProjectListView from '../ProjectListView.vue'
 
 const PROJECTS = [
@@ -56,6 +57,7 @@ beforeEach(() => {
   fetchMock = vi.fn()
   vi.stubGlobal('fetch', fetchMock)
   setAuthToken('token-admin')
+  useToast().toasts.value = []
 })
 
 afterEach(() => {
@@ -149,5 +151,68 @@ describe('ProjectListView', () => {
 
     expect(router.currentRoute.value.query).toEqual({})
     expect(wrapper.findAll('tbody tr')).toHaveLength(2)
+  })
+
+  it('mengubah status proyek melalui PATCH dan memperbarui StatusBadge + toast', async () => {
+    fetchMock
+      .mockResolvedValueOnce(
+        jsonResponse(200, { data: PROJECTS, meta: { current_page: 1, last_page: 1, total: 2 } }),
+      )
+      .mockResolvedValueOnce(jsonResponse(200, { data: { ...PROJECTS[1], status: 'published' } }))
+
+    const { wrapper } = await mountList()
+    const statusSelect = wrapper.find('select[aria-label="Ubah status Kopi Kala POS"]')
+
+    await statusSelect.setValue('published')
+    await flushPromises()
+
+    expect(fetchMock.mock.calls[1][0]).toMatch(/\/admin\/projects\/2$/)
+    expect(fetchMock.mock.calls[1][1].method).toBe('PATCH')
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({ status: 'published' })
+
+    const secondRow = wrapper.findAll('tbody tr')[1]
+    expect(secondRow.find('.status-cell .chip').text()).toBe('Terbit')
+    expect(useToast().toasts.value[0].text).toContain('Terbit')
+  })
+
+  it('mengubah status unggulan melalui PATCH dan memperbarui tombol pilihan', async () => {
+    fetchMock
+      .mockResolvedValueOnce(
+        jsonResponse(200, { data: PROJECTS, meta: { current_page: 1, last_page: 1, total: 2 } }),
+      )
+      .mockResolvedValueOnce(jsonResponse(200, { data: { ...PROJECTS[1], featured: true } }))
+
+    const { wrapper } = await mountList()
+    const starBtn = wrapper.find('button[aria-label="Tandai Kopi Kala POS sebagai pilihan"]')
+
+    expect(starBtn.attributes('aria-pressed')).toBe('false')
+    await starBtn.trigger('click')
+    await flushPromises()
+
+    expect(fetchMock.mock.calls[1][0]).toMatch(/\/admin\/projects\/2$/)
+    expect(fetchMock.mock.calls[1][1].method).toBe('PATCH')
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({ is_featured: true })
+    expect(
+      wrapper
+        .find('button[aria-label="Hapus Kopi Kala POS dari pilihan"]')
+        .attributes('aria-pressed'),
+    ).toBe('true')
+  })
+
+  it('gagal ubah status mengembalikan nilai select semula dan memunculkan toast error', async () => {
+    fetchMock
+      .mockResolvedValueOnce(
+        jsonResponse(200, { data: PROJECTS, meta: { current_page: 1, last_page: 1, total: 2 } }),
+      )
+      .mockResolvedValueOnce(jsonResponse(500, { message: 'Server error' }))
+
+    const { wrapper } = await mountList()
+    const statusSelect = wrapper.find('select[aria-label="Ubah status Kopi Kala POS"]')
+
+    await statusSelect.setValue('archived')
+    await flushPromises()
+
+    expect(statusSelect.element.value).toBe('draft')
+    expect(useToast().toasts.value[0].bad).toBe(true)
   })
 })

@@ -9,13 +9,33 @@ import UiState from '@/components/UiState.vue'
 import AdminTable from '@/components/admin/AdminTable.vue'
 import FilterBar from '@/components/admin/FilterBar.vue'
 import { useProjects } from '@/composables/useProjects'
+import { useToast } from '@/composables/useToast'
 
 const DEFAULT_SORT = 'featured'
+const STATUS_LABELS = {
+  draft: 'Draf',
+  published: 'Terbit',
+  archived: 'Arsip',
+}
 
 const route = useRoute()
 const router = useRouter()
+const { toast } = useToast()
 
-const { projects, meta, loading, loaded, error, categories, fetchAdminProjects } = useProjects()
+const {
+  projects,
+  meta,
+  loading,
+  loaded,
+  error,
+  saveError,
+  categories,
+  fetchAdminProjects,
+  updateProjectStatus,
+  toggleProjectFeatured,
+} = useProjects()
+
+const busyId = ref(null)
 
 function readFilters(query) {
   return {
@@ -142,6 +162,42 @@ function goToPage(nextPage) {
   syncUrlAndLoad()
 }
 
+async function handleStatusChange(row, event) {
+  const nextStatus = event.target.value
+  if (!nextStatus || nextStatus === row.status || busyId.value === row.id) return
+
+  busyId.value = row.id
+  const updated = await updateProjectStatus(row.id, nextStatus)
+  busyId.value = null
+
+  if (!updated) {
+    event.target.value = row.status || 'draft'
+    toast(saveError.value?.message || 'Gagal mengubah status proyek.', { bad: true })
+    return
+  }
+
+  toast(`Status "${updated.title}" diubah ke ${STATUS_LABELS[updated.status] ?? updated.status}`)
+}
+
+async function handleToggleFeatured(row) {
+  if (busyId.value === row.id) return
+
+  busyId.value = row.id
+  const updated = await toggleProjectFeatured(row.id, !row.featured)
+  busyId.value = null
+
+  if (!updated) {
+    toast(saveError.value?.message || 'Gagal mengubah status unggulan.', { bad: true })
+    return
+  }
+
+  toast(
+    updated.featured
+      ? `"${updated.title}" ditandai sebagai karya pilihan`
+      : `"${updated.title}" dihapus dari karya pilihan`,
+  )
+}
+
 // Ikuti perubahan route.query dari tombol Back/Forward browser atau menu rail.
 watch(
   () => route.query,
@@ -239,11 +295,40 @@ onMounted(load)
         </template>
 
         <template #cell-status="{ row }">
-          <StatusBadge kind="project" :status="row.status || 'draft'" />
+          <div class="status-cell">
+            <StatusBadge kind="project" :status="row.status || 'draft'" />
+            <select
+              class="status-select"
+              :value="row.status || 'draft'"
+              :disabled="busyId === row.id"
+              :aria-label="`Ubah status ${row.title}`"
+              @change="handleStatusChange(row, $event)"
+            >
+              <option value="draft">Draf</option>
+              <option value="published">Terbit</option>
+              <option value="archived">Arsip</option>
+            </select>
+          </div>
         </template>
 
         <template #cell-actions="{ row }">
           <div class="acts">
+            <button
+              type="button"
+              class="iconbtn star"
+              :class="{ on: row.featured }"
+              :disabled="busyId === row.id"
+              :aria-pressed="Boolean(row.featured)"
+              :aria-label="
+                row.featured
+                  ? `Hapus ${row.title} dari pilihan`
+                  : `Tandai ${row.title} sebagai pilihan`
+              "
+              :title="row.featured ? 'Karya pilihan' : 'Jadikan pilihan'"
+              @click="handleToggleFeatured(row)"
+            >
+              <AppIcon name="star" :size="18" :stroke-width="row.featured ? 2.6 : 2" />
+            </button>
             <RouterLink
               :to="{ name: 'admin-project-edit', params: { id: row.id } }"
               class="iconbtn"
@@ -384,11 +469,47 @@ onMounted(load)
   color: var(--color-on-accent);
 }
 
+.status-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.status-select {
+  height: 32px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.status-select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .acts {
   display: inline-flex;
   align-items: center;
   justify-content: flex-end;
   gap: 2px;
+}
+
+.iconbtn.star {
+  color: var(--color-muted);
+}
+
+.iconbtn.star.on {
+  color: var(--color-status-off);
+}
+
+.iconbtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .pager {
