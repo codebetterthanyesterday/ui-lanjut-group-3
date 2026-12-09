@@ -92,4 +92,5 @@ Saat menyelesaikan tugas, perbarui baris yang bersangkutan (hapus tanda *(belum)
 | Autentikasi token Sanctum | `backend/app/Http/Controllers/Api/Admin/AuthController.php` | E1-05 |
 | 404 untuk data tidak ada | `GET /api/projects/{slug}`, `/api/members/{slug}` | E3-02, E5-02 |
 | POST / PATCH / DELETE dari Vue | *(belum)* CMS proyek, anggota, pesan | E3-06, E5-06, E6-04 |
+| Dokumentasi & uji API dengan Postman | `postman/3s-studio-api.postman_collection.json`: semua endpoint, contoh respons 200/201/204/401/404/422, token Sanctum otomatis, script test (Newman) | E8-09 |
 | Unggah berkas (FormData) | *(belum)* API media + `ImageUploader` | E4-02, E4-04 |

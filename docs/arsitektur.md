@@ -141,6 +141,8 @@ Pola yang dipakai untuk endpoint baru:
 
 ### Endpoint yang sudah tersedia
 
+Dokumentasi lengkap setiap endpoint (body, contoh respons sukses dan galat, token) ada di koleksi Postman [postman/](../postman/README.md). Tabel di bawah hanya ringkasan.
+
 | Metode | URL                          | Keterangan |
 | ------ | ---------------------------- | ---------- |
 | GET    | `/api/ping`                  | Cek koneksi |

@@ -1,0 +1,4378 @@
+{
+  "info": {
+    "_postman_id": "7999adba-b3e6-5a0b-b1bd-b2b8180e4c05",
+    "name": "3's Studio API",
+    "description": "Dokumentasi REST API backend Laravel untuk web portofolio **3's Studio** (Tugas Besar Pengembangan UI Lanjut).\nFrontend Vue memanggil API ini lewat composable `useApi` (Modul 6: Integrasi UI dengan Layanan Sistem).\n\n## Cara pakai\n\n1. Jalankan backend: `cd backend && php artisan migrate:fresh --seed && php artisan serve --port=8001`.\n2. Impor `postman/3s-studio-api.postman_collection.json` dan `postman/lokal.postman_environment.json`, lalu pilih environment **3's Studio Lokal**.\n3. Jalankan **01 Auth Admin → Login**. Token Sanctum otomatis tersimpan di variabel `token` dan dipakai semua request admin.\n4. Untuk menguji semuanya sekaligus: klik kanan koleksi → **Run collection** (urutan folder sudah disusun), atau dari terminal:\n   `npx newman run postman/3s-studio-api.postman_collection.json -e postman/lokal.postman_environment.json`\n\n## Autentikasi\n\n- Rute publik (`/api/projects`, `/api/members`, `/api/site-settings`, `/api/pages/{key}`, `/api/ping`) tanpa token.\n- Rute `/api/admin/*` (kecuali login) memakai header `Authorization: Bearer {{token}}` yang diwarisi dari pengaturan koleksi.\n- Token berlaku 24 jam (`SANCTUM_EXPIRATION=1440`). Login dibatasi 10 kali per menit.\n\n## Format respons & galat\n\n| Kode | Arti | Bentuk isi |\n| --- | --- | --- |\n| 200 / 201 | Berhasil / data baru dibuat | `{\"data\": ...}` (daftar publik proyek menambah `meta.total`, daftar admin proyek menambah `links` + `meta` paginasi) |\n| 204 | Berhasil tanpa isi (hapus, logout) | kosong |\n| 401 | Belum login / token kedaluwarsa / login salah | `{\"message\": \"...\"}` |\n| 404 | Data atau rute tidak ada | `{\"message\": \"...\"}` |\n| 422 | Validasi gagal | `{\"message\": \"...\", \"errors\": {\"kolom\": [\"pesan\"]}}` |\n\nDi frontend, `useApi` memetakan 401 → logout otomatis, 404 → keadaan *tidak ditemukan*, 422 → pesan di bawah tiap isian form.\n\n## Variabel\n\nEnvironment: `base_url`, `admin_email`, `admin_password`, `admin_password_baru`, `page_key`, `token`.\nVariabel koleksi diisi otomatis oleh script *Tests*: `project_slug`, `member_slug`, `project_id`, `member_id`, `project_ids_order`, `member_ids_order`.\n\n## Menambah endpoint baru\n\nSetiap PR yang menambah atau mengubah endpoint di `backend/routes/api.php` wajib memperbarui koleksi ini di PR yang sama. Panduannya ada di `postman/README.md`.\n",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "id": "3dc86ca0-37ea-52c3-878d-86fdd3f829d8",
+      "name": "00 Sistem",
+      "description": "Cek backend hidup dan CORS. Tidak butuh token.",
+      "item": [
+        {
+          "id": "613a59df-60b7-5d98-8011-9c6da6dc479a",
+          "name": "Ping",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('status ok', function () {",
+                  "    pm.expect(pm.response.json().status).to.eql('ok');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ping",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ping"
+              ]
+            },
+            "description": "Cek koneksi frontend ke backend. Dipakai saat setup (E1-02) untuk memastikan CORS dari Vite lolos."
+          },
+          "response": [
+            {
+              "id": "2fc3a6af-825c-5b8e-b021-95ecdd3cf4b0",
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/ping",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "ping"
+                  ]
+                },
+                "description": "Cek koneksi frontend ke backend. Dipakai saat setup (E1-02) untuk memastikan CORS dari Vite lolos."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"status\": \"ok\",\n    \"app\": \"Portofolio Kelompok 3\",\n    \"time\": \"2026-12-09T10:46:46+07:00\"\n}"
+            }
+          ]
+        }
+      ],
+      "auth": {
+        "type": "noauth"
+      }
+    },
+    {
+      "id": "19f6d9c0-c610-5e7e-8a6c-5e2ad93cce4b",
+      "name": "01 Auth Admin",
+      "description": "Login admin CMS dengan token **Sanctum**. Request *Login* menyimpan token ke variabel `token`,\njadi request admin lain otomatis memakai header `Authorization: Bearer {{token}}` (diwarisi dari koleksi).\nToken berlaku 1440 menit (`SANCTUM_EXPIRATION`). Login dibatasi 10 kali per menit (`throttle:10,1`, lewat dari itu 429).",
+      "item": [
+        {
+          "id": "ccf765ac-1ba6-5bf6-a183-4d7350dedb3e",
+          "name": "Login (email/sandi salah)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test('Ada pesan galat', function () {",
+                  "    pm.expect(pm.response.json().message).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"{{admin_email}}\",\n    \"password\": \"salah-sandi\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Kredensial salah dibalas **401** dengan pesan, bukan 422, supaya form login bisa menampilkan galat umum."
+          },
+          "response": [
+            {
+              "id": "1f99e894-c726-548f-af8c-8c3ab896a2bb",
+              "name": "401 Email atau kata sandi salah",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/login",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "login"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"email\": \"{{admin_email}}\",\n    \"password\": \"salah-sandi\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Kredensial salah dibalas **401** dengan pesan, bukan 422, supaya form login bisa menampilkan galat umum."
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"message\": \"Email atau kata sandi salah.\"\n}"
+            }
+          ]
+        },
+        {
+          "id": "abb2e841-76ad-5705-85cf-6515cd4bbd3a",
+          "name": "Login (kolom kosong)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test('Galat per kolom', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.errors).to.have.property('email');",
+                  "    pm.expect(body.errors).to.have.property('password');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"bukan-email\",\n    \"password\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Validasi `LoginRequest`: email wajib & berformat email, kata sandi wajib. Pesan dalam bahasa Indonesia."
+          },
+          "response": [
+            {
+              "id": "0fb15b3e-5b2d-5208-9a55-ba7c293b51eb",
+              "name": "422 Validasi gagal",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/login",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "login"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"email\": \"bukan-email\",\n    \"password\": \"\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Validasi `LoginRequest`: email wajib & berformat email, kata sandi wajib. Pesan dalam bahasa Indonesia."
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"message\": \"Format email tidak valid. (and 1 more error)\",\n    \"errors\": {\n        \"email\": [\n            \"Format email tidak valid.\"\n        ],\n        \"password\": [\n            \"Kata sandi wajib diisi.\"\n        ]\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "07e35528-f7c9-50df-b1b3-2bed6dc37b09",
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Token diterima', function () {",
+                  "    pm.expect(body.token).to.be.a('string').and.not.empty;",
+                  "    pm.expect(body.user.email).to.eql(pm.environment.get('admin_email') || pm.collectionVariables.get('admin_email'));",
+                  "});",
+                  "pm.environment.set('token', body.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"{{admin_email}}\",\n    \"password\": \"{{admin_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Tukar email + kata sandi dengan token Bearer. Akun admin berasal dari `AdminSeeder` (env `ADMIN_EMAIL`, `ADMIN_PASSWORD`).\n\nScript *Tests* menyimpan `token` ke environment, jadi cukup jalankan request ini sekali sebelum request admin lain."
+          },
+          "response": [
+            {
+              "id": "ea8aea97-6930-580e-adc2-5895c0321b2a",
+              "name": "200 Token Sanctum",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/login",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "login"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"email\": \"{{admin_email}}\",\n    \"password\": \"{{admin_password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Tukar email + kata sandi dengan token Bearer. Akun admin berasal dari `AdminSeeder` (env `ADMIN_EMAIL`, `ADMIN_PASSWORD`).\n\nScript *Tests* menyimpan `token` ke environment, jadi cukup jalankan request ini sekali sebelum request admin lain."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"token\": \"1|contohTokenSanctumYangPanjangDariLogin\",\n    \"expires_at\": null,\n    \"user\": {\n        \"id\": 1,\n        \"name\": \"Admin Portofolio\",\n        \"email\": \"admin@portofolio.test\"\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "4b7d23cf-5b94-52ee-80f6-9b2dafc8c62e",
+          "name": "Profil admin (me)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Respons berisi data', function () {",
+                  "    pm.expect(pm.response.json()).to.have.property('data');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "me"
+              ]
+            },
+            "description": "Data admin yang sedang login. Dipakai `useAuth` untuk memulihkan sesi setelah refresh."
+          },
+          "response": [
+            {
+              "id": "397bd77f-2bcd-59b9-8b81-63ba6e8da4f8",
+              "name": "200 Profil admin",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/me",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "me"
+                  ]
+                },
+                "description": "Data admin yang sedang login. Dipakai `useAuth` untuk memulihkan sesi setelah refresh."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": {\n        \"id\": 1,\n        \"name\": \"Admin Portofolio\",\n        \"email\": \"admin@portofolio.test\"\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "21b7fbd7-adaa-55ff-9dac-33175e5d4b08",
+          "name": "Profil admin tanpa token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test('Ada pesan galat', function () {",
+                  "    pm.expect(pm.response.json().message).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "me"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Semua rute `/api/admin/*` (kecuali login) dilindungi `auth:sanctum`. Tanpa token dibalas **401**; `useApi` di frontend menangkap 401 lalu logout dan mengarahkan ke halaman login."
+          },
+          "response": [
+            {
+              "id": "d82aa12d-0c9d-5aad-b593-c4b175663930",
+              "name": "401 Unauthenticated",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/me",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "me"
+                  ]
+                },
+                "description": "Semua rute `/api/admin/*` (kecuali login) dilindungi `auth:sanctum`. Tanpa token dibalas **401**; `useApi` di frontend menangkap 401 lalu logout dan mengarahkan ke halaman login."
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "id": "74db2534-72b7-52b2-a4dc-a81654062864",
+          "name": "Ganti kata sandi (gagal validasi)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test('Galat per kolom', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.errors).to.have.property('current_password');",
+                  "    pm.expect(body.errors).to.have.property('password');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/password",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "password"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"current_password\": \"bukan-sandi-lama\",\n    \"password\": \"pendek\",\n    \"password_confirmation\": \"beda\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "`UpdatePasswordRequest`: sandi lama harus cocok, sandi baru minimal 8 karakter, berbeda dari yang lama, dan sama dengan konfirmasi."
+          },
+          "response": [
+            {
+              "id": "f880259d-6dd4-5179-adda-fd9b94e4873c",
+              "name": "422 Validasi gagal",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/password",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "password"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"current_password\": \"bukan-sandi-lama\",\n    \"password\": \"pendek\",\n    \"password_confirmation\": \"beda\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "`UpdatePasswordRequest`: sandi lama harus cocok, sandi baru minimal 8 karakter, berbeda dari yang lama, dan sama dengan konfirmasi."
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"message\": \"Kata sandi lama tidak cocok. (and 2 more errors)\",\n    \"errors\": {\n        \"current_password\": [\n            \"Kata sandi lama tidak cocok.\"\n        ],\n        \"password\": [\n            \"Konfirmasi kata sandi tidak sama.\",\n            \"Kata sandi baru minimal 8 karakter.\"\n        ]\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "0f80a3f0-ae83-537c-bc3d-f4745b37dc9b",
+          "name": "Ganti kata sandi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/password",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "password"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"current_password\": \"{{admin_password}}\",\n    \"password\": \"{{admin_password_baru}}\",\n    \"password_confirmation\": \"{{admin_password_baru}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Ganti kata sandi, lalu cabut token di perangkat lain (token yang sedang dipakai tetap berlaku).\n\n⚠️ Request berikutnya (*Kembalikan kata sandi*) mengembalikan sandi ke `admin_password`, jadi jalankan keduanya berurutan."
+          },
+          "response": [
+            {
+              "id": "e891979e-4a91-5a36-b365-a84c4e0c3967",
+              "name": "200 Kata sandi diganti",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/password",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "password"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"current_password\": \"{{admin_password}}\",\n    \"password\": \"{{admin_password_baru}}\",\n    \"password_confirmation\": \"{{admin_password_baru}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Ganti kata sandi, lalu cabut token di perangkat lain (token yang sedang dipakai tetap berlaku).\n\n⚠️ Request berikutnya (*Kembalikan kata sandi*) mengembalikan sandi ke `admin_password`, jadi jalankan keduanya berurutan."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"message\": \"Kata sandi berhasil diganti.\"\n}"
+            }
+          ]
+        },
+        {
+          "id": "9abdaf4e-fd81-5abf-a2c5-3461e0994ff2",
+          "name": "Kembalikan kata sandi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/password",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "password"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"current_password\": \"{{admin_password_baru}}\",\n    \"password\": \"{{admin_password}}\",\n    \"password_confirmation\": \"{{admin_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Pasangan request sebelumnya: mengembalikan sandi admin ke nilai awal agar koleksi bisa dijalankan ulang."
+          },
+          "response": [
+            {
+              "id": "08d77d12-7da9-5615-840d-49b097d268b0",
+              "name": "200 Kata sandi diganti",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/password",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "password"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"current_password\": \"{{admin_password_baru}}\",\n    \"password\": \"{{admin_password}}\",\n    \"password_confirmation\": \"{{admin_password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Pasangan request sebelumnya: mengembalikan sandi admin ke nilai awal agar koleksi bisa dijalankan ulang."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"message\": \"Kata sandi berhasil diganti.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dfdf9f78-e387-58b3-b675-aef49d34e27f",
+      "name": "02 Proyek (publik)",
+      "description": "Katalog karya untuk pengunjung. Hanya proyek berstatus **published** yang keluar; draf dan arsip dibalas 404.",
+      "item": [
+        {
+          "id": "259f9f4f-1bea-5806-a58d-b6af62f5717d",
+          "name": "Daftar proyek",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Respons berisi data', function () {",
+                  "    pm.expect(pm.response.json()).to.have.property('data');",
+                  "});",
+                  "pm.test('meta.total sesuai jumlah data', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.meta.total).to.eql(body.data.length);",
+                  "});",
+                  "pm.collectionVariables.set('project_slug', pm.response.json().data[0].slug);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/projects?",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "projects"
+              ],
+              "query": [
+                {
+                  "key": "category",
+                  "value": "web-app",
+                  "description": "Slug atau nama kategori, mis. `web-app` atau `UI/UX`.",
+                  "disabled": true
+                },
+                {
+                  "key": "featured",
+                  "value": "1",
+                  "description": "`1` = hanya proyek unggulan (Beranda).",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Dipakai `useProjects` untuk halaman Karya dan Beranda. `meta.total` = jumlah hasil. Contoh respons dipangkas menjadi 2 item."
+          },
+          "response": [
+            {
+              "id": "8cf3c211-6714-5697-a77f-c95510b221d8",
+              "name": "200 Daftar proyek",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/projects?",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "projects"
+                  ],
+                  "query": [
+                    {
+                      "key": "category",
+                      "value": "web-app",
+                      "description": "Slug atau nama kategori, mis. `web-app` atau `UI/UX`.",
+                      "disabled": true
+                    },
+                    {
+                      "key": "featured",
+                      "value": "1",
+                      "description": "`1` = hanya proyek unggulan (Beranda).",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Dipakai `useProjects` untuk halaman Karya dan Beranda. `meta.total` = jumlah hasil. Contoh respons dipangkas menjadi 2 item."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": [\n        {\n            \"id\": 1,\n            \"slug\": \"gatra-tiket\",\n            \"title\": \"Gatra Tiket\",\n            \"summary\": \"Platform tiket acara komunitas dengan kuota real-time.\",\n            \"body\": \"Gatra membantu komunitas menjual tiket tanpa ribet. Panitia membuat acara, mengatur kuota, lalu memantau penjualan dari dashboard. Pengunjung membeli tiket dalam tiga langkah dan menerima QR langsung di HP.\",\n            \"category\": \"Web App\",\n            \"category_slug\": \"web-app\",\n            \"year\": 2026,\n            \"client\": \"Komunitas Musik Bandung\",\n            \"tone\": \"blue\",\n            \"featured\": true,\n            \"highlights\": [\n                \"Alur beli tiket 3 langkah dengan validasi per kolom\",\n                \"Dashboard panitia dengan metrik penjualan\",\n                \"REST API Laravel + autentikasi Sanctum\"\n            ],\n            \"stack\": [\n                \"Vue 3\",\n                \"Laravel\",\n                \"MySQL\",\n                \"Vitest\"\n            ],\n            \"published_at\": \"2026-12-09T10:46:46+07:00\",\n            \"members\": [\n                {\n                    \"slug\": \"fathin\",\n                    \"name\": \"Fathin Abrar Athaullah\",\n                    \"role\": \"Fullstack Developer\",\n                    \"tone\": \"lime\",\n                    \"contribution\": \"Frontend & router\"\n                },\n                {\n                    \"slug\": \"junhaikal\",\n                    \"name\": \"Junhaikal\",\n                    \"role\": \"Backend Developer\",\n                    \"tone\": \"blue\",\n                    \"contribution\": \"API & autentikasi\"\n                },\n                {\n                    \"slug\": \"yudi\",\n                    \"name\": \"Yudi\",\n                    \"role\": \"UI/UX Designer\",\n                    \"tone\": \"blue\",\n                    \"contribution\": \"Desain antarmuka\"\n                }\n            ]\n        },\n        {\n            \"id\": 2,\n            \"slug\": \"pantau-banjir\",\n            \"title\": \"Pantau Banjir\",\n            \"summary\": \"Dashboard ketinggian air sungai untuk peringatan dini warga.\",\n            \"body\": \"Pantau Banjir menampilkan data sensor ketinggian air per titik pantau, memberi status aman, waspada, atau siaga, dan mengirim ringkasan harian ke perangkat desa.\",\n            \"category\": \"Web App\",\n            \"category_slug\": \"web-app\",\n            \"year\": 2026,\n            \"client\": \"BPBD (konsep)\",\n            \"tone\": \"sage\",\n            \"featured\": true,\n            \"highlights\": [\n                \"Peta titik pantau dan grafik 24 jam\",\n                \"Empat kondisi UI: loading, error, kosong, data\",\n                \"Mode hemat data untuk jaringan lambat\"\n            ],\n            \"stack\": [\n                \"Vue 3\",\n                \"Chart.js\",\n                \"Laravel\",\n                \"Redis\"\n            ],\n            \"published_at\": \"2026-12-09T10:46:46+07:00\",\n            \"members\": [\n                {\n                    \"slug\": \"adam\",\n                    \"name\": \"Adam\",\n                    \"role\": \"Fullstack Developer\",\n                    \"tone\": \"sage\",\n                    \"contribution\": \"Fullstack\"\n                },\n                {\n                    \"slug\": \"junhaikal\",\n                    \"name\": \"Junhaikal\",\n                    \"role\": \"Backend Developer\",\n                    \"tone\": \"blue\",\n                    \"contribution\": \"Backend\"\n                },\n                {\n                    \"slug\": \"rizki\",\n                    \"name\": \"Rizki\",\n                    \"role\": \"QA & DevOps\",\n                    \"tone\": \"sage\",\n                    \"contribution\": \"Testing & deploy\"\n                }\n            ]\n        }\n    ],\n    \"meta\": {\n        \"total\": 6\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "e8c637d5-106d-5235-8277-3d9e2756917f",
+          "name": "Daftar proyek per kategori",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Respons berisi data', function () {",
+                  "    pm.expect(pm.response.json()).to.have.property('data');",
+                  "});",
+                  "pm.test('Semua hasil berkategori uiux', function () {",
+                  "    pm.response.json().data.forEach(p => pm.expect(p.category_slug).to.eql('uiux'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/projects?category=uiux",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "projects"
+              ],
+              "query": [
+                {
+                  "key": "category",
+                  "value": "uiux",
+                  "description": "Slug atau nama kategori."
+                },
+                {
+                  "key": "featured",
+                  "value": "1",
+                  "description": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Filter kategori menerima slug maupun nama (`UI/UX` → `uiux`)."
+          },
+          "response": [
+            {
+              "id": "52be1266-36a6-55ab-ac9a-099d412076eb",
+              "name": "200 Kategori UI/UX",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/projects?category=uiux",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "projects"
+                  ],
+                  "query": [
+                    {
+                      "key": "category",
+                      "value": "uiux",
+                      "description": "Slug atau nama kategori."
+                    },
+                    {
+                      "key": "featured",
+                      "value": "1",
+                      "description": "",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Filter kategori menerima slug maupun nama (`UI/UX` → `uiux`)."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": [\n        {\n            \"id\": 3,\n            \"slug\": \"sehatku-design-system\",\n            \"title\": \"Sehatku Design System\",\n            \"summary\": \"Design system dan alur booking dokter yang lebih singkat.\",\n            \"body\": \"Kami merancang ulang alur booking dari tujuh layar menjadi empat, lalu menyusun design system berisi token warna, tipografi, dan 40 komponen yang siap dipakai developer.\",\n            \"category\": \"UI/UX\",\n            \"category_slug\": \"uiux\",\n            \"year\": 2025,\n            \"client\": \"Klinik Sehatku\",\n            \"tone\": \"lime\",\n            \"featured\": true,\n            \"highlights\": [\n                \"Riset pengguna dengan 12 pasien\",\n                \"Token desain dan 40 komponen terdokumentasi\",\n                \"Waktu booking turun 38%\"\n            ],\n            \"stack\": [\n                \"Figma\",\n                \"Design Tokens\",\n                \"Storybook\"\n            ],\n            \"published_at\": \"2026-12-09T10:46:46+07:00\",\n            \"members\": [\n                {\n                    \"slug\": \"yudi\",\n                    \"name\": \"Yudi\",\n                    \"role\": \"UI/UX Designer\",\n                    \"tone\": \"blue\",\n                    \"contribution\": \"Riset & desain\"\n                },\n                {\n                    \"slug\": \"fathin\",\n                    \"name\": \"Fathin Abrar Athaullah\",\n                    \"role\": \"Fullstack Developer\",\n                    \"tone\": \"lime\",\n                    \"contribution\": \"Token desain\"\n                }\n            ]\n        }\n    ],\n    \"meta\": {\n        \"total\": 1\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "063dfb77-00ab-5d56-9c5a-70e8ac160329",
+          "name": "Detail proyek",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Respons berisi data', function () {",
+                  "    pm.expect(pm.response.json()).to.have.property('data');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/projects/{{project_slug}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "projects",
+                "{{project_slug}}"
+              ]
+            },
+            "description": "Halaman studi kasus `/projects/:slug`. Variabel `project_slug` diisi otomatis oleh *Daftar proyek*."
+          },
+          "response": [
+            {
+              "id": "21a55497-d5b5-5f20-9d76-58989c82ca9e",
+              "name": "200 Detail proyek",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/projects/{{project_slug}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "projects",
+                    "{{project_slug}}"
+                  ]
+                },
+                "description": "Halaman studi kasus `/projects/:slug`. Variabel `project_slug` diisi otomatis oleh *Daftar proyek*."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": {\n        \"id\": 1,\n        \"slug\": \"gatra-tiket\",\n        \"title\": \"Gatra Tiket\",\n        \"summary\": \"Platform tiket acara komunitas dengan kuota real-time.\",\n        \"body\": \"Gatra membantu komunitas menjual tiket tanpa ribet. Panitia membuat acara, mengatur kuota, lalu memantau penjualan dari dashboard. Pengunjung membeli tiket dalam tiga langkah dan menerima QR langsung di HP.\",\n        \"category\": \"Web App\",\n        \"category_slug\": \"web-app\",\n        \"year\": 2026,\n        \"client\": \"Komunitas Musik Bandung\",\n        \"tone\": \"blue\",\n        \"featured\": true,\n        \"highlights\": [\n            \"Alur beli tiket 3 langkah dengan validasi per kolom\",\n            \"Dashboard panitia dengan metrik penjualan\",\n            \"REST API Laravel + autentikasi Sanctum\"\n        ],\n        \"stack\": [\n            \"Vue 3\",\n            \"Laravel\",\n            \"MySQL\",\n            \"Vitest\"\n        ],\n        \"published_at\": \"2026-12-09T10:46:46+07:00\",\n        \"members\": [\n            {\n                \"slug\": \"fathin\",\n                \"name\": \"Fathin Abrar Athaullah\",\n                \"role\": \"Fullstack Developer\",\n                \"tone\": \"lime\",\n                \"contribution\": \"Frontend & router\"\n            },\n            {\n                \"slug\": \"junhaikal\",\n                \"name\": \"Junhaikal\",\n                \"role\": \"Backend Developer\",\n                \"tone\": \"blue\",\n                \"contribution\": \"API & autentikasi\"\n            },\n            {\n                \"slug\": \"yudi\",\n                \"name\": \"Yudi\",\n                \"role\": \"UI/UX Designer\",\n                \"tone\": \"blue\",\n                \"contribution\": \"Desain antarmuka\"\n            }\n        ]\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "72013349-b142-598e-a6f1-4b6c85031dfe",
+          "name": "Detail proyek tidak ada",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test('Ada pesan galat', function () {",
+                  "    pm.expect(pm.response.json().message).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/projects/tidak-ada",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "projects",
+                "tidak-ada"
+              ]
+            },
+            "description": "Slug tidak ada, masih draf, diarsipkan, atau sudah dihapus → **404**. Frontend menampilkan keadaan *tidak ditemukan*."
+          },
+          "response": [
+            {
+              "id": "4b401ca3-8b4e-5c27-bdd1-0a800220e0ed",
+              "name": "404 Proyek tidak ditemukan",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/projects/tidak-ada",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "projects",
+                    "tidak-ada"
+                  ]
+                },
+                "description": "Slug tidak ada, masih draf, diarsipkan, atau sudah dihapus → **404**. Frontend menampilkan keadaan *tidak ditemukan*."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"message\": \"Proyek tidak ditemukan.\"\n}"
+            }
+          ]
+        }
+      ],
+      "auth": {
+        "type": "noauth"
+      }
+    },
+    {
+      "id": "9d35f0b0-1960-5098-bb4d-b60d1eb283bd",
+      "name": "03 Anggota (publik)",
+      "description": "Data anggota tim untuk Beranda, halaman Tim, dan profil anggota.",
+      "item": [
+        {
+          "id": "6eb45505-7b3e-597f-b81d-622fab834e95",
+          "name": "Daftar anggota",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Respons berisi data', function () {",
+                  "    pm.expect(pm.response.json()).to.have.property('data');",
+                  "});",
+                  "pm.collectionVariables.set('member_slug', pm.response.json().data[0].slug);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/members",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "members"
+              ]
+            },
+            "description": "`project_count` hanya menghitung proyek yang sudah terbit. Contoh respons dipangkas menjadi 2 item."
+          },
+          "response": [
+            {
+              "id": "ec2671cc-5b9d-563a-b670-b04d6179166c",
+              "name": "200 Daftar anggota",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/members",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "members"
+                  ]
+                },
+                "description": "`project_count` hanya menghitung proyek yang sudah terbit. Contoh respons dipangkas menjadi 2 item."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": [\n        {\n            \"id\": 1,\n            \"slug\": \"fathin\",\n            \"name\": \"Fathin Abrar Athaullah\",\n            \"role\": \"Fullstack Developer\",\n            \"role_key\": \"fullstack\",\n            \"bio\": \"Menyambungkan Vue dan Laravel, dari autentikasi sampai sistem desain.\",\n            \"about\": \"Fathin memegang fondasi aplikasi: router, autentikasi admin, dan sistem desain. Ia juga menjaga alur kerja tim di GitHub.\",\n            \"city\": \"Bandung\",\n            \"email\": null,\n            \"tone\": \"lime\",\n            \"available\": true,\n            \"sort_order\": 0,\n            \"skills\": [\n                {\n                    \"name\": \"Vue.js\",\n                    \"level\": 88\n                },\n                {\n                    \"name\": \"Laravel\",\n                    \"level\": 82\n                },\n                {\n                    \"name\": \"Design System\",\n                    \"level\": 80\n                },\n                {\n                    \"name\": \"Git\",\n                    \"level\": 86\n                }\n            ],\n            \"socials\": {\n                \"github\": \"codebetterthanyesterday\"\n            },\n            \"photo_media_id\": null,\n            \"project_count\": 2\n        },\n        {\n            \"id\": 2,\n            \"slug\": \"yudi\",\n            \"name\": \"Yudi\",\n            \"role\": \"UI/UX Designer\",\n            \"role_key\": \"uiux\",\n            \"bio\": \"Merancang tampilan yang jelas sebelum masuk ke kode.\",\n            \"about\": \"Yudi menyusun tampilan halaman publik dan sistem desain portofolio tim.\",\n            \"city\": \"Bandung\",\n            \"email\": null,\n            \"tone\": \"blue\",\n            \"available\": true,\n            \"sort_order\": 1,\n            \"skills\": [\n                {\n                    \"name\": \"Figma\",\n                    \"level\": 85\n                },\n                {\n                    \"name\": \"Design System\",\n                    \"level\": 80\n                },\n                {\n                    \"name\": \"CSS\",\n                    \"level\": 75\n                }\n            ],\n            \"socials\": {\n                \"github\": \"Hokaino21\"\n            },\n            \"photo_media_id\": null,\n            \"project_count\": 2\n        }\n    ]\n}"
+            }
+          ]
+        },
+        {
+          "id": "ba77dd5b-8039-5f78-acd5-2fcdef9f0d1c",
+          "name": "Detail anggota",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Respons berisi data', function () {",
+                  "    pm.expect(pm.response.json()).to.have.property('data');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/members/{{member_slug}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "members",
+                "{{member_slug}}"
+              ]
+            },
+            "description": "Profil `/team/:slug`: pengalaman dan karya yang sudah terbit."
+          },
+          "response": [
+            {
+              "id": "bab87f00-9e3a-5f82-afef-58a84f64bfbc",
+              "name": "200 Detail anggota",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/members/{{member_slug}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "members",
+                    "{{member_slug}}"
+                  ]
+                },
+                "description": "Profil `/team/:slug`: pengalaman dan karya yang sudah terbit."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\",\n        \"role\": \"Fullstack Developer\",\n        \"role_key\": \"fullstack\",\n        \"bio\": \"Menyambungkan Vue dan Laravel, dari autentikasi sampai sistem desain.\",\n        \"about\": \"Fathin memegang fondasi aplikasi: router, autentikasi admin, dan sistem desain. Ia juga menjaga alur kerja tim di GitHub.\",\n        \"city\": \"Bandung\",\n        \"email\": null,\n        \"tone\": \"lime\",\n        \"available\": true,\n        \"sort_order\": 0,\n        \"skills\": [\n            {\n                \"name\": \"Vue.js\",\n                \"level\": 88\n            },\n            {\n                \"name\": \"Laravel\",\n                \"level\": 82\n            },\n            {\n                \"name\": \"Design System\",\n                \"level\": 80\n            },\n            {\n                \"name\": \"Git\",\n                \"level\": 86\n            }\n        ],\n        \"socials\": {\n            \"github\": \"codebetterthanyesterday\"\n        },\n        \"photo_media_id\": null,\n        \"experiences\": [\n            {\n                \"id\": 1,\n                \"period\": \"2026\",\n                \"title\": \"Fullstack Developer\",\n                \"org\": \"3's Studio\",\n                \"description\": \"Membangun fondasi web portofolio tim: router, autentikasi, dan token desain.\"\n            }\n        ],\n        \"projects\": [\n            {\n                \"id\": 1,\n                \"slug\": \"gatra-tiket\",\n                \"title\": \"Gatra Tiket\",\n                \"summary\": \"Platform tiket acara komunitas dengan kuota real-time.\",\n                \"category\": \"Web App\",\n                \"category_slug\": \"web-app\",\n                \"year\": 2026,\n                \"tone\": \"blue\",\n                \"featured\": true,\n                \"stack\": [\n                    \"Vue 3\",\n                    \"Laravel\",\n                    \"MySQL\",\n                    \"Vitest\"\n                ],\n                \"contribution\": \"Frontend & router\",\n                \"members\": [\n                    {\n                        \"slug\": \"fathin\",\n                        \"name\": \"Fathin Abrar Athaullah\",\n                        \"role\": \"Fullstack Developer\",\n                        \"tone\": \"lime\"\n                    },\n                    {\n                        \"slug\": \"junhaikal\",\n                        \"name\": \"Junhaikal\",\n                        \"role\": \"Backend Developer\",\n                        \"tone\": \"blue\"\n                    },\n                    {\n                        \"slug\": \"yudi\",\n                        \"name\": \"Yudi\",\n                        \"role\": \"UI/UX Designer\",\n                        \"tone\": \"blue\"\n                    }\n                ]\n            },\n            {\n                \"id\": 3,\n                \"slug\": \"sehatku-design-system\",\n                \"title\": \"Sehatku Design System\",\n                \"summary\": \"Design system dan alur booking dokter yang lebih singkat.\",\n                \"category\": \"UI/UX\",\n                \"category_slug\": \"uiux\",\n                \"year\": 2025,\n                \"tone\": \"lime\",\n                \"featured\": true,\n                \"stack\": [\n                    \"Figma\",\n                    \"Design Tokens\",\n                    \"Storybook\"\n                ],\n                \"contribution\": \"Token desain\",\n                \"members\": [\n                    {\n                        \"slug\": \"yudi\",\n                        \"name\": \"Yudi\",\n                        \"role\": \"UI/UX Designer\",\n                        \"tone\": \"blue\"\n                    },\n                    {\n                        \"slug\": \"fathin\",\n                        \"name\": \"Fathin Abrar Athaullah\",\n                        \"role\": \"Fullstack Developer\",\n                        \"tone\": \"lime\"\n                    }\n                ]\n            }\n        ]\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "908e29b2-7bd4-56d4-bbc5-b53695aed17f",
+          "name": "Detail anggota tidak ada",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test('Ada pesan galat', function () {",
+                  "    pm.expect(pm.response.json().message).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/members/tidak-ada",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "members",
+                "tidak-ada"
+              ]
+            },
+            "description": "Slug tidak dikenal → **404**."
+          },
+          "response": [
+            {
+              "id": "0335348b-21e5-543c-a041-70f575fa3d0c",
+              "name": "404 Anggota tidak ditemukan",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/members/tidak-ada",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "members",
+                    "tidak-ada"
+                  ]
+                },
+                "description": "Slug tidak dikenal → **404**."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"message\": \"Anggota tidak ditemukan.\"\n}"
+            }
+          ]
+        }
+      ],
+      "auth": {
+        "type": "noauth"
+      }
+    },
+    {
+      "id": "2a8c6537-473b-51b2-9474-37e009e6b584",
+      "name": "04 Pengaturan situs",
+      "description": "Pengaturan situs (E2-08). Sejak E9-01 datanya tersimpan di `page_contents` (halaman `global`, `home`, `about`),\ntetapi bentuk respons lama dipertahankan agar halaman Pengaturan admin tetap jalan.",
+      "item": [
+        {
+          "id": "436b35da-045f-567c-a08e-da1ae114478b",
+          "name": "Ambil pengaturan situs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Respons berisi data', function () {",
+                  "    pm.expect(pm.response.json()).to.have.property('data');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/site-settings",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "site-settings"
+              ]
+            },
+            "description": "Kelompok yang belum pernah diisi tidak muncul (objek kosong `{}` pada database baru)."
+          },
+          "response": [
+            {
+              "id": "65896ac7-9aee-5664-9493-80a5571891ef",
+              "name": "200 Pengaturan situs",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/site-settings",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "site-settings"
+                  ]
+                },
+                "description": "Kelompok yang belum pernah diisi tidak muncul (objek kosong `{}` pada database baru)."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": {\n        \"hero\": {\n            \"lede\": \"3's Studio adalah enam mahasiswa dengan peran berbeda. Kami mengerjakan riset, desain, frontend Vue, backend Laravel, sampai pengujian.\"\n        },\n        \"about\": {\n            \"manifesto\": \"Kami percaya produk yang baik dimulai dari _pertanyaan_ yang tepat, lalu dirawat dengan kode yang _rapi._\"\n        },\n        \"contact\": {\n            \"email\": \"halo@3s-studio.test\"\n        },\n        \"social\": {\n            \"github\": null,\n            \"instagram\": null,\n            \"linkedin\": null\n        },\n        \"seo\": {\n            \"title\": \"3's Studio\",\n            \"description\": \"Portofolio tim 3's Studio: riset, desain, frontend Vue, dan backend Laravel.\"\n        }\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "a5c8f72f-3a89-5111-9701-82f92c8da585",
+          "name": "Simpan pengaturan situs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Respons berisi data', function () {",
+                  "    pm.expect(pm.response.json()).to.have.property('data');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/site-settings",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "site-settings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"hero\": {\n        \"lede\": \"3's Studio adalah enam mahasiswa dengan peran berbeda. Kami mengerjakan riset, desain, frontend Vue, backend Laravel, sampai pengujian.\"\n    },\n    \"about\": {\n        \"manifesto\": \"Kami percaya produk yang baik dimulai dari _pertanyaan_ yang tepat, lalu dirawat dengan kode yang _rapi._\"\n    },\n    \"contact\": {\n        \"email\": \"halo@3s-studio.test\"\n    },\n    \"social\": {\n        \"github\": null,\n        \"instagram\": null,\n        \"linkedin\": null\n    },\n    \"seo\": {\n        \"title\": \"3's Studio\",\n        \"description\": \"Portofolio tim 3's Studio: riset, desain, frontend Vue, dan backend Laravel.\"\n    }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "**Ganti seluruhnya**: kelompok yang tidak dikirim akan dihapus. Kelompok: `hero.lede`, `about.manifesto`, `contact.email`, `social.{github,instagram,linkedin}` (URL), `seo.{title,description}`.\nLangsung terbit (tanpa draf).\n**Kemungkinan galat**\n- `401` token tidak ada / kedaluwarsa: `{\"message\": \"Unauthenticated.\"}`\n- `422` validasi gagal: `{\"message\": \"...\", \"errors\": {\"kolom\": [\"pesan\"]}}`\n"
+          },
+          "response": [
+            {
+              "id": "d79be3c1-7be6-5c73-b735-71626777643f",
+              "name": "200 Pengaturan tersimpan",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/site-settings",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "site-settings"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"hero\": {\n        \"lede\": \"3's Studio adalah enam mahasiswa dengan peran berbeda. Kami mengerjakan riset, desain, frontend Vue, backend Laravel, sampai pengujian.\"\n    },\n    \"about\": {\n        \"manifesto\": \"Kami percaya produk yang baik dimulai dari _pertanyaan_ yang tepat, lalu dirawat dengan kode yang _rapi._\"\n    },\n    \"contact\": {\n        \"email\": \"halo@3s-studio.test\"\n    },\n    \"social\": {\n        \"github\": null,\n        \"instagram\": null,\n        \"linkedin\": null\n    },\n    \"seo\": {\n        \"title\": \"3's Studio\",\n        \"description\": \"Portofolio tim 3's Studio: riset, desain, frontend Vue, dan backend Laravel.\"\n    }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "**Ganti seluruhnya**: kelompok yang tidak dikirim akan dihapus. Kelompok: `hero.lede`, `about.manifesto`, `contact.email`, `social.{github,instagram,linkedin}` (URL), `seo.{title,description}`.\nLangsung terbit (tanpa draf).\n**Kemungkinan galat**\n- `401` token tidak ada / kedaluwarsa: `{\"message\": \"Unauthenticated.\"}`\n- `422` validasi gagal: `{\"message\": \"...\", \"errors\": {\"kolom\": [\"pesan\"]}}`\n"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": {\n        \"hero\": {\n            \"lede\": \"3's Studio adalah enam mahasiswa dengan peran berbeda. Kami mengerjakan riset, desain, frontend Vue, backend Laravel, sampai pengujian.\"\n        },\n        \"about\": {\n            \"manifesto\": \"Kami percaya produk yang baik dimulai dari _pertanyaan_ yang tepat, lalu dirawat dengan kode yang _rapi._\"\n        },\n        \"contact\": {\n            \"email\": \"halo@3s-studio.test\"\n        },\n        \"social\": {\n            \"github\": null,\n            \"instagram\": null,\n            \"linkedin\": null\n        },\n        \"seo\": {\n            \"title\": \"3's Studio\",\n            \"description\": \"Portofolio tim 3's Studio: riset, desain, frontend Vue, dan backend Laravel.\"\n        }\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "d5360428-1c9c-553a-aa14-79e73d97d536",
+          "name": "Simpan pengaturan situs (gagal validasi)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test('Galat per kolom', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.errors).to.have.property('contact.email');",
+                  "    pm.expect(body.errors).to.have.property('social.github');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/site-settings",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "site-settings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"contact\": {\n        \"email\": \"bukan-email\"\n    },\n    \"social\": {\n        \"github\": \"github.com/tanpa-skema\"\n    }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Email dan tautan sosial divalidasi formatnya."
+          },
+          "response": [
+            {
+              "id": "3ea8046e-6120-583a-b9b5-e7bb39e5f183",
+              "name": "422 Validasi gagal",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/site-settings",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "site-settings"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"contact\": {\n        \"email\": \"bukan-email\"\n    },\n    \"social\": {\n        \"github\": \"github.com/tanpa-skema\"\n    }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Email dan tautan sosial divalidasi formatnya."
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"message\": \"The contact.email field must be a valid email address. (and 1 more error)\",\n    \"errors\": {\n        \"contact.email\": [\n            \"The contact.email field must be a valid email address.\"\n        ],\n        \"social.github\": [\n            \"The social.github field must be a valid URL.\"\n        ]\n    }\n}"
+            }
+          ]
+        }
+      ],
+      "auth": {
+        "type": "noauth"
+      }
+    },
+    {
+      "id": "e1c62597-3340-5f4d-bff1-b4cbb5fe49a5",
+      "name": "05 Konten halaman (publik)",
+      "description": "CMS Tampilan (E9): pengunjung hanya menerima versi **terbit**, tidak pernah draf.\nKunci halaman: `global`, `home`, `about`, `team`, `member-detail`, `projects`, `project-detail`, `contact`, `not-found`.\nIsian yang belum pernah diubah tidak dikirim; frontend (`usePageContent`) mengisi sisanya dari bawaan `src/content/<halaman>.js`.",
+      "item": [
+        {
+          "id": "2b43ae3f-0585-573a-9783-099cb3860ec7",
+          "name": "Konten terbit satu halaman",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Respons berisi data', function () {",
+                  "    pm.expect(pm.response.json()).to.have.property('data');",
+                  "});",
+                  "pm.test('Kunci halaman sesuai', function () {",
+                  "    pm.expect(pm.response.json().data.key).to.eql(pm.variables.get('page_key'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pages/{{page_key}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pages",
+                "{{page_key}}"
+              ]
+            },
+            "description": "`content` = versi terbit (objek kosong bila belum pernah diterbitkan), `published_at` = waktu terbit terakhir."
+          },
+          "response": [
+            {
+              "id": "3bbd358a-b252-5fe5-94f9-a8088931ae4c",
+              "name": "200 Konten terbit",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/pages/{{page_key}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "pages",
+                    "{{page_key}}"
+                  ]
+                },
+                "description": "`content` = versi terbit (objek kosong bila belum pernah diterbitkan), `published_at` = waktu terbit terakhir."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": {\n        \"key\": \"not-found\",\n        \"content\": {\n            \"message\": {\n                \"code\": \"404\",\n                \"title\": \"Halaman tidak ditemukan\",\n                \"text\": \"Alamat {alamat} tidak ada atau sudah dipindahkan.\",\n                \"button\": \"Ke beranda\"\n            },\n            \"seo\": {\n                \"title\": null,\n                \"description\": null\n            }\n        },\n        \"published_at\": \"2026-12-09T10:46:48+07:00\"\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "b78cd555-5064-527b-acee-fc3314fe30aa",
+          "name": "Kunci halaman tidak dikenal",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test('Ada pesan galat', function () {",
+                  "    pm.expect(pm.response.json().message).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pages/tidak-ada",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pages",
+                "tidak-ada"
+              ]
+            },
+            "description": "Rute dibatasi `whereIn('key', PageContent::KEYS)`, jadi kunci lain → **404**."
+          },
+          "response": [
+            {
+              "id": "7e750e90-5f76-5e49-a3e4-56d7084ecb03",
+              "name": "404 Rute tidak ditemukan",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/pages/tidak-ada",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "pages",
+                    "tidak-ada"
+                  ]
+                },
+                "description": "Rute dibatasi `whereIn('key', PageContent::KEYS)`, jadi kunci lain → **404**."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"message\": \"The route api/pages/tidak-ada could not be found.\"\n}"
+            }
+          ]
+        }
+      ],
+      "auth": {
+        "type": "noauth"
+      }
+    },
+    {
+      "id": "5cba6dc4-ab35-568b-930f-13e0ef15a3ed",
+      "name": "06 Admin Proyek",
+      "description": "CRUD proyek untuk CMS (butuh token). Urutan request di folder ini membentuk alur lengkap:\ndaftar → buat → lihat → ubah → urutkan → hapus. Variabel `project_id` diisi otomatis oleh *Buat proyek*.\n**Kemungkinan galat**\n- `401` token tidak ada / kedaluwarsa: `{\"message\": \"Unauthenticated.\"}`\n- `422` validasi gagal: `{\"message\": \"...\", \"errors\": {\"kolom\": [\"pesan\"]}}`\n",
+      "item": [
+        {
+          "id": "a8ba0cb1-d5ca-5754-9c9c-719b17519e7c",
+          "name": "Daftar proyek admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Respons berisi data', function () {",
+                  "    pm.expect(pm.response.json()).to.have.property('data');",
+                  "});",
+                  "const ids = pm.response.json().data.slice(0, 3).map(p => p.id);",
+                  "pm.collectionVariables.set('project_ids_order', JSON.stringify(ids));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/projects?sort=featured&per_page=15",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "projects"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Cari di judul, ringkasan, klien, slug.",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "description": "`draft` | `published` | `archived`",
+                  "disabled": true
+                },
+                {
+                  "key": "category",
+                  "value": "",
+                  "description": "Slug/nama kategori.",
+                  "disabled": true
+                },
+                {
+                  "key": "featured",
+                  "value": "",
+                  "description": "`1` / `0`",
+                  "disabled": true
+                },
+                {
+                  "key": "sort",
+                  "value": "featured",
+                  "description": "`featured` (bawaan), `newest`, `oldest`, `title_asc`, `title_desc`, `updated`"
+                },
+                {
+                  "key": "per_page",
+                  "value": "15",
+                  "description": "1–100, bawaan 15."
+                }
+              ]
+            },
+            "description": "Semua status (termasuk draf & arsip), dengan paginasi Laravel (`links`, `meta`). Contoh respons dipangkas menjadi 2 item."
+          },
+          "response": [
+            {
+              "id": "dfa9047c-102a-53bd-967c-f7cbf812b089",
+              "name": "200 Daftar proyek (paginasi)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/projects?sort=featured&per_page=15",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "projects"
+                  ],
+                  "query": [
+                    {
+                      "key": "search",
+                      "value": "",
+                      "description": "Cari di judul, ringkasan, klien, slug.",
+                      "disabled": true
+                    },
+                    {
+                      "key": "status",
+                      "value": "",
+                      "description": "`draft` | `published` | `archived`",
+                      "disabled": true
+                    },
+                    {
+                      "key": "category",
+                      "value": "",
+                      "description": "Slug/nama kategori.",
+                      "disabled": true
+                    },
+                    {
+                      "key": "featured",
+                      "value": "",
+                      "description": "`1` / `0`",
+                      "disabled": true
+                    },
+                    {
+                      "key": "sort",
+                      "value": "featured",
+                      "description": "`featured` (bawaan), `newest`, `oldest`, `title_asc`, `title_desc`, `updated`"
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "15",
+                      "description": "1–100, bawaan 15."
+                    }
+                  ]
+                },
+                "description": "Semua status (termasuk draf & arsip), dengan paginasi Laravel (`links`, `meta`). Contoh respons dipangkas menjadi 2 item."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": [\n        {\n            \"id\": 1,\n            \"slug\": \"gatra-tiket\",\n            \"title\": \"Gatra Tiket\",\n            \"summary\": \"Platform tiket acara komunitas dengan kuota real-time.\",\n            \"body\": \"Gatra membantu komunitas menjual tiket tanpa ribet. Panitia membuat acara, mengatur kuota, lalu memantau penjualan dari dashboard. Pengunjung membeli tiket dalam tiga langkah dan menerima QR langsung di HP.\",\n            \"category\": \"Web App\",\n            \"category_slug\": \"web-app\",\n            \"year\": 2026,\n            \"client\": \"Komunitas Musik Bandung\",\n            \"tone\": \"blue\",\n            \"featured\": true,\n            \"highlights\": [\n                \"Alur beli tiket 3 langkah dengan validasi per kolom\",\n                \"Dashboard panitia dengan metrik penjualan\",\n                \"REST API Laravel + autentikasi Sanctum\"\n            ],\n            \"stack\": [\n                \"Vue 3\",\n                \"Laravel\",\n                \"MySQL\",\n                \"Vitest\"\n            ],\n            \"published_at\": \"2026-12-09T10:46:46+07:00\",\n            \"category_id\": 1,\n            \"status\": \"published\",\n            \"sort_order\": 0,\n            \"cover_media_id\": null,\n            \"seo_title\": null,\n            \"seo_description\": null,\n            \"created_at\": \"2026-12-09T10:46:46+07:00\",\n            \"updated_at\": \"2026-12-09T10:46:46+07:00\",\n            \"members\": [\n                {\n                    \"id\": 1,\n                    \"slug\": \"fathin\",\n                    \"name\": \"Fathin Abrar Athaullah\",\n                    \"role\": \"Fullstack Developer\",\n                    \"tone\": \"lime\",\n                    \"contribution\": \"Frontend & router\"\n                },\n                {\n                    \"id\": 5,\n                    \"slug\": \"junhaikal\",\n                    \"name\": \"Junhaikal\",\n                    \"role\": \"Backend Developer\",\n                    \"tone\": \"blue\",\n                    \"contribution\": \"API & autentikasi\"\n                },\n                {\n                    \"id\": 2,\n                    \"slug\": \"yudi\",\n                    \"name\": \"Yudi\",\n                    \"role\": \"UI/UX Designer\",\n                    \"tone\": \"blue\",\n                    \"contribution\": \"Desain antarmuka\"\n                }\n            ]\n        },\n        {\n            \"id\": 2,\n            \"slug\": \"pantau-banjir\",\n            \"title\": \"Pantau Banjir\",\n            \"summary\": \"Dashboard ketinggian air sungai untuk peringatan dini warga.\",\n            \"body\": \"Pantau Banjir menampilkan data sensor ketinggian air per titik pantau, memberi status aman, waspada, atau siaga, dan mengirim ringkasan harian ke perangkat desa.\",\n            \"category\": \"Web App\",\n            \"category_slug\": \"web-app\",\n            \"year\": 2026,\n            \"client\": \"BPBD (konsep)\",\n            \"tone\": \"sage\",\n            \"featured\": true,\n            \"highlights\": [\n                \"Peta titik pantau dan grafik 24 jam\",\n                \"Empat kondisi UI: loading, error, kosong, data\",\n                \"Mode hemat data untuk jaringan lambat\"\n            ],\n            \"stack\": [\n                \"Vue 3\",\n                \"Chart.js\",\n                \"Laravel\",\n                \"Redis\"\n            ],\n            \"published_at\": \"2026-12-09T10:46:46+07:00\",\n            \"category_id\": 1,\n            \"status\": \"published\",\n            \"sort_order\": 1,\n            \"cover_media_id\": null,\n            \"seo_title\": null,\n            \"seo_description\": null,\n            \"created_at\": \"2026-12-09T10:46:46+07:00\",\n            \"updated_at\": \"2026-12-09T10:46:46+07:00\",\n            \"members\": [\n                {\n                    \"id\": 3,\n                    \"slug\": \"adam\",\n                    \"name\": \"Adam\",\n                    \"role\": \"Fullstack Developer\",\n                    \"tone\": \"sage\",\n                    \"contribution\": \"Fullstack\"\n                },\n                {\n                    \"id\": 5,\n                    \"slug\": \"junhaikal\",\n                    \"name\": \"Junhaikal\",\n                    \"role\": \"Backend Developer\",\n                    \"tone\": \"blue\",\n                    \"contribution\": \"Backend\"\n                },\n                {\n                    \"id\": 6,\n                    \"slug\": \"rizki\",\n                    \"name\": \"Rizki\",\n                    \"role\": \"QA & DevOps\",\n                    \"tone\": \"sage\",\n                    \"contribution\": \"Testing & deploy\"\n                }\n            ]\n        }\n    ],\n    \"links\": {\n        \"first\": \"http://localhost:8001/api/admin/projects?sort=featured&per_page=15&page=1\",\n        \"last\": \"http://localhost:8001/api/admin/projects?sort=featured&per_page=15&page=1\",\n        \"prev\": null,\n        \"next\": null\n    },\n    \"meta\": {\n        \"current_page\": 1,\n        \"from\": 1,\n        \"last_page\": 1,\n        \"links\": [\n            {\n                \"url\": null,\n                \"label\": \"&laquo; Previous\",\n                \"active\": false\n            },\n            {\n                \"url\": \"http://localhost:8001/api/admin/projects?sort=featured&per_page=15&page=1\",\n                \"label\": \"1\",\n                \"active\": true\n            },\n            {\n                \"url\": null,\n                \"label\": \"Next &raquo;\",\n                \"active\": false\n            }\n        ],\n        \"path\": \"http://localhost:8001/api/admin/projects\",\n        \"per_page\": 15,\n        \"to\": 7,\n        \"total\": 7\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "28fd9706-f612-5eb8-9af1-8a9116aca251",
+          "name": "Buat proyek (gagal validasi)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test('Galat per kolom', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.errors).to.have.property('title');",
+                  "    pm.expect(body.errors).to.have.property('tone');",
+                  "    pm.expect(body.errors).to.have.property('category_id');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/projects",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "projects"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"title\": \"\",\n    \"tone\": \"ungu\",\n    \"category_id\": 999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Kolom wajib: `title`, `tone`. `category_id` dan `members.*.id` harus ada di database."
+          },
+          "response": [
+            {
+              "id": "dc219156-8b8f-5dcb-8d20-cafffdff07de",
+              "name": "422 Validasi gagal",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/projects",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "projects"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"title\": \"\",\n    \"tone\": \"ungu\",\n    \"category_id\": 999\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Kolom wajib: `title`, `tone`. `category_id` dan `members.*.id` harus ada di database."
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"message\": \"Judul wajib diisi. (and 2 more errors)\",\n    \"errors\": {\n        \"title\": [\n            \"Judul wajib diisi.\"\n        ],\n        \"category_id\": [\n            \"Kategori tidak ditemukan.\"\n        ],\n        \"tone\": [\n            \"Warna kartu tidak dikenal.\"\n        ]\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "b22e5bf7-ddaa-550e-a9ef-209c56480457",
+          "name": "Buat proyek",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('project_id', body.data.id);",
+                  "pm.test('Proyek baru punya id', function () {",
+                  "    pm.expect(body.data.id).to.be.a('number');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/projects",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "projects"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"title\": \"Contoh Proyek Postman\",\n    \"summary\": \"Proyek uji yang dibuat dari koleksi Postman.\",\n    \"body\": \"Cerita proyek singkat untuk menguji API.\",\n    \"category_id\": 1,\n    \"year\": 2026,\n    \"client\": \"Internal\",\n    \"status\": \"draft\",\n    \"is_featured\": false,\n    \"tone\": \"sage\",\n    \"highlights\": [\n        \"Dibuat lewat API\"\n    ],\n    \"stack\": [\n        \"Laravel\",\n        \"Postman\"\n    ],\n    \"members\": [\n        {\n            \"id\": 1,\n            \"contribution\": \"Dokumentasi API\"\n        }\n    ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Balas **201 Created**. `slug` dibuat otomatis dari judul bila kosong; `status` bawaan `draft`.\n`members` mengisi pivot `project_member` (kontribusi + urutan). `category_id`: 1 Web App, 2 UI/UX, 3 Mobile, 4 API (data seeder)."
+          },
+          "response": [
+            {
+              "id": "4951707a-7dec-5b11-ad3f-7fc4cdbb3a80",
+              "name": "201 Proyek dibuat",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/projects",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "projects"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"title\": \"Contoh Proyek Postman\",\n    \"summary\": \"Proyek uji yang dibuat dari koleksi Postman.\",\n    \"body\": \"Cerita proyek singkat untuk menguji API.\",\n    \"category_id\": 1,\n    \"year\": 2026,\n    \"client\": \"Internal\",\n    \"status\": \"draft\",\n    \"is_featured\": false,\n    \"tone\": \"sage\",\n    \"highlights\": [\n        \"Dibuat lewat API\"\n    ],\n    \"stack\": [\n        \"Laravel\",\n        \"Postman\"\n    ],\n    \"members\": [\n        {\n            \"id\": 1,\n            \"contribution\": \"Dokumentasi API\"\n        }\n    ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Balas **201 Created**. `slug` dibuat otomatis dari judul bila kosong; `status` bawaan `draft`.\n`members` mengisi pivot `project_member` (kontribusi + urutan). `category_id`: 1 Web App, 2 UI/UX, 3 Mobile, 4 API (data seeder)."
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": {\n        \"id\": 8,\n        \"slug\": \"contoh-proyek-postman\",\n        \"title\": \"Contoh Proyek Postman\",\n        \"summary\": \"Proyek uji yang dibuat dari koleksi Postman.\",\n        \"body\": \"Cerita proyek singkat untuk menguji API.\",\n        \"category\": \"Web App\",\n        \"category_slug\": \"web-app\",\n        \"year\": 2026,\n        \"client\": \"Internal\",\n        \"tone\": \"sage\",\n        \"featured\": false,\n        \"highlights\": [\n            \"Dibuat lewat API\"\n        ],\n        \"stack\": [\n            \"Laravel\",\n            \"Postman\"\n        ],\n        \"published_at\": null,\n        \"category_id\": 1,\n        \"status\": \"draft\",\n        \"sort_order\": 7,\n        \"cover_media_id\": null,\n        \"seo_title\": null,\n        \"seo_description\": null,\n        \"created_at\": \"2026-12-09T10:46:47+07:00\",\n        \"updated_at\": \"2026-12-09T10:46:47+07:00\",\n        \"members\": [\n            {\n                \"id\": 1,\n                \"slug\": \"fathin\",\n                \"name\": \"Fathin Abrar Athaullah\",\n                \"role\": \"Fullstack Developer\",\n                \"tone\": \"lime\",\n                \"contribution\": \"Dokumentasi API\"\n            }\n        ]\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "088a98dc-a9cd-5dbf-bd90-e458fd9512e1",
+          "name": "Detail proyek admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Respons berisi data', function () {",
+                  "    pm.expect(pm.response.json()).to.have.property('data');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/projects/{{project_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "projects",
+                "{{project_id}}"
+              ]
+            },
+            "description": "Detail proyek apa pun statusnya (untuk form edit)."
+          },
+          "response": [
+            {
+              "id": "955c7ae4-b1b8-5372-8de5-017c33c2dad9",
+              "name": "200 Detail proyek",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/projects/{{project_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "projects",
+                    "{{project_id}}"
+                  ]
+                },
+                "description": "Detail proyek apa pun statusnya (untuk form edit)."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": {\n        \"id\": 8,\n        \"slug\": \"contoh-proyek-postman\",\n        \"title\": \"Contoh Proyek Postman\",\n        \"summary\": \"Proyek uji yang dibuat dari koleksi Postman.\",\n        \"body\": \"Cerita proyek singkat untuk menguji API.\",\n        \"category\": \"Web App\",\n        \"category_slug\": \"web-app\",\n        \"year\": 2026,\n        \"client\": \"Internal\",\n        \"tone\": \"sage\",\n        \"featured\": false,\n        \"highlights\": [\n            \"Dibuat lewat API\"\n        ],\n        \"stack\": [\n            \"Laravel\",\n            \"Postman\"\n        ],\n        \"published_at\": null,\n        \"category_id\": 1,\n        \"status\": \"draft\",\n        \"sort_order\": 7,\n        \"cover_media_id\": null,\n        \"seo_title\": null,\n        \"seo_description\": null,\n        \"created_at\": \"2026-12-09T10:46:47+07:00\",\n        \"updated_at\": \"2026-12-09T10:46:47+07:00\",\n        \"members\": [\n            {\n                \"id\": 1,\n                \"slug\": \"fathin\",\n                \"name\": \"Fathin Abrar Athaullah\",\n                \"role\": \"Fullstack Developer\",\n                \"tone\": \"lime\",\n                \"contribution\": \"Dokumentasi API\"\n            }\n        ]\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "90b53f15-f1ed-5a13-bf13-0575cca32157",
+          "name": "Ubah sebagian proyek",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Respons berisi data', function () {",
+                  "    pm.expect(pm.response.json()).to.have.property('data');",
+                  "});",
+                  "pm.test('Sudah terbit', function () {",
+                  "    pm.expect(pm.response.json().data.published_at).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/projects/{{project_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "projects",
+                "{{project_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"status\": \"published\",\n    \"is_featured\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "`PATCH` boleh mengirim sebagian kolom saja. Mengubah `status` ke `published` untuk pertama kali mengisi `published_at`."
+          },
+          "response": [
+            {
+              "id": "628bfecd-d808-5955-a712-0421c7b40bce",
+              "name": "200 Proyek diubah",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/projects/{{project_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "projects",
+                    "{{project_id}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"status\": \"published\",\n    \"is_featured\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "`PATCH` boleh mengirim sebagian kolom saja. Mengubah `status` ke `published` untuk pertama kali mengisi `published_at`."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": {\n        \"id\": 8,\n        \"slug\": \"contoh-proyek-postman\",\n        \"title\": \"Contoh Proyek Postman\",\n        \"summary\": \"Proyek uji yang dibuat dari koleksi Postman.\",\n        \"body\": \"Cerita proyek singkat untuk menguji API.\",\n        \"category\": \"Web App\",\n        \"category_slug\": \"web-app\",\n        \"year\": 2026,\n        \"client\": \"Internal\",\n        \"tone\": \"sage\",\n        \"featured\": true,\n        \"highlights\": [\n            \"Dibuat lewat API\"\n        ],\n        \"stack\": [\n            \"Laravel\",\n            \"Postman\"\n        ],\n        \"published_at\": \"2026-12-09T10:46:47+07:00\",\n        \"category_id\": 1,\n        \"status\": \"published\",\n        \"sort_order\": 7,\n        \"cover_media_id\": null,\n        \"seo_title\": null,\n        \"seo_description\": null,\n        \"created_at\": \"2026-12-09T10:46:47+07:00\",\n        \"updated_at\": \"2026-12-09T10:46:47+07:00\",\n        \"members\": [\n            {\n                \"id\": 1,\n                \"slug\": \"fathin\",\n                \"name\": \"Fathin Abrar Athaullah\",\n                \"role\": \"Fullstack Developer\",\n                \"tone\": \"lime\",\n                \"contribution\": \"Dokumentasi API\"\n            }\n        ]\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "4ff23fdf-ae71-5d14-95e4-a3bf396758cb",
+          "name": "Urutkan proyek",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Respons berisi data', function () {",
+                  "    pm.expect(pm.response.json()).to.have.property('data');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/projects/reorder",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "projects",
+                "reorder"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"ids\": {{project_ids_order}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Kirim `ids` sesuai urutan baru (hasil seret-lepas di tabel admin); `sort_order` diisi 0, 1, 2, ... Variabel `project_ids_order` diisi oleh *Daftar proyek admin* agar urutan tidak berubah saat koleksi dijalankan."
+          },
+          "response": [
+            {
+              "id": "383363aa-0ecd-5642-aaeb-f588cb99ac2c",
+              "name": "200 Urutan baru",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/projects/reorder",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "projects",
+                    "reorder"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"ids\": {{project_ids_order}}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Kirim `ids` sesuai urutan baru (hasil seret-lepas di tabel admin); `sort_order` diisi 0, 1, 2, ... Variabel `project_ids_order` diisi oleh *Daftar proyek admin* agar urutan tidak berubah saat koleksi dijalankan."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": [\n        {\n            \"id\": 1,\n            \"slug\": \"gatra-tiket\",\n            \"title\": \"Gatra Tiket\",\n            \"summary\": \"Platform tiket acara komunitas dengan kuota real-time.\",\n            \"body\": \"Gatra membantu komunitas menjual tiket tanpa ribet. Panitia membuat acara, mengatur kuota, lalu memantau penjualan dari dashboard. Pengunjung membeli tiket dalam tiga langkah dan menerima QR langsung di HP.\",\n            \"category\": \"Web App\",\n            \"category_slug\": \"web-app\",\n            \"year\": 2026,\n            \"client\": \"Komunitas Musik Bandung\",\n            \"tone\": \"blue\",\n            \"featured\": true,\n            \"highlights\": [\n                \"Alur beli tiket 3 langkah dengan validasi per kolom\",\n                \"Dashboard panitia dengan metrik penjualan\",\n                \"REST API Laravel + autentikasi Sanctum\"\n            ],\n            \"stack\": [\n                \"Vue 3\",\n                \"Laravel\",\n                \"MySQL\",\n                \"Vitest\"\n            ],\n            \"published_at\": \"2026-12-09T10:46:46+07:00\",\n            \"category_id\": 1,\n            \"status\": \"published\",\n            \"sort_order\": 0,\n            \"cover_media_id\": null,\n            \"seo_title\": null,\n            \"seo_description\": null,\n            \"created_at\": \"2026-12-09T10:46:46+07:00\",\n            \"updated_at\": \"2026-12-09T10:46:47+07:00\",\n            \"members\": [\n                {\n                    \"id\": 1,\n                    \"slug\": \"fathin\",\n                    \"name\": \"Fathin Abrar Athaullah\",\n                    \"role\": \"Fullstack Developer\",\n                    \"tone\": \"lime\",\n                    \"contribution\": \"Frontend & router\"\n                },\n                {\n                    \"id\": 5,\n                    \"slug\": \"junhaikal\",\n                    \"name\": \"Junhaikal\",\n                    \"role\": \"Backend Developer\",\n                    \"tone\": \"blue\",\n                    \"contribution\": \"API & autentikasi\"\n                },\n                {\n                    \"id\": 2,\n                    \"slug\": \"yudi\",\n                    \"name\": \"Yudi\",\n                    \"role\": \"UI/UX Designer\",\n                    \"tone\": \"blue\",\n                    \"contribution\": \"Desain antarmuka\"\n                }\n            ]\n        },\n        {\n            \"id\": 2,\n            \"slug\": \"pantau-banjir\",\n            \"title\": \"Pantau Banjir\",\n            \"summary\": \"Dashboard ketinggian air sungai untuk peringatan dini warga.\",\n            \"body\": \"Pantau Banjir menampilkan data sensor ketinggian air per titik pantau, memberi status aman, waspada, atau siaga, dan mengirim ringkasan harian ke perangkat desa.\",\n            \"category\": \"Web App\",\n            \"category_slug\": \"web-app\",\n            \"year\": 2026,\n            \"client\": \"BPBD (konsep)\",\n            \"tone\": \"sage\",\n            \"featured\": true,\n            \"highlights\": [\n                \"Peta titik pantau dan grafik 24 jam\",\n                \"Empat kondisi UI: loading, error, kosong, data\",\n                \"Mode hemat data untuk jaringan lambat\"\n            ],\n            \"stack\": [\n                \"Vue 3\",\n                \"Chart.js\",\n                \"Laravel\",\n                \"Redis\"\n            ],\n            \"published_at\": \"2026-12-09T10:46:46+07:00\",\n            \"category_id\": 1,\n            \"status\": \"published\",\n            \"sort_order\": 1,\n            \"cover_media_id\": null,\n            \"seo_title\": null,\n            \"seo_description\": null,\n            \"created_at\": \"2026-12-09T10:46:46+07:00\",\n            \"updated_at\": \"2026-12-09T10:46:47+07:00\",\n            \"members\": [\n                {\n                    \"id\": 3,\n                    \"slug\": \"adam\",\n                    \"name\": \"Adam\",\n                    \"role\": \"Fullstack Developer\",\n                    \"tone\": \"sage\",\n                    \"contribution\": \"Fullstack\"\n                },\n                {\n                    \"id\": 5,\n                    \"slug\": \"junhaikal\",\n                    \"name\": \"Junhaikal\",\n                    \"role\": \"Backend Developer\",\n                    \"tone\": \"blue\",\n                    \"contribution\": \"Backend\"\n                },\n                {\n                    \"id\": 6,\n                    \"slug\": \"rizki\",\n                    \"name\": \"Rizki\",\n                    \"role\": \"QA & DevOps\",\n                    \"tone\": \"sage\",\n                    \"contribution\": \"Testing & deploy\"\n                }\n            ]\n        }\n    ]\n}"
+            }
+          ]
+        },
+        {
+          "id": "01868256-f62a-5d52-8c77-59b871c8ebbd",
+          "name": "Hapus proyek",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/projects/{{project_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "projects",
+                "{{project_id}}"
+              ]
+            },
+            "description": "Soft delete: data tetap ada di database (`deleted_at`) tapi hilang dari API. Balas **204** tanpa isi."
+          },
+          "response": [
+            {
+              "id": "52502749-b967-58cb-b4fb-240c5c87d719",
+              "name": "204 Terhapus",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/projects/{{project_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "projects",
+                    "{{project_id}}"
+                  ]
+                },
+                "description": "Soft delete: data tetap ada di database (`deleted_at`) tapi hilang dari API. Balas **204** tanpa isi."
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "text",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                }
+              ],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "id": "3e1215af-3721-5156-ae3d-e77aade562fe",
+          "name": "Detail proyek terhapus",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/projects/{{project_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "projects",
+                "{{project_id}}"
+              ]
+            },
+            "description": "Proyek yang sudah dihapus → **404**."
+          },
+          "response": [
+            {
+              "id": "40d21d7e-d12e-56ed-9999-606564e2b1a0",
+              "name": "404 Tidak ditemukan",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/projects/{{project_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "projects",
+                    "{{project_id}}"
+                  ]
+                },
+                "description": "Proyek yang sudah dihapus → **404**."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"message\": \"No query results for model [App\\\\Models\\\\Project] 8\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "21deb271-6d38-573e-a4db-93e3815e1a20",
+      "name": "07 Admin Anggota",
+      "description": "CRUD anggota untuk CMS (butuh token). Alur: daftar → buat → lihat → ubah → urutkan → hapus.\nVariabel `member_id` diisi otomatis oleh *Buat anggota*.\n**Kemungkinan galat**\n- `401` token tidak ada / kedaluwarsa: `{\"message\": \"Unauthenticated.\"}`\n- `422` validasi gagal: `{\"message\": \"...\", \"errors\": {\"kolom\": [\"pesan\"]}}`\n",
+      "item": [
+        {
+          "id": "c3bd1386-ae1e-5f5a-8242-7d628f531511",
+          "name": "Daftar anggota admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Respons berisi data', function () {",
+                  "    pm.expect(pm.response.json()).to.have.property('data');",
+                  "});",
+                  "const ids = pm.response.json().data.map(m => m.id);",
+                  "pm.collectionVariables.set('member_ids_order', JSON.stringify(ids));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/members",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "members"
+              ]
+            },
+            "description": "Semua anggota dengan `project_count` (semua status). Contoh respons dipangkas menjadi 2 item."
+          },
+          "response": [
+            {
+              "id": "4d7da592-ca43-5fd6-a5f8-b50ed01bd9cf",
+              "name": "200 Daftar anggota",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/members",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "members"
+                  ]
+                },
+                "description": "Semua anggota dengan `project_count` (semua status). Contoh respons dipangkas menjadi 2 item."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": [\n        {\n            \"id\": 1,\n            \"slug\": \"fathin\",\n            \"name\": \"Fathin Abrar Athaullah\",\n            \"role\": \"Fullstack Developer\",\n            \"role_key\": \"fullstack\",\n            \"bio\": \"Menyambungkan Vue dan Laravel, dari autentikasi sampai sistem desain.\",\n            \"about\": \"Fathin memegang fondasi aplikasi: router, autentikasi admin, dan sistem desain. Ia juga menjaga alur kerja tim di GitHub.\",\n            \"city\": \"Bandung\",\n            \"email\": null,\n            \"tone\": \"lime\",\n            \"available\": true,\n            \"sort_order\": 0,\n            \"skills\": [\n                {\n                    \"name\": \"Vue.js\",\n                    \"level\": 88\n                },\n                {\n                    \"name\": \"Laravel\",\n                    \"level\": 82\n                },\n                {\n                    \"name\": \"Design System\",\n                    \"level\": 80\n                },\n                {\n                    \"name\": \"Git\",\n                    \"level\": 86\n                }\n            ],\n            \"socials\": {\n                \"github\": \"codebetterthanyesterday\"\n            },\n            \"photo_media_id\": null,\n            \"project_count\": 3\n        },\n        {\n            \"id\": 2,\n            \"slug\": \"yudi\",\n            \"name\": \"Yudi\",\n            \"role\": \"UI/UX Designer\",\n            \"role_key\": \"uiux\",\n            \"bio\": \"Merancang tampilan yang jelas sebelum masuk ke kode.\",\n            \"about\": \"Yudi menyusun tampilan halaman publik dan sistem desain portofolio tim.\",\n            \"city\": \"Bandung\",\n            \"email\": null,\n            \"tone\": \"blue\",\n            \"available\": true,\n            \"sort_order\": 1,\n            \"skills\": [\n                {\n                    \"name\": \"Figma\",\n                    \"level\": 85\n                },\n                {\n                    \"name\": \"Design System\",\n                    \"level\": 80\n                },\n                {\n                    \"name\": \"CSS\",\n                    \"level\": 75\n                }\n            ],\n            \"socials\": {\n                \"github\": \"Hokaino21\"\n            },\n            \"photo_media_id\": null,\n            \"project_count\": 3\n        }\n    ]\n}"
+            }
+          ]
+        },
+        {
+          "id": "a974200c-2470-5b61-bb7c-a62141eb1495",
+          "name": "Buat anggota (gagal validasi)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test('Galat per kolom', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.errors).to.have.property('name');",
+                  "    pm.expect(body.errors).to.have.property('role');",
+                  "    pm.expect(body.errors).to.have.property('role_key');",
+                  "    pm.expect(body.errors).to.have.property('tone');",
+                  "    pm.expect(body.errors).to.have.property('socials.website');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/members",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "members"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"\",\n    \"role_key\": \"manajer\",\n    \"socials\": {\n        \"website\": \"bukan-url\"\n    }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Kolom wajib: `name`, `role`, `role_key` (`frontend`/`backend`/`uiux`/`fullstack`/`qa`), `tone`."
+          },
+          "response": [
+            {
+              "id": "0d751e2e-f7c6-508d-b397-b417524f52cc",
+              "name": "422 Validasi gagal",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/members",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "members"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"name\": \"\",\n    \"role_key\": \"manajer\",\n    \"socials\": {\n        \"website\": \"bukan-url\"\n    }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Kolom wajib: `name`, `role`, `role_key` (`frontend`/`backend`/`uiux`/`fullstack`/`qa`), `tone`."
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"message\": \"Nama wajib diisi. (and 4 more errors)\",\n    \"errors\": {\n        \"name\": [\n            \"Nama wajib diisi.\"\n        ],\n        \"role\": [\n            \"Peran wajib diisi.\"\n        ],\n        \"role_key\": [\n            \"Kelompok peran tidak dikenal.\"\n        ],\n        \"tone\": [\n            \"Warna pita wajib diisi.\"\n        ],\n        \"socials.website\": [\n            \"Situs web harus berupa tautan lengkap (https://...).\"\n        ]\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "c842e93d-ed2a-53ea-9cff-624c175bad31",
+          "name": "Buat anggota",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('member_id', body.data.id);",
+                  "pm.test('Anggota baru punya id', function () {",
+                  "    pm.expect(body.data.id).to.be.a('number');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/members",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "members"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Anggota Contoh\",\n    \"role\": \"QA Engineer\",\n    \"role_key\": \"qa\",\n    \"tone\": \"sage\",\n    \"bio\": \"Anggota uji dari koleksi Postman.\",\n    \"city\": \"Bandung\",\n    \"email\": \"anggota@contoh.test\",\n    \"is_available\": true,\n    \"skills\": [\n        {\n            \"name\": \"Postman\",\n            \"level\": 80\n        }\n    ],\n    \"socials\": {\n        \"github\": \"anggota-contoh\",\n        \"website\": \"https://contoh.test\"\n    },\n    \"experiences\": [\n        {\n            \"period\": \"2025–2026\",\n            \"title\": \"Asisten Praktikum\",\n            \"org\": \"Kampus\",\n            \"description\": null\n        }\n    ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Balas **201 Created**. `skills` = daftar `{name, level 0–100}`, `experiences` disimpan sesuai urutan dari RepeaterField."
+          },
+          "response": [
+            {
+              "id": "94b08741-a692-55ef-b121-6bb0ac665da9",
+              "name": "201 Anggota dibuat",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/members",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "members"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"name\": \"Anggota Contoh\",\n    \"role\": \"QA Engineer\",\n    \"role_key\": \"qa\",\n    \"tone\": \"sage\",\n    \"bio\": \"Anggota uji dari koleksi Postman.\",\n    \"city\": \"Bandung\",\n    \"email\": \"anggota@contoh.test\",\n    \"is_available\": true,\n    \"skills\": [\n        {\n            \"name\": \"Postman\",\n            \"level\": 80\n        }\n    ],\n    \"socials\": {\n        \"github\": \"anggota-contoh\",\n        \"website\": \"https://contoh.test\"\n    },\n    \"experiences\": [\n        {\n            \"period\": \"2025–2026\",\n            \"title\": \"Asisten Praktikum\",\n            \"org\": \"Kampus\",\n            \"description\": null\n        }\n    ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Balas **201 Created**. `skills` = daftar `{name, level 0–100}`, `experiences` disimpan sesuai urutan dari RepeaterField."
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": {\n        \"id\": 7,\n        \"slug\": \"anggota-contoh\",\n        \"name\": \"Anggota Contoh\",\n        \"role\": \"QA Engineer\",\n        \"role_key\": \"qa\",\n        \"bio\": \"Anggota uji dari koleksi Postman.\",\n        \"about\": null,\n        \"city\": \"Bandung\",\n        \"email\": \"anggota@contoh.test\",\n        \"tone\": \"sage\",\n        \"available\": true,\n        \"sort_order\": 6,\n        \"skills\": [\n            {\n                \"name\": \"Postman\",\n                \"level\": 80\n            }\n        ],\n        \"socials\": {\n            \"github\": \"anggota-contoh\",\n            \"website\": \"https://contoh.test\"\n        },\n        \"photo_media_id\": null,\n        \"project_count\": 0,\n        \"experiences\": [\n            {\n                \"id\": 7,\n                \"period\": \"2025–2026\",\n                \"title\": \"Asisten Praktikum\",\n                \"org\": \"Kampus\",\n                \"description\": null\n            }\n        ],\n        \"projects\": []\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "397980bd-8eef-5634-9362-e6315a0aecb5",
+          "name": "Detail anggota admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Respons berisi data', function () {",
+                  "    pm.expect(pm.response.json()).to.have.property('data');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/members/{{member_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "members",
+                "{{member_id}}"
+              ]
+            },
+            "description": "Detail anggota beserta pengalaman dan proyeknya."
+          },
+          "response": [
+            {
+              "id": "b5219cf1-1752-580f-8ee7-9194cc543176",
+              "name": "200 Detail anggota",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/members/{{member_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "members",
+                    "{{member_id}}"
+                  ]
+                },
+                "description": "Detail anggota beserta pengalaman dan proyeknya."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": {\n        \"id\": 7,\n        \"slug\": \"anggota-contoh\",\n        \"name\": \"Anggota Contoh\",\n        \"role\": \"QA Engineer\",\n        \"role_key\": \"qa\",\n        \"bio\": \"Anggota uji dari koleksi Postman.\",\n        \"about\": null,\n        \"city\": \"Bandung\",\n        \"email\": \"anggota@contoh.test\",\n        \"tone\": \"sage\",\n        \"available\": true,\n        \"sort_order\": 6,\n        \"skills\": [\n            {\n                \"name\": \"Postman\",\n                \"level\": 80\n            }\n        ],\n        \"socials\": {\n            \"github\": \"anggota-contoh\",\n            \"website\": \"https://contoh.test\"\n        },\n        \"photo_media_id\": null,\n        \"project_count\": 0,\n        \"experiences\": [\n            {\n                \"id\": 7,\n                \"period\": \"2025–2026\",\n                \"title\": \"Asisten Praktikum\",\n                \"org\": \"Kampus\",\n                \"description\": null\n            }\n        ],\n        \"projects\": []\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "f0a21ebe-1c16-5985-83d1-a37794ec06b7",
+          "name": "Ubah sebagian anggota",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Respons berisi data', function () {",
+                  "    pm.expect(pm.response.json()).to.have.property('data');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/members/{{member_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "members",
+                "{{member_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"is_available\": false,\n    \"city\": \"Jakarta\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "`PATCH` parsial. Field respons: `available` (bukan `is_available`)."
+          },
+          "response": [
+            {
+              "id": "c6743a37-478f-5d0e-b881-c5846e045b6c",
+              "name": "200 Anggota diubah",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/members/{{member_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "members",
+                    "{{member_id}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"is_available\": false,\n    \"city\": \"Jakarta\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "`PATCH` parsial. Field respons: `available` (bukan `is_available`)."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": {\n        \"id\": 7,\n        \"slug\": \"anggota-contoh\",\n        \"name\": \"Anggota Contoh\",\n        \"role\": \"QA Engineer\",\n        \"role_key\": \"qa\",\n        \"bio\": \"Anggota uji dari koleksi Postman.\",\n        \"about\": null,\n        \"city\": \"Jakarta\",\n        \"email\": \"anggota@contoh.test\",\n        \"tone\": \"sage\",\n        \"available\": false,\n        \"sort_order\": 6,\n        \"skills\": [\n            {\n                \"name\": \"Postman\",\n                \"level\": 80\n            }\n        ],\n        \"socials\": {\n            \"github\": \"anggota-contoh\",\n            \"website\": \"https://contoh.test\"\n        },\n        \"photo_media_id\": null,\n        \"project_count\": 0,\n        \"experiences\": [\n            {\n                \"id\": 7,\n                \"period\": \"2025–2026\",\n                \"title\": \"Asisten Praktikum\",\n                \"org\": \"Kampus\",\n                \"description\": null\n            }\n        ],\n        \"projects\": []\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "592402a8-692d-5ac5-b56c-e770355e0beb",
+          "name": "Urutkan anggota",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Respons berisi data', function () {",
+                  "    pm.expect(pm.response.json()).to.have.property('data');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/members/reorder",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "members",
+                "reorder"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"ids\": {{member_ids_order}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Kirim `ids` sesuai urutan baru. Variabel `member_ids_order` diisi oleh *Daftar anggota admin* agar urutan tidak berubah saat koleksi dijalankan."
+          },
+          "response": [
+            {
+              "id": "bb5c9d23-c9f0-53f6-8dcb-ac56dec039c3",
+              "name": "200 Urutan baru",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/members/reorder",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "members",
+                    "reorder"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"ids\": {{member_ids_order}}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Kirim `ids` sesuai urutan baru. Variabel `member_ids_order` diisi oleh *Daftar anggota admin* agar urutan tidak berubah saat koleksi dijalankan."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": [\n        {\n            \"id\": 1,\n            \"slug\": \"fathin\",\n            \"name\": \"Fathin Abrar Athaullah\",\n            \"role\": \"Fullstack Developer\",\n            \"role_key\": \"fullstack\",\n            \"bio\": \"Menyambungkan Vue dan Laravel, dari autentikasi sampai sistem desain.\",\n            \"about\": \"Fathin memegang fondasi aplikasi: router, autentikasi admin, dan sistem desain. Ia juga menjaga alur kerja tim di GitHub.\",\n            \"city\": \"Bandung\",\n            \"email\": null,\n            \"tone\": \"lime\",\n            \"available\": true,\n            \"sort_order\": 0,\n            \"skills\": [\n                {\n                    \"name\": \"Vue.js\",\n                    \"level\": 88\n                },\n                {\n                    \"name\": \"Laravel\",\n                    \"level\": 82\n                },\n                {\n                    \"name\": \"Design System\",\n                    \"level\": 80\n                },\n                {\n                    \"name\": \"Git\",\n                    \"level\": 86\n                }\n            ],\n            \"socials\": {\n                \"github\": \"codebetterthanyesterday\"\n            },\n            \"photo_media_id\": null,\n            \"project_count\": 3\n        },\n        {\n            \"id\": 2,\n            \"slug\": \"yudi\",\n            \"name\": \"Yudi\",\n            \"role\": \"UI/UX Designer\",\n            \"role_key\": \"uiux\",\n            \"bio\": \"Merancang tampilan yang jelas sebelum masuk ke kode.\",\n            \"about\": \"Yudi menyusun tampilan halaman publik dan sistem desain portofolio tim.\",\n            \"city\": \"Bandung\",\n            \"email\": null,\n            \"tone\": \"blue\",\n            \"available\": true,\n            \"sort_order\": 1,\n            \"skills\": [\n                {\n                    \"name\": \"Figma\",\n                    \"level\": 85\n                },\n                {\n                    \"name\": \"Design System\",\n                    \"level\": 80\n                },\n                {\n                    \"name\": \"CSS\",\n                    \"level\": 75\n                }\n            ],\n            \"socials\": {\n                \"github\": \"Hokaino21\"\n            },\n            \"photo_media_id\": null,\n            \"project_count\": 3\n        }\n    ]\n}"
+            }
+          ]
+        },
+        {
+          "id": "1ae915d8-37fa-5d7e-9b19-c0ce35341288",
+          "name": "Hapus anggota",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/members/{{member_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "members",
+                "{{member_id}}"
+              ]
+            },
+            "description": "Soft delete, balas **204**."
+          },
+          "response": [
+            {
+              "id": "329a9d80-0bc3-5079-8fc7-3c4133cd300f",
+              "name": "204 Terhapus",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/members/{{member_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "members",
+                    "{{member_id}}"
+                  ]
+                },
+                "description": "Soft delete, balas **204**."
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "text",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                }
+              ],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dddc125e-2e43-532e-9e66-d5f57db76966",
+      "name": "08 Admin Konten halaman",
+      "description": "CMS Tampilan (E9): kelola **draf** dan **versi terbit** tiap halaman pengunjung.\nAlur: simpan draf (situs publik belum berubah) → terbitkan (draf jadi versi publik) atau buang draf.\nBentuk JSON tiap halaman ditentukan `app/Support/PageContentRules.php`; contoh lengkap per halaman ada di `tests/Feature/PageContentValidationTest::completePages`.\nContoh di folder ini memakai halaman `not-found` dengan isi sama seperti bawaan frontend, jadi menjalankannya tidak mengubah tampilan.\n**Kemungkinan galat**\n- `401` token tidak ada / kedaluwarsa: `{\"message\": \"Unauthenticated.\"}`\n- `422` validasi gagal: `{\"message\": \"...\", \"errors\": {\"kolom\": [\"pesan\"]}}`\n",
+      "item": [
+        {
+          "id": "f5a3cdfa-4827-5ccf-bf85-816dfd836754",
+          "name": "Daftar halaman",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Respons berisi data', function () {",
+                  "    pm.expect(pm.response.json()).to.have.property('data');",
+                  "});",
+                  "pm.test('Ada 9 halaman', function () {",
+                  "    pm.expect(pm.response.json().data).to.have.lengthOf(9);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/pages",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "pages"
+              ]
+            },
+            "description": "Sembilan halaman, termasuk yang belum pernah diubah. Contoh respons dipangkas menjadi 2 item."
+          },
+          "response": [
+            {
+              "id": "c6cdd464-f015-5f98-8fa5-e0b0f26ddcc6",
+              "name": "200 Daftar halaman",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/pages",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "pages"
+                  ]
+                },
+                "description": "Sembilan halaman, termasuk yang belum pernah diubah. Contoh respons dipangkas menjadi 2 item."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": [\n        {\n            \"key\": \"global\",\n            \"draft\": null,\n            \"published\": {\n                \"contact\": {\n                    \"email\": \"halo@3s-studio.test\"\n                },\n                \"social\": {\n                    \"github\": null,\n                    \"instagram\": null,\n                    \"linkedin\": null\n                },\n                \"seo\": {\n                    \"title\": \"3's Studio\",\n                    \"description\": \"Portofolio tim 3's Studio: riset, desain, frontend Vue, dan backend Laravel.\"\n                }\n            },\n            \"has_draft\": false,\n            \"published_at\": \"2026-12-09T10:46:47+07:00\",\n            \"updated_at\": \"2026-12-09T10:46:47+07:00\",\n            \"updated_by\": \"Admin Portofolio\"\n        },\n        {\n            \"key\": \"home\",\n            \"draft\": null,\n            \"published\": {\n                \"hero\": {\n                    \"lede\": \"3's Studio adalah enam mahasiswa dengan peran berbeda. Kami mengerjakan riset, desain, frontend Vue, backend Laravel, sampai pengujian.\"\n                }\n            },\n            \"has_draft\": false,\n            \"published_at\": \"2026-12-09T10:46:47+07:00\",\n            \"updated_at\": \"2026-12-09T10:46:47+07:00\",\n            \"updated_by\": \"Admin Portofolio\"\n        }\n    ]\n}"
+            }
+          ]
+        },
+        {
+          "id": "01e0a800-66ec-5eb7-93ab-c9f67db5e80a",
+          "name": "Simpan draf",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Respons berisi data', function () {",
+                  "    pm.expect(pm.response.json()).to.have.property('data');",
+                  "});",
+                  "pm.test('Draf tersimpan', function () {",
+                  "    pm.expect(pm.response.json().data.has_draft).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/pages/{{page_key}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "pages",
+                "{{page_key}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"content\": {\n        \"message\": {\n            \"code\": \"404\",\n            \"title\": \"Halaman tidak ditemukan\",\n            \"text\": \"Alamat {alamat} tidak ada atau sudah dipindahkan.\",\n            \"button\": \"Ke beranda\"\n        },\n        \"seo\": {\n            \"title\": \"\",\n            \"description\": \"\"\n        }\n    }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Simpan draf; situs publik **tidak** berubah sampai diterbitkan. Balas **200** (bukan 201) karena kesembilan halaman sudah ada secara konsep.\nIsian yang tidak dikirim memakai bawaan frontend. Seksi/isian asing ditolak 422."
+          },
+          "response": [
+            {
+              "id": "6f441989-d992-5795-bec7-69d548d446f7",
+              "name": "200 Draf tersimpan",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/pages/{{page_key}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "pages",
+                    "{{page_key}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"content\": {\n        \"message\": {\n            \"code\": \"404\",\n            \"title\": \"Halaman tidak ditemukan\",\n            \"text\": \"Alamat {alamat} tidak ada atau sudah dipindahkan.\",\n            \"button\": \"Ke beranda\"\n        },\n        \"seo\": {\n            \"title\": \"\",\n            \"description\": \"\"\n        }\n    }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Simpan draf; situs publik **tidak** berubah sampai diterbitkan. Balas **200** (bukan 201) karena kesembilan halaman sudah ada secara konsep.\nIsian yang tidak dikirim memakai bawaan frontend. Seksi/isian asing ditolak 422."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": {\n        \"key\": \"not-found\",\n        \"draft\": {\n            \"message\": {\n                \"code\": \"404\",\n                \"title\": \"Halaman tidak ditemukan\",\n                \"text\": \"Alamat {alamat} tidak ada atau sudah dipindahkan.\",\n                \"button\": \"Ke beranda\"\n            },\n            \"seo\": {\n                \"title\": null,\n                \"description\": null\n            }\n        },\n        \"published\": {},\n        \"has_draft\": true,\n        \"published_at\": null,\n        \"updated_at\": \"2026-12-09T10:46:48+07:00\",\n        \"updated_by\": \"Admin Portofolio\"\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "6bb25040-9541-505c-af00-f072fbf6f049",
+          "name": "Detail halaman (draf + terbit)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Respons berisi data', function () {",
+                  "    pm.expect(pm.response.json()).to.have.property('data');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/pages/{{page_key}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "pages",
+                "{{page_key}}"
+              ]
+            },
+            "description": "Editor memakai `draft` bila ada, kalau tidak `published`. `updated_by` = nama admin terakhir."
+          },
+          "response": [
+            {
+              "id": "19b79a18-8c72-5a2a-8a79-7b5e748095c6",
+              "name": "200 Ada draf",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/pages/{{page_key}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "pages",
+                    "{{page_key}}"
+                  ]
+                },
+                "description": "Editor memakai `draft` bila ada, kalau tidak `published`. `updated_by` = nama admin terakhir."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": {\n        \"key\": \"not-found\",\n        \"draft\": {\n            \"message\": {\n                \"code\": \"404\",\n                \"title\": \"Halaman tidak ditemukan\",\n                \"text\": \"Alamat {alamat} tidak ada atau sudah dipindahkan.\",\n                \"button\": \"Ke beranda\"\n            },\n            \"seo\": {\n                \"title\": null,\n                \"description\": null\n            }\n        },\n        \"published\": {},\n        \"has_draft\": true,\n        \"published_at\": null,\n        \"updated_at\": \"2026-12-09T10:46:48+07:00\",\n        \"updated_by\": \"Admin Portofolio\"\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "ea36015b-ad30-5182-b8d6-9d46701124e0",
+          "name": "Terbitkan draf",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Respons berisi data', function () {",
+                  "    pm.expect(pm.response.json()).to.have.property('data');",
+                  "});",
+                  "pm.test('Draf sudah terbit', function () {",
+                  "    pm.expect(pm.response.json().data.has_draft).to.be.false;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/pages/{{page_key}}/publish",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "pages",
+                "{{page_key}}",
+                "publish"
+              ]
+            },
+            "description": "Draf menjadi versi yang dilihat pengunjung; `draft` dikosongkan dan `published_at` diperbarui."
+          },
+          "response": [
+            {
+              "id": "12c665ec-e474-5d02-8529-d1908275d829",
+              "name": "200 Terbit",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/pages/{{page_key}}/publish",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "pages",
+                    "{{page_key}}",
+                    "publish"
+                  ]
+                },
+                "description": "Draf menjadi versi yang dilihat pengunjung; `draft` dikosongkan dan `published_at` diperbarui."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": {\n        \"key\": \"not-found\",\n        \"draft\": null,\n        \"published\": {\n            \"message\": {\n                \"code\": \"404\",\n                \"title\": \"Halaman tidak ditemukan\",\n                \"text\": \"Alamat {alamat} tidak ada atau sudah dipindahkan.\",\n                \"button\": \"Ke beranda\"\n            },\n            \"seo\": {\n                \"title\": null,\n                \"description\": null\n            }\n        },\n        \"has_draft\": false,\n        \"published_at\": \"2026-12-09T10:46:48+07:00\",\n        \"updated_at\": \"2026-12-09T10:46:48+07:00\",\n        \"updated_by\": \"Admin Portofolio\"\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "13ad1f4a-8a1d-59be-bdc2-fc309e81597c",
+          "name": "Terbitkan tanpa draf",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test('Ada pesan galat', function () {",
+                  "    pm.expect(pm.response.json().message).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/pages/{{page_key}}/publish",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "pages",
+                "{{page_key}}",
+                "publish"
+              ]
+            },
+            "description": "Tidak ada draf → **422** `Tidak ada draf untuk diterbitkan.`"
+          },
+          "response": [
+            {
+              "id": "56e02f1e-57cb-561d-a86a-b3ea6dea239d",
+              "name": "422 Tidak ada draf",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/pages/{{page_key}}/publish",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "pages",
+                    "{{page_key}}",
+                    "publish"
+                  ]
+                },
+                "description": "Tidak ada draf → **422** `Tidak ada draf untuk diterbitkan.`"
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"message\": \"Tidak ada draf untuk diterbitkan.\"\n}"
+            }
+          ]
+        },
+        {
+          "id": "2320c9b4-6497-5798-b020-8b3ff86c9bdc",
+          "name": "Simpan draf (gagal validasi)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test('Galat per isian', function () {",
+                  "    pm.expect(pm.response.json().errors).to.be.an('object');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/pages/{{page_key}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "pages",
+                "{{page_key}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"content\": {\n        \"message\": {\n            \"title\": 123,\n            \"button\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"\n        },\n        \"seksi_asing\": {}\n    }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Galat dikunci per jalur isian tanpa awalan `content.` (mis. `message.title`), supaya editor bisa menampilkannya tepat di bawah isian. Seksi asing juga ditolak."
+          },
+          "response": [
+            {
+              "id": "4b0487f3-cd66-5723-b790-e415f2dd8a00",
+              "name": "422 Validasi gagal",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/pages/{{page_key}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "pages",
+                    "{{page_key}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"content\": {\n        \"message\": {\n            \"title\": 123,\n            \"button\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"\n        },\n        \"seksi_asing\": {}\n    }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Galat dikunci per jalur isian tanpa awalan `content.` (mis. `message.title`), supaya editor bisa menampilkannya tepat di bawah isian. Seksi asing juga ditolak."
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"message\": \"Isian tidak dikenal. (and 2 more errors)\",\n    \"errors\": {\n        \"content\": [\n            \"Isian tidak dikenal.\"\n        ],\n        \"message.title\": [\n            \"Harus berupa teks.\"\n        ],\n        \"message.button\": [\n            \"Maksimal 30 karakter.\"\n        ]\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "ab1b9eab-af00-5cc9-a3ff-cd8719ecd4c7",
+          "name": "Buang draf",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/pages/{{page_key}}/draft",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "pages",
+                "{{page_key}}",
+                "draft"
+              ]
+            },
+            "description": "Hapus draf dan kembali ke versi terbit. Balas **204** (tetap 204 walau tidak ada draf)."
+          },
+          "response": [
+            {
+              "id": "f028976a-7fde-50c4-a978-8a8a5b8ebe2b",
+              "name": "204 Draf dibuang",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/pages/{{page_key}}/draft",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "pages",
+                    "{{page_key}}",
+                    "draft"
+                  ]
+                },
+                "description": "Hapus draf dan kembali ke versi terbit. Balas **204** (tetap 204 walau tidak ada draf)."
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "text",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                }
+              ],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "633b772b-b5d0-508b-a60a-4ab190cec3cd",
+      "name": "99 Keluar",
+      "description": "Jalankan paling akhir: mencabut token yang sedang dipakai.",
+      "item": [
+        {
+          "id": "5364eaf9-159a-5f70-b44f-464a1f3613ca",
+          "name": "Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});",
+                  "pm.environment.set('token', '');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "logout"
+              ]
+            },
+            "description": "Cabut token saat ini saja (perangkat lain tetap masuk). Balas **204**. Script *Tests* mengosongkan variabel `token`."
+          },
+          "response": [
+            {
+              "id": "2e061245-d282-597c-8acf-d7801be7761a",
+              "name": "204 Keluar",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/logout",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "logout"
+                  ]
+                },
+                "description": "Cabut token saat ini saja (perangkat lain tetap masuk). Balas **204**. Script *Tests* mengosongkan variabel `token`."
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "text",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                }
+              ],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "id": "d1699a58-fdcf-5b36-bb4d-bd718330a250",
+          "name": "Profil admin setelah logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test('Ada pesan galat', function () {",
+                  "    pm.expect(pm.response.json().message).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "me"
+              ]
+            },
+            "description": "Token yang sudah dicabut tidak bisa dipakai lagi → **401**."
+          },
+          "response": [
+            {
+              "id": "973433d1-85a6-51cb-ac8c-602a062797e8",
+              "name": "401 Unauthenticated",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/me",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "me"
+                  ]
+                },
+                "description": "Token yang sudah dicabut tidak bisa dipakai lagi → **401**."
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "project_slug",
+      "value": "gatra-tiket"
+    },
+    {
+      "key": "member_slug",
+      "value": "fathin"
+    },
+    {
+      "key": "project_id",
+      "value": ""
+    },
+    {
+      "key": "member_id",
+      "value": ""
+    },
+    {
+      "key": "project_ids_order",
+      "value": "[]"
+    },
+    {
+      "key": "member_ids_order",
+      "value": "[]"
+    }
+  ]
+}

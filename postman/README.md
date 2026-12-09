@@ -1,0 +1,74 @@
+# Dokumentasi API (Postman)
+
+Folder ini berisi dokumentasi seluruh REST API backend dalam format **Postman Collection v2.1**. File di repo ini adalah sumber utama: setiap perubahan ikut di-review lewat pull request. Salinannya ada di workspace Postman tim untuk dibuka dan didemokan saat presentasi.
+
+| File | Isi |
+| ---- | --- |
+| `3s-studio-api.postman_collection.json` | Semua endpoint, dikelompokkan per folder, lengkap dengan deskripsi, contoh body, contoh respons (sukses dan galat), serta script test. |
+| `lokal.postman_environment.json` | Environment **3's Studio Lokal**: `base_url`, akun admin dari seeder, `page_key`, dan `token` (terisi otomatis setelah login). |
+
+## Cara memakai
+
+1. Jalankan backend dengan data contoh:
+
+   ```sh
+   cd backend
+   php artisan migrate:fresh --seed
+   php artisan serve --port=8001
+   ```
+
+   Jika backend jalan di port lain, ubah variabel `base_url` di environment.
+
+2. Di aplikasi Postman: **Import** → pilih kedua file di folder ini → pilih environment **3's Studio Lokal** di pojok kanan atas.
+3. Buka folder **01 Auth Admin** lalu kirim **Login**. Token Sanctum tersimpan otomatis di variabel `token` dan dipakai semua request admin.
+4. Buka request mana pun untuk membaca deskripsinya, lalu lihat tab **Examples** untuk contoh respons asli dari backend.
+
+## Menjalankan semua request sebagai test
+
+Urutan folder sudah disusun sebagai satu alur (login, baca data publik, buat → ubah → hapus data admin, simpan draf → terbitkan konten, logout). Setiap request punya script *Tests* yang memeriksa kode status dan isi respons.
+
+- Dari aplikasi: klik kanan koleksi → **Run collection** → **Run**.
+- Dari terminal (backend harus sudah jalan):
+
+  ```sh
+  npx newman run postman/3s-studio-api.postman_collection.json -e postman/lokal.postman_environment.json
+  ```
+
+Hasil yang diharapkan: 45 request dan 69 assertion lulus tanpa galat. Koleksi bisa dijalankan berulang kali karena data uji yang dibuat juga dihapus lagi, urutan tidak diubah, kata sandi admin dikembalikan, dan konten halaman yang diterbitkan sama dengan bawaan frontend.
+
+Catatan: **Simpan pengaturan situs** mengganti seluruh pengaturan situs dengan isi contoh di body-nya. Jalankan di database lokal, bukan di data yang sudah diisi lewat CMS.
+
+## Daftar folder
+
+| Folder | Endpoint |
+| ------ | -------- |
+| 00 Sistem | `GET /ping` |
+| 01 Auth Admin | `POST /admin/login`, `GET /admin/me`, `PUT /admin/password` |
+| 02 Proyek (publik) | `GET /projects`, `GET /projects/{slug}` |
+| 03 Anggota (publik) | `GET /members`, `GET /members/{slug}` |
+| 04 Pengaturan situs | `GET /site-settings`, `PUT /admin/site-settings` |
+| 05 Konten halaman (publik) | `GET /pages/{key}` |
+| 06 Admin Proyek | `GET/POST /admin/projects`, `GET/PATCH/DELETE /admin/projects/{id}`, `PATCH /admin/projects/reorder` |
+| 07 Admin Anggota | `GET/POST /admin/members`, `GET/PATCH/DELETE /admin/members/{id}`, `PATCH /admin/members/reorder` |
+| 08 Admin Konten halaman | `GET /admin/pages`, `GET/PUT /admin/pages/{key}`, `POST /admin/pages/{key}/publish`, `DELETE /admin/pages/{key}/draft` |
+| 99 Keluar | `POST /admin/logout` |
+
+## Aturan: setiap endpoint baru wajib masuk Postman
+
+Pull request yang menambah atau mengubah rute di `backend/routes/api.php` **wajib** memperbarui koleksi ini di pull request yang sama. Reviewer menolak PR API yang belum menyertakannya.
+
+Langkah menambah endpoint:
+
+1. Impor koleksi dari folder ini (jangan memakai salinan lama di Postman-mu, supaya perubahan orang lain tidak tertimpa).
+2. Tambahkan request di folder yang sesuai, atau buat folder baru dengan awalan nomor (mis. `09 Admin Pesan`). Rute admin cukup memakai auth **Inherit auth from parent**; rute publik pakai **No Auth**.
+3. Isi minimal:
+   - **Nama** dalam bahasa Indonesia yang menjelaskan tindakan (mis. *Kirim pesan kontak*).
+   - **Deskripsi**: kegunaan endpoint, kolom wajib, aturan khusus, dan kode galat yang mungkin muncul.
+   - **Header** `Accept: application/json` (dan `Content-Type: application/json` bila ada body).
+   - **Body contoh** memakai variabel (`{{member_id}}`, dll.) bila bergantung pada request lain.
+   - **Examples**: kirim request ke backend lokal, lalu **Save Response → Save as example**. Minimal satu contoh sukses dan satu contoh galat (401/404/422) bila endpoint bisa menghasilkannya.
+   - **Tests**: minimal `pm.response.to.have.status(...)`. Simpan id atau slug yang dipakai request berikutnya dengan `pm.collectionVariables.set(...)`.
+   - Data yang dibuat oleh request uji dihapus lagi di akhir folder, supaya koleksi tetap bisa dijalankan berulang.
+4. Ekspor ulang: klik **⋯** pada koleksi → **Export** → **Collection v2.1** → timpa `postman/3s-studio-api.postman_collection.json`. Bila menambah variabel environment, ekspor juga environment ke `postman/lokal.postman_environment.json` dan kosongkan nilai `token`.
+5. Jalankan perintah Newman di atas sampai semuanya lulus, lalu commit bersama perubahan backend dengan format `docs(postman): ...` atau di commit yang sama dengan endpoint-nya.
+6. Tulis di deskripsi PR request mana yang ditambah atau diubah. Setelah merge, Fathin menyalin koleksi terbaru ke workspace Postman tim.
