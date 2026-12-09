@@ -47,9 +47,16 @@ class SiteSettingsController
             }
 
             foreach ($pages as $page) {
+                // Halaman yang belum pernah diisi ([] dan null sama-sama kosong) tidak dicatat.
+                $changed = ($page->published ?? []) != ($page->getOriginal('published') ?? []);
                 $page->published_at = now();
                 $page->updated_by = $request->user()->id;
                 $page->save();
+
+                // Pengaturan situs langsung terbit, jadi ikut tercatat di riwayat revisi.
+                if ($changed) {
+                    $page->recordRevision($request->user());
+                }
             }
         });
 

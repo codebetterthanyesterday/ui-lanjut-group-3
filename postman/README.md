@@ -34,7 +34,7 @@ Urutan folder sudah disusun sebagai satu alur (login, baca data publik, buat →
   npx newman run postman/3s-studio-api.postman_collection.json -e postman/lokal.postman_environment.json
   ```
 
-Hasil yang diharapkan: 45 request dan 69 assertion lulus tanpa galat. Koleksi bisa dijalankan berulang kali karena data uji yang dibuat juga dihapus lagi, urutan tidak diubah, kata sandi admin dikembalikan, dan konten halaman yang diterbitkan sama dengan bawaan frontend.
+Hasil yang diharapkan: 48 request dan 75 assertion lulus tanpa galat. Koleksi bisa dijalankan berulang kali karena data uji yang dibuat juga dihapus lagi, urutan tidak diubah, kata sandi admin dikembalikan, dan konten halaman yang diterbitkan sama dengan bawaan frontend. Riwayat revisi halaman `not-found` bertambah setiap run, tapi dibatasi 20 per halaman dan isinya tetap sama dengan bawaan.
 
 Catatan: **Simpan pengaturan situs** mengganti seluruh pengaturan situs dengan isi contoh di body-nya. Jalankan di database lokal, bukan di data yang sudah diisi lewat CMS.
 
@@ -50,7 +50,7 @@ Catatan: **Simpan pengaturan situs** mengganti seluruh pengaturan situs dengan i
 | 05 Konten halaman (publik) | `GET /pages/{key}` |
 | 06 Admin Proyek | `GET/POST /admin/projects`, `GET/PATCH/DELETE /admin/projects/{id}`, `PATCH /admin/projects/reorder` |
 | 07 Admin Anggota | `GET/POST /admin/members`, `GET/PATCH/DELETE /admin/members/{id}`, `PATCH /admin/members/reorder` |
-| 08 Admin Konten halaman | `GET /admin/pages`, `GET/PUT /admin/pages/{key}`, `POST /admin/pages/{key}/publish`, `DELETE /admin/pages/{key}/draft` |
+| 08 Admin Konten halaman | `GET /admin/pages`, `GET/PUT /admin/pages/{key}`, `POST /admin/pages/{key}/publish`, `DELETE /admin/pages/{key}/draft`, `GET /admin/pages/{key}/revisions`, `POST /admin/pages/{key}/revisions/{id}/restore` |
 | 99 Keluar | `POST /admin/logout` |
 
 ## Aturan: setiap endpoint baru wajib masuk Postman

@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "7999adba-b3e6-5a0b-b1bd-b2b8180e4c05",
     "name": "3's Studio API",
-    "description": "Dokumentasi REST API backend Laravel untuk web portofolio **3's Studio** (Tugas Besar Pengembangan UI Lanjut).\nFrontend Vue memanggil API ini lewat composable `useApi` (Modul 6: Integrasi UI dengan Layanan Sistem).\n\n## Cara pakai\n\n1. Jalankan backend: `cd backend && php artisan migrate:fresh --seed && php artisan serve --port=8001`.\n2. Impor `postman/3s-studio-api.postman_collection.json` dan `postman/lokal.postman_environment.json`, lalu pilih environment **3's Studio Lokal**.\n3. Jalankan **01 Auth Admin → Login**. Token Sanctum otomatis tersimpan di variabel `token` dan dipakai semua request admin.\n4. Untuk menguji semuanya sekaligus: klik kanan koleksi → **Run collection** (urutan folder sudah disusun), atau dari terminal:\n   `npx newman run postman/3s-studio-api.postman_collection.json -e postman/lokal.postman_environment.json`\n\n## Autentikasi\n\n- Rute publik (`/api/projects`, `/api/members`, `/api/site-settings`, `/api/pages/{key}`, `/api/ping`) tanpa token.\n- Rute `/api/admin/*` (kecuali login) memakai header `Authorization: Bearer {{token}}` yang diwarisi dari pengaturan koleksi.\n- Token berlaku 24 jam (`SANCTUM_EXPIRATION=1440`). Login dibatasi 10 kali per menit.\n\n## Format respons & galat\n\n| Kode | Arti | Bentuk isi |\n| --- | --- | --- |\n| 200 / 201 | Berhasil / data baru dibuat | `{\"data\": ...}` (daftar publik proyek menambah `meta.total`, daftar admin proyek menambah `links` + `meta` paginasi) |\n| 204 | Berhasil tanpa isi (hapus, logout) | kosong |\n| 401 | Belum login / token kedaluwarsa / login salah | `{\"message\": \"...\"}` |\n| 404 | Data atau rute tidak ada | `{\"message\": \"...\"}` |\n| 422 | Validasi gagal | `{\"message\": \"...\", \"errors\": {\"kolom\": [\"pesan\"]}}` |\n\nDi frontend, `useApi` memetakan 401 → logout otomatis, 404 → keadaan *tidak ditemukan*, 422 → pesan di bawah tiap isian form.\n\n## Variabel\n\nEnvironment: `base_url`, `admin_email`, `admin_password`, `admin_password_baru`, `page_key`, `token`.\nVariabel koleksi diisi otomatis oleh script *Tests*: `project_slug`, `member_slug`, `project_id`, `member_id`, `project_ids_order`, `member_ids_order`.\n\n## Menambah endpoint baru\n\nSetiap PR yang menambah atau mengubah endpoint di `backend/routes/api.php` wajib memperbarui koleksi ini di PR yang sama. Panduannya ada di `postman/README.md`.\n",
+    "description": "Dokumentasi REST API backend Laravel untuk web portofolio **3's Studio** (Tugas Besar Pengembangan UI Lanjut).\nFrontend Vue memanggil API ini lewat composable `useApi` (Modul 6: Integrasi UI dengan Layanan Sistem).\n\n## Cara pakai\n\n1. Jalankan backend: `cd backend && php artisan migrate:fresh --seed && php artisan serve --port=8001`.\n2. Impor `postman/3s-studio-api.postman_collection.json` dan `postman/lokal.postman_environment.json`, lalu pilih environment **3's Studio Lokal**.\n3. Jalankan **01 Auth Admin → Login**. Token Sanctum otomatis tersimpan di variabel `token` dan dipakai semua request admin.\n4. Untuk menguji semuanya sekaligus: klik kanan koleksi → **Run collection** (urutan folder sudah disusun), atau dari terminal:\n   `npx newman run postman/3s-studio-api.postman_collection.json -e postman/lokal.postman_environment.json`\n\n## Autentikasi\n\n- Rute publik (`/api/projects`, `/api/members`, `/api/site-settings`, `/api/pages/{key}`, `/api/ping`) tanpa token.\n- Rute `/api/admin/*` (kecuali login) memakai header `Authorization: Bearer {{token}}` yang diwarisi dari pengaturan koleksi.\n- Token berlaku 24 jam (`SANCTUM_EXPIRATION=1440`). Login dibatasi 10 kali per menit.\n\n## Format respons & galat\n\n| Kode | Arti | Bentuk isi |\n| --- | --- | --- |\n| 200 / 201 | Berhasil / data baru dibuat | `{\"data\": ...}` (daftar publik proyek menambah `meta.total`, daftar admin proyek menambah `links` + `meta` paginasi) |\n| 204 | Berhasil tanpa isi (hapus, logout) | kosong |\n| 401 | Belum login / token kedaluwarsa / login salah | `{\"message\": \"...\"}` |\n| 404 | Data atau rute tidak ada | `{\"message\": \"...\"}` |\n| 422 | Validasi gagal | `{\"message\": \"...\", \"errors\": {\"kolom\": [\"pesan\"]}}` |\n\nDi frontend, `useApi` memetakan 401 → logout otomatis, 404 → keadaan *tidak ditemukan*, 422 → pesan di bawah tiap isian form.\n\n## Variabel\n\nEnvironment: `base_url`, `admin_email`, `admin_password`, `admin_password_baru`, `page_key`, `token`.\nVariabel koleksi diisi otomatis oleh script *Tests*: `project_slug`, `member_slug`, `project_id`, `member_id`, `project_ids_order`, `member_ids_order`, `revision_id`.\n\n## Menambah endpoint baru\n\nSetiap PR yang menambah atau mengubah endpoint di `backend/routes/api.php` wajib memperbarui koleksi ini di PR yang sama. Panduannya ada di `postman/README.md`.\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -3554,7 +3554,7 @@
     {
       "id": "dddc125e-2e43-532e-9e66-d5f57db76966",
       "name": "08 Admin Konten halaman",
-      "description": "CMS Tampilan (E9): kelola **draf** dan **versi terbit** tiap halaman pengunjung.\nAlur: simpan draf (situs publik belum berubah) → terbitkan (draf jadi versi publik) atau buang draf.\nBentuk JSON tiap halaman ditentukan `app/Support/PageContentRules.php`; contoh lengkap per halaman ada di `tests/Feature/PageContentValidationTest::completePages`.\nContoh di folder ini memakai halaman `not-found` dengan isi sama seperti bawaan frontend, jadi menjalankannya tidak mengubah tampilan.\n**Kemungkinan galat**\n- `401` token tidak ada / kedaluwarsa: `{\"message\": \"Unauthenticated.\"}`\n- `422` validasi gagal: `{\"message\": \"...\", \"errors\": {\"kolom\": [\"pesan\"]}}`\n",
+      "description": "CMS Tampilan (E9): kelola **draf** dan **versi terbit** tiap halaman pengunjung.\nAlur: simpan draf (situs publik belum berubah) → terbitkan (draf jadi versi publik dan tercatat di riwayat revisi) atau buang draf. Revisi lama bisa dipulihkan ke draf.\nBentuk JSON tiap halaman ditentukan `app/Support/PageContentRules.php`; contoh lengkap per halaman ada di `tests/Feature/PageContentValidationTest::completePages`.\nContoh di folder ini memakai halaman `not-found` dengan isi sama seperti bawaan frontend, jadi menjalankannya tidak mengubah tampilan.\n**Kemungkinan galat**\n- `401` token tidak ada / kedaluwarsa: `{\"message\": \"Unauthenticated.\"}`\n- `422` validasi gagal: `{\"message\": \"...\", \"errors\": {\"kolom\": [\"pesan\"]}}`\n",
       "item": [
         {
           "id": "f5a3cdfa-4827-5ccf-bf85-816dfd836754",
@@ -3997,6 +3997,275 @@
           ]
         },
         {
+          "id": "246c9a66-bbaf-5884-bc6e-6a5d19480feb",
+          "name": "Riwayat revisi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const revisions = pm.response.json().data;",
+                  "pm.test('Berisi revisi, terbaru dulu', function () {",
+                  "    pm.expect(revisions).to.be.an('array').that.is.not.empty;",
+                  "    pm.expect(revisions.length).to.be.at.most(20);",
+                  "    pm.expect(revisions[0]).to.include.keys('id', 'content', 'published_at', 'published_by');",
+                  "});",
+                  "if (revisions.length) pm.collectionVariables.set('revision_id', revisions[0].id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/pages/{{page_key}}/revisions",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "pages",
+                "{{page_key}}",
+                "revisions"
+              ]
+            },
+            "description": "Daftar versi terbit halaman ini, **terbaru dulu**, paling banyak 20 (yang tertua dihapus otomatis). Satu revisi dicatat setiap kali **Terbitkan draf** berhasil, dan setiap kali Pengaturan situs mengubah halaman global/home/about. Menyimpan draf tidak membuat revisi.\n\nTiap item: `id`, `page_key`, `content` (isi versi terbit saat itu), `published_at`, `published_by` (nama admin).\n\n**Kemungkinan galat**\n- `401` belum login\n- `404` kunci halaman tidak dikenal"
+          },
+          "response": [
+            {
+              "id": "9787c570-ce8c-5cb6-8703-00fffeff3d76",
+              "name": "200 Daftar revisi",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/pages/{{page_key}}/revisions",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "pages",
+                    "{{page_key}}",
+                    "revisions"
+                  ]
+                },
+                "description": "Daftar versi terbit halaman ini, **terbaru dulu**, paling banyak 20 (yang tertua dihapus otomatis). Satu revisi dicatat setiap kali **Terbitkan draf** berhasil, dan setiap kali Pengaturan situs mengubah halaman global/home/about. Menyimpan draf tidak membuat revisi.\n\nTiap item: `id`, `page_key`, `content` (isi versi terbit saat itu), `published_at`, `published_by` (nama admin).\n\n**Kemungkinan galat**\n- `401` belum login\n- `404` kunci halaman tidak dikenal"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": [\n        {\n            \"id\": 4,\n            \"page_key\": \"not-found\",\n            \"content\": {\n                \"message\": {\n                    \"code\": \"404\",\n                    \"title\": \"Halaman tidak ditemukan\",\n                    \"text\": \"Alamat {alamat} tidak ada atau sudah dipindahkan.\",\n                    \"button\": \"Ke beranda\"\n                },\n                \"seo\": {\n                    \"title\": null,\n                    \"description\": null\n                }\n            },\n            \"published_at\": \"2026-12-09T11:54:05+07:00\",\n            \"published_by\": \"Admin Portofolio\"\n        }\n    ]\n}"
+            }
+          ]
+        },
+        {
+          "id": "d507f9f5-f07b-5d7f-9fe2-e3f30b86d15e",
+          "name": "Pulihkan revisi ke draf",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Revisi masuk ke draf', function () {",
+                  "    const page = pm.response.json().data;",
+                  "    pm.expect(page.has_draft).to.be.true;",
+                  "    pm.expect(page.draft).to.eql(page.published);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/pages/{{page_key}}/revisions/{{revision_id}}/restore",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "pages",
+                "{{page_key}}",
+                "revisions",
+                "{{revision_id}}",
+                "restore"
+              ]
+            },
+            "description": "Salin isi revisi ke **draf**. Situs publik belum berubah sampai draf diterbitkan, jadi pengelola bisa memeriksanya di pratinjau dulu. Respons sama dengan **Detail halaman**.\n\n**Kemungkinan galat**\n- `401` belum login\n- `404` revisi tidak ada atau milik halaman lain"
+          },
+          "response": [
+            {
+              "id": "8dacac60-104b-5ebb-9806-6753bf149f3e",
+              "name": "200 Dipulihkan ke draf",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/pages/{{page_key}}/revisions/{{revision_id}}/restore",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "pages",
+                    "{{page_key}}",
+                    "revisions",
+                    "{{revision_id}}",
+                    "restore"
+                  ]
+                },
+                "description": "Salin isi revisi ke **draf**. Situs publik belum berubah sampai draf diterbitkan, jadi pengelola bisa memeriksanya di pratinjau dulu. Respons sama dengan **Detail halaman**.\n\n**Kemungkinan galat**\n- `401` belum login\n- `404` revisi tidak ada atau milik halaman lain"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": {\n        \"key\": \"not-found\",\n        \"draft\": {\n            \"message\": {\n                \"code\": \"404\",\n                \"title\": \"Halaman tidak ditemukan\",\n                \"text\": \"Alamat {alamat} tidak ada atau sudah dipindahkan.\",\n                \"button\": \"Ke beranda\"\n            },\n            \"seo\": {\n                \"title\": null,\n                \"description\": null\n            }\n        },\n        \"published\": {\n            \"message\": {\n                \"code\": \"404\",\n                \"title\": \"Halaman tidak ditemukan\",\n                \"text\": \"Alamat {alamat} tidak ada atau sudah dipindahkan.\",\n                \"button\": \"Ke beranda\"\n            },\n            \"seo\": {\n                \"title\": null,\n                \"description\": null\n            }\n        },\n        \"has_draft\": true,\n        \"published_at\": \"2026-12-09T11:54:05+07:00\",\n        \"updated_at\": \"2026-12-09T11:54:05+07:00\",\n        \"updated_by\": \"Admin Portofolio\"\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "63b79355-a87f-5f4d-822a-e3447d520a65",
+          "name": "Pulihkan revisi yang tidak ada",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test('Ada pesan galat', function () {",
+                  "    pm.expect(pm.response.json().message).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/pages/{{page_key}}/revisions/999999/restore",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "pages",
+                "{{page_key}}",
+                "revisions",
+                "999999",
+                "restore"
+              ]
+            },
+            "description": "Revisi tidak ditemukan atau milik halaman lain → **404**."
+          },
+          "response": [
+            {
+              "id": "200e1341-2af2-5e06-9b55-0eb6ae85bfaf",
+              "name": "404 Revisi tidak ada",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/pages/{{page_key}}/revisions/999999/restore",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "pages",
+                    "{{page_key}}",
+                    "revisions",
+                    "999999",
+                    "restore"
+                  ]
+                },
+                "description": "Revisi tidak ditemukan atau milik halaman lain → **404**."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"message\": \"Revisi tidak ditemukan.\"\n}"
+            }
+          ]
+        },
+        {
           "id": "2320c9b4-6497-5798-b020-8b3ff86c9bdc",
           "name": "Simpan draf (gagal validasi)",
           "event": [
@@ -4373,6 +4642,10 @@
     {
       "key": "member_ids_order",
       "value": "[]"
+    },
+    {
+      "key": "revision_id",
+      "value": ""
     }
   ]
 }
