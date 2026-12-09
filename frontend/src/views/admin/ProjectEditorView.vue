@@ -9,6 +9,7 @@ import ProjectTabInfo from '@/components/admin/project-editor/ProjectTabInfo.vue
 import ProjectTabSeo from '@/components/admin/project-editor/ProjectTabSeo.vue'
 import ProjectTabStory from '@/components/admin/project-editor/ProjectTabStory.vue'
 import ProjectTabTeam from '@/components/admin/project-editor/ProjectTabTeam.vue'
+import { useDraft } from '@/composables/useDraft'
 import { useMembers } from '@/composables/useMembers'
 import { useProjects } from '@/composables/useProjects'
 import { useToast } from '@/composables/useToast'
@@ -84,6 +85,18 @@ const form = reactive({
 
 const localErrors = reactive({ title: '' })
 
+const { hasDraft, restoreDraft, discardDraft, clearDraft, suspend, resume } = useDraft(
+  `project.draft.${props.id || 'new'}`,
+  form,
+)
+
+function applyDraft() {
+  restoreDraft((data) => {
+    Object.assign(form, data)
+  })
+  toast('Draf dipulihkan.')
+}
+
 const categories = computed(() => {
   const map = new Map()
   for (const p of projects.value) {
@@ -148,8 +161,10 @@ function hydrateForm(project) {
 async function loadInitial() {
   await Promise.allSettled([fetchMembers(), fetchAdminProjects()])
   if (!isNew.value) {
+    suspend()
     const project = await fetchAdminProject(props.id)
     hydrateForm(project)
+    resume()
   }
 }
 
@@ -209,6 +224,7 @@ async function submit(targetStatus = null) {
     return
   }
 
+  clearDraft()
   const msg =
     form.status === 'published'
       ? 'Proyek berhasil diterbitkan.'
@@ -239,6 +255,18 @@ async function submit(targetStatus = null) {
     </header>
 
     <UiState :loading="!isNew && loadingDetail" :error="detailError" @retry="loadInitial">
+      <div v-if="hasDraft" class="draft-banner" role="status">
+        <span>Ada draf otomatis yang belum disimpan. Lanjutkan draf?</span>
+        <div class="draft-actions">
+          <AppButton type="button" size="sm" variant="soft" @click="applyDraft">
+            Pulihkan draf
+          </AppButton>
+          <AppButton type="button" size="sm" variant="ghost" @click="discardDraft">
+            Buang
+          </AppButton>
+        </div>
+      </div>
+
       <div class="editor-layout">
         <form class="editor-form" novalidate @submit.prevent="submit">
           <p v-if="saveError && saveError.status !== 422" class="alert" role="alert">
@@ -391,5 +419,23 @@ async function submit(targetStatus = null) {
   background: var(--color-danger-bg);
   color: var(--color-danger);
   font-weight: var(--weight-semibold);
+}
+
+.draft-banner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-line-strong);
+  background: color-mix(in srgb, var(--color-accent-lime) 30%, var(--color-surface));
+  font-weight: var(--weight-semibold);
+}
+
+.draft-actions {
+  display: flex;
+  gap: var(--space-2);
 }
 </style>
