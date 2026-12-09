@@ -52,7 +52,7 @@ class PageContentApiTest extends TestCase
     public function test_draft_stays_private_until_it_is_published(): void
     {
         $headers = $this->adminHeaders();
-        $content = ['hero' => ['title' => 'Karya yang tumbuh bersama pengguna.']];
+        $content = ['hero' => ['lede' => 'Karya yang tumbuh bersama pengguna.']];
 
         $this->putJson('/api/admin/pages/home', ['content' => $content], $headers)
             ->assertOk()
