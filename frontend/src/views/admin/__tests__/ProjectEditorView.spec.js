@@ -38,6 +38,7 @@ afterEach(() => {
   setAuthToken(null)
   vi.unstubAllGlobals()
   localStorage.clear()
+  document.body.innerHTML = ''
 })
 
 describe('ProjectEditorView', () => {
@@ -143,5 +144,30 @@ describe('ProjectEditorView', () => {
 
     expect(wrapper.find('.tab-btn.active').text()).toBe('SEO')
     expect(wrapper.text()).toContain('Judul SEO terlalu panjang.')
+  })
+
+  it('meminta konfirmasi lewat AppModal saat meninggalkan halaman dengan perubahan belum disimpan', async () => {
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(200, { data: [] }))
+      .mockResolvedValueOnce(jsonResponse(200, { data: [], meta: { total: 0 } }))
+      .mockResolvedValueOnce(jsonResponse(200, { data: [], meta: { total: 0 } }))
+
+    const router = createRouter({ history: createMemoryHistory(), routes })
+    router.push('/admin/projects/new')
+    await router.isReady()
+    const wrapper = mount({ template: '<RouterView />' }, { global: { plugins: [router] } })
+    await flushPromises()
+
+    await wrapper.find('input[placeholder*="Sistem Informasi"]').setValue('Perubahan Baru')
+
+    const navPromise = router.push('/admin/projects')
+    await flushPromises()
+
+    const leaveBtn = document.body.querySelector('.confirm-leave')
+    expect(leaveBtn).toBeTruthy()
+    leaveBtn.click()
+    await navPromise
+
+    expect(router.currentRoute.value.name).toBe('admin-projects')
   })
 })

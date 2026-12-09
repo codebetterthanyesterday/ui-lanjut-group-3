@@ -1,7 +1,8 @@
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import { onBeforeRouteLeave, useRouter } from 'vue-router'
 import AppButton from '@/components/AppButton.vue'
+import AppModal from '@/components/AppModal.vue'
 import ProjectCard from '@/components/ProjectCard.vue'
 import UiState from '@/components/UiState.vue'
 import ProjectTabGallery from '@/components/admin/project-editor/ProjectTabGallery.vue'
@@ -84,6 +85,38 @@ const form = reactive({
 })
 
 const localErrors = reactive({ title: '' })
+const snapshot = ref(JSON.stringify(form))
+const allowLeave = ref(false)
+const leaveModalOpen = ref(false)
+let resolveLeave = null
+
+const isDirty = computed(() => !allowLeave.value && JSON.stringify(form) !== snapshot.value)
+
+function markClean() {
+  snapshot.value = JSON.stringify(form)
+}
+
+function handleBeforeUnload(event) {
+  if (!isDirty.value) return
+  event.preventDefault()
+  event.returnValue = ''
+}
+
+onBeforeRouteLeave(() => {
+  if (!isDirty.value) return true
+  leaveModalOpen.value = true
+  return new Promise((resolve) => {
+    resolveLeave = resolve
+  })
+})
+
+function confirmLeave(shouldLeave) {
+  leaveModalOpen.value = false
+  if (resolveLeave) {
+    resolveLeave(shouldLeave)
+    resolveLeave = null
+  }
+}
 
 const { hasDraft, restoreDraft, discardDraft, clearDraft, suspend, resume } = useDraft(
   `project.draft.${props.id || 'new'}`,
@@ -166,9 +199,17 @@ async function loadInitial() {
     hydrateForm(project)
     resume()
   }
+  markClean()
 }
 
-onMounted(loadInitial)
+onMounted(() => {
+  window.addEventListener('beforeunload', handleBeforeUnload)
+  loadInitial()
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('beforeunload', handleBeforeUnload)
+})
 
 function buildPayload() {
   return {
@@ -225,6 +266,7 @@ async function submit(targetStatus = null) {
   }
 
   clearDraft()
+  allowLeave.value = true
   const msg =
     form.status === 'published'
       ? 'Proyek berhasil diterbitkan.'
@@ -306,6 +348,22 @@ async function submit(targetStatus = null) {
         </aside>
       </div>
     </UiState>
+
+    <AppModal
+      :open="leaveModalOpen"
+      title="Perubahan belum disimpan"
+      @close="confirmLeave(false)"
+    >
+      <p>Perubahan pada proyek ini belum disimpan ke server. Yakin ingin meninggalkan halaman?</p>
+      <template #footer>
+        <AppButton type="button" variant="ghost" @click="confirmLeave(false)">
+          Tetap di halaman
+        </AppButton>
+        <AppButton type="button" variant="danger" class="confirm-leave" @click="confirmLeave(true)">
+          Tinggalkan
+        </AppButton>
+      </template>
+    </AppModal>
   </section>
 </template>
 
