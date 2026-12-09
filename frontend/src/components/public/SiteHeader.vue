@@ -6,10 +6,12 @@ import LogoMark from '@/components/LogoMark.vue'
 import MemberAvatar from '@/components/MemberAvatar.vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 import { useClock } from '@/composables/useClock'
+import { useMessages } from '@/composables/useMessages'
 import { useScrolled } from '@/composables/useScrolled'
 import { useSiteNav } from '@/composables/useSiteNav'
 
 const { global, header } = useSiteNav()
+const { myMessageCount, repliedCount } = useMessages()
 
 const props = defineProps({
   /** Judul halaman untuk app bar HP. */
@@ -102,10 +104,26 @@ const memberCount = computed(() => props.members.length || null)
             }}<sup v-if="item.name === 'projects' && projectCount">{{ projectCount }}</sup>
           </RouterLink>
         </template>
+        <RouterLink
+          v-if="myMessageCount > 0 || route.name === 'messages'"
+          :to="{ name: 'messages' }"
+          :class="{ active: isActive('messages') }"
+        >
+          Pesan saya<sup v-if="myMessageCount">{{ myMessageCount }}</sup>
+        </RouterLink>
       </nav>
 
       <span class="clock">{{ time }} WIB</span>
       <ThemeToggle />
+      <RouterLink
+        :to="{ name: 'messages' }"
+        class="iconbtn msg-icon"
+        aria-label="Pesan saya"
+        title="Pesan saya"
+      >
+        <AppIcon name="inbox" />
+        <span v-if="repliedCount" class="msg-dot" aria-hidden="true"></span>
+      </RouterLink>
       <RouterLink
         :to="{ name: 'admin-login' }"
         class="iconbtn"
@@ -298,6 +316,21 @@ a {
 
 .dot.off {
   background: var(--color-status-off);
+}
+
+.msg-icon {
+  position: relative;
+}
+
+.msg-dot {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-accent-lime);
+  box-shadow: 0 0 0 2px var(--color-bg);
 }
 
 .pop-enter-active,

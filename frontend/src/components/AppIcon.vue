@@ -41,6 +41,8 @@ const PATHS = {
   chevD: 'M6 9l6 6 6-6',
   layout: 'M4 4h16v16H4zM4 9h16M9 20V9',
   grip: 'M9 5h.01M9 12h.01M9 19h.01M15 5h.01M15 12h.01M15 19h.01',
+  mail: 'M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2zM22 6l-10 7L2 6',
+  reply: 'M9 17 4 12l5-5M4 12h11a5 5 0 0 1 5 5v2',
 }
 
 defineProps({

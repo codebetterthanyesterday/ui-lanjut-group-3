@@ -1,12 +1,25 @@
 <script setup>
+import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
+import { useMessages } from '@/composables/useMessages'
 import { useSiteNav } from '@/composables/useSiteNav'
 
 const route = useRoute()
 
 // Label, urutan, dan tab yang tampil dari CMS. match = rute yang membuat tab aktif.
-const { dock: tabs } = useSiteNav()
+const { dock: baseTabs } = useSiteNav()
+const { myMessageCount, repliedCount } = useMessages()
+
+const tabs = computed(() => {
+  if (myMessageCount.value > 0 || route.name === 'messages') {
+    return [
+      ...baseTabs.value,
+      { name: 'messages', label: 'Pesan', icon: 'inbox', match: ['messages'] },
+    ]
+  }
+  return baseTabs.value
+})
 
 const isActive = (tab) => tab.match.includes(route.name)
 </script>
@@ -23,6 +36,7 @@ const isActive = (tab) => tab.match.includes(route.name)
     >
       <AppIcon :name="tab.icon" :size="21" />
       <span class="lb">{{ tab.label }}</span>
+      <span v-if="tab.name === 'messages' && repliedCount" class="bd">{{ repliedCount }}</span>
     </RouterLink>
   </nav>
 </template>
@@ -94,6 +108,21 @@ const isActive = (tab) => tab.match.includes(route.name)
 
   .dock a:active {
     transform: scale(0.92);
+  }
+
+  .dock .bd {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 8px;
+    background: var(--color-accent-sage);
+    color: var(--color-on-accent);
+    font-size: 10px;
+    display: grid;
+    place-items: center;
   }
 }
 </style>

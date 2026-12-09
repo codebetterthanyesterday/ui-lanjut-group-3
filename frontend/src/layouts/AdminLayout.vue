@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
@@ -9,6 +9,7 @@ import AdminBreadcrumb from '@/components/admin/AdminBreadcrumb.vue'
 import { ADMIN_NAME } from '@/content/global'
 import { useAuth } from '@/composables/useAuth'
 import { useBreadcrumb, resetBreadcrumbLabel } from '@/composables/useBreadcrumb'
+import { useMessages } from '@/composables/useMessages'
 import { useToast } from '@/composables/useToast'
 import { pageLeft } from '@/router/transition'
 
@@ -16,6 +17,9 @@ const route = useRoute()
 const router = useRouter()
 const { user, logout } = useAuth()
 const { items: breadcrumb } = useBreadcrumb()
+const { unreadCount, loadUnreadCount } = useMessages()
+
+onMounted(loadUnreadCount)
 
 // label: teks di rail, short: teks pendek di dock HP
 const tabs = [
@@ -65,6 +69,13 @@ async function handleLogout() {
         >
           <AppIcon :name="tab.icon" />
           {{ tab.label }}
+          <span
+            v-if="tab.name === 'admin-messages' && unreadCount > 0"
+            class="cnt"
+            :aria-label="`${unreadCount} belum dibaca`"
+          >
+            {{ unreadCount }}
+          </span>
         </RouterLink>
       </nav>
 
@@ -72,6 +83,10 @@ async function handleLogout() {
         <RouterLink :to="{ name: 'admin-account' }" :class="{ active: isActive('admin-account') }">
           <AppIcon name="user" />
           Akun
+        </RouterLink>
+        <RouterLink :to="{ name: 'admin-trash' }" :class="{ active: isActive('admin-trash') }">
+          <AppIcon name="trash" />
+          Tempat sampah
         </RouterLink>
         <RouterLink :to="{ name: 'admin-pages' }" :class="{ active: isActive('admin-pages') }">
           <AppIcon name="layout" />
@@ -151,6 +166,9 @@ async function handleLogout() {
       >
         <AppIcon :name="tab.icon" :size="21" />
         <span class="dock-label">{{ tab.short }}</span>
+        <span v-if="tab.name === 'admin-messages' && unreadCount > 0" class="dock-bd">
+          {{ unreadCount }}
+        </span>
       </RouterLink>
     </nav>
 
@@ -231,6 +249,20 @@ async function handleLogout() {
 .rail-nav a.active {
   background: var(--color-accent-lime);
   color: var(--color-on-accent);
+}
+
+.rail-nav a .cnt {
+  margin-left: auto;
+  font-size: 12.5px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: var(--color-accent-sage);
+  color: var(--color-on-accent);
+  display: grid;
+  place-items: center;
+  font-variant-numeric: tabular-nums;
 }
 
 .me {
@@ -365,6 +397,7 @@ async function handleLogout() {
   }
 
   .admin-dock a {
+    position: relative;
     display: flex;
     align-items: center;
     height: 48px;
@@ -401,6 +434,21 @@ async function handleLogout() {
     max-width: 90px;
     margin-left: 8px;
     opacity: 1;
+  }
+
+  .admin-dock .dock-bd {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 8px;
+    background: var(--color-accent-sage);
+    color: var(--color-on-accent);
+    font-size: 10px;
+    display: grid;
+    place-items: center;
   }
 }
 
