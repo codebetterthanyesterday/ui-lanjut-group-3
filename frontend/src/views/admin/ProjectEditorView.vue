@@ -2,6 +2,7 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import AppButton from '@/components/AppButton.vue'
+import ProjectCard from '@/components/ProjectCard.vue'
 import UiState from '@/components/UiState.vue'
 import ProjectTabGallery from '@/components/admin/project-editor/ProjectTabGallery.vue'
 import ProjectTabInfo from '@/components/admin/project-editor/ProjectTabInfo.vue'
@@ -73,6 +74,22 @@ const categories = computed(() => {
     }
   }
   return Array.from(map.values())
+})
+
+const previewProject = computed(() => {
+  const selectedCategory = categories.value.find((c) => c.id === form.category_id)
+  return {
+    slug: form.slug || 'pratinjau-proyek',
+    title: form.title.trim() || 'Judul proyek baru',
+    summary: form.summary.trim() || 'Ringkasan singkat proyek akan tampil di sini.',
+    category: selectedCategory?.name ?? 'Proyek',
+    year: form.year || new Date().getFullYear(),
+    tone: form.tone || 'blue',
+    featured: Boolean(form.is_featured),
+    cover_url: form.coverMedia?.url || '',
+    stack: form.stack,
+    members: form.members,
+  }
 })
 
 function errorFor(field) {
@@ -179,35 +196,44 @@ async function submit() {
     </header>
 
     <UiState :loading="!isNew && loadingDetail" :error="detailError" @retry="loadInitial">
-      <form class="editor-form" novalidate @submit.prevent="submit">
-        <p v-if="saveError && saveError.status !== 422" class="alert" role="alert">
-          {{ saveError.message }}
-        </p>
+      <div class="editor-layout">
+        <form class="editor-form" novalidate @submit.prevent="submit">
+          <p v-if="saveError && saveError.status !== 422" class="alert" role="alert">
+            {{ saveError.message }}
+          </p>
 
-        <nav class="tabs" aria-label="Bagian editor proyek">
-          <button
-            v-for="tab in TABS"
-            :key="tab.key"
-            type="button"
-            class="tab-btn"
-            :class="{ active: activeTabKey === tab.key }"
-            @click="activeTabKey = tab.key"
-          >
-            {{ tab.label }}
-          </button>
-        </nav>
+          <nav class="tabs" aria-label="Bagian editor proyek">
+            <button
+              v-for="tab in TABS"
+              :key="tab.key"
+              type="button"
+              class="tab-btn"
+              :class="{ active: activeTabKey === tab.key }"
+              @click="activeTabKey = tab.key"
+            >
+              {{ tab.label }}
+            </button>
+          </nav>
 
-        <div class="tab-panel">
-          <component
-            :is="activeTab.component"
-            :model-value="form"
-            :categories="categories"
-            :available-members="availableMembers"
-            :error-for="errorFor"
-            @update:model-value="Object.assign(form, $event)"
-          />
-        </div>
-      </form>
+          <div class="tab-panel">
+            <component
+              :is="activeTab.component"
+              :model-value="form"
+              :categories="categories"
+              :available-members="availableMembers"
+              :error-for="errorFor"
+              @update:model-value="Object.assign(form, $event)"
+            />
+          </div>
+        </form>
+
+        <aside class="preview-panel" aria-label="Pratinjau langsung kartu proyek">
+          <div class="preview-sticky">
+            <p class="preview-label">Pratinjau langsung</p>
+            <ProjectCard :project="previewProject" preview />
+          </div>
+        </aside>
+      </div>
     </UiState>
   </section>
 </template>
@@ -240,9 +266,46 @@ async function submit() {
   gap: var(--space-2);
 }
 
+.editor-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
 .editor-form {
   display: grid;
   gap: var(--space-4);
+}
+
+.preview-panel {
+  min-width: 0;
+}
+
+.preview-sticky {
+  position: sticky;
+  top: var(--space-5);
+  display: grid;
+  gap: var(--space-3);
+}
+
+.preview-label {
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-muted);
+}
+
+@media (max-width: 900px) {
+  .editor-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .preview-sticky {
+    position: static;
+  }
 }
 
 .tabs {

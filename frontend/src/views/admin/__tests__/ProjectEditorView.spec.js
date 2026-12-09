@@ -86,4 +86,18 @@ describe('ProjectEditorView', () => {
       expect(router.currentRoute.value.name).toBe('admin-projects')
     })
   })
+
+  it('menampilkan pratinjau langsung ProjectCard yang ikut berubah saat judul diisi', async () => {
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(200, { data: [] }))
+      .mockResolvedValueOnce(jsonResponse(200, { data: [], meta: { total: 0 } }))
+
+    const { wrapper } = await mountEditor()
+    const preview = wrapper.find('.preview-panel')
+    expect(preview.exists()).toBe(true)
+    expect(preview.text()).toContain('Judul proyek baru')
+
+    await wrapper.find('input[placeholder*="Sistem Informasi"]').setValue('Portal Portofolio')
+    expect(preview.text()).toContain('Portal Portofolio')
+  })
 })
