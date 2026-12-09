@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "7999adba-b3e6-5a0b-b1bd-b2b8180e4c05",
     "name": "3's Studio API",
-    "description": "Dokumentasi REST API backend Laravel untuk web portofolio **3's Studio** (Tugas Besar Pengembangan UI Lanjut).\nFrontend Vue memanggil API ini lewat composable `useApi` (Modul 6: Integrasi UI dengan Layanan Sistem).\n\n## Cara pakai\n\n1. Jalankan backend: `cd backend && php artisan migrate:fresh --seed && php artisan serve --port=8001`.\n2. Impor `postman/3s-studio-api.postman_collection.json` dan `postman/lokal.postman_environment.json`, lalu pilih environment **3's Studio Lokal**.\n3. Jalankan **01 Auth Admin → Login**. Token Sanctum otomatis tersimpan di variabel `token` dan dipakai semua request admin.\n4. Untuk menguji semuanya sekaligus: klik kanan koleksi → **Run collection** (urutan folder sudah disusun), atau dari terminal:\n   `npx newman run postman/3s-studio-api.postman_collection.json -e postman/lokal.postman_environment.json`\n\n## Autentikasi\n\n- Rute publik (`/api/projects`, `/api/members`, `/api/site-settings`, `/api/pages/{key}`, `/api/ping`) tanpa token.\n- Rute `/api/admin/*` (kecuali login) memakai header `Authorization: Bearer {{token}}` yang diwarisi dari pengaturan koleksi.\n- Token berlaku 24 jam (`SANCTUM_EXPIRATION=1440`). Login dibatasi 10 kali per menit.\n\n## Format respons & galat\n\n| Kode | Arti | Bentuk isi |\n| --- | --- | --- |\n| 200 / 201 | Berhasil / data baru dibuat | `{\"data\": ...}` (daftar publik proyek menambah `meta.total`, daftar admin proyek menambah `links` + `meta` paginasi) |\n| 204 | Berhasil tanpa isi (hapus, logout) | kosong |\n| 401 | Belum login / token kedaluwarsa / login salah | `{\"message\": \"...\"}` |\n| 404 | Data atau rute tidak ada | `{\"message\": \"...\"}` |\n| 422 | Validasi gagal | `{\"message\": \"...\", \"errors\": {\"kolom\": [\"pesan\"]}}` |\n\nDi frontend, `useApi` memetakan 401 → logout otomatis, 404 → keadaan *tidak ditemukan*, 422 → pesan di bawah tiap isian form.\n\n## Variabel\n\nEnvironment: `base_url`, `admin_email`, `admin_password`, `admin_password_baru`, `page_key`, `token`.\nVariabel koleksi diisi otomatis oleh script *Tests*: `project_slug`, `member_slug`, `project_id`, `member_id`, `project_ids_order`, `member_ids_order`, `revision_id`.\n\n## Menambah endpoint baru\n\nSetiap PR yang menambah atau mengubah endpoint di `backend/routes/api.php` wajib memperbarui koleksi ini di PR yang sama. Panduannya ada di `postman/README.md`.\n",
+    "description": "Dokumentasi REST API backend Laravel untuk web portofolio **3's Studio** (Tugas Besar Pengembangan UI Lanjut).\nFrontend Vue memanggil API ini lewat composable `useApi` (Modul 6: Integrasi UI dengan Layanan Sistem).\n\n## Cara pakai\n\n1. Jalankan backend: `cd backend && php artisan migrate:fresh --seed && php artisan storage:link && php artisan serve --port=8001`.\n2. Impor `postman/3s-studio-api.postman_collection.json` dan `postman/lokal.postman_environment.json`, lalu pilih environment **3's Studio Lokal**.\n3. Jalankan **01 Auth Admin → Login**. Token Sanctum otomatis tersimpan di variabel `token` dan dipakai semua request admin.\n4. Untuk menguji semuanya sekaligus: klik kanan koleksi → **Run collection** (urutan folder sudah disusun), atau dari terminal:\n   `npx newman run postman/3s-studio-api.postman_collection.json -e postman/lokal.postman_environment.json`\n\n## Autentikasi\n\n- Rute publik (`/api/projects`, `/api/members`, `/api/site-settings`, `/api/pages/{key}`, `/api/messages`, `/api/ping`) tanpa token.\n- Unggah media (`POST /api/admin/media`) memakai body **form-data**, bukan JSON.\n- Rute `/api/admin/*` (kecuali login) memakai header `Authorization: Bearer {{token}}` yang diwarisi dari pengaturan koleksi.\n- Token berlaku 24 jam (`SANCTUM_EXPIRATION=1440`). Login dibatasi 10 kali per menit.\n\n## Format respons & galat\n\n| Kode | Arti | Bentuk isi |\n| --- | --- | --- |\n| 200 / 201 | Berhasil / data baru dibuat | `{\"data\": ...}` (daftar publik proyek menambah `meta.total`, daftar admin proyek menambah `links` + `meta` paginasi) |\n| 204 | Berhasil tanpa isi (hapus, logout) | kosong |\n| 429 | Terlalu banyak permintaan (login > 10/menit, kirim pesan > 20/menit) | `{\"message\": \"...\"}` |\n| 401 | Belum login / token kedaluwarsa / login salah | `{\"message\": \"...\"}` |\n| 404 | Data atau rute tidak ada | `{\"message\": \"...\"}` |\n| 422 | Validasi gagal | `{\"message\": \"...\", \"errors\": {\"kolom\": [\"pesan\"]}}` |\n\nDi frontend, `useApi` memetakan 401 → logout otomatis, 404 → keadaan *tidak ditemukan*, 422 → pesan di bawah tiap isian form.\n\n## Variabel\n\nEnvironment: `base_url`, `admin_email`, `admin_password`, `admin_password_baru`, `page_key`, `token`.\nVariabel koleksi diisi otomatis oleh script *Tests*: `project_slug`, `member_slug`, `project_id`, `member_id`, `project_ids_order`, `member_ids_order`, `revision_id`, `message_id`, `message_ref`, `media_id`.\n\n## Menambah endpoint baru\n\nSetiap PR yang menambah atau mengubah endpoint di `backend/routes/api.php` wajib memperbarui koleksi ini di PR yang sama. Panduannya ada di `postman/README.md`.\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -5006,7 +5006,48 @@
             },
             "description": "Membaca detail satu pesan berdasarkan ID."
           },
-          "response": []
+          "response": [
+            {
+              "id": "8704fc8f-8631-9b07-9d93-da752e9f6e58",
+              "name": "200 Detail pesan",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/messages/{{message_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "messages",
+                    "{{message_id}}"
+                  ]
+                },
+                "description": "Membaca detail satu pesan berdasarkan ID."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": {\n        \"id\": 1,\n        \"reference\": \"MSG-26-0001\",\n        \"to_member_id\": null,\n        \"to_member\": null,\n        \"name\": \"Laras Wijaya\",\n        \"email\": \"laras@kopinusa.id\",\n        \"phone\": \"081234567890\",\n        \"need\": \"Website\",\n        \"body\": \"Halo tim, kami butuh website katalog untuk tiga cabang kedai kopi.\",\n        \"status\": \"sent\",\n        \"reply\": null,\n        \"read_at\": null,\n        \"replied_at\": null,\n        \"created_at\": \"2026-12-09T22:41:31+07:00\",\n        \"updated_at\": \"2026-12-09T22:41:31+07:00\"\n    }\n}"
+            }
+          ]
         },
         {
           "id": "25e252cf-faa1-44c9-a82d-76d17c45855a",
@@ -5060,7 +5101,62 @@
             },
             "description": "Mengubah status pesan (`sent`, `read`, `replied`), mis. otomatis menjadi `read` saat dibuka admin."
           },
-          "response": []
+          "response": [
+            {
+              "id": "a19aad8a-ea01-5056-cbe6-aa83ce74df20",
+              "name": "200 Status diubah",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/messages/{{message_id}}/status",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "messages",
+                    "{{message_id}}",
+                    "status"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"status\": \"read\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Mengubah status pesan (`sent`, `read`, `replied`), mis. otomatis menjadi `read` saat dibuka admin."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": {\n        \"id\": 1,\n        \"reference\": \"MSG-26-0001\",\n        \"to_member_id\": null,\n        \"to_member\": null,\n        \"name\": \"Laras Wijaya\",\n        \"email\": \"laras@kopinusa.id\",\n        \"phone\": \"081234567890\",\n        \"need\": \"Website\",\n        \"body\": \"Halo tim, kami butuh website katalog untuk tiga cabang kedai kopi.\",\n        \"status\": \"read\",\n        \"reply\": null,\n        \"read_at\": \"2026-12-09T22:41:31+07:00\",\n        \"replied_at\": null,\n        \"created_at\": \"2026-12-09T22:41:31+07:00\",\n        \"updated_at\": \"2026-12-09T22:41:31+07:00\"\n    }\n}"
+            }
+          ]
         },
         {
           "id": "2bb0c517-69c6-4fa8-8aca-80ab770bec73",
@@ -5114,7 +5210,62 @@
             },
             "description": "Mengirim balasan pesan (minimal 5 karakter) dan mengubah status menjadi `replied`."
           },
-          "response": []
+          "response": [
+            {
+              "id": "453405db-ea04-c87b-84b3-8e703f3c5ba8",
+              "name": "201 Balasan terkirim",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/messages/{{message_id}}/reply",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "messages",
+                    "{{message_id}}",
+                    "reply"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"reply\": \"Halo Laras, terima kasih. Kami siap berdiskusi minggu depan.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Mengirim balasan pesan (minimal 5 karakter) dan mengubah status menjadi `replied`."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": {\n        \"id\": 1,\n        \"reference\": \"MSG-26-0001\",\n        \"to_member_id\": null,\n        \"to_member\": null,\n        \"name\": \"Laras Wijaya\",\n        \"email\": \"laras@kopinusa.id\",\n        \"phone\": \"081234567890\",\n        \"need\": \"Website\",\n        \"body\": \"Halo tim, kami butuh website katalog untuk tiga cabang kedai kopi.\",\n        \"status\": \"replied\",\n        \"reply\": \"Halo Laras, terima kasih. Kami siap berdiskusi minggu depan.\",\n        \"read_at\": \"2026-12-09T22:41:31+07:00\",\n        \"replied_at\": \"2026-12-09T22:41:31+07:00\",\n        \"created_at\": \"2026-12-09T22:41:31+07:00\",\n        \"updated_at\": \"2026-12-09T22:41:31+07:00\"\n    }\n}"
+            }
+          ]
         },
         {
           "id": "6d989379-13ae-4cc8-b5fe-af2344115c3d",
@@ -5153,7 +5304,44 @@
             },
             "description": "Menghapus sementara pesan (`SoftDeletes`) agar masuk ke tempat sampah."
           },
-          "response": []
+          "response": [
+            {
+              "id": "925ff5f0-dff3-35f8-600a-f0b2cdb69e52",
+              "name": "204 Pesan dipindah ke tempat sampah",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/messages/{{message_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "messages",
+                    "{{message_id}}"
+                  ]
+                },
+                "description": "Menghapus sementara pesan (`SoftDeletes`) agar masuk ke tempat sampah."
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "text",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                }
+              ],
+              "cookie": [],
+              "body": ""
+            }
+          ]
         },
         {
           "id": "08b055dd-2f60-4984-9dda-c010681a1097",
@@ -5192,7 +5380,47 @@
             },
             "description": "Melihat daftar proyek, anggota, dan pesan yang dihapus sementara."
           },
-          "response": []
+          "response": [
+            {
+              "id": "a90adce8-ff7d-ce16-d6fe-49505594b432",
+              "name": "200 Isi tempat sampah",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/trash",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "trash"
+                  ]
+                },
+                "description": "Melihat daftar proyek, anggota, dan pesan yang dihapus sementara."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": [\n        {\n            \"id\": 1,\n            \"type\": \"message\",\n            \"type_label\": \"Pesan\",\n            \"title\": \"Laras Wijaya\",\n            \"subtitle\": \"MSG-26-0001 · Website\",\n            \"deleted_at\": \"2026-12-09T22:41:31+07:00\"\n        }\n    ],\n    \"counts\": {\n        \"all\": 3,\n        \"message\": 1,\n        \"project\": 1,\n        \"member\": 1\n    }\n}"
+            }
+          ]
         },
         {
           "id": "e960d838-2ce6-48ee-b875-641f685a1d91",
@@ -5233,7 +5461,50 @@
             },
             "description": "Memulihkan item (`project`, `member`, atau `message`) yang dihapus sementara."
           },
-          "response": []
+          "response": [
+            {
+              "id": "c8a7f3a4-17e6-47c1-c92e-074c87537d5c",
+              "name": "200 Pesan dipulihkan",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/trash/message/{{message_id}}/restore",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "trash",
+                    "message",
+                    "{{message_id}}",
+                    "restore"
+                  ]
+                },
+                "description": "Memulihkan item (`project`, `member`, atau `message`) yang dihapus sementara."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"message\": \"Data berhasil dipulihkan.\",\n    \"data\": {\n        \"id\": 1,\n        \"type\": \"message\"\n    }\n}"
+            }
+          ]
         },
         {
           "id": "d70d3bd2-1b46-4846-b7a4-699b88e29596",
@@ -5272,7 +5543,44 @@
             },
             "description": "Soft delete ulang pesan uji sebelum dihapus permanen."
           },
-          "response": []
+          "response": [
+            {
+              "id": "30ac2705-bd96-d893-4332-a4acda712a0a",
+              "name": "204 Pesan dipindah lagi",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/messages/{{message_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "messages",
+                    "{{message_id}}"
+                  ]
+                },
+                "description": "Soft delete ulang pesan uji sebelum dihapus permanen."
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "text",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                }
+              ],
+              "cookie": [],
+              "body": ""
+            }
+          ]
         },
         {
           "id": "314e54cf-f9d9-4f33-917c-a74ba061e86a",
@@ -5312,7 +5620,504 @@
             },
             "description": "Menghapus permanen item uji dari tempat sampah agar koleksi bisa dijalankan berulang."
           },
-          "response": []
+          "response": [
+            {
+              "id": "97c5bfc4-b7d9-7a99-a735-0ee36bfe493b",
+              "name": "204 Dihapus permanen",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/trash/message/{{message_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "trash",
+                    "message",
+                    "{{message_id}}"
+                  ]
+                },
+                "description": "Menghapus permanen item uji dari tempat sampah agar koleksi bisa dijalankan berulang."
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "text",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                }
+              ],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c11de290-94d0-54b4-a1a4-6787121aaf04",
+      "name": "10 Admin Media",
+      "description": "Pustaka gambar CMS (E4-02): daftar, unggah, dan hapus media. Dipakai komponen `ImageUploader` di editor proyek. Semua rute butuh token admin.",
+      "item": [
+        {
+          "id": "17c540c8-d4a9-5c7d-b10b-86ee2e88587b",
+          "name": "Unggah gambar (gagal validasi)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test('Ada galat di kolom file', function () {",
+                  "    pm.expect(pm.response.json().errors).to.have.property('file');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/media",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "media"
+              ]
+            },
+            "description": "Contoh galat **422**: kolom `file` tidak dikirim. Pesan galat berbahasa Indonesia ada di `errors.file`.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "alt_text",
+                  "value": "Gambar tanpa berkas",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "id": "1259ecde-70e5-5229-6231-55812bfdb681",
+              "name": "422 Berkas wajib",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/media",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "media"
+                  ]
+                },
+                "description": "Contoh galat **422**: kolom `file` tidak dikirim. Pesan galat berbahasa Indonesia ada di `errors.file`.",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "alt_text",
+                      "value": "Gambar tanpa berkas",
+                      "type": "text"
+                    }
+                  ]
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"message\": \"Berkas gambar wajib dipilih.\",\n    \"errors\": {\n        \"file\": [\n            \"Berkas gambar wajib dipilih.\"\n        ]\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "ec24b61a-686d-5efa-bb34-f1143f34957e",
+          "name": "Unggah gambar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('media_id', body.data.id);",
+                  "pm.test('Media baru punya id dan url', function () {",
+                  "    pm.expect(body.data.id).to.be.a('number');",
+                  "    pm.expect(body.data.url).to.include('/storage/media/');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/media",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "media"
+              ]
+            },
+            "description": "Unggah satu gambar lewat **form-data** (bukan JSON). Balas **201 Created** dengan data media baru.\n\nKolom:\n- `file` (wajib): JPG, JPEG, PNG, atau WebP, maksimal 2 MB.\n- `alt_text` (opsional): teks alternatif untuk aksesibilitas, maks. 255 karakter.\n\nBerkas disimpan di disk `public` pada `media/{tahun}/{bulan}/`, jadi jalankan `php artisan storage:link` sekali agar `url` bisa dibuka. Lebar & tinggi gambar diisi otomatis.\n\nBerkas contoh ada di `postman/fixtures/contoh-media.png`. Newman memakainya bila dijalankan dari root repo; di aplikasi Postman, pilih ulang berkasnya di tab **Body** bila muncul peringatan berkas tidak ditemukan.\n\nGalat: **422** (berkas kosong, format salah, > 2 MB), **401** tanpa token.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "postman/fixtures/contoh-media.png"
+                },
+                {
+                  "key": "alt_text",
+                  "value": "Contoh gambar dari koleksi Postman",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "id": "a517e59c-5524-2c3a-18d2-9af527b1ea24",
+              "name": "201 Gambar terunggah",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/media",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "media"
+                  ]
+                },
+                "description": "Unggah satu gambar lewat **form-data** (bukan JSON). Balas **201 Created** dengan data media baru.\n\nKolom:\n- `file` (wajib): JPG, JPEG, PNG, atau WebP, maksimal 2 MB.\n- `alt_text` (opsional): teks alternatif untuk aksesibilitas, maks. 255 karakter.\n\nBerkas disimpan di disk `public` pada `media/{tahun}/{bulan}/`, jadi jalankan `php artisan storage:link` sekali agar `url` bisa dibuka. Lebar & tinggi gambar diisi otomatis.\n\nBerkas contoh ada di `postman/fixtures/contoh-media.png`. Newman memakainya bila dijalankan dari root repo; di aplikasi Postman, pilih ulang berkasnya di tab **Body** bila muncul peringatan berkas tidak ditemukan.\n\nGalat: **422** (berkas kosong, format salah, > 2 MB), **401** tanpa token.",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "file",
+                      "type": "file",
+                      "src": "postman/fixtures/contoh-media.png"
+                    },
+                    {
+                      "key": "alt_text",
+                      "value": "Contoh gambar dari koleksi Postman",
+                      "type": "text"
+                    }
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": {\n        \"id\": 1,\n        \"url\": \"http://localhost:8001/storage/media/2026/12/21ftenBfeZUrMcX3q93vxpPamTbdPDsWdw85wdQF.png\",\n        \"path\": \"media/2026/12/21ftenBfeZUrMcX3q93vxpPamTbdPDsWdw85wdQF.png\",\n        \"original_name\": \"contoh-media.png\",\n        \"mime_type\": \"image/png\",\n        \"size\": 74,\n        \"alt_text\": \"Contoh gambar dari koleksi Postman\",\n        \"width\": 8,\n        \"height\": 8,\n        \"created_at\": \"2026-12-09T22:41:31+07:00\"\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "5fcaac5d-91c0-53fe-bb4c-84a03f838d82",
+          "name": "Daftar media",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Respons berisi array data', function () {",
+                  "    pm.expect(pm.response.json().data).to.be.an('array').that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/media",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "media"
+              ]
+            },
+            "description": "Daftar semua berkas media (gambar proyek & foto anggota), terbaru di atas. Tanpa paginasi.\nTiap item: `id`, `url` publik (`/storage/...`), `path`, `original_name`, `mime_type`, `size` (byte), `alt_text`, `width`, `height`, `created_at`.\nTanpa token balas **401**."
+          },
+          "response": [
+            {
+              "id": "7c467590-df03-57c0-cc36-63295d529fcd",
+              "name": "200 Daftar media",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/media",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "media"
+                  ]
+                },
+                "description": "Daftar semua berkas media (gambar proyek & foto anggota), terbaru di atas. Tanpa paginasi.\nTiap item: `id`, `url` publik (`/storage/...`), `path`, `original_name`, `mime_type`, `size` (byte), `alt_text`, `width`, `height`, `created_at`.\nTanpa token balas **401**."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": [\n        {\n            \"id\": 1,\n            \"url\": \"http://localhost:8001/storage/media/2026/12/21ftenBfeZUrMcX3q93vxpPamTbdPDsWdw85wdQF.png\",\n            \"path\": \"media/2026/12/21ftenBfeZUrMcX3q93vxpPamTbdPDsWdw85wdQF.png\",\n            \"original_name\": \"contoh-media.png\",\n            \"mime_type\": \"image/png\",\n            \"size\": 74,\n            \"alt_text\": \"Contoh gambar dari koleksi Postman\",\n            \"width\": 8,\n            \"height\": 8,\n            \"created_at\": \"2026-12-09T22:41:31+07:00\"\n        }\n    ]\n}"
+            }
+          ]
+        },
+        {
+          "id": "78669b11-6890-5fe4-bdf5-b332d29ce759",
+          "name": "Hapus media",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/media/{{media_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "media",
+                "{{media_id}}"
+              ]
+            },
+            "description": "Menghapus media beserta berkasnya dari disk (hapus permanen, tidak masuk tempat sampah). Balas **204 No Content**.\nProyek/anggota yang memakai media ini otomatis kehilangan sampul/fotonya (`cover_media_id`/`photo_media_id` menjadi `null`)."
+          },
+          "response": [
+            {
+              "id": "69752e43-0149-c74d-fd50-c1d43a7d3dd3",
+              "name": "204 Media dihapus",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/media/{{media_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "media",
+                    "{{media_id}}"
+                  ]
+                },
+                "description": "Menghapus media beserta berkasnya dari disk (hapus permanen, tidak masuk tempat sampah). Balas **204 No Content**.\nProyek/anggota yang memakai media ini otomatis kehilangan sampul/fotonya (`cover_media_id`/`photo_media_id` menjadi `null`)."
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "text",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                }
+              ],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "id": "bb76c500-101b-5950-9da7-24cce99afbdc",
+          "name": "Hapus media yang tidak ada",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/media/{{media_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "media",
+                "{{media_id}}"
+              ]
+            },
+            "description": "Contoh galat **404**: media dengan id tersebut sudah dihapus oleh request sebelumnya."
+          },
+          "response": [
+            {
+              "id": "084ec866-402d-9f63-63a1-8c511b40b0a0",
+              "name": "404 Media tidak ditemukan",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/media/{{media_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "media",
+                    "{{media_id}}"
+                  ]
+                },
+                "description": "Contoh galat **404**: media dengan id tersebut sudah dihapus oleh request sebelumnya."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"message\": \"No query results for model [App\\\\Models\\\\Media] 1\"\n}"
+            }
+          ]
         }
       ]
     },
@@ -5515,6 +6320,10 @@
     },
     {
       "key": "message_ref",
+      "value": ""
+    },
+    {
+      "key": "media_id",
       "value": ""
     }
   ]
