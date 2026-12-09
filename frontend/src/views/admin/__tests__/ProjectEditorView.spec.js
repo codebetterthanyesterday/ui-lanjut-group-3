@@ -170,4 +170,18 @@ describe('ProjectEditorView', () => {
 
     expect(router.currentRoute.value.name).toBe('admin-projects')
   })
+
+  it('menghitung skor kelengkapan konten proyek secara reaktif', async () => {
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(200, { data: [] }))
+      .mockResolvedValueOnce(jsonResponse(200, { data: [], meta: { total: 0 } }))
+
+    const { wrapper } = await mountEditor()
+    expect(wrapper.find('.completeness-head strong').text()).toBe('0%')
+
+    await wrapper.find('input[placeholder*="Sistem Informasi"]').setValue('Aplikasi A')
+    await wrapper.find('textarea[placeholder*="Ringkasan"]').setValue('Ringkasan singkat')
+
+    expect(wrapper.find('.completeness-head strong').text()).toBe('25%')
+  })
 })

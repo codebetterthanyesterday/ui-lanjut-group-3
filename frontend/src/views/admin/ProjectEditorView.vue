@@ -156,6 +156,27 @@ const previewProject = computed(() => {
   }
 })
 
+const completenessChecks = computed(() => [
+  { key: 'title', label: 'Judul proyek', done: Boolean(form.title.trim()) },
+  { key: 'summary', label: 'Ringkasan singkat', done: Boolean(form.summary.trim()) },
+  { key: 'body', label: 'Cerita proyek', done: Boolean(form.body.trim()) },
+  { key: 'cover', label: 'Gambar sampul', done: Boolean(form.coverMedia?.id) },
+  { key: 'stack', label: 'Teknologi (stack)', done: form.stack.length > 0 },
+  { key: 'highlights', label: 'Poin sorotan', done: form.highlights.length > 0 },
+  { key: 'members', label: 'Anggota tim', done: form.members.length > 0 },
+  {
+    key: 'seo',
+    label: 'Judul / deskripsi SEO',
+    done: Boolean(form.seo_title.trim() || form.seo_description.trim()),
+  },
+])
+
+const completenessScore = computed(() => {
+  const total = completenessChecks.value.length
+  const completed = completenessChecks.value.filter((item) => item.done).length
+  return Math.round((completed / total) * 100)
+})
+
 function errorFor(field) {
   return localErrors[field] || fieldErrors.value[field] || ''
 }
@@ -344,6 +365,32 @@ async function submit(targetStatus = null) {
           <div class="preview-sticky">
             <p class="preview-label">Pratinjau langsung</p>
             <ProjectCard :project="previewProject" preview />
+
+            <section class="completeness-card" aria-label="Skor kelengkapan konten">
+              <div class="completeness-head">
+                <span>Kelengkapan konten</span>
+                <strong>{{ completenessScore }}%</strong>
+              </div>
+              <div
+                class="completeness-track"
+                role="progressbar"
+                :aria-valuenow="completenessScore"
+                aria-valuemin="0"
+                aria-valuemax="100"
+              >
+                <div class="completeness-fill" :style="{ width: `${completenessScore}%` }" />
+              </div>
+              <ul class="completeness-list">
+                <li
+                  v-for="item in completenessChecks"
+                  :key="item.key"
+                  :class="{ done: item.done }"
+                >
+                  <span aria-hidden="true">{{ item.done ? '✓' : '○' }}</span>
+                  <span>{{ item.label }}</span>
+                </li>
+              </ul>
+            </section>
           </div>
         </aside>
       </div>
@@ -495,5 +542,56 @@ async function submit(targetStatus = null) {
 .draft-actions {
   display: flex;
   gap: var(--space-2);
+}
+
+.completeness-card {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+}
+
+.completeness-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+}
+
+.completeness-track {
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-2);
+  overflow: hidden;
+}
+
+.completeness-fill {
+  height: 100%;
+  background: var(--color-primary);
+  transition: width var(--duration-base) var(--ease-out);
+}
+
+.completeness-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+.completeness-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.completeness-list li.done {
+  color: var(--color-ink);
+  font-weight: var(--weight-semibold);
 }
 </style>
