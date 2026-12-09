@@ -53,7 +53,7 @@ Beberapa file disentuh banyak orang. Agar konflik merge kecil:
 - **`frontend/src/router/routes.js`**: rute untuk semua halaman sudah ada. Jika perlu rute baru (mis. `/contact/:slug` atau `/messages`), tambahkan di dekat rute yang berhubungan dan jangan mengubah urutan rute lain.
 - **`frontend/src/assets/tokens.css`**: hanya tambahkan token baru, jangan mengganti nilai yang sudah dipakai. Sebutkan token baru di deskripsi pull request.
 - **`frontend/src/composables/useApi.js`, `useAuth.js`, `router/guards.js`**: fondasi bersama. Ubah hanya bila benar-benar perlu, dan beri tahu tim di pull request.
-- **`backend/routes/api.php`**: tambahkan rute di grup yang sesuai (publik di atas, admin di dalam `auth:sanctum`).
+- **`backend/routes/api.php`**: tambahkan rute di grup yang sesuai (publik di atas, admin di dalam `auth:sanctum`). Setiap rute baru atau yang berubah wajib didokumentasikan di koleksi Postman `postman/` dalam pull request yang sama (lihat [postman/README.md](postman/README.md)).
 - **`backend/database/seeders/data/*.php`**: tiap anggota mengisi data dirinya sendiri di `members.php`.
 
 Tarik `main` ke branch-mu secara rutin (`git pull origin main`) supaya konflik tidak menumpuk.
@@ -68,6 +68,7 @@ Sebuah tugas dianggap selesai bila:
 - Warna, jarak, radius, dan durasi animasi memakai token dari `tokens.css`. Ukuran kecil khas prototype boleh ditulis dalam px.
 - Komponen dasar yang sudah ada dipakai ulang, tidak dibuat ulang (lihat [docs/panduan-ui.md](docs/panduan-ui.md)).
 - `npm run lint`, `npm run test:unit`, dan `npm run test:e2e` lulus di `frontend/`. Jika backend berubah, `php artisan test` juga lulus.
+- Jika API berubah, koleksi Postman di `postman/` sudah diperbarui (deskripsi, contoh respons sukses dan galat, script test) dan `npx newman run` lulus.
 - Fitur baru disertai test (unit, E2E, atau feature test backend) sesuai issue E7 milikmu.
 
 ## Review pull request

@@ -7,6 +7,7 @@ Rubrik menilai dua jenis test: **unit test** dan **functional test**. Backend ju
 | Unit test        | Vitest + Vue Test Utils      | `frontend/src/**/__tests__/*.spec.js`    | `npm run test:unit` |
 | Functional (E2E) | Playwright                   | `frontend/e2e/*.spec.js`                 | `npm run test:e2e` |
 | Feature test API | PHPUnit (Laravel)            | `backend/tests/Feature/*Test.php`        | `php artisan test` |
+| Uji API terdokumentasi | Postman + Newman         | `postman/*.json`                         | `npx newman run postman/3s-studio-api.postman_collection.json -e postman/lokal.postman_environment.json` |
 
 ## Unit test (Vitest)
 
