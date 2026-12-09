@@ -3,22 +3,26 @@ import MemberAvatar from '@/components/MemberAvatar.vue'
 
 /** Daftar layanan; avatar diambil dari anggota yang slug-nya tercantum di service.who. */
 const props = defineProps({
+  /** { title, title_thin, subtitle } judul seksi dari CMS */
+  heading: { type: Object, required: true },
   services: { type: Array, required: true },
   members: { type: Array, default: () => [] },
 })
 
 const peopleOf = (service) =>
-  service.who.map((slug) => props.members.find((m) => m.slug === slug)).filter(Boolean)
+  (service.who ?? []).map((slug) => props.members.find((m) => m.slug === slug)).filter(Boolean)
 </script>
 
 <template>
   <div class="services">
     <div class="stick">
-      <h2 class="h2">Yang kami<br /><span class="thin">kerjakan</span></h2>
-      <p class="sub">Tiga keahlian yang saling menyambung di setiap proyek.</p>
+      <h2 class="h2">
+        {{ heading.title }}<br /><span class="thin">{{ heading.title_thin }}</span>
+      </h2>
+      <p v-if="heading.subtitle" class="sub">{{ heading.subtitle }}</p>
     </div>
     <div>
-      <div v-for="s in services" :key="s.title" class="svc">
+      <div v-for="(s, i) in services" :key="i" class="svc">
         <h3>{{ s.title }}</h3>
         <div class="avs">
           <MemberAvatar v-for="m in peopleOf(s)" :key="m.slug" :member="m" round />
