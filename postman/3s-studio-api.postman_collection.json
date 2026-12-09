@@ -4455,6 +4455,868 @@
       ]
     },
     {
+      "id": "5f546574-cf7f-4570-94a6-e1e3ae0b7f3b",
+      "name": "09 Pesan & Dashboard",
+      "description": "Endpoint kontak publik, pelacakan tiket, kotak pesan admin, ikhtisar dashboard, dan tempat sampah (E6).",
+      "item": [
+        {
+          "id": "8faa0505-397a-4124-b613-4148aaf514f1",
+          "name": "Kirim pesan kontak (validasi gagal)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 422 Validasi gagal\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "    pm.expect(pm.response.json().errors).to.have.all.keys(\"name\", \"email\", \"phone\", \"need\", \"body\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/messages",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "messages"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Mengirim body kosong harus gagal dengan status **422** dan error per kolom dalam bahasa Indonesia."
+          },
+          "response": [
+            {
+              "id": "08673c95-cedf-404e-9d00-b0e773aa5dc7",
+              "name": "422 Validasi gagal",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/messages",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "messages"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"message\": \"Nama wajib diisi. (and 4 more errors)\",\n    \"errors\": {\n        \"name\": [\n            \"Nama wajib diisi.\"\n        ],\n        \"email\": [\n            \"Email wajib diisi.\"\n        ],\n        \"phone\": [\n            \"Nomor HP wajib diisi.\"\n        ],\n        \"need\": [\n            \"Pilih salah satu kebutuhan.\"\n        ],\n        \"body\": [\n            \"Ceritakan sedikit kebutuhanmu.\"\n        ]\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "8bfabe0e-a92b-46de-bd47-57a202e0eb8f",
+          "name": "Kirim pesan kontak",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201 Pesan dibuat dengan referensi MSG-\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "    const data = pm.response.json().data;",
+                  "    pm.expect(data.reference).to.match(/^MSG-\\d{2}-\\d{4}$/);",
+                  "    pm.collectionVariables.set(\"message_id\", String(data.id));",
+                  "    pm.collectionVariables.set(\"message_ref\", data.reference);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/messages",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "messages"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"to_member_id\": null,\n    \"name\": \"Laras Wijaya\",\n    \"email\": \"laras@kopinusa.id\",\n    \"phone\": \"081234567890\",\n    \"need\": \"Website\",\n    \"body\": \"Halo tim, kami butuh website katalog untuk tiga cabang kedai kopi.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Mengirim pesan kontak publik (opsional `to_member_id` untuk anggota tertentu) dan menghasilkan nomor referensi `MSG-YY-xxxx`."
+          },
+          "response": [
+            {
+              "id": "2b7c5b39-14eb-4c18-9aae-169502ce1ba1",
+              "name": "201 Pesan terkirim",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/messages",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "messages"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"to_member_id\": null,\n    \"name\": \"Laras Wijaya\",\n    \"email\": \"laras@kopinusa.id\",\n    \"phone\": \"081234567890\",\n    \"need\": \"Website\",\n    \"body\": \"Halo tim, kami butuh website katalog untuk tiga cabang kedai kopi.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": {\n        \"id\": 1,\n        \"reference\": \"MSG-26-0001\",\n        \"to_member_id\": null,\n        \"to_member\": null,\n        \"name\": \"Laras Wijaya\",\n        \"email\": \"laras@kopinusa.id\",\n        \"phone\": \"081234567890\",\n        \"need\": \"Website\",\n        \"body\": \"Halo tim, kami butuh website katalog untuk tiga cabang kedai kopi.\",\n        \"status\": \"sent\",\n        \"reply\": null,\n        \"read_at\": null,\n        \"replied_at\": null,\n        \"created_at\": \"2026-12-09T10:00:00+00:00\",\n        \"updated_at\": \"2026-12-09T10:00:00+00:00\"\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "0628775c-f7c9-49aa-8d8f-799068414a3e",
+          "name": "Lacak tiket pesan (publik)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 Tiket ditemukan\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().data.reference).to.eql(pm.collectionVariables.get(\"message_ref\"));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/messages/{{message_ref}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "messages",
+                "{{message_ref}}"
+              ]
+            },
+            "description": "Membaca status dan balasan pesan berdasarkan nomor referensi `MSG-YY-xxxx` untuk halaman Pesan saya."
+          },
+          "response": [
+            {
+              "id": "2d10172e-ad57-4e7b-bb7d-17978810108a",
+              "name": "200 Detail tiket",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/messages/{{message_ref}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "messages",
+                    "{{message_ref}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": {\n        \"id\": 1,\n        \"reference\": \"MSG-26-0001\",\n        \"status\": \"sent\"\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "70f4b8b8-1730-4028-8c29-b2cba583b93c",
+          "name": "Lacak tiket pesan tidak ada",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404 Tiket tidak ditemukan\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/messages/MSG-26-9999",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "messages",
+                "MSG-26-9999"
+              ]
+            },
+            "description": "Referensi tidak dikenal mengembalikan **404**."
+          },
+          "response": [
+            {
+              "id": "986c8d4d-f2dd-4bc3-9dcd-a2a3971fbe4a",
+              "name": "404 Tiket tidak ditemukan",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/messages/MSG-26-9999",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "messages",
+                    "MSG-26-9999"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"message\": \"Data tidak ditemukan.\"\n}"
+            }
+          ]
+        },
+        {
+          "id": "cbc9eac6-050f-4f52-820d-c2fe5d0adf46",
+          "name": "Ikhtisar dashboard admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 Ikhtisar lengkap\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const data = pm.response.json().data;",
+                  "    pm.expect(data).to.have.all.keys(\"members\", \"projects\", \"messages\", \"attention\", \"activity\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/dashboard",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "dashboard"
+              ]
+            },
+            "description": "Ringkasan metrik anggota, proyek, komposisi kategori, pesan, hal yang perlu perhatian, dan aktivitas terbaru."
+          },
+          "response": [
+            {
+              "id": "4d397cdc-457e-4312-ad8d-712245836d36",
+              "name": "200 Ikhtisar dashboard",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/dashboard",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "dashboard"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": {\n        \"members\": {\n            \"total\": 6,\n            \"available\": 5,\n            \"busy\": 1,\n            \"items\": []\n        },\n        \"projects\": {\n            \"total\": 7,\n            \"published\": 7,\n            \"draft\": 0,\n            \"archived\": 0,\n            \"featured\": 3,\n            \"by_category\": []\n        },\n        \"messages\": {\n            \"total\": 1,\n            \"unread\": 1,\n            \"read\": 0,\n            \"replied\": 0,\n            \"recent\": []\n        },\n        \"attention\": {\n            \"unread_messages\": 1,\n            \"unreplied_messages\": 1,\n            \"draft_projects\": 0,\n            \"busy_members\": 1\n        },\n        \"activity\": []\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "f7444d53-63ad-4891-a9d0-e7a1acc60702",
+          "name": "Daftar pesan admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 Daftar pesan dan counts\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"data\");",
+                  "    pm.expect(body).to.have.property(\"counts\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/messages",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "messages"
+              ]
+            },
+            "description": "Daftar pesan masuk admin dengan dukungan filter `?status=`, `?search=`, `?to_member_id=`, serta ringkasan `counts`."
+          },
+          "response": [
+            {
+              "id": "76e038a8-c26d-4eb3-8b27-b388f1227088",
+              "name": "200 Daftar pesan admin",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/messages",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "messages"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": [],\n    \"counts\": {\n        \"all\": 1,\n        \"sent\": 1,\n        \"read\": 0,\n        \"replied\": 0\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "4923732c-778c-4734-ae3c-ff15882d5474",
+          "name": "Detail pesan admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 Detail pesan\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().data.id).to.eql(Number(pm.collectionVariables.get(\"message_id\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/messages/{{message_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "messages",
+                "{{message_id}}"
+              ]
+            },
+            "description": "Membaca detail satu pesan berdasarkan ID."
+          },
+          "response": []
+        },
+        {
+          "id": "25e252cf-faa1-44c9-a82d-76d17c45855a",
+          "name": "Ubah status pesan (Dibaca)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 Status berubah menjadi read\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().data.status).to.eql(\"read\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/messages/{{message_id}}/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "messages",
+                "{{message_id}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"status\": \"read\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Mengubah status pesan (`sent`, `read`, `replied`), mis. otomatis menjadi `read` saat dibuka admin."
+          },
+          "response": []
+        },
+        {
+          "id": "2bb0c517-69c6-4fa8-8aca-80ab770bec73",
+          "name": "Balas pesan admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 Balasan terkirim\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().data.status).to.eql(\"replied\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/messages/{{message_id}}/reply",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "messages",
+                "{{message_id}}",
+                "reply"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"reply\": \"Halo Laras, terima kasih. Kami siap berdiskusi minggu depan.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Mengirim balasan pesan (minimal 5 karakter) dan mengubah status menjadi `replied`."
+          },
+          "response": []
+        },
+        {
+          "id": "6d989379-13ae-4cc8-b5fe-af2344115c3d",
+          "name": "Hapus pesan ke tempat sampah",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204 Pesan masuk tempat sampah\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/messages/{{message_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "messages",
+                "{{message_id}}"
+              ]
+            },
+            "description": "Menghapus sementara pesan (`SoftDeletes`) agar masuk ke tempat sampah."
+          },
+          "response": []
+        },
+        {
+          "id": "08b055dd-2f60-4984-9dda-c010681a1097",
+          "name": "Daftar tempat sampah",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 Daftar tempat sampah\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().counts.message).to.be.at.least(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/trash",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "trash"
+              ]
+            },
+            "description": "Melihat daftar proyek, anggota, dan pesan yang dihapus sementara."
+          },
+          "response": []
+        },
+        {
+          "id": "e960d838-2ce6-48ee-b875-641f685a1d91",
+          "name": "Pulihkan pesan dari tempat sampah",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 Pesan dipulihkan\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/trash/message/{{message_id}}/restore",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "trash",
+                "message",
+                "{{message_id}}",
+                "restore"
+              ]
+            },
+            "description": "Memulihkan item (`project`, `member`, atau `message`) yang dihapus sementara."
+          },
+          "response": []
+        },
+        {
+          "id": "d70d3bd2-1b46-4846-b7a4-699b88e29596",
+          "name": "Hapus pesan lagi untuk uji bersihkan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204 Soft delete\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/messages/{{message_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "messages",
+                "{{message_id}}"
+              ]
+            },
+            "description": "Soft delete ulang pesan uji sebelum dihapus permanen."
+          },
+          "response": []
+        },
+        {
+          "id": "314e54cf-f9d9-4f33-917c-a74ba061e86a",
+          "name": "Hapus permanen pesan dari tempat sampah",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204 Dihapus permanen\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/trash/message/{{message_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "trash",
+                "message",
+                "{{message_id}}"
+              ]
+            },
+            "description": "Menghapus permanen item uji dari tempat sampah agar koleksi bisa dijalankan berulang."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
       "id": "633b772b-b5d0-508b-a60a-4ab190cec3cd",
       "name": "99 Keluar",
       "description": "Jalankan paling akhir: mencabut token yang sedang dipakai.",
@@ -4645,6 +5507,14 @@
     },
     {
       "key": "revision_id",
+      "value": ""
+    },
+    {
+      "key": "message_id",
+      "value": ""
+    },
+    {
+      "key": "message_ref",
       "value": ""
     }
   ]

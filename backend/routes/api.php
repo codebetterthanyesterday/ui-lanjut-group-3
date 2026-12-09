@@ -1,11 +1,15 @@
 <?php
 
 use App\Http\Controllers\Api\Admin\AuthController;
+use App\Http\Controllers\Api\Admin\DashboardController;
 use App\Http\Controllers\Api\Admin\MemberController as AdminMemberController;
+use App\Http\Controllers\Api\Admin\MessageController as AdminMessageController;
 use App\Http\Controllers\Api\Admin\PageContentController as AdminPageContentController;
 use App\Http\Controllers\Api\Admin\PageRevisionController;
 use App\Http\Controllers\Api\Admin\ProjectController as AdminProjectController;
+use App\Http\Controllers\Api\Admin\TrashController;
 use App\Http\Controllers\Api\MemberController;
+use App\Http\Controllers\Api\MessageController;
 use App\Http\Controllers\Api\PageContentController;
 use App\Http\Controllers\Api\ProjectController;
 use App\Http\Controllers\Api\SiteSettingsController;
@@ -24,6 +28,14 @@ Route::get('/projects', [ProjectController::class, 'index'])->name('projects.ind
 Route::get('/projects/{slug}', [ProjectController::class, 'show'])->name('projects.show');
 Route::get('/members', [MemberController::class, 'index'])->name('members.index');
 Route::get('/members/{slug}', [MemberController::class, 'show'])->name('members.show');
+
+// Pesan kontak & pantau tiket publik.
+Route::post('/messages', [MessageController::class, 'store'])
+    ->middleware('throttle:20,1')
+    ->name('messages.store');
+Route::get('/messages/{reference}', [MessageController::class, 'show'])
+    ->where('reference', '[Mm][Ss][Gg]-[A-Za-z0-9-]+')
+    ->name('messages.show');
 
 Route::get('/site-settings', [SiteSettingsController::class, 'show'])->name('site-settings.show');
 
@@ -62,5 +74,31 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::apiResource('members', AdminMemberController::class);
         Route::patch('/projects/reorder', [AdminProjectController::class, 'reorder'])->name('projects.reorder');
         Route::apiResource('projects', AdminProjectController::class);
+
+        // Ikhtisar dashboard, kotak pesan admin, dan tempat sampah (E6).
+        Route::get('/dashboard', [DashboardController::class, 'show'])->name('dashboard');
+        Route::get('/messages', [AdminMessageController::class, 'index'])->name('messages.index');
+        Route::get('/messages/{message}', [AdminMessageController::class, 'show'])
+            ->whereNumber('message')
+            ->name('messages.show');
+        Route::post('/messages/{message}/reply', [AdminMessageController::class, 'reply'])
+            ->whereNumber('message')
+            ->name('messages.reply');
+        Route::patch('/messages/{message}/status', [AdminMessageController::class, 'updateStatus'])
+            ->whereNumber('message')
+            ->name('messages.status');
+        Route::delete('/messages/{message}', [AdminMessageController::class, 'destroy'])
+            ->whereNumber('message')
+            ->name('messages.destroy');
+
+        Route::get('/trash', [TrashController::class, 'index'])->name('trash.index');
+        Route::post('/trash/{type}/{id}/restore', [TrashController::class, 'restore'])
+            ->whereIn('type', ['project', 'member', 'message'])
+            ->whereNumber('id')
+            ->name('trash.restore');
+        Route::delete('/trash/{type}/{id}', [TrashController::class, 'destroy'])
+            ->whereIn('type', ['project', 'member', 'message'])
+            ->whereNumber('id')
+            ->name('trash.destroy');
     });
 });
