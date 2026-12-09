@@ -1,16 +1,12 @@
 <script setup>
 import { RouterLink, useRoute } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
+import { useSiteNav } from '@/composables/useSiteNav'
 
 const route = useRoute()
 
-// match = rute yang membuat tab ini aktif (termasuk halaman turunannya)
-const tabs = [
-  { name: 'home', label: 'Beranda', icon: 'home', match: ['home', 'about', 'not-found'] },
-  { name: 'team', label: 'Tim', icon: 'users', match: ['team', 'member-detail'] },
-  { name: 'projects', label: 'Karya', icon: 'grid', match: ['projects', 'project-detail'] },
-  { name: 'contact', label: 'Kontak', icon: 'send', match: ['contact'] },
-]
+// Label, urutan, dan tab yang tampil dari CMS. match = rute yang membuat tab aktif.
+const { dock: tabs } = useSiteNav()
 
 const isActive = (tab) => tab.match.includes(route.name)
 </script>

@@ -4,6 +4,7 @@ import { createRouter, createMemoryHistory } from 'vue-router'
 import { routes } from '@/router/routes'
 import App from '@/App.vue'
 import { resetProjectCount } from '@/composables/useProjects'
+import { resetPageContent } from '@/composables/usePageContent'
 
 const MEMBERS = [
   {
@@ -36,6 +37,7 @@ let wrapper
 
 beforeEach(() => {
   resetProjectCount()
+  resetPageContent()
   vi.stubGlobal(
     'fetch',
     vi.fn((url) =>
@@ -130,5 +132,73 @@ describe('PublicLayout', () => {
     wrapper.unmount()
     ;({ wrapper } = await mountAt('/tidak-ada'))
     expect(wrapper.find('footer.site').exists()).toBe(false)
+  })
+
+  describe('konten Global dari CMS', () => {
+    const GLOBAL = {
+      identity: { name: 'Studio Baru', wordmark: 'SB.', tagline: 'Tagline baru.' },
+      contact: { email: 'tim@example.test' },
+      nav: {
+        header: [
+          { route: 'projects', label: 'Portofolio', visible: true },
+          { route: 'team', label: 'Orang', visible: true },
+          { route: 'about', label: 'Tentang', visible: false },
+          { route: 'contact', label: '', visible: true },
+        ],
+        dock: [
+          { route: 'contact', label: 'Sapa', visible: true },
+          { route: 'home', label: 'Rumah', visible: true },
+        ],
+        admin_label: 'Pintu admin',
+      },
+      footer: { explore_title: 'Peta situs', copyright: '© 2027 Studio Baru' },
+    }
+
+    beforeEach(() => {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn((url) => {
+          if (String(url).endsWith('/pages/global')) {
+            return Promise.resolve(jsonResponse(200, { data: { key: 'global', content: GLOBAL } }))
+          }
+          return Promise.resolve(
+            jsonResponse(200, String(url).endsWith('/members') ? { data: MEMBERS } : { data: [] }),
+          )
+        }),
+      )
+    })
+
+    it('header mengikuti label, urutan, dan menu yang disembunyikan', async () => {
+      ;({ wrapper } = await mountAt('/'))
+      const links = wrapper.findAll('.navlinks > a, .navlinks > .dd > a').map((a) => a.text())
+
+      // Tentang disembunyikan; label kosong kembali ke bawaan "Kontak".
+      expect(links).toEqual(['Portofolio', 'Orang2', 'Kontak'])
+      expect(wrapper.find('.logo').text()).toContain('Studio Baru')
+      expect(wrapper.find('a[href="/admin/login"].iconbtn').attributes('aria-label')).toBe(
+        'Pintu admin',
+      )
+    })
+
+    it('dock HP mengikuti urutan dan tab yang dipilih', async () => {
+      ;({ wrapper } = await mountAt('/'))
+      const tabs = wrapper.findAll('nav.dock a')
+
+      expect(tabs.map((a) => a.text())).toEqual(['Sapa', 'Rumah'])
+      expect(tabs[1].classes()).toContain('active')
+    })
+
+    it('footer memakai identitas, judul kolom, dan hak cipta dari CMS', async () => {
+      ;({ wrapper } = await mountAt('/'))
+      const footer = wrapper.find('footer')
+
+      expect(footer.find('.tagline').text()).toBe('Tagline baru.')
+      expect(footer.find('h4').text()).toBe('Peta situs')
+      // Peta situs tetap lengkap walau Tentang disembunyikan dari header.
+      expect(footer.findAll('h4 + a, h4 ~ a').map((a) => a.text())).toContain('Tentang')
+      expect(footer.text()).toContain('tim@example.test')
+      expect(footer.find('.wordmark').text()).toBe('SB.')
+      expect(footer.find('.fine').text()).toContain('© 2027 Studio Baru')
+    })
   })
 })
