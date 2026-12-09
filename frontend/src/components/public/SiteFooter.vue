@@ -1,14 +1,12 @@
 <script setup>
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
-import { useSiteSettings } from '@/composables/useSiteSettings'
-import { getDefaults } from '@/content'
+import { usePageContent } from '@/composables/usePageContent'
 
-const GLOBAL = getDefaults('global')
+const { content: global } = usePageContent('global')
 
 // Wordmark dipecah per huruf supaya tiap huruf bisa bergoyang sendiri saat hover.
-const letters = computed(() => [...GLOBAL.identity.wordmark])
-const settings = useSiteSettings()
+const letters = computed(() => [...global.value.identity.wordmark])
 const socials = [
   { key: 'github', name: 'GitHub' },
   { key: 'instagram', name: 'Instagram' },
@@ -16,7 +14,7 @@ const socials = [
 ]
 const socialLinks = computed(() =>
   socials
-    .map(({ key, name }) => ({ name, url: settings.value.social?.[key] }))
+    .map(({ key, name }) => ({ name, url: global.value.social[key] }))
     .filter(({ url }) => url && /^https?:\/\//i.test(url)),
 )
 </script>
@@ -26,7 +24,7 @@ const socialLinks = computed(() =>
     <div class="wrap">
       <div class="cols">
         <div>
-          <p class="tagline">{{ GLOBAL.identity.tagline }}</p>
+          <p class="tagline">{{ global.identity.tagline }}</p>
         </div>
         <div>
           <h4>Jelajah</h4>
@@ -37,7 +35,7 @@ const socialLinks = computed(() =>
         <div>
           <h4>Hubungi</h4>
           <RouterLink :to="{ name: 'contact' }">Form kontak</RouterLink>
-          <span class="t">{{ settings.contact?.email ?? GLOBAL.contact.email }}</span>
+          <span class="t">{{ global.contact.email }}</span>
           <a v-for="link in socialLinks" :key="link.name" :href="link.url">{{ link.name }}</a>
         </div>
         <div>
@@ -51,8 +49,8 @@ const socialLinks = computed(() =>
       </div>
 
       <div class="fine">
-        <span>{{ GLOBAL.footer.copyright }}</span>
-        <span>{{ GLOBAL.identity.note }}</span>
+        <span>{{ global.footer.copyright }}</span>
+        <span>{{ global.identity.note }}</span>
       </div>
     </div>
   </footer>

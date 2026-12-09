@@ -5,6 +5,7 @@ import { createApp } from 'vue'
 import App from './App.vue'
 import router from './router'
 import { onUnauthorized } from './composables/useApi'
+import { startPreviewListener } from './composables/usePageContent'
 
 // Token tidak berlaku lagi: kembali ke halaman login admin sambil mengingat tujuan.
 onUnauthorized(() => {
@@ -13,6 +14,9 @@ onUnauthorized(() => {
     router.push({ name: 'admin-login', query: { redirect: current.fullPath } })
   }
 })
+
+// Di dalam iframe pratinjau editor CMS: terima draf lewat postMessage.
+startPreviewListener()
 
 const app = createApp(App)
 

@@ -15,6 +15,17 @@ test('admin menyimpan pengaturan dan perubahan tampil di halaman publik', async 
     route.fulfill({ json: { data: [], meta: { total: 0 } } }),
   )
   await page.route('**/api/site-settings', (route) => route.fulfill({ json: { data: settings } }))
+  // Halaman publik membaca konten terbit per halaman (E9). Backend menyusunnya dari pengaturan
+  // yang sama: hero -> home, about -> about.intro, contact/social/seo -> global.
+  const pages = () => ({
+    home: { hero: settings.hero },
+    about: { intro: settings.about },
+    global: { contact: settings.contact, social: settings.social, seo: settings.seo },
+  })
+  await page.route('**/api/pages/*', (route) => {
+    const key = new URL(route.request().url()).pathname.split('/').pop()
+    route.fulfill({ json: { data: { key, content: pages()[key] ?? {}, published_at: null } } })
+  })
   await page.route('**/api/admin/site-settings', async (route) => {
     const request = route.request()
     expect(request.method()).toBe('PUT')

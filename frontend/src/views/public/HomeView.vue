@@ -11,11 +11,9 @@ import ServiceList from '@/components/home/ServiceList.vue'
 import ContactCta from '@/components/home/ContactCta.vue'
 import { useMembers } from '@/composables/useMembers'
 import { useProjectCount, useProjects } from '@/composables/useProjects'
-import { useSiteSettings } from '@/composables/useSiteSettings'
-import { getDefaults } from '@/content'
+import { usePageContent } from '@/composables/usePageContent'
 
-const HOME = getDefaults('home')
-const settings = useSiteSettings()
+const { content: home } = usePageContent('home')
 const team = useMembers()
 const featured = useProjects()
 const { projectCount, loadProjectCount } = useProjectCount()
@@ -41,10 +39,10 @@ onMounted(() => {
 <template>
   <div class="home">
     <HomeHero
-      :words="HOME.hero.words"
-      :lede="settings.hero?.lede ?? HOME.hero.lede"
-      :cities="HOME.hero.cities"
-      :since="HOME.hero.since"
+      :words="home.hero.words"
+      :lede="home.hero.lede"
+      :cities="home.hero.cities"
+      :since="home.hero.since"
       :available-count="availableCount"
       :member-count="team.members.value.length || null"
     />
@@ -67,7 +65,7 @@ onMounted(() => {
       </UiState>
     </section>
 
-    <TechMarquee :items="HOME.stack.items" />
+    <TechMarquee :items="home.stack.items" />
 
     <section class="wrap sec">
       <div class="sec-t">
@@ -100,7 +98,7 @@ onMounted(() => {
     </section>
 
     <section class="wrap sec no-top">
-      <ServiceList :services="HOME.services.items" :members="team.members.value" />
+      <ServiceList :services="home.services.items" :members="team.members.value" />
     </section>
 
     <section class="wrap cta-wrap">
