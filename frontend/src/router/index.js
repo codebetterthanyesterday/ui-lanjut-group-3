@@ -1,10 +1,10 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { routes } from './routes'
 import { authGuard } from './guards'
-import { SITE } from '@/config/site'
+import { getDefaults } from '@/content'
 import { scrollBehavior } from './transition'
 
-const SITE_NAME = SITE.name
+const SITE_NAME = getDefaults('global').identity.name
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),

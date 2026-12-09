@@ -7,7 +7,9 @@ import MemberAvatar from '@/components/MemberAvatar.vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 import { useClock } from '@/composables/useClock'
 import { useScrolled } from '@/composables/useScrolled'
-import { SITE } from '@/config/site'
+import { getDefaults } from '@/content'
+
+const SITE_NAME = getDefaults('global').identity.name
 
 const props = defineProps({
   /** Judul halaman untuk app bar HP. */
@@ -49,7 +51,7 @@ const memberCount = computed(() => props.members.length || null)
 
       <RouterLink :to="{ name: 'home' }" class="logo" :class="{ 'd-only': parent }">
         <LogoMark />
-        <span class="d-only">{{ SITE.name }}</span>
+        <span class="d-only">{{ SITE_NAME }}</span>
       </RouterLink>
 
       <div class="ttl m-only">{{ title }}</div>

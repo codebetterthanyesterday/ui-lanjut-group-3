@@ -2,10 +2,12 @@
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useSiteSettings } from '@/composables/useSiteSettings'
-import { SITE } from '@/config/site'
+import { getDefaults } from '@/content'
+
+const GLOBAL = getDefaults('global')
 
 // Wordmark dipecah per huruf supaya tiap huruf bisa bergoyang sendiri saat hover.
-const letters = computed(() => [...SITE.wordmark])
+const letters = computed(() => [...GLOBAL.identity.wordmark])
 const settings = useSiteSettings()
 const socials = [
   { key: 'github', name: 'GitHub' },
@@ -24,7 +26,7 @@ const socialLinks = computed(() =>
     <div class="wrap">
       <div class="cols">
         <div>
-          <p class="tagline">{{ SITE.tagline }}</p>
+          <p class="tagline">{{ GLOBAL.identity.tagline }}</p>
         </div>
         <div>
           <h4>Jelajah</h4>
@@ -35,7 +37,7 @@ const socialLinks = computed(() =>
         <div>
           <h4>Hubungi</h4>
           <RouterLink :to="{ name: 'contact' }">Form kontak</RouterLink>
-          <span class="t">{{ settings.contact?.email ?? SITE.email }}</span>
+          <span class="t">{{ settings.contact?.email ?? GLOBAL.contact.email }}</span>
           <a v-for="link in socialLinks" :key="link.name" :href="link.url">{{ link.name }}</a>
         </div>
         <div>
@@ -49,8 +51,8 @@ const socialLinks = computed(() =>
       </div>
 
       <div class="fine">
-        <span>&copy; {{ SITE.year }} {{ SITE.name }}</span>
-        <span>{{ SITE.note }}</span>
+        <span>{{ GLOBAL.footer.copyright }}</span>
+        <span>{{ GLOBAL.identity.note }}</span>
       </div>
     </div>
   </footer>
