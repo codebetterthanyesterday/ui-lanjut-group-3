@@ -1,16 +1,289 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import AppButton from '@/components/AppButton.vue'
+import UiState from '@/components/UiState.vue'
+import ProjectTabGallery from '@/components/admin/project-editor/ProjectTabGallery.vue'
+import ProjectTabInfo from '@/components/admin/project-editor/ProjectTabInfo.vue'
+import ProjectTabSeo from '@/components/admin/project-editor/ProjectTabSeo.vue'
+import ProjectTabStory from '@/components/admin/project-editor/ProjectTabStory.vue'
+import ProjectTabTeam from '@/components/admin/project-editor/ProjectTabTeam.vue'
+import { useMembers } from '@/composables/useMembers'
+import { useProjects } from '@/composables/useProjects'
+import { useToast } from '@/composables/useToast'
 
 const props = defineProps({
   id: { type: String, default: null },
 })
 
+const TABS = [
+  { key: 'info', label: 'Info', component: ProjectTabInfo },
+  { key: 'story', label: 'Cerita', component: ProjectTabStory },
+  { key: 'gallery', label: 'Galeri', component: ProjectTabGallery },
+  { key: 'team', label: 'Tim', component: ProjectTabTeam },
+  { key: 'seo', label: 'SEO', component: ProjectTabSeo },
+]
+
+const router = useRouter()
+const { toast } = useToast()
+const {
+  projects,
+  loadingDetail,
+  detailError,
+  saving,
+  saveError,
+  fieldErrors,
+  fetchAdminProject,
+  fetchAdminProjects,
+  createProject,
+  updateProject,
+} = useProjects()
+const { members: availableMembers, fetchMembers } = useMembers()
+
 const isNew = computed(() => !props.id)
+const activeTabKey = ref('info')
+const activeTab = computed(() => TABS.find((t) => t.key === activeTabKey.value) ?? TABS[0])
+
+const form = reactive({
+  title: '',
+  slug: '',
+  summary: '',
+  body: '',
+  category_id: null,
+  year: new Date().getFullYear(),
+  client: '',
+  status: 'draft',
+  is_featured: false,
+  tone: 'blue',
+  coverMedia: null,
+  highlights: [],
+  stack: [],
+  members: [],
+  seo_title: '',
+  seo_description: '',
+})
+
+const localErrors = reactive({ title: '' })
+
+const categories = computed(() => {
+  const map = new Map()
+  for (const p of projects.value) {
+    if (p?.category_id && p?.category) {
+      map.set(p.category_id, { id: p.category_id, name: p.category })
+    }
+  }
+  return Array.from(map.values())
+})
+
+function errorFor(field) {
+  return localErrors[field] || fieldErrors.value[field] || ''
+}
+
+function hydrateForm(project) {
+  if (!project) return
+  form.title = project.title ?? ''
+  form.slug = project.slug ?? ''
+  form.summary = project.summary ?? ''
+  form.body = project.body ?? ''
+  form.category_id = project.category_id ?? null
+  form.year = project.year ?? new Date().getFullYear()
+  form.client = project.client ?? ''
+  form.status = project.status ?? 'draft'
+  form.is_featured = Boolean(project.featured ?? project.is_featured)
+  form.tone = project.tone ?? 'blue'
+  form.coverMedia = project.cover_media_id
+    ? { id: project.cover_media_id, url: project.cover_url ?? '', alt_text: project.title ?? '' }
+    : null
+  form.highlights = Array.isArray(project.highlights) ? [...project.highlights] : []
+  form.stack = Array.isArray(project.stack) ? [...project.stack] : []
+  form.members = Array.isArray(project.members)
+    ? project.members.map((m) => ({
+        id: m.id,
+        slug: m.slug,
+        name: m.name,
+        role: m.role,
+        tone: m.tone,
+        contribution: m.contribution ?? '',
+      }))
+    : []
+  form.seo_title = project.seo_title ?? ''
+  form.seo_description = project.seo_description ?? ''
+}
+
+async function loadInitial() {
+  await Promise.allSettled([fetchMembers(), fetchAdminProjects()])
+  if (!isNew.value) {
+    const project = await fetchAdminProject(props.id)
+    hydrateForm(project)
+  }
+}
+
+onMounted(loadInitial)
+
+function buildPayload() {
+  return {
+    title: form.title.trim(),
+    slug: form.slug.trim() || null,
+    summary: form.summary.trim() || null,
+    body: form.body.trim() || null,
+    category_id: form.category_id || null,
+    year: form.year ? Number(form.year) : null,
+    client: form.client.trim() || null,
+    status: form.status,
+    is_featured: Boolean(form.is_featured),
+    tone: form.tone,
+    cover_media_id: form.coverMedia?.id ?? null,
+    highlights: form.highlights,
+    stack: form.stack,
+    members: form.members.map((m) => ({
+      id: m.id,
+      contribution: m.contribution?.trim() || null,
+    })),
+    seo_title: form.seo_title.trim() || null,
+    seo_description: form.seo_description.trim() || null,
+  }
+}
+
+async function submit() {
+  localErrors.title = form.title.trim() ? '' : 'Judul proyek wajib diisi.'
+  if (localErrors.title) {
+    activeTabKey.value = 'info'
+    return
+  }
+
+  const payload = buildPayload()
+  const saved = isNew.value
+    ? await createProject(payload)
+    : await updateProject(props.id, payload)
+
+  if (saved) {
+    toast(isNew.value ? 'Proyek berhasil dibuat.' : 'Perubahan proyek disimpan.')
+    router.push({ name: 'admin-projects' })
+  }
+}
 </script>
 
 <template>
-  <section class="page">
-    <h1>{{ isNew ? 'Proyek Baru' : 'Ubah Proyek' }}</h1>
-    <p v-if="!isNew">ID proyek: {{ id }}</p>
+  <section class="page editor-page">
+    <header class="editor-head">
+      <div>
+        <h1>{{ isNew ? 'Proyek Baru' : 'Ubah Proyek' }}</h1>
+        <p class="subtitle">Kelola informasi, cerita, media, tim, dan SEO proyek.</p>
+      </div>
+      <div class="head-actions">
+        <AppButton :to="{ name: 'admin-projects' }" variant="ghost">Kembali</AppButton>
+        <AppButton type="button" :loading="saving" icon="check" @click="submit">
+          Simpan
+        </AppButton>
+      </div>
+    </header>
+
+    <UiState :loading="!isNew && loadingDetail" :error="detailError" @retry="loadInitial">
+      <form class="editor-form" novalidate @submit.prevent="submit">
+        <p v-if="saveError && saveError.status !== 422" class="alert" role="alert">
+          {{ saveError.message }}
+        </p>
+
+        <nav class="tabs" aria-label="Bagian editor proyek">
+          <button
+            v-for="tab in TABS"
+            :key="tab.key"
+            type="button"
+            class="tab-btn"
+            :class="{ active: activeTabKey === tab.key }"
+            @click="activeTabKey = tab.key"
+          >
+            {{ tab.label }}
+          </button>
+        </nav>
+
+        <div class="tab-panel">
+          <component
+            :is="activeTab.component"
+            :model-value="form"
+            :categories="categories"
+            :available-members="availableMembers"
+            :error-for="errorFor"
+            @update:model-value="Object.assign(form, $event)"
+          />
+        </div>
+      </form>
+    </UiState>
   </section>
 </template>
+
+<style scoped>
+.editor-page {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.editor-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.editor-head h1 {
+  margin: 0;
+}
+
+.subtitle {
+  margin: var(--space-1) 0 0;
+  color: var(--color-muted);
+}
+
+.head-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.editor-form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  border-bottom: 1px solid var(--color-line);
+  padding-bottom: var(--space-3);
+}
+
+.tab-btn {
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--color-line-strong);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+
+.tab-btn.active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.tab-panel {
+  padding: var(--space-5);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+}
+
+.alert {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+  font-weight: var(--weight-semibold);
+}
+</style>
