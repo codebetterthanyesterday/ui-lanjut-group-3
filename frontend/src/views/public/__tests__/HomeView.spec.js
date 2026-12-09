@@ -86,7 +86,7 @@ describe('HomeView', () => {
     expect(ctas).toEqual(['/projects', '/contact'])
   })
 
-  it('menampilkan pengantar hero dari pengaturan situs', async () => {
+  it('menampilkan pengantar hero dari konten terbit', async () => {
     respond({
       page: [200, { data: { key: 'home', content: { hero: { lede: 'Kenali karya tim kami.' } } } }],
     })
@@ -94,6 +94,64 @@ describe('HomeView', () => {
     await flushPromises()
 
     expect(wrapper.text()).toContain('Kenali karya tim kami.')
+    wrapper.unmount()
+  })
+
+  it('semua seksi Beranda mengikuti konten terbit CMS', async () => {
+    const content = {
+      hero: {
+        title_lead: 'Tim',
+        words: ['menulis'],
+        title_thin: 'aplikasi web',
+        title_tail: 'yang rapi.',
+        cities: ['Depok'],
+        since: 2023,
+        primary_cta: 'Jelajahi karya',
+        secondary_cta: 'Sapa kami',
+      },
+      stack: { items: ['Nuxt', 'Go'] },
+      featured: { title: 'Proyek', title_thin: 'unggulan', note: '', cta: 'Lihat semuanya' },
+      services: {
+        title: 'Keahlian',
+        title_thin: 'kami',
+        subtitle: 'Dua bidang utama.',
+        items: [{ title: 'Desain', text: 'Riset.', who: ['yudi', 'hilang'], tags: ['Figma'] }],
+      },
+      contact_cta: {
+        kicker: 'Siap?',
+        title: 'Mari',
+        title_thin: 'mulai.',
+        text: 'Tulis.',
+        button: 'Kirim',
+      },
+    }
+    respond({ page: [200, { data: { key: 'home', content } }] })
+    const wrapper = await mountHome()
+    await flushPromises()
+
+    const hero = wrapper.find('h1.mega').text()
+    expect(hero).toContain('Tim')
+    expect(hero).toContain('menulis')
+    expect(hero).toContain('aplikasi web yang rapi.')
+    expect(wrapper.find('.meta-row').text()).toContain('Depok')
+    expect(wrapper.find('.meta-row').text()).toContain('Sejak 2023')
+    expect(wrapper.findAll('.ctas a').map((a) => a.text())).toEqual(['Jelajahi karya', 'Sapa kami'])
+    expect(wrapper.find('.marquee').text()).toBe('NuxtGoNuxtGo')
+    expect(wrapper.find('.sec-t h2').text()).toBe('Proyekunggulan')
+    // String kosong menyembunyikan catatan; null berarti kembali ke bawaan.
+    expect(wrapper.find('.sec-t .note').exists()).toBe(false)
+    expect(wrapper.find('.biglink').text()).toContain('Lihat semuanya')
+
+    const services = wrapper.find('.services')
+    expect(services.find('h2').text()).toBe('Keahliankami')
+    expect(services.findAll('.svc h3').map((h) => h.text())).toEqual(['Desain'])
+    // Pengampu = anggota yang slug-nya ada; slug yang sudah dihapus dilewati.
+    expect(services.findAll('.svc .avs > *')).toHaveLength(1)
+
+    const cta = wrapper.find('.cta')
+    expect(cta.find('.k').text()).toBe('Siap?')
+    expect(cta.find('h2').text()).toBe('Marimulai.')
+    expect(cta.find('.btn-look').text()).toBe('Kirim')
     wrapper.unmount()
   })
 

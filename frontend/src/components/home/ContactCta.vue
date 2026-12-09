@@ -1,16 +1,23 @@
 <script setup>
 import { RouterLink } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
+
+defineProps({
+  /** { kicker, title, title_thin, text, button } dari CMS */
+  cta: { type: Object, required: true },
+})
 </script>
 
 <template>
   <RouterLink :to="{ name: 'contact' }" class="cta">
     <span class="ball"></span>
-    <span class="k">Punya ide yang mau diwujudkan?</span>
-    <h2>Ayo<br /><span class="thin">ngobrol.</span></h2>
+    <span v-if="cta.kicker" class="k">{{ cta.kicker }}</span>
+    <h2>
+      {{ cta.title }}<br /><span class="thin">{{ cta.title_thin }}</span>
+    </h2>
     <div class="row">
-      <p>Ceritakan kebutuhanmu dalam satu kalimat. Kami balas dalam 1 sampai 2 hari kerja.</p>
-      <span class="btn-look">Mulai menulis<AppIcon class="arr" name="arrowR" :size="18" /></span>
+      <p>{{ cta.text }}</p>
+      <span class="btn-look">{{ cta.button }}<AppIcon class="arr" name="arrowR" :size="18" /></span>
     </div>
   </RouterLink>
 </template>

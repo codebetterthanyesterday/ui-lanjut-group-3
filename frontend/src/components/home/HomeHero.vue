@@ -1,30 +1,31 @@
 <script setup>
-import { onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import AppButton from '@/components/AppButton.vue'
 
 /**
  * Hero Beranda (Z-pattern): baris meta -> judul raksasa -> pengantar + CTA di kanan bawah.
- * Props: words (kata yang bergantian), lede, cities, since, availableCount, memberCount
+ * Props: hero (konten seksi hero dari CMS), availableCount, memberCount
  */
 const props = defineProps({
-  words: { type: Array, required: true },
-  lede: { type: String, required: true },
-  cities: { type: Array, default: () => [] },
-  since: { type: [Number, String], required: true },
+  /** { title_lead, words, title_thin, title_tail, lede, cities, since, primary_cta, secondary_cta } */
+  hero: { type: Object, required: true },
   availableCount: { type: Number, default: null },
   memberCount: { type: Number, default: null },
 })
 
+const words = computed(() => props.hero.words)
 const index = ref(0)
+// Daftar kata bisa berganti saat konten CMS tiba, jadi indeks selalu dibatasi panjangnya.
+const word = computed(() => words.value[index.value % words.value.length] ?? '')
 let timer
 
 onMounted(() => {
-  timer = setInterval(() => (index.value = (index.value + 1) % props.words.length), 2300)
+  timer = setInterval(() => (index.value = (index.value + 1) % (words.value.length || 1)), 2300)
 })
 onUnmounted(() => clearInterval(timer))
 
 // Kata terpanjang dipakai sebagai "hantu" tak terlihat agar lebar stabilo tidak melompat.
-const longest = props.words.reduce((a, b) => (b.length > a.length ? b : a), '')
+const longest = computed(() => words.value.reduce((a, b) => (b.length > a.length ? b : a), ''))
 </script>
 
 <template>
@@ -34,27 +35,27 @@ const longest = props.words.reduce((a, b) => (b.length > a.length ? b : a), '')
         <i class="dot pulse"></i>
         <b>{{ availableCount }} dari {{ memberCount }}</b> anggota menerima proyek
       </span>
-      <span v-if="cities.length" class="d-only">{{ cities.join(', ') }}</span>
-      <span>Sejak {{ since }}</span>
+      <span v-if="hero.cities.length" class="d-only">{{ hero.cities.join(', ') }}</span>
+      <span v-if="hero.since">Sejak {{ hero.since }}</span>
     </div>
 
     <h1 class="mega">
-      Kami
-      <span class="rot">
+      {{ hero.title_lead }}
+      <span v-if="words.length" class="rot">
         <span class="ghost" aria-hidden="true">{{ longest }}</span>
         <Transition name="word" mode="out-in">
-          <em :key="index">{{ words[index] }}</em>
+          <em :key="word">{{ word }}</em>
         </Transition>
       </span>
       <br />
-      <span class="thin">produk digital</span> yang enak dipakai.
+      <span class="thin">{{ hero.title_thin }}</span> {{ hero.title_tail }}
     </h1>
 
     <div class="intro-foot">
-      <p class="lede">{{ lede }}</p>
+      <p class="lede">{{ hero.lede }}</p>
       <div class="ctas">
-        <AppButton :to="{ name: 'projects' }" icon-right="arrowR">Lihat karya</AppButton>
-        <AppButton :to="{ name: 'contact' }" variant="ghost">Ngobrol dulu</AppButton>
+        <AppButton :to="{ name: 'projects' }" icon-right="arrowR">{{ hero.primary_cta }}</AppButton>
+        <AppButton :to="{ name: 'contact' }" variant="ghost">{{ hero.secondary_cta }}</AppButton>
       </div>
     </div>
   </section>

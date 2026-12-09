@@ -39,10 +39,7 @@ onMounted(() => {
 <template>
   <div class="home">
     <HomeHero
-      :words="home.hero.words"
-      :lede="home.hero.lede"
-      :cities="home.hero.cities"
-      :since="home.hero.since"
+      :hero="home.hero"
       :available-count="availableCount"
       :member-count="team.members.value.length || null"
     />
@@ -53,8 +50,8 @@ onMounted(() => {
         :error="team.error.value"
         :empty="team.members.value.length === 0"
         :rows="3"
-        error-title="Gagal memuat anggota"
-        empty-title="Belum ada anggota"
+        :error-title="home.members.error_title"
+        :empty-title="home.members.empty_title"
         empty-icon="users"
         @retry="team.fetchMembers"
       >
@@ -69,8 +66,10 @@ onMounted(() => {
 
     <section class="wrap sec">
       <div class="sec-t">
-        <h2 class="h2">Karya<br /><span class="thin">pilihan</span></h2>
-        <p class="note">Dipilih tim dari dashboard admin. Scroll, kartunya akan menumpuk.</p>
+        <h2 class="h2">
+          {{ home.featured.title }}<br /><span class="thin">{{ home.featured.title_thin }}</span>
+        </h2>
+        <p v-if="home.featured.note" class="note">{{ home.featured.note }}</p>
       </div>
 
       <UiState
@@ -90,7 +89,8 @@ onMounted(() => {
       <div class="all">
         <RouterLink :to="{ name: 'projects' }" class="biglink">
           <span class="t"
-            >Semua karya<template v-if="projectCount"> ({{ projectCount }})</template></span
+            >{{ home.featured.cta
+            }}<template v-if="projectCount"> ({{ projectCount }})</template></span
           >
           <span class="circ"><AppIcon name="arrowR" :size="22" /></span>
         </RouterLink>
@@ -98,11 +98,15 @@ onMounted(() => {
     </section>
 
     <section class="wrap sec no-top">
-      <ServiceList :services="home.services.items" :members="team.members.value" />
+      <ServiceList
+        :heading="home.services"
+        :services="home.services.items"
+        :members="team.members.value"
+      />
     </section>
 
     <section class="wrap cta-wrap">
-      <ContactCta />
+      <ContactCta :cta="home.contact_cta" />
     </section>
   </div>
 </template>
