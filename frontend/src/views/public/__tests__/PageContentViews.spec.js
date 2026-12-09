@@ -5,13 +5,17 @@ import { routes } from '@/router/routes'
 import { resetPageContent } from '@/composables/usePageContent'
 import { resetBreadcrumbLabel } from '@/composables/useBreadcrumb'
 import { fillText, splitText } from '@/content/text'
+import { resetMessagesState } from '@/composables/useMessages'
 import NotFoundView from '../../NotFoundView.vue'
 import MemberDetailView from '../MemberDetailView.vue'
 import ProjectDetailView from '../ProjectDetailView.vue'
 import ProjectsView from '../ProjectsView.vue'
 import TeamView from '../TeamView.vue'
+import ContactTicketView from '../ContactTicketView.vue'
+import ContactView from '../ContactView.vue'
+import MessagesView from '../MessagesView.vue'
 
-// E9-09: teks halaman Tim, Karya, detail anggota & proyek, dan 404 datang dari konten CMS.
+// E9-09 & E9-10: teks halaman Tim, Karya, detail anggota & proyek, dan 404 datang dari konten CMS.
 
 const json = (status, body) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
@@ -43,7 +47,9 @@ async function mountAt(component, path, props = {}) {
 }
 
 beforeEach(() => {
+  localStorage.clear()
   resetPageContent()
+  resetMessagesState()
   resetBreadcrumbLabel()
 })
 afterEach(() => vi.unstubAllGlobals())
@@ -189,5 +195,66 @@ describe('NotFoundView', () => {
     expect(wrapper.find('p:not(.code)').text()).toBe('Tidak ada /tidak-ada di sini.')
     expect(wrapper.find('code').text()).toBe('/tidak-ada')
     expect(wrapper.find('a').text()).toContain('Pulang')
+  })
+})
+
+describe('Kontak & Pesan saya (E9-10)', () => {
+  const contact = {
+    intro: { title: 'Ayo', title_thin: 'ngobrol.', lede: 'Balasan dalam sehari.' },
+    form: {
+      greeting: 'Hai',
+      name_lead: 'aku',
+      name_placeholder: 'namamu',
+      send: 'Kirimkan',
+      cancel: 'Nanti saja',
+      ring: 'KIRIM ·',
+      unavailable: '{nama} lagi sibuk, pesan masuk ke {tim}.',
+    },
+    flow: { items: [{ title: 'Masuk', text: '' }, { title: 'Dibaca' }] },
+    ticket: { title: 'Sip, terkirim', home_button: 'Pulang', error_title: 'Tiket hilang' },
+    messages: { title: 'Kotak', title_thin: 'pesanku.', lede: '', empty_title: 'Masih sepi' },
+  }
+
+  it('judul, kalimat form, tombol, dan alur Kontak dari CMS', async () => {
+    serve({ contact }, { data: MEMBERS })
+    const wrapper = await mountAt(ContactView, '/contact/yudi', { slug: 'yudi' })
+
+    expect(wrapper.find('h1').text()).toBe('Ayongobrol.')
+    expect(wrapper.text()).toContain('Balasan dalam sehari.')
+    expect(wrapper.find('.sentence').text()).toMatch(/^Hai/)
+    expect(wrapper.find('.sentence').text()).toContain('aku')
+    expect(wrapper.find('#c-name').attributes('placeholder')).toBe('namamu')
+    expect(wrapper.find('.sendbtn').text()).toContain('Kirimkan')
+    expect(wrapper.find('.cancel').text()).toBe('Nanti saja')
+    expect(wrapper.find('.to-note').text()).toBe(
+      "Yudi Pratama lagi sibuk, pesan masuk ke 3's Studio.",
+    )
+    const steps = wrapper.findAll('.flow3 > div')
+    expect(steps.map((step) => step.find('b').text())).toEqual(['1Masuk', '2Dibaca'])
+    expect(steps[0].find('p').exists()).toBe(false)
+  })
+
+  it('tiket terkirim dan keadaan tiket tidak ada memakai teks CMS', async () => {
+    serve({ contact }, { data: { reference: 'MSG-26-0001', need: 'Website', status: 'sent' } })
+    const ticket = await mountAt(ContactTicketView, '/contact/tiket/MSG-26-0001', {
+      refCode: 'MSG-26-0001',
+    })
+    expect(ticket.find('h1').text()).toBe('Sip, terkirim')
+    expect(ticket.text()).toContain('Pulang')
+    // Isian yang tidak diubah tetap memakai bawaan.
+    expect(ticket.text()).toContain('Lihat pesan saya')
+
+    resetMessagesState()
+    serve({ contact }, { status: 404 })
+    const missing = await mountAt(ContactTicketView, '/contact/tiket/MSG-00', { refCode: 'MSG-00' })
+    expect(missing.text()).toContain('Tiket hilang')
+  })
+
+  it('Pesan saya: judul, kalimat kosong disembunyikan, dan keadaan kosong dari CMS', async () => {
+    serve({ contact })
+    const wrapper = await mountAt(MessagesView, '/messages')
+    expect(wrapper.find('h1').text()).toBe('Kotakpesanku.')
+    expect(wrapper.find('.psub p').exists()).toBe(false)
+    expect(wrapper.text()).toContain('Masih sepi')
   })
 })

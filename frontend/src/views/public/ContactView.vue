@@ -9,7 +9,7 @@ import { useMembers } from '@/composables/useMembers'
 import { CONTACT_NEEDS, useMessages, validateContactForm } from '@/composables/useMessages'
 import { usePageContent } from '@/composables/usePageContent'
 import { useToast } from '@/composables/useToast'
-import { getDefaults } from '@/content'
+import { fillText } from '@/content/text'
 
 const props = defineProps({
   slug: { type: String, default: '' },
@@ -22,12 +22,8 @@ const { content: contactPage } = usePageContent('contact')
 const { members, fetchMembers } = useMembers()
 const { sending, sendError, sendFieldErrors, sendMessage } = useMessages()
 
-const DEFAULT_INTRO = getDefaults('contact').intro
-const hasCustomIntro = computed(
-  () =>
-    contactPage.value.intro.title !== DEFAULT_INTRO.title ||
-    contactPage.value.intro.title_thin !== DEFAULT_INTRO.title_thin,
-)
+// Kata-kata halaman (judul, kalimat form, tombol, alur) dari CMS: konten Kontak (E9-10).
+const words = computed(() => contactPage.value.form)
 
 const form = reactive({
   to: 'tim',
@@ -99,7 +95,10 @@ function syncTargetFromSlug() {
     setBreadcrumbLabel(`Kontak ${target.name.split(' ')[0]}`)
   } else {
     form.to = 'tim'
-    unavailableNote.value = `${target.name} sedang penuh, jadi pesan diarahkan ke ${global.value.identity.name}.`
+    unavailableNote.value = fillText(words.value.unavailable, {
+      nama: target.name,
+      tim: global.value.identity.name,
+    })
     resetBreadcrumbLabel()
   }
 }
@@ -174,11 +173,7 @@ function handleCancel() {
   router.push({ name: 'home' })
 }
 
-const flowSteps = [
-  ['Pesan masuk', 'Kamu langsung dapat nomor referensi.'],
-  ['Tim membaca', 'Status berubah jadi Dibaca di Pesan saya.'],
-  ['Kami membalas', 'Balasan muncul di Pesan saya.'],
-]
+const flowSteps = computed(() => contactPage.value.flow.items)
 
 onMounted(() => {
   fetchMembers()
@@ -195,16 +190,12 @@ onBeforeUnmount(() => {
     <PageBreadcrumb />
 
     <h1 class="ptitle">
-      <template v-if="hasCustomIntro">
-        {{ contactPage.intro.title }}<br />
-        <span v-if="contactPage.intro.title_thin" class="thin">
-          {{ contactPage.intro.title_thin }}
-        </span>
-      </template>
-      <template v-else>
-        Halo,<br /><span class="thin">mari mulai.</span>
-      </template>
+      {{ contactPage.intro.title }}<br v-if="contactPage.intro.title_thin" />
+      <span v-if="contactPage.intro.title_thin" class="thin">
+        {{ contactPage.intro.title_thin }}
+      </span>
     </h1>
+    <p v-if="contactPage.intro.lede" class="intro-lede">{{ contactPage.intro.lede }}</p>
 
     <p v-if="unavailableNote" class="to-note">{{ unavailableNote }}</p>
 
@@ -215,7 +206,7 @@ onBeforeUnmount(() => {
 
     <form novalidate @submit.prevent="handleSubmit">
       <p class="sentence">
-        Halo
+        {{ words.greeting }}
         <span class="slot" :class="{ bad: showError('to') }">
           <label class="sr-only" for="c-to">Ditujukan ke</label>
           <select
@@ -237,23 +228,23 @@ onBeforeUnmount(() => {
             <AppIcon name="alert" :size="14" />{{ errors.to }}
           </span>
         </span>,
-        nama saya
+        {{ words.name_lead }}
         <span class="slot" :class="fieldClass('name')">
           <label class="sr-only" for="c-name">Nama lengkap</label>
           <input
             id="c-name"
             v-model="form.name"
             autocomplete="name"
-            placeholder="nama lengkap"
+            :placeholder="words.name_placeholder"
             :aria-invalid="showError('name')"
-            :style="{ width: autoWidth(form.name || 'nama lengkap') }"
+            :style="{ width: autoWidth(form.name || words.name_placeholder) }"
             @blur="touch('name')"
           />
           <span v-if="showError('name')" class="er" role="alert">
             <AppIcon name="alert" :size="14" />{{ errors.name }}
           </span>
         </span>.
-        Kamu bisa membalas ke
+        {{ words.email_lead }}
         <span class="slot" :class="fieldClass('email')">
           <label class="sr-only" for="c-email">Email</label>
           <input
@@ -270,7 +261,7 @@ onBeforeUnmount(() => {
             <AppIcon name="alert" :size="14" />{{ errors.email }}
           </span>
         </span>
-        atau WhatsApp
+        {{ words.phone_lead }}
         <span class="slot" :class="fieldClass('phone')">
           <label class="sr-only" for="c-phone">Nomor HP</label>
           <input
@@ -288,7 +279,7 @@ onBeforeUnmount(() => {
             <AppIcon name="alert" :size="14" />{{ errors.phone }}
           </span>
         </span>.
-        Saya butuh bantuan untuk
+        {{ words.need_lead }}
         <span class="slot" :class="fieldClass('need')">
           <span class="chips" role="radiogroup" aria-label="Kebutuhan">
             <button
@@ -314,7 +305,7 @@ onBeforeUnmount(() => {
 
       <div class="story">
         <FormField
-          label="Ceritanya begini"
+          :label="words.body_label"
           for-id="c-body"
           :hint="`${bodyLength}/500`"
           :error="showError('body') ? errors.body : ''"
@@ -325,7 +316,7 @@ onBeforeUnmount(() => {
               :id="id"
               v-model="form.body"
               class="inp story-textarea"
-              placeholder="Masalah yang ingin diselesaikan, target waktu, dan kisaran anggaran."
+              :placeholder="words.body_placeholder"
               :aria-invalid="invalid"
               :aria-describedby="describedBy"
               @blur="touch('body')"
@@ -338,7 +329,7 @@ onBeforeUnmount(() => {
             type="submit"
             class="sendbtn"
             :disabled="sending"
-            data-cursor="Kirim"
+            :data-cursor="words.send"
           >
             <svg class="ring" viewBox="0 0 200 200" aria-hidden="true">
               <defs>
@@ -355,32 +346,42 @@ onBeforeUnmount(() => {
                 fill="currentColor"
               >
                 <textPath href="#contact-ring-path">
-                  KIRIM PESAN · BALASAN 1-2 HARI · KIRIM PESAN · BALASAN 1-2 HARI ·
+                  {{ words.ring }} {{ words.ring }}
                 </textPath>
               </text>
             </svg>
             <span class="in">
               <span v-if="sending" class="spin" aria-hidden="true"></span>
               <AppIcon v-else name="send" :size="28" />
-              {{ sending ? 'Mengirim' : 'Kirim' }}
+              {{ sending ? words.sending : words.send }}
             </span>
           </button>
 
-          <button type="button" class="cancel" @click="handleCancel">Batal</button>
+          <button type="button" class="cancel" @click="handleCancel">
+            {{ words.cancel }}
+          </button>
         </div>
       </div>
     </form>
 
     <div class="flow3">
-      <div v-for="(step, idx) in flowSteps" :key="step[0]" :class="{ on: idx === 0 }">
-        <b><i>{{ idx + 1 }}</i>{{ step[0] }}</b>
-        <p>{{ step[1] }}</p>
+      <div v-for="(step, idx) in flowSteps" :key="idx" :class="{ on: idx === 0 }">
+        <b><i>{{ idx + 1 }}</i>{{ step.title }}</b>
+        <p v-if="step.text">{{ step.text }}</p>
       </div>
     </div>
   </section>
 </template>
 
 <style scoped>
+.intro-lede {
+  margin-top: var(--space-4);
+  max-width: 52ch;
+  font-size: var(--text-lg);
+  color: var(--color-muted);
+  font-weight: var(--weight-semibold);
+}
+
 .to-note {
   margin-top: var(--space-4);
   font-weight: var(--weight-semibold);
@@ -630,7 +631,7 @@ onBeforeUnmount(() => {
 
 .flow3 {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   margin-top: 64px;
   border-top: 1.5px solid var(--color-ink);
 }

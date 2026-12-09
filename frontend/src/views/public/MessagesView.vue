@@ -8,6 +8,9 @@ import { usePageContent } from '@/composables/usePageContent'
 import { useToast } from '@/composables/useToast'
 
 const { content: global } = usePageContent('global')
+// Teks Pesan saya dari CMS: konten Kontak, seksi Pesan saya (E9-10).
+const { content: contactPage } = usePageContent('contact')
+const words = computed(() => contactPage.value.messages)
 const { toast } = useToast()
 const {
   myMessages,
@@ -67,10 +70,13 @@ onMounted(fetchMyMessages)
   <section class="page wrap">
     <PageBreadcrumb />
 
-    <h1 class="ptitle">Pesan<br /><span class="thin">saya.</span></h1>
+    <h1 class="ptitle">
+      {{ words.title }}<br v-if="words.title_thin" />
+      <span v-if="words.title_thin" class="thin">{{ words.title_thin }}</span>
+    </h1>
 
     <div class="psub">
-      <p>Tiket pesan yang kamu kirim dari perangkat ini, lengkap dengan statusnya.</p>
+      <p v-if="words.lede">{{ words.lede }}</p>
       <div class="psub-acts">
         <form class="lookup" @submit.prevent="handleLookup">
           <label class="sr-only" for="lookup-ref">Cari nomor referensi</label>
@@ -85,7 +91,7 @@ onMounted(fetchMyMessages)
           </AppButton>
         </form>
         <AppButton v-if="myMessages.length" :to="{ name: 'contact' }" variant="accent" icon="plus">
-          Pesan baru
+          {{ words.new_button }}
         </AppButton>
       </div>
     </div>
@@ -97,12 +103,12 @@ onMounted(fetchMyMessages)
       :rows="3"
       error-title="Gagal memuat pesan"
       empty-icon="inbox"
-      empty-title="Belum ada tiket"
-      empty-text="Pesan yang kamu kirim lewat form kontak akan muncul di sini sebagai tiket."
+      :empty-title="words.empty_title"
+      :empty-text="words.empty_text"
       @retry="fetchMyMessages"
     >
       <template #empty-actions>
-        <AppButton :to="{ name: 'contact' }" icon="send">Kirim pesan pertama</AppButton>
+        <AppButton :to="{ name: 'contact' }" icon="send">{{ words.empty_button }}</AppButton>
         <AppButton :to="{ name: 'team' }" variant="ghost">Lihat tim</AppButton>
       </template>
 

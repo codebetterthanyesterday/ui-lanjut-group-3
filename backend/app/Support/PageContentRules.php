@@ -244,12 +244,50 @@ class PageContentRules
 
     private static function contact(): array
     {
-        // Isian Kontak sengaja sedikit: form, tiket, dan Pesan saya milik E6 (Rizki).
-        // E9-10 menambah isiannya setelah E6-02/E6-03/E6-09 merged.
+        // Hanya kata-kata halaman Kontak, tiket, dan Pesan saya (E9-10).
+        // Logika form, pilihan kebutuhan, dan validasinya tetap milik E6 (Rizki).
         return [
             ...self::section('intro', [
                 ...self::heading(),
                 'lede' => self::text(240),
+            ]),
+            ...self::section('form', [
+                'greeting' => self::text(20),
+                'name_lead' => self::text(40),
+                'name_placeholder' => self::text(30),
+                'email_lead' => self::text(60),
+                'phone_lead' => self::text(40),
+                'need_lead' => self::text(60),
+                'body_label' => self::text(40),
+                'body_placeholder' => self::text(160),
+                'send' => self::text(20),
+                'sending' => self::text(20),
+                'ring' => self::text(60),
+                'cancel' => self::text(20),
+                'unavailable' => self::text(160),
+            ]),
+            ...self::section('flow', []),
+            ...self::repeater('flow.items', 4, [
+                'title' => self::required(40),
+                'text' => self::text(120),
+            ]),
+            ...self::section('ticket', [
+                'title' => self::text(40),
+                'lede' => self::text(240),
+                'home_button' => self::text(30),
+                'again_button' => self::text(30),
+                'messages_button' => self::text(30),
+                'error_title' => self::text(60),
+                'empty_title' => self::text(60),
+                'empty_text' => self::text(160),
+            ]),
+            ...self::section('messages', [
+                ...self::heading(),
+                'lede' => self::text(240),
+                'new_button' => self::text(30),
+                'empty_title' => self::text(60),
+                'empty_text' => self::text(160),
+                'empty_button' => self::text(30),
             ]),
             ...self::seo(),
         ];

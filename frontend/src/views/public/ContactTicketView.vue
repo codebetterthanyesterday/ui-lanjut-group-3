@@ -12,6 +12,9 @@ const props = defineProps({
 })
 
 const { content: global } = usePageContent('global')
+// Teks tiket dari CMS: konten Kontak, seksi Tiket terkirim (E9-10).
+const { content: contactPage } = usePageContent('contact')
+const words = computed(() => contactPage.value.ticket)
 const { ticket, loadingTicket, ticketError, fetchTicket } = useMessages()
 
 const hasMatchingTicket = computed(
@@ -52,9 +55,9 @@ watch(() => props.refCode, load)
       :error="!displayTicket ? ticketError : null"
       :empty="!displayTicket"
       :rows="3"
-      error-title="Tiket tidak ditemukan"
-      empty-title="Tiket tidak tersedia"
-      empty-text="Periksa kembali nomor referensi pesanmu."
+      :error-title="words.error_title"
+      :empty-title="words.empty_title"
+      :empty-text="words.empty_text"
       empty-icon="inbox"
       @retry="load"
     >
@@ -67,10 +70,8 @@ watch(() => props.refCode, load)
           <AppIcon name="check" :size="30" :stroke-width="3" />
         </div>
 
-        <h1 class="ptitle">Terkirim!</h1>
-        <p class="lede">
-          Simpan nomor referensi ini. Status balasan bisa kamu pantau kapan saja di halaman Pesan saya.
-        </p>
+        <h1 class="ptitle">{{ words.title }}</h1>
+        <p v-if="words.lede" class="lede">{{ words.lede }}</p>
 
         <div class="receipt">
           <div class="top">
@@ -94,9 +95,13 @@ watch(() => props.refCode, load)
         </div>
 
         <div class="actions">
-          <AppButton :to="{ name: 'home' }" variant="ghost">Ke beranda</AppButton>
-          <AppButton :to="{ name: 'contact' }" variant="soft" icon="plus">Kirim pesan lagi</AppButton>
-          <AppButton :to="{ name: 'messages' }" icon-right="arrowR">Lihat pesan saya</AppButton>
+          <AppButton :to="{ name: 'home' }" variant="ghost">{{ words.home_button }}</AppButton>
+          <AppButton :to="{ name: 'contact' }" variant="soft" icon="plus">
+            {{ words.again_button }}
+          </AppButton>
+          <AppButton :to="{ name: 'messages' }" icon-right="arrowR">
+            {{ words.messages_button }}
+          </AppButton>
         </div>
       </div>
     </UiState>
