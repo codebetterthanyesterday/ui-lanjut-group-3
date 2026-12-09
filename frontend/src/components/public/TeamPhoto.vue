@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted } from 'vue'
+import { watchEffect } from 'vue'
 import MemberAvatar from '@/components/MemberAvatar.vue'
 import SkeletonBlock from '@/components/SkeletonBlock.vue'
 import { useMembers } from '@/composables/useMembers'
@@ -17,8 +17,13 @@ const props = defineProps({
 
 const { members, loading, loaded, fetchMembers } = useMembers()
 
-onMounted(() => {
-  if (!props.src) fetchMembers()
+// Foto bisa dikosongkan dari CMS kapan saja; kolase memuat anggota begitu dibutuhkan.
+// Diminta sekali saja per komponen, supaya API yang galat tidak dipanggil berulang.
+let requested = false
+watchEffect(() => {
+  if (props.src || requested || loaded.value) return
+  requested = true
+  fetchMembers()
 })
 </script>
 
