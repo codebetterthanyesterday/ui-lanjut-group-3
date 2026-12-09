@@ -73,6 +73,10 @@ async function handleLogout() {
           <AppIcon name="user" />
           Akun
         </RouterLink>
+        <RouterLink :to="{ name: 'admin-pages' }" :class="{ active: isActive('admin-pages') }">
+          <AppIcon name="layout" />
+          Tampilan situs
+        </RouterLink>
         <RouterLink
           :to="{ name: 'admin-settings' }"
           :class="{ active: isActive('admin-settings') }"
@@ -112,6 +116,9 @@ async function handleLogout() {
       </RouterLink>
       <span class="appbar-title">{{ route.meta.title }}</span>
       <ThemeToggle />
+      <RouterLink :to="{ name: 'admin-pages' }" class="icon-btn" aria-label="Tampilan situs">
+        <AppIcon name="layout" />
+      </RouterLink>
       <RouterLink :to="{ name: 'admin-settings' }" class="icon-btn" aria-label="Pengaturan situs">
         <AppIcon name="globe" />
       </RouterLink>
@@ -303,7 +310,8 @@ async function handleLogout() {
 
 @media (max-width: 900px) {
   .admin-layout {
-    grid-template-columns: 1fr;
+    /* minmax(0, 1fr): judul app bar yang panjang terpotong, bukan melebarkan layar. */
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr;
   }
 
@@ -327,6 +335,7 @@ async function handleLogout() {
 
   .appbar-title {
     flex: 1;
+    min-width: 0;
     margin-left: 12px;
     font-weight: 800;
     overflow: hidden;

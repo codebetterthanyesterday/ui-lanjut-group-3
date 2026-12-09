@@ -1,5 +1,6 @@
 // Rute aplikasi. Semua halaman dimuat malas (lazy loading) agar bundel awal kecil.
 // meta.depth/tab menentukan arah tirai, meta.wipe warna & judul tirai (lihat transition.js).
+import { PAGE_KEYS } from '@/content'
 const PublicLayout = () => import('@/layouts/PublicLayout.vue')
 const AdminLayout = () => import('@/layouts/AdminLayout.vue')
 
@@ -121,6 +122,20 @@ export const routes = [
         name: 'admin-media',
         component: () => import('@/views/admin/MediaView.vue'),
         meta: { title: 'Media' },
+      },
+      {
+        path: 'pages',
+        name: 'admin-pages',
+        component: () => import('@/views/admin/PageListView.vue'),
+        meta: { title: 'Tampilan situs' },
+      },
+      {
+        // Hanya kunci halaman yang dikenal; selain itu jatuh ke halaman 404.
+        path: `pages/:key(${PAGE_KEYS.join('|')})`,
+        name: 'admin-page-edit',
+        component: () => import('@/views/admin/PageEditorView.vue'),
+        props: (route) => ({ pageKey: route.params.key }),
+        meta: { parent: 'admin-pages', title: 'Ubah Halaman' },
       },
       {
         path: 'settings',
