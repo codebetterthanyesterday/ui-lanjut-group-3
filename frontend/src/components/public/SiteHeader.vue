@@ -7,9 +7,9 @@ import MemberAvatar from '@/components/MemberAvatar.vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 import { useClock } from '@/composables/useClock'
 import { useScrolled } from '@/composables/useScrolled'
-import { getDefaults } from '@/content'
+import { useSiteNav } from '@/composables/useSiteNav'
 
-const SITE_NAME = getDefaults('global').identity.name
+const { global, header } = useSiteNav()
 
 const props = defineProps({
   /** Judul halaman untuk app bar HP. */
@@ -51,60 +51,57 @@ const memberCount = computed(() => props.members.length || null)
 
       <RouterLink :to="{ name: 'home' }" class="logo" :class="{ 'd-only': parent }">
         <LogoMark />
-        <span class="d-only">{{ SITE_NAME }}</span>
+        <span class="d-only">{{ global.identity.name }}</span>
       </RouterLink>
 
       <div class="ttl m-only">{{ title }}</div>
 
       <nav class="navlinks" aria-label="Navigasi utama">
-        <RouterLink :to="{ name: 'about' }" :class="{ active: isActive('about') }"
-          >Tentang</RouterLink
-        >
-
-        <div class="dd" @mouseenter="teamOpen = true" @mouseleave="teamOpen = false">
-          <RouterLink
-            :to="{ name: 'team' }"
-            :class="{ active: teamActive }"
-            aria-haspopup="true"
-            :aria-expanded="teamOpen"
-            @focus="teamOpen = true"
+        <template v-for="item in header" :key="item.name">
+          <div
+            v-if="item.name === 'team'"
+            class="dd"
+            @mouseenter="teamOpen = true"
+            @mouseleave="teamOpen = false"
           >
-            Tim<sup v-if="memberCount">{{ memberCount }}</sup>
+            <RouterLink
+              :to="{ name: 'team' }"
+              :class="{ active: teamActive }"
+              aria-haspopup="true"
+              :aria-expanded="teamOpen"
+              @focus="teamOpen = true"
+            >
+              {{ item.label }}<sup v-if="memberCount">{{ memberCount }}</sup>
+            </RouterLink>
+            <Transition name="pop">
+              <div v-if="teamOpen" class="dd-menu" @click="teamOpen = false">
+                <RouterLink
+                  v-for="m in members"
+                  :key="m.slug"
+                  :to="{ name: 'member-detail', params: { slug: m.slug } }"
+                >
+                  <MemberAvatar :member="m" />
+                  <div>
+                    <b>{{ m.name }}</b>
+                    <small>{{ m.role }}</small>
+                  </div>
+                  <span
+                    class="dot"
+                    :class="{ off: !m.available }"
+                    :title="m.available ? 'Menerima proyek' : 'Sedang sibuk'"
+                  ></span>
+                </RouterLink>
+                <RouterLink :to="{ name: 'team' }" class="dd-all" @blur="teamOpen = false">
+                  Lihat seluruh tim
+                </RouterLink>
+              </div>
+            </Transition>
+          </div>
+          <RouterLink v-else :to="{ name: item.name }" :class="{ active: isActive(...item.match) }">
+            {{ item.label
+            }}<sup v-if="item.name === 'projects' && projectCount">{{ projectCount }}</sup>
           </RouterLink>
-          <Transition name="pop">
-            <div v-if="teamOpen" class="dd-menu" @click="teamOpen = false">
-              <RouterLink
-                v-for="m in members"
-                :key="m.slug"
-                :to="{ name: 'member-detail', params: { slug: m.slug } }"
-              >
-                <MemberAvatar :member="m" />
-                <div>
-                  <b>{{ m.name }}</b>
-                  <small>{{ m.role }}</small>
-                </div>
-                <span
-                  class="dot"
-                  :class="{ off: !m.available }"
-                  :title="m.available ? 'Menerima proyek' : 'Sedang sibuk'"
-                ></span>
-              </RouterLink>
-              <RouterLink :to="{ name: 'team' }" class="dd-all" @blur="teamOpen = false">
-                Lihat seluruh tim
-              </RouterLink>
-            </div>
-          </Transition>
-        </div>
-
-        <RouterLink
-          :to="{ name: 'projects' }"
-          :class="{ active: isActive('projects', 'project-detail') }"
-        >
-          Karya<sup v-if="projectCount">{{ projectCount }}</sup>
-        </RouterLink>
-        <RouterLink :to="{ name: 'contact' }" :class="{ active: isActive('contact') }">
-          Kontak
-        </RouterLink>
+        </template>
       </nav>
 
       <span class="clock">{{ time }} WIB</span>
@@ -112,7 +109,7 @@ const memberCount = computed(() => props.members.length || null)
       <RouterLink
         :to="{ name: 'admin-login' }"
         class="iconbtn"
-        aria-label="Masuk admin"
+        :aria-label="global.nav.admin_label"
         title="Dashboard admin"
       >
         <AppIcon name="user" />

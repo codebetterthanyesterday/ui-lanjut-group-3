@@ -1,9 +1,11 @@
 <script setup>
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
-import { usePageContent } from '@/composables/usePageContent'
+import { useSiteNav } from '@/composables/useSiteNav'
 
-const { content: global } = usePageContent('global')
+const { global, labels } = useSiteNav()
+// Footer selalu memuat peta situs lengkap, walau ada menu yang disembunyikan dari header.
+const EXPLORE = ['about', 'team', 'projects']
 
 // Wordmark dipecah per huruf supaya tiap huruf bisa bergoyang sendiri saat hover.
 const letters = computed(() => [...global.value.identity.wordmark])
@@ -27,20 +29,20 @@ const socialLinks = computed(() =>
           <p class="tagline">{{ global.identity.tagline }}</p>
         </div>
         <div>
-          <h4>Jelajah</h4>
-          <RouterLink :to="{ name: 'about' }">Tentang</RouterLink>
-          <RouterLink :to="{ name: 'team' }">Tim</RouterLink>
-          <RouterLink :to="{ name: 'projects' }">Karya</RouterLink>
+          <h4>{{ global.footer.explore_title }}</h4>
+          <RouterLink v-for="name in EXPLORE" :key="name" :to="{ name }">{{
+            labels[name]
+          }}</RouterLink>
         </div>
         <div>
-          <h4>Hubungi</h4>
-          <RouterLink :to="{ name: 'contact' }">Form kontak</RouterLink>
+          <h4>{{ global.footer.contact_title }}</h4>
+          <RouterLink :to="{ name: 'contact' }">{{ global.footer.contact_link }}</RouterLink>
           <span class="t">{{ global.contact.email }}</span>
           <a v-for="link in socialLinks" :key="link.name" :href="link.url">{{ link.name }}</a>
         </div>
         <div>
-          <h4>Tim</h4>
-          <RouterLink :to="{ name: 'admin-login' }">Masuk admin</RouterLink>
+          <h4>{{ global.footer.team_title }}</h4>
+          <RouterLink :to="{ name: 'admin-login' }">{{ global.footer.admin_link }}</RouterLink>
         </div>
       </div>
 

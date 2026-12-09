@@ -4,6 +4,7 @@ import { createRouter, createMemoryHistory } from 'vue-router'
 import { routes } from '@/router/routes'
 import { resetBreadcrumbLabel } from '@/composables/useBreadcrumb'
 import MemberDetailView from '../MemberDetailView.vue'
+import { resetPageContent } from '@/composables/usePageContent'
 
 const DETAIL = {
   id: 1,
@@ -73,8 +74,14 @@ let fetchMock
 
 beforeEach(() => {
   resetBreadcrumbLabel()
+  resetPageContent()
   fetchMock = vi.fn()
-  vi.stubGlobal('fetch', fetchMock)
+  // Konten Global (email cadangan) dijawab terpisah agar fetchMock hanya melihat API anggota.
+  vi.stubGlobal('fetch', (url, init) =>
+    String(url).includes('/pages/')
+      ? Promise.resolve(jsonResponse(404, { message: 'Tidak ditemukan' }))
+      : fetchMock(url, init),
+  )
 })
 
 afterEach(() => {
