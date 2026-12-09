@@ -48,11 +48,24 @@ export const routes = [
         meta: { title: 'Detail Proyek', parent: 'projects', depth: 2, wipe: { tone: 'lime' } },
       },
       {
+        path: 'contact/tiket/:refCode',
+        name: 'contact-ticket',
+        component: () => import('@/views/public/ContactTicketView.vue'),
+        props: true,
+        meta: { title: 'Tiket Pesan', parent: 'contact', depth: 2, wipe: { tone: 'lime', title: 'Terkirim!' } },
+      },
+      {
         path: 'contact/:slug?',
         name: 'contact',
         component: () => import('@/views/public/ContactView.vue'),
         props: true,
         meta: { title: 'Kontak', depth: 1, tab: 3, wipe: { tone: 'lime' } },
+      },
+      {
+        path: 'messages',
+        name: 'messages',
+        component: () => import('@/views/public/MessagesView.vue'),
+        meta: { title: 'Pesan saya', depth: 1, tab: 4, wipe: { tone: 'blue' } },
       },
     ],
   },
@@ -116,6 +129,12 @@ export const routes = [
         name: 'admin-messages',
         component: () => import('@/views/admin/MessagesView.vue'),
         meta: { title: 'Pesan' },
+      },
+      {
+        path: 'trash',
+        name: 'admin-trash',
+        component: () => import('@/views/admin/TrashView.vue'),
+        meta: { title: 'Tempat sampah' },
       },
       {
         path: 'media',
