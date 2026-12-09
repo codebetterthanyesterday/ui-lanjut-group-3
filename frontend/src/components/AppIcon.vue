@@ -39,6 +39,7 @@ const PATHS = {
   clock: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2',
   chevU: 'M18 15l-6-6-6 6',
   chevD: 'M6 9l6 6 6-6',
+  layout: 'M4 4h16v16H4zM4 9h16M9 20V9',
   grip: 'M9 5h.01M9 12h.01M9 19h.01M15 5h.01M15 12h.01M15 19h.01',
 }
 

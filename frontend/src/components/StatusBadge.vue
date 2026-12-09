@@ -4,7 +4,7 @@ import { computed } from 'vue'
 /**
  * Chip status berwarna.
  * Props:
- *  - kind   : 'message' | 'project' | 'member'
+ *  - kind   : 'message' | 'project' | 'member' | 'page'
  *  - status : nilai status dari API (mis. 'sent', 'published', true/false untuk member)
  * Label dan warna diambil dari tabel di bawah; status tak dikenal tampil apa adanya.
  */
@@ -22,6 +22,12 @@ const STATUS = {
   member: {
     true: ['Tersedia', 'sage'],
     false: ['Sibuk', 'line'],
+  },
+  // Konten halaman pengunjung (CMS Tampilan, E9)
+  page: {
+    default: ['Bawaan', 'line'],
+    published: ['Terbit', 'sage'],
+    draft: ['Ada draf belum terbit', 'lime'],
   },
 }
 
