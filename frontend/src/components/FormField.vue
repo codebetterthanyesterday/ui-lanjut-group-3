@@ -12,6 +12,7 @@ const props = defineProps({
   hint: { type: String, default: '' },
   optional: { type: Boolean, default: false },
   required: { type: Boolean, default: false },
+  errorRole: { type: String, default: 'alert' },
 })
 
 const autoId = useId()
@@ -36,7 +37,7 @@ const hasError = computed(() => Boolean(props.error))
       :described-by="hasError ? errorId : undefined"
     />
 
-    <span v-if="hasError" :id="errorId" class="err" role="alert">{{ error }}</span>
+    <span v-if="hasError" :id="errorId" class="err" :role="errorRole || undefined">{{ error }}</span>
   </div>
 </template>
 
