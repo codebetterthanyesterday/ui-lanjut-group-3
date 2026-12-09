@@ -120,6 +120,23 @@ class PageContentValidationTest extends TestCase
             ]],
             'contact' => ['contact', [
                 'intro' => [...$heading, 'lede' => 'Kirim pesan.'],
+                'form' => [
+                    'greeting' => 'Halo', 'name_lead' => 'nama saya', 'name_placeholder' => 'nama',
+                    'email_lead' => 'Balas ke', 'phone_lead' => 'atau WA', 'need_lead' => 'Saya butuh',
+                    'body_label' => 'Cerita', 'body_placeholder' => 'Tulis di sini', 'send' => 'Kirim',
+                    'sending' => 'Mengirim', 'ring' => 'KIRIM ·', 'cancel' => 'Batal',
+                    'unavailable' => '{nama} penuh, pesan ke {tim}.',
+                ],
+                'flow' => ['items' => [['title' => 'Pesan masuk', 'text' => 'Dapat nomor referensi.']]],
+                'ticket' => [
+                    'title' => 'Terkirim!', 'lede' => 'Simpan nomornya.', 'home_button' => 'Beranda',
+                    'again_button' => 'Kirim lagi', 'messages_button' => 'Pesan saya',
+                    'error_title' => 'Nomor salah', 'empty_title' => 'Tiket tidak ada', 'empty_text' => 'Cek nomornya.',
+                ],
+                'messages' => [
+                    ...$heading, 'lede' => 'Tiketmu.', 'new_button' => 'Pesan baru',
+                    'empty_title' => 'Kosong', 'empty_text' => 'Belum ada.', 'empty_button' => 'Kirim',
+                ],
                 ...$seo,
             ]],
             'not-found' => ['not-found', [
@@ -215,6 +232,21 @@ class PageContentValidationTest extends TestCase
             'social' => ['github' => 'ftp://example.test/file'],
         ])->assertUnprocessable()
             ->assertJsonValidationErrors(['contact.email', 'social.github']);
+    }
+
+    public function test_contact_texts_have_limits_and_flow_steps_need_a_title(): void
+    {
+        $this->saveDraft('contact', [
+            'form' => ['send' => str_repeat('a', 21)],
+            'flow' => ['items' => [['text' => 'Tanpa judul']]],
+            'messages' => ['empty_title' => str_repeat('a', 61)],
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors(['form.send', 'flow.items.0.title', 'messages.empty_title']);
+
+        $this->saveDraft('contact', [
+            'flow' => ['items' => array_fill(0, 5, ['title' => 'Langkah'])],
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors(['flow.items']);
     }
 
     public function test_invalid_draft_leaves_the_saved_draft_intact(): void
