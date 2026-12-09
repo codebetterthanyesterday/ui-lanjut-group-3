@@ -4,6 +4,7 @@ import { createRouter, createMemoryHistory } from 'vue-router'
 import { routes } from '@/router/routes'
 import ProjectDetailView from '../ProjectDetailView.vue'
 import { resetBreadcrumbLabel } from '@/composables/useBreadcrumb'
+import { resetPageContent } from '@/composables/usePageContent'
 
 const DETAIL = {
   slug: 'gatra-tiket',
@@ -99,7 +100,13 @@ let fetchMock
 beforeEach(() => {
   resetBreadcrumbLabel()
   fetchMock = vi.fn()
-  vi.stubGlobal('fetch', fetchMock)
+  resetPageContent()
+  // Konten halaman (CMS) dijawab terpisah agar fetchMock hanya melihat API data.
+  vi.stubGlobal('fetch', (url, init) =>
+    String(url).includes('/pages/')
+      ? Promise.resolve(jsonResponse(404, { message: 'Tidak ditemukan' }))
+      : fetchMock(url, init),
+  )
 })
 
 afterEach(() => {

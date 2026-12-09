@@ -12,6 +12,11 @@ import SkillBadge from '@/components/SkillBadge.vue'
 import PageBreadcrumb from '@/components/public/PageBreadcrumb.vue'
 import { resetBreadcrumbLabel, setBreadcrumbLabel } from '@/composables/useBreadcrumb'
 import { useProject, useProjects } from '@/composables/useProjects'
+import { usePageContent } from '@/composables/usePageContent'
+import { fillText } from '@/content/text'
+
+const { content } = usePageContent('project-detail')
+const page = computed(() => content.value)
 
 const props = defineProps({
   slug: { type: String, required: true },
@@ -79,16 +84,16 @@ onBeforeUnmount(resetBreadcrumbLabel)
 
     <div v-else-if="isNotFound" class="nf">
       <p class="nf-code" aria-hidden="true"><span>4</span><span>0</span><span>4</span></p>
-      <h1>Proyek tidak ditemukan</h1>
-      <p class="nf-text">Proyek “{{ slug }}” tidak ada, masih draf, atau sudah dihapus.</p>
-      <AppButton :to="{ name: 'projects' }" icon="arrowL">Kembali ke karya</AppButton>
+      <h1>{{ page.not_found.title }}</h1>
+      <p class="nf-text">{{ fillText(page.not_found.text, { slug }) }}</p>
+      <AppButton :to="{ name: 'projects' }" icon="arrowL">{{ page.not_found.button }}</AppButton>
     </div>
 
     <EmptyState
       v-else-if="error"
       err
       icon="alert"
-      title="Gagal memuat detail proyek"
+      :title="page.not_found.error_title"
       :text="error.message"
     >
       <AppButton icon="refresh" @click="load(slug)">Coba lagi</AppButton>
@@ -126,7 +131,7 @@ onBeforeUnmount(resetBreadcrumbLabel)
           <p v-if="project.summary" class="lead">{{ project.summary }}</p>
 
           <div v-if="project.stack?.length" class="blk">
-            <h2>Teknologi</h2>
+            <h2>{{ page.labels.tech }}</h2>
             <div class="skills">
               <SkillBadge
                 v-for="(tech, index) in project.stack"
@@ -138,7 +143,7 @@ onBeforeUnmount(resetBreadcrumbLabel)
           </div>
 
           <div class="blk">
-            <h2>Dikerjakan oleh</h2>
+            <h2>{{ page.labels.team }}</h2>
             <div v-if="project.members?.length" class="crew">
               <RouterLink
                 v-for="member in project.members"
@@ -153,7 +158,7 @@ onBeforeUnmount(resetBreadcrumbLabel)
                 <AppIcon name="arrowR" :size="18" />
               </RouterLink>
             </div>
-            <p v-else class="muted">Belum ada anggota terhubung.</p>
+            <p v-else class="muted">{{ page.labels.no_team }}</p>
           </div>
         </div>
 
@@ -171,7 +176,7 @@ onBeforeUnmount(resetBreadcrumbLabel)
 
           <div class="cta-row">
             <AppButton :to="{ name: 'contact' }" variant="accent" icon="send">
-              Mau proyek seperti ini?
+              {{ page.labels.cta }}
             </AppButton>
           </div>
         </div>
@@ -179,9 +184,9 @@ onBeforeUnmount(resetBreadcrumbLabel)
 
       <section v-if="relatedProjects.length" class="related">
         <div class="rel-head">
-          <h2>Proyek terkait</h2>
+          <h2>{{ page.labels.related }}</h2>
           <RouterLink :to="{ name: 'projects' }" class="rel-all">
-            Semua karya
+            {{ page.labels.all_projects }}
             <AppIcon name="arrowR" :size="16" />
           </RouterLink>
         </div>

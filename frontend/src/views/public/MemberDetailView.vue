@@ -11,7 +11,11 @@ import { resetBreadcrumbLabel, setBreadcrumbLabel } from '@/composables/useBread
 import { useMember } from '@/composables/useMembers'
 import { usePageContent } from '@/composables/usePageContent'
 
+import { fillText } from '@/content/text'
+
 const { content: global } = usePageContent('global')
+const { content } = usePageContent('member-detail')
+const page = computed(() => content.value)
 
 const props = defineProps({
   slug: { type: String, required: true },
@@ -38,14 +42,23 @@ const nameParts = computed(() => {
   return [parts[0] ?? '', parts.slice(1).join(' ')]
 })
 
+// {nama} diganti nama depan anggota.
+const contactLabel = computed(() =>
+  fillText(page.value.labels.contact_button, { nama: nameParts.value[0] }),
+)
+
 const projectsList = computed(() => member.value?.projects ?? [])
 const experiencesList = computed(() => member.value?.experiences ?? [])
 const skillsList = computed(() => member.value?.skills ?? [])
 
 const tabs = computed(() => [
-  { key: 'about', label: 'Tentang', count: null },
-  { key: 'projects', label: 'Proyek', count: projectsList.value.length },
-  { key: 'experiences', label: 'Pengalaman', count: experiencesList.value.length },
+  { key: 'about', label: page.value.labels.about_tab, count: null },
+  { key: 'projects', label: page.value.labels.projects_tab, count: projectsList.value.length },
+  {
+    key: 'experiences',
+    label: page.value.labels.experiences_tab,
+    count: experiencesList.value.length,
+  },
 ])
 
 const socialLinks = computed(() => {
@@ -161,11 +174,9 @@ onBeforeUnmount(() => {
     <!-- 404 -->
     <div v-else-if="isNotFound" class="nf">
       <p class="nf-code" aria-hidden="true"><span>4</span><span>0</span><span>4</span></p>
-      <h1>Anggota tidak ditemukan</h1>
-      <p class="nf-text">
-        Profil “{{ slug }}” tidak ada di tim. Mungkin sudah dihapus atau tautannya salah.
-      </p>
-      <AppButton :to="{ name: 'team' }" icon="arrowL">Kembali ke tim</AppButton>
+      <h1>{{ page.not_found.title }}</h1>
+      <p class="nf-text">{{ fillText(page.not_found.text, { slug }) }}</p>
+      <AppButton :to="{ name: 'team' }" icon="arrowL">{{ page.not_found.button }}</AppButton>
     </div>
 
     <!-- Error -->
@@ -173,7 +184,7 @@ onBeforeUnmount(() => {
       v-else-if="error"
       err
       icon="alert"
-      title="Gagal memuat profil"
+      :title="page.not_found.error_title"
       :text="`Permintaan profil “${slug}” gagal. ${error.message}`"
     >
       <AppButton icon="refresh" @click="load(slug)">Coba lagi</AppButton>
@@ -202,7 +213,7 @@ onBeforeUnmount(() => {
 
           <div class="m-acts">
             <AppButton v-if="!member.available" variant="soft" disabled icon="clock">
-              Sedang tidak menerima proyek
+              {{ page.labels.unavailable }}
             </AppButton>
             <AppButton
               v-else
@@ -210,7 +221,7 @@ onBeforeUnmount(() => {
               variant="accent"
               icon="send"
             >
-              Hubungi {{ nameParts[0] }}
+              {{ contactLabel }}
             </AppButton>
           </div>
 
@@ -271,7 +282,7 @@ onBeforeUnmount(() => {
                 </div>
 
                 <div v-if="skillsList.length" class="blk">
-                  <h2>Keahlian</h2>
+                  <h2>{{ page.labels.skills }}</h2>
                   <div>
                     <div v-for="s in skillsList" :key="skillName(s)" class="meter">
                       <b>{{ skillName(s) }}</b>
@@ -289,7 +300,7 @@ onBeforeUnmount(() => {
                 </div>
 
                 <div v-if="socialLinks.length" class="blk">
-                  <h2>Tautan</h2>
+                  <h2>{{ page.labels.links }}</h2>
                   <div class="social-row">
                     <a
                       v-for="link in socialLinks"
@@ -363,7 +374,7 @@ onBeforeUnmount(() => {
 
           <div class="acts">
             <AppButton v-if="!member.available" variant="soft" block disabled icon="clock">
-              Sedang tidak menerima proyek
+              {{ page.labels.unavailable }}
             </AppButton>
             <AppButton
               v-else
@@ -372,7 +383,7 @@ onBeforeUnmount(() => {
               block
               icon="send"
             >
-              Hubungi {{ nameParts[0] }}
+              {{ contactLabel }}
             </AppButton>
             <AppButton :to="{ name: 'team' }" variant="ghost" block icon="arrowL">
               Kembali ke tim
