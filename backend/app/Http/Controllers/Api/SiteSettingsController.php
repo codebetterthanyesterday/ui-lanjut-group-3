@@ -3,26 +3,73 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Requests\Admin\UpdateSiteSettingsRequest;
-use App\Models\SiteSetting;
+use App\Models\PageContent;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
 
+/**
+ * Pengaturan situs (E2-08). Sejak E9-01 datanya disimpan di page_contents (halaman global, home, about);
+ * bentuk respons dan perilaku "ganti seluruhnya" dipertahankan agar SettingsView tetap berjalan.
+ */
 class SiteSettingsController
 {
     public function show(): JsonResponse
     {
-        $settings = SiteSetting::find(SiteSetting::SITE_ID);
+        $pages = PageContent::whereIn('key', $this->pageKeys())->get()->keyBy('key');
+        $settings = [];
 
-        return response()->json(['data' => (object) ($settings?->content ?? [])]);
+        foreach (PageContent::LEGACY_SETTINGS as $group => [$key, $section]) {
+            $published = $pages->get($key)?->published ?? [];
+            if (array_key_exists($section, $published)) {
+                $settings[$group] = $published[$section];
+            }
+        }
+
+        return response()->json(['data' => (object) $settings]);
     }
 
     public function update(UpdateSiteSettingsRequest $request): JsonResponse
     {
-        $content = (object) $request->validated();
+        $validated = $request->validated();
 
-        SiteSetting::upsert([
-            ['id' => SiteSetting::SITE_ID, 'content' => json_encode($content, JSON_THROW_ON_ERROR)],
-        ], ['id'], ['content']);
+        DB::transaction(function () use ($validated, $request): void {
+            $pages = [];
+            foreach ($this->pageKeys() as $key) {
+                $pages[$key] = PageContent::forKey($key);
+            }
 
-        return response()->json(['data' => $content]);
+            foreach (PageContent::LEGACY_SETTINGS as $group => [$key, $section]) {
+                $page = $pages[$key];
+                $page->published = $this->put($page->published ?? [], $section, $validated, $group);
+                if ($page->hasDraft()) {
+                    $page->draft = $this->put($page->draft, $section, $validated, $group);
+                }
+            }
+
+            foreach ($pages as $page) {
+                $page->published_at = now();
+                $page->updated_by = $request->user()->id;
+                $page->save();
+            }
+        });
+
+        return response()->json(['data' => (object) $validated]);
+    }
+
+    /** @return list<string> */
+    private function pageKeys(): array
+    {
+        return array_values(array_unique(array_column(PageContent::LEGACY_SETTINGS, 0)));
+    }
+
+    private function put(array $content, string $section, array $validated, string $group): array
+    {
+        if (array_key_exists($group, $validated)) {
+            $content[$section] = $validated[$group];
+        } else {
+            unset($content[$section]);
+        }
+
+        return $content;
     }
 }
