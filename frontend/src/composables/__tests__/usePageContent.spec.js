@@ -3,6 +3,7 @@ import { flushPromises } from '@vue/test-utils'
 import {
   PREVIEW_MESSAGE,
   PREVIEW_READY,
+  PREVIEW_THEME,
   detectPreviewMode,
   mergeContent,
   receivePreviewMessage,
@@ -122,12 +123,13 @@ describe('usePageContent', () => {
 
 describe('mode pratinjau', () => {
   const origin = 'http://localhost:3000'
-  const parent = { postMessage: vi.fn() }
+  const parent = { postMessage: vi.fn(), location: { pathname: '/admin/pages/home' } }
 
-  function fakeWindow({ framed = true, search = '?preview' } = {}) {
+  function fakeWindow({ framed = true, search = '?preview', parentWin = parent } = {}) {
     const win = {
       location: { origin, search },
-      parent,
+      parent: parentWin,
+      document: { documentElement: { setAttribute: vi.fn() } },
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),
     }
@@ -142,6 +144,24 @@ describe('mode pratinjau', () => {
     expect(detectPreviewMode(fakeWindow())).toBe(true)
     expect(detectPreviewMode(fakeWindow({ framed: false }))).toBe(false)
     expect(detectPreviewMode(fakeWindow({ search: '' }))).toBe(false)
+  })
+
+  it('induk harus halaman admin di origin yang sama', () => {
+    const publicParent = { location: { pathname: '/about' } }
+    expect(detectPreviewMode(fakeWindow({ parentWin: publicParent }))).toBe(false)
+    const crossOrigin = {
+      get location() {
+        throw new DOMException('Blocked', 'SecurityError')
+      },
+    }
+    expect(detectPreviewMode(fakeWindow({ parentWin: crossOrigin }))).toBe(false)
+  })
+
+  it('pesan tema hanya mengubah tema iframe, nilai asing ditolak', () => {
+    const win = fakeWindow()
+    expect(receivePreviewMessage(message({ type: PREVIEW_THEME, theme: 'dark' }), win)).toBe(true)
+    expect(win.document.documentElement.setAttribute).toHaveBeenCalledWith('data-theme', 'dark')
+    expect(receivePreviewMessage(message({ type: PREVIEW_THEME, theme: 'neon' }), win)).toBe(false)
   })
 
   it('di luar editor tidak memasang listener apa pun', () => {

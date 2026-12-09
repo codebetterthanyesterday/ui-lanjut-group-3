@@ -14,6 +14,7 @@ import StatusBadge from '@/components/StatusBadge.vue'
 import UiState from '@/components/UiState.vue'
 import CmsField from '@/components/cms/CmsField.vue'
 import FieldSearch from '@/components/cms/FieldSearch.vue'
+import PagePreview from '@/components/cms/PagePreview.vue'
 import { setBreadcrumbLabel } from '@/composables/useBreadcrumb'
 import { usePageEditor } from '@/composables/usePageEditor'
 import { useToast } from '@/composables/useToast'
@@ -58,6 +59,11 @@ async function save() {
   else toast('Periksa kembali isian yang ditandai.', { bad: true })
   return ok
 }
+
+// ---- Pratinjau langsung (E9-13) ----
+// Layar lebar: panel di kanan, terbuka sejak awal. Layar sempit: lembar penuh lewat tombol.
+const WIDE = '(min-width: 1200px)'
+const showPreview = ref(typeof window !== 'undefined' && window.matchMedia?.(WIDE).matches)
 
 // ---- Terbitkan & buang draf (konfirmasi lewat AppModal) ----
 const confirm = ref(null) // 'publish' | 'discard' | null
@@ -130,61 +136,83 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', onBeforeUnload)
       error-title="Gagal memuat konten halaman"
       @retry="editor.load"
     >
-      <form novalidate @submit.prevent="save">
-        <div class="bar">
-          <FieldSearch :sections="page.sections" />
-          <p v-if="errorCount" class="bad" role="alert">{{ errorCount }} isian perlu diperbaiki.</p>
-          <p v-else-if="dirty" class="note">Ada perubahan yang belum disimpan.</p>
-          <div class="actions">
-            <AppButton
-              v-if="hasDraft"
-              variant="ghost"
-              icon="trash"
-              :disabled="busy"
-              :loading="discarding"
-              @click="confirm = 'discard'"
-            >
-              Buang draf
-            </AppButton>
-            <AppButton
-              type="submit"
-              variant="soft"
-              icon="check"
-              :loading="saving"
-              :disabled="!dirty || busy"
-            >
-              Simpan draf
-            </AppButton>
-            <AppButton
-              icon="send"
-              :loading="publishing"
-              :disabled="!canPublish || busy"
-              @click="confirm = 'publish'"
-            >
-              Terbitkan
-            </AppButton>
+      <div class="workspace" :class="{ 'with-preview': showPreview }">
+        <form novalidate @submit.prevent="save">
+          <div class="bar">
+            <FieldSearch :sections="page.sections" />
+            <p v-if="errorCount" class="bad" role="alert">
+              {{ errorCount }} isian perlu diperbaiki.
+            </p>
+            <p v-else-if="dirty" class="note">Ada perubahan yang belum disimpan.</p>
+            <div class="actions">
+              <AppButton
+                v-if="!showPreview"
+                variant="ghost"
+                icon="monitor"
+                class="open-preview"
+                @click="showPreview = true"
+              >
+                Pratinjau
+              </AppButton>
+              <AppButton
+                v-if="hasDraft"
+                variant="ghost"
+                icon="trash"
+                :disabled="busy"
+                :loading="discarding"
+                @click="confirm = 'discard'"
+              >
+                Buang draf
+              </AppButton>
+              <AppButton
+                type="submit"
+                variant="soft"
+                icon="check"
+                :loading="saving"
+                :disabled="!dirty || busy"
+              >
+                Simpan draf
+              </AppButton>
+              <AppButton
+                icon="send"
+                :loading="publishing"
+                :disabled="!canPublish || busy"
+                @click="confirm = 'publish'"
+              >
+                Terbitkan
+              </AppButton>
+            </div>
           </div>
-        </div>
 
-        <fieldset
-          v-for="(section, name) in page.sections"
-          :key="name"
-          class="section"
-          :disabled="busy"
-        >
-          <legend>{{ section.label }}</legend>
-          <p v-if="section.hint" class="hint">{{ section.hint }}</p>
-          <CmsField
-            v-for="(field, fieldName) in section.fields"
-            :key="fieldName"
-            v-model="form[name][fieldName]"
-            :field="field"
-            :path="`${name}.${fieldName}`"
-            :default-value="defaults[name][fieldName]"
-            :errors="fieldErrors"
+          <fieldset
+            v-for="(section, name) in page.sections"
+            :key="name"
+            class="section"
+            :disabled="busy"
+          >
+            <legend>{{ section.label }}</legend>
+            <p v-if="section.hint" class="hint">{{ section.hint }}</p>
+            <CmsField
+              v-for="(field, fieldName) in section.fields"
+              :key="fieldName"
+              v-model="form[name][fieldName]"
+              :field="field"
+              :path="`${name}.${fieldName}`"
+              :default-value="defaults[name][fieldName]"
+              :errors="fieldErrors"
+            />
+          </fieldset>
+        </form>
+
+        <aside v-if="showPreview" class="preview-pane" aria-label="Pratinjau halaman">
+          <PagePreview
+            :page-key="page.key"
+            :route="page.route"
+            :content="form"
+            @close="showPreview = false"
           />
-        </fieldset>
-      </form>
+        </aside>
+      </div>
     </UiState>
 
     <AppModal
@@ -235,8 +263,37 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', onBeforeUnload)
 </template>
 
 <style scoped>
-.editor {
+.workspace {
+  display: grid;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.workspace > form {
   max-width: 52rem;
+}
+
+.preview-pane {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  padding: var(--space-3);
+  background: var(--color-bg);
+}
+
+@media (min-width: 1200px) {
+  .workspace.with-preview {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+
+  .preview-pane {
+    position: sticky;
+    inset: auto;
+    top: var(--space-4);
+    z-index: auto;
+    height: calc(100vh - 2 * var(--space-4));
+    padding: 0;
+  }
 }
 
 .ahead {
