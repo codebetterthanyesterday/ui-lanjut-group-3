@@ -4,6 +4,7 @@ import { createRouter, createMemoryHistory } from 'vue-router'
 import { routes } from '@/router/routes'
 import HomeView from '../HomeView.vue'
 import { resetProjectCount } from '@/composables/useProjects'
+import { resetPageContent } from '@/composables/usePageContent'
 
 const MEMBERS = [
   {
@@ -48,12 +49,12 @@ const json = (status, body) =>
 let fetchMock
 
 function respond({
-  settings = [200, { data: {} }],
+  page = [200, { data: { key: 'home', content: {} } }],
   members = [200, { data: MEMBERS }],
   projects = [200, { data: PROJECTS }],
 } = {}) {
   fetchMock.mockImplementation((url) => {
-    if (String(url).endsWith('/site-settings')) return Promise.resolve(json(...settings))
+    if (String(url).includes('/pages/')) return Promise.resolve(json(...page))
     const [status, body] = String(url).includes('/members') ? members : projects
     return Promise.resolve(json(status, body))
   })
@@ -68,6 +69,7 @@ async function mountHome() {
 
 beforeEach(() => {
   resetProjectCount()
+  resetPageContent()
   fetchMock = vi.fn()
   vi.stubGlobal('fetch', fetchMock)
 })
@@ -85,7 +87,9 @@ describe('HomeView', () => {
   })
 
   it('menampilkan pengantar hero dari pengaturan situs', async () => {
-    respond({ settings: [200, { data: { hero: { lede: 'Kenali karya tim kami.' } } }] })
+    respond({
+      page: [200, { data: { key: 'home', content: { hero: { lede: 'Kenali karya tim kami.' } } } }],
+    })
     const wrapper = await mountHome()
     await flushPromises()
 

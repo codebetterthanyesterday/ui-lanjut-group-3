@@ -1,9 +1,10 @@
-import { describe, it, expect, vi } from 'vitest'
+import { beforeEach, describe, it, expect, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createRouter, createMemoryHistory } from 'vue-router'
 import { routes } from '@/router/routes'
 import AboutView from '../AboutView.vue'
 import { getDefaults } from '@/content'
+import { resetPageContent } from '@/composables/usePageContent'
 
 const ABOUT = getDefaults('about')
 
@@ -15,6 +16,8 @@ async function mountAbout() {
 }
 
 describe('AboutView', () => {
+  beforeEach(() => resetPageContent())
+
   it('breadcrumb Beranda > Tentang dari meta rute', async () => {
     const wrapper = await mountAbout()
     const crumbs = wrapper.find('.crumbs')
@@ -29,15 +32,18 @@ describe('AboutView', () => {
     expect(wrapper.find('.manifesto').text()).toContain('pertanyaan')
   })
 
-  it('menampilkan manifesto dari pengaturan situs', async () => {
+  it('menampilkan manifesto dari konten terbit CMS', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn((url) =>
         Promise.resolve(
           new Response(
             JSON.stringify({
-              data: String(url).endsWith('/site-settings')
-                ? { about: { manifesto: 'Kami merancang bersama pengguna.' } }
+              data: String(url).endsWith('/pages/about')
+                ? {
+                    key: 'about',
+                    content: { intro: { manifesto: 'Kami merancang bersama pengguna.' } },
+                  }
                 : [],
             }),
           ),

@@ -2,11 +2,9 @@
 import PageBreadcrumb from '@/components/public/PageBreadcrumb.vue'
 import TeamPhoto from '@/components/public/TeamPhoto.vue'
 import ThinText from '@/components/ThinText.vue'
-import { useSiteSettings } from '@/composables/useSiteSettings'
-import { getDefaults } from '@/content'
+import { usePageContent } from '@/composables/usePageContent'
 
-const settings = useSiteSettings()
-const ABOUT = getDefaults('about')
+const { content: about } = usePageContent('about')
 
 const TONES = {
   blue: 'var(--palette-blue)',
@@ -26,16 +24,16 @@ const STEP_CLASSES = ['lime', 'sage', 'blue', 'dark']
   <div class="wrap page about">
     <PageBreadcrumb />
     <h1 class="ptitle">
-      {{ ABOUT.intro.title }}<br /><span class="thin">{{ ABOUT.intro.title_thin }}</span>
+      {{ about.intro.title }}<br /><span class="thin">{{ about.intro.title_thin }}</span>
     </h1>
 
     <p class="manifesto">
-      <ThinText :text="settings.about?.manifesto || ABOUT.intro.manifesto" />
+      <ThinText :text="about.intro.manifesto" />
     </p>
 
     <!-- F-pattern: judul kiri atas, manifesto, lalu tiga nilai berjajar horizontal -->
     <div class="vals">
-      <div v-for="v in ABOUT.values.items" :key="v.title" class="val">
+      <div v-for="v in about.values.items" :key="v.title" class="val">
         <svg class="sh" viewBox="0 0 56 56" aria-hidden="true">
           <path :d="SHAPES[v.shape]" :fill="TONES[v.tone]" />
         </svg>
@@ -46,21 +44,21 @@ const STEP_CLASSES = ['lime', 'sage', 'blue', 'dark']
 
     <!-- Tambahan dari backlog (tidak ada di prototype): foto tim -->
     <TeamPhoto
-      :src="ABOUT.team_photo.image.url"
-      :alt="ABOUT.team_photo.image.alt"
-      :caption="ABOUT.team_photo.caption"
+      :src="about.team_photo.image.url"
+      :alt="about.team_photo.image.alt"
+      :caption="about.team_photo.caption"
     />
 
     <section class="sec no-bottom">
       <div class="sec-t">
         <h2 class="h2">
-          {{ ABOUT.steps.title }}<br /><span class="thin">{{ ABOUT.steps.title_thin }}</span>
+          {{ about.steps.title }}<br /><span class="thin">{{ about.steps.title_thin }}</span>
         </h2>
-        <p class="note">{{ ABOUT.steps.note }}</p>
+        <p class="note">{{ about.steps.note }}</p>
       </div>
       <ol class="steps">
         <li
-          v-for="(s, i) in ABOUT.steps.items"
+          v-for="(s, i) in about.steps.items"
           :key="s.title"
           class="step"
           :class="STEP_CLASSES[i]"
@@ -74,10 +72,10 @@ const STEP_CLASSES = ['lime', 'sage', 'blue', 'dark']
 
     <section class="sec no-bottom">
       <div class="sec-t">
-        <h2 class="h2">{{ ABOUT.timeline.title }}</h2>
+        <h2 class="h2">{{ about.timeline.title }}</h2>
       </div>
       <div class="years">
-        <div v-for="t in ABOUT.timeline.items" :key="t.year" class="yr-i">
+        <div v-for="t in about.timeline.items" :key="t.year" class="yr-i">
           <b>{{ t.year }}</b>
           <h3>{{ t.title }}</h3>
           <p>{{ t.text }}</p>
