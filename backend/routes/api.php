@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\Admin\AuthController;
 use App\Http\Controllers\Api\Admin\MemberController as AdminMemberController;
 use App\Http\Controllers\Api\Admin\PageContentController as AdminPageContentController;
+use App\Http\Controllers\Api\Admin\PageRevisionController;
 use App\Http\Controllers\Api\Admin\ProjectController as AdminProjectController;
 use App\Http\Controllers\Api\MemberController;
 use App\Http\Controllers\Api\PageContentController;
@@ -51,6 +52,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::put('/', [AdminPageContentController::class, 'update'])->name('update');
             Route::post('/publish', [AdminPageContentController::class, 'publish'])->name('publish');
             Route::delete('/draft', [AdminPageContentController::class, 'discardDraft'])->name('draft.destroy');
+            Route::get('/revisions', [PageRevisionController::class, 'index'])->name('revisions.index');
+            Route::post('/revisions/{revision}/restore', [PageRevisionController::class, 'restore'])
+                ->whereNumber('revision')
+                ->name('revisions.restore');
         });
 
         Route::patch('/members/reorder', [AdminMemberController::class, 'reorder'])->name('members.reorder');
