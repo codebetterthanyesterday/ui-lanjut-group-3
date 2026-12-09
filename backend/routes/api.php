@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\Admin\AuthController;
 use App\Http\Controllers\Api\Admin\DashboardController;
+use App\Http\Controllers\Api\Admin\MediaController as AdminMediaController;
 use App\Http\Controllers\Api\Admin\MemberController as AdminMemberController;
 use App\Http\Controllers\Api\Admin\MessageController as AdminMessageController;
 use App\Http\Controllers\Api\Admin\PageContentController as AdminPageContentController;
@@ -74,6 +75,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::apiResource('members', AdminMemberController::class);
         Route::patch('/projects/reorder', [AdminProjectController::class, 'reorder'])->name('projects.reorder');
         Route::apiResource('projects', AdminProjectController::class);
+        Route::apiResource('media', AdminMediaController::class)
+            ->only(['index', 'store', 'destroy'])
+            ->parameters(['media' => 'media']);
 
         // Ikhtisar dashboard, kotak pesan admin, dan tempat sampah (E6).
         Route::get('/dashboard', [DashboardController::class, 'show'])->name('dashboard');

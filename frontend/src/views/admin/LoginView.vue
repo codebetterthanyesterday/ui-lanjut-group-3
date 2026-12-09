@@ -1,5 +1,6 @@
 <script setup>
 import AppButton from '@/components/AppButton.vue'
+import FormField from '@/components/FormField.vue'
 import { reactive } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuth } from '@/composables/useAuth'
@@ -37,29 +38,43 @@ async function submit() {
 
       <p v-if="error && error.status !== 422" class="alert" role="alert">{{ error.message }}</p>
 
-      <label for="login-email">Email</label>
-      <input
-        id="login-email"
-        v-model="form.email"
-        type="email"
-        name="email"
-        autocomplete="username"
-        :aria-invalid="Boolean(errorFor('email'))"
-        aria-describedby="login-email-error"
-      />
-      <small id="login-email-error" class="field-error">{{ errorFor('email') }}</small>
+      <FormField
+        v-slot="{ id, invalid, describedBy }"
+        label="Email"
+        for-id="login-email"
+        :error="errorFor('email')"
+        :error-role="''"
+      >
+        <input
+          :id="id"
+          v-model="form.email"
+          class="inp"
+          type="email"
+          name="email"
+          autocomplete="username"
+          :aria-invalid="invalid"
+          :aria-describedby="describedBy"
+        />
+      </FormField>
 
-      <label for="login-password">Kata sandi</label>
-      <input
-        id="login-password"
-        v-model="form.password"
-        type="password"
-        name="password"
-        autocomplete="current-password"
-        :aria-invalid="Boolean(errorFor('password'))"
-        aria-describedby="login-password-error"
-      />
-      <small id="login-password-error" class="field-error">{{ errorFor('password') }}</small>
+      <FormField
+        v-slot="{ id, invalid, describedBy }"
+        label="Kata sandi"
+        for-id="login-password"
+        :error="errorFor('password')"
+        :error-role="''"
+      >
+        <input
+          :id="id"
+          v-model="form.password"
+          class="inp"
+          type="password"
+          name="password"
+          autocomplete="current-password"
+          :aria-invalid="invalid"
+          :aria-describedby="describedBy"
+        />
+      </FormField>
 
       <AppButton type="submit" block :loading="loading" icon-right="arrowR">Masuk</AppButton>
       <RouterLink :to="{ name: 'home' }" class="back">Kembali ke situs</RouterLink>

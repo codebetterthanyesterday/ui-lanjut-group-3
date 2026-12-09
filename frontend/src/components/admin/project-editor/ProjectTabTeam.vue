@@ -1,0 +1,171 @@
+<script setup>
+import AppButton from '@/components/AppButton.vue'
+import MemberAvatar from '@/components/MemberAvatar.vue'
+
+const props = defineProps({
+  modelValue: { type: Object, required: true },
+  availableMembers: { type: Array, default: () => [] },
+  errorFor: { type: Function, required: true },
+})
+
+const emit = defineEmits(['update:modelValue'])
+
+function isSelected(memberId) {
+  return props.modelValue.members.some((m) => m.id === memberId)
+}
+
+function updateMembers(nextMembers) {
+  emit('update:modelValue', { ...props.modelValue, members: nextMembers })
+}
+
+function toggleMember(member) {
+  const exists = isSelected(member.id)
+  if (exists) {
+    updateMembers(props.modelValue.members.filter((m) => m.id !== member.id))
+  } else {
+    updateMembers([
+      ...props.modelValue.members,
+      {
+        id: member.id,
+        slug: member.slug,
+        name: member.name,
+        role: member.role,
+        tone: member.tone,
+        contribution: '',
+      },
+    ])
+  }
+}
+
+function updateContribution(id, contribution) {
+  updateMembers(
+    props.modelValue.members.map((m) => (m.id === id ? { ...m, contribution } : m)),
+  )
+}
+
+function removeMember(id) {
+  updateMembers(props.modelValue.members.filter((m) => m.id !== id))
+}
+</script>
+
+<template>
+  <div class="tab-grid">
+    <p v-if="errorFor('members')" class="err" role="alert">{{ errorFor('members') }}</p>
+
+    <div class="picker">
+      <p class="section-label">Pilih anggota tim yang terlibat</p>
+      <div class="member-chips">
+        <button
+          v-for="member in availableMembers"
+          :key="member.id"
+          type="button"
+          class="member-chip"
+          :class="{ selected: isSelected(member.id) }"
+          @click="toggleMember(member)"
+        >
+          <MemberAvatar :name="member.name" :tone="member.tone" round />
+          <span>{{ member.name }}</span>
+        </button>
+      </div>
+    </div>
+
+    <div v-if="modelValue.members.length" class="selected-list">
+      <p class="section-label">Kontribusi per anggota</p>
+      <div v-for="entry in modelValue.members" :key="entry.id" class="member-row">
+        <div class="member-meta">
+          <strong>{{ entry.name }}</strong>
+          <small>{{ entry.role }}</small>
+        </div>
+        <input
+          :value="entry.contribution"
+          class="inp"
+          type="text"
+          placeholder="Peran, mis. Frontend & API"
+          @input="updateContribution(entry.id, $event.target.value)"
+        />
+        <AppButton type="button" size="sm" variant="ghost" @click="removeMember(entry.id)">
+          Hapus
+        </AppButton>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.tab-grid {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.section-label {
+  margin: 0 0 var(--space-2);
+  font-weight: var(--weight-bold);
+  font-size: var(--text-sm);
+}
+
+.member-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.member-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--color-line-strong);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.member-chip.selected {
+  border-color: var(--color-ink);
+  background: var(--color-accent-lime);
+  color: var(--color-on-accent);
+}
+
+.selected-list {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.member-row {
+  display: grid;
+  grid-template-columns: 160px 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.member-meta {
+  display: grid;
+}
+
+.member-meta small {
+  color: var(--color-muted);
+}
+
+.inp {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: var(--radius-lg);
+  border: 1.5px solid var(--color-line-strong);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.err {
+  color: var(--color-danger);
+  font-weight: 700;
+}
+
+@media (max-width: 900px) {
+  .member-row {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
