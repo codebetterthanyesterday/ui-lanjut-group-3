@@ -9,7 +9,9 @@ import SkeletonBlock from '@/components/SkeletonBlock.vue'
 import PageBreadcrumb from '@/components/public/PageBreadcrumb.vue'
 import { resetBreadcrumbLabel, setBreadcrumbLabel } from '@/composables/useBreadcrumb'
 import { useMember } from '@/composables/useMembers'
-import { SITE } from '@/config/site'
+import { getDefaults } from '@/content'
+
+const SITE_EMAIL = getDefaults('global').contact.email
 
 const props = defineProps({
   slug: { type: String, required: true },
@@ -219,7 +221,7 @@ onBeforeUnmount(() => {
             </div>
             <div>
               <small>Email</small>
-              <b class="mail">{{ member.email || SITE.email }}</b>
+              <b class="mail">{{ member.email || SITE_EMAIL }}</b>
             </div>
             <div>
               <small>GitHub</small>

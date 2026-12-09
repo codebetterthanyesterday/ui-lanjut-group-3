@@ -1,15 +1,22 @@
 <script setup>
 import PageBreadcrumb from '@/components/public/PageBreadcrumb.vue'
 import TeamPhoto from '@/components/public/TeamPhoto.vue'
+import ThinText from '@/components/ThinText.vue'
 import { useSiteSettings } from '@/composables/useSiteSettings'
-import { ABOUT } from '@/config/about'
+import { getDefaults } from '@/content'
 
 const settings = useSiteSettings()
+const ABOUT = getDefaults('about')
 
 const TONES = {
   blue: 'var(--palette-blue)',
   sage: 'var(--palette-sage)',
   lime: 'var(--palette-lime)',
+}
+const SHAPES = {
+  circle: 'M28 4a24 24 0 1 1 0 48 24 24 0 0 1 0-48z',
+  square: 'M8 8h40v40H8z',
+  triangle: 'M28 4l24 44H4z',
 }
 // Kartu tahap ke-4 gelap, tiga lainnya pastel (seperti prototype)
 const STEP_CLASSES = ['lime', 'sage', 'blue', 'dark']
@@ -18,19 +25,19 @@ const STEP_CLASSES = ['lime', 'sage', 'blue', 'dark']
 <template>
   <div class="wrap page about">
     <PageBreadcrumb />
-    <h1 class="ptitle">Tentang<br /><span class="thin">kami.</span></h1>
+    <h1 class="ptitle">
+      {{ ABOUT.intro.title }}<br /><span class="thin">{{ ABOUT.intro.title_thin }}</span>
+    </h1>
 
-    <p v-if="settings.about?.manifesto" class="manifesto">{{ settings.about.manifesto }}</p>
-    <p v-else class="manifesto">
-      Kami percaya produk yang baik dimulai dari <span class="thin">pertanyaan</span> yang tepat,
-      lalu dirawat dengan kode yang <span class="thin">rapi.</span>
+    <p class="manifesto">
+      <ThinText :text="settings.about?.manifesto || ABOUT.intro.manifesto" />
     </p>
 
     <!-- F-pattern: judul kiri atas, manifesto, lalu tiga nilai berjajar horizontal -->
     <div class="vals">
-      <div v-for="v in ABOUT.values" :key="v.title" class="val">
+      <div v-for="v in ABOUT.values.items" :key="v.title" class="val">
         <svg class="sh" viewBox="0 0 56 56" aria-hidden="true">
-          <path :d="v.shape" :fill="TONES[v.tone]" />
+          <path :d="SHAPES[v.shape]" :fill="TONES[v.tone]" />
         </svg>
         <h3>{{ v.title }}</h3>
         <p>{{ v.text }}</p>
@@ -38,29 +45,42 @@ const STEP_CLASSES = ['lime', 'sage', 'blue', 'dark']
     </div>
 
     <!-- Tambahan dari backlog (tidak ada di prototype): foto tim -->
-    <TeamPhoto v-bind="ABOUT.teamPhoto" />
+    <TeamPhoto
+      :src="ABOUT.team_photo.image.url"
+      :alt="ABOUT.team_photo.image.alt"
+      :caption="ABOUT.team_photo.caption"
+    />
 
     <section class="sec no-bottom">
       <div class="sec-t">
-        <h2 class="h2">Cara<br /><span class="thin">kerja</span></h2>
-        <p class="note">Empat tahap yang sama di setiap proyek.</p>
+        <h2 class="h2">
+          {{ ABOUT.steps.title }}<br /><span class="thin">{{ ABOUT.steps.title_thin }}</span>
+        </h2>
+        <p class="note">{{ ABOUT.steps.note }}</p>
       </div>
       <ol class="steps">
-        <li v-for="(s, i) in ABOUT.steps" :key="s[0]" class="step" :class="STEP_CLASSES[i]">
+        <li
+          v-for="(s, i) in ABOUT.steps.items"
+          :key="s.title"
+          class="step"
+          :class="STEP_CLASSES[i]"
+        >
           <b>{{ i + 1 }}</b>
-          <h3>{{ s[0] }}</h3>
-          <p>{{ s[1] }}</p>
+          <h3>{{ s.title }}</h3>
+          <p>{{ s.text }}</p>
         </li>
       </ol>
     </section>
 
     <section class="sec no-bottom">
-      <div class="sec-t"><h2 class="h2">Perjalanan</h2></div>
+      <div class="sec-t">
+        <h2 class="h2">{{ ABOUT.timeline.title }}</h2>
+      </div>
       <div class="years">
-        <div v-for="t in ABOUT.timeline" :key="t[0]" class="yr-i">
-          <b>{{ t[0] }}</b>
-          <h3>{{ t[1] }}</h3>
-          <p>{{ t[2] }}</p>
+        <div v-for="t in ABOUT.timeline.items" :key="t.year" class="yr-i">
+          <b>{{ t.year }}</b>
+          <h3>{{ t.title }}</h3>
+          <p>{{ t.text }}</p>
         </div>
       </div>
     </section>
@@ -81,7 +101,7 @@ const STEP_CLASSES = ['lime', 'sage', 'blue', 'dark']
   max-width: 20ch;
 }
 
-.manifesto .thin {
+.manifesto :deep(.thin) {
   color: var(--color-muted);
 }
 

@@ -12,8 +12,9 @@ import ContactCta from '@/components/home/ContactCta.vue'
 import { useMembers } from '@/composables/useMembers'
 import { useProjectCount, useProjects } from '@/composables/useProjects'
 import { useSiteSettings } from '@/composables/useSiteSettings'
-import { HOME } from '@/config/home'
+import { getDefaults } from '@/content'
 
+const HOME = getDefaults('home')
 const settings = useSiteSettings()
 const team = useMembers()
 const featured = useProjects()
@@ -40,10 +41,10 @@ onMounted(() => {
 <template>
   <div class="home">
     <HomeHero
-      :words="HOME.words"
-      :lede="settings.hero?.lede ?? HOME.lede"
-      :cities="HOME.cities"
-      :since="HOME.since"
+      :words="HOME.hero.words"
+      :lede="settings.hero?.lede ?? HOME.hero.lede"
+      :cities="HOME.hero.cities"
+      :since="HOME.hero.since"
       :available-count="availableCount"
       :member-count="team.members.value.length || null"
     />
@@ -66,7 +67,7 @@ onMounted(() => {
       </UiState>
     </section>
 
-    <TechMarquee :items="HOME.stack" />
+    <TechMarquee :items="HOME.stack.items" />
 
     <section class="wrap sec">
       <div class="sec-t">
@@ -99,7 +100,7 @@ onMounted(() => {
     </section>
 
     <section class="wrap sec no-top">
-      <ServiceList :services="HOME.services" :members="team.members.value" />
+      <ServiceList :services="HOME.services.items" :members="team.members.value" />
     </section>
 
     <section class="wrap cta-wrap">

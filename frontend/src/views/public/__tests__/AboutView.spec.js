@@ -3,7 +3,9 @@ import { mount, flushPromises } from '@vue/test-utils'
 import { createRouter, createMemoryHistory } from 'vue-router'
 import { routes } from '@/router/routes'
 import AboutView from '../AboutView.vue'
-import { ABOUT } from '@/config/about'
+import { getDefaults } from '@/content'
+
+const ABOUT = getDefaults('about')
 
 async function mountAbout() {
   const router = createRouter({ history: createMemoryHistory(), routes })
@@ -58,11 +60,13 @@ describe('AboutView', () => {
     const wrapper = await mountAbout()
 
     expect(wrapper.findAll('.val h3').map((h) => h.text())).toEqual(
-      ABOUT.values.map((v) => v.title),
+      ABOUT.values.items.map((v) => v.title),
     )
     expect(wrapper.findAll('.step')).toHaveLength(4)
     expect(wrapper.findAll('.step')[3].classes()).toContain('dark')
-    expect(wrapper.findAll('.yr-i b').map((b) => b.text())).toEqual(ABOUT.timeline.map((t) => t[0]))
+    expect(wrapper.findAll('.yr-i b').map((b) => b.text())).toEqual(
+      ABOUT.timeline.items.map((t) => t.year),
+    )
   })
 })
 
@@ -88,7 +92,7 @@ describe('TeamPhoto', () => {
     await flushPromises()
 
     expect(wrapper.findAll('.team-photo .collage .av')).toHaveLength(2)
-    expect(wrapper.find('.team-photo figcaption').text()).toBe(ABOUT.teamPhoto.caption)
+    expect(wrapper.find('.team-photo figcaption').text()).toBe(ABOUT.team_photo.caption)
     vi.unstubAllGlobals()
   })
 
