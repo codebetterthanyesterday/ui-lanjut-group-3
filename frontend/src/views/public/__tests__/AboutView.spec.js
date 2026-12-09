@@ -1,4 +1,4 @@
-import { beforeEach, describe, it, expect, vi } from 'vitest'
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createRouter, createMemoryHistory } from 'vue-router'
 import { routes } from '@/router/routes'
@@ -62,7 +62,7 @@ describe('AboutView', () => {
     }
   })
 
-  it('nilai, tahap kerja, dan perjalanan dirender dari config', async () => {
+  it('nilai, tahap kerja, dan perjalanan dirender dari nilai bawaan', async () => {
     const wrapper = await mountAbout()
 
     expect(wrapper.findAll('.val h3').map((h) => h.text())).toEqual(
@@ -73,6 +73,71 @@ describe('AboutView', () => {
     expect(wrapper.findAll('.yr-i b').map((b) => b.text())).toEqual(
       ABOUT.timeline.items.map((t) => t.year),
     )
+  })
+})
+
+describe('AboutView dengan konten CMS', () => {
+  beforeEach(() => resetPageContent())
+  afterEach(() => vi.unstubAllGlobals())
+
+  function serve(content) {
+    const fetchMock = vi.fn((url) =>
+      Promise.resolve(
+        new Response(
+          JSON.stringify({
+            data: String(url).endsWith('/pages/about') ? { key: 'about', content } : [],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      ),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    return fetchMock
+  }
+
+  it('foto tim, nilai, tahap, dan perjalanan mengikuti konten terbit', async () => {
+    serve({
+      intro: { title: 'Siapa', title_thin: 'kami?', manifesto: 'Kami _tumbuh_ bersama.' },
+      team_photo: { image: { url: '/images/tim.jpg', alt: 'Enam orang' }, caption: 'Kampus, 2026' },
+      values: { items: [{ title: 'Jujur', text: null, shape: 'triangle', tone: 'lime' }] },
+      steps: {
+        note: '',
+        items: ['A', 'B', 'C', 'D', 'E'].map((title) => ({ title, text: '' })),
+      },
+      timeline: {
+        title: 'Jejak',
+        title_thin: 'langkah',
+        items: [{ year: '2023', title: 'Mulai' }],
+      },
+    })
+    const wrapper = await mountAbout()
+    await flushPromises()
+
+    expect(wrapper.find('h1.ptitle').text()).toBe('Siapakami?')
+    expect(wrapper.find('.manifesto .thin').text()).toBe('tumbuh')
+    expect(wrapper.find('.team-photo img').attributes()).toMatchObject({
+      src: '/images/tim.jpg',
+      alt: 'Enam orang',
+    })
+    expect(wrapper.find('.team-photo figcaption').text()).toBe('Kampus, 2026')
+    expect(wrapper.findAll('.val h3').map((h) => h.text())).toEqual(['Jujur'])
+    expect(wrapper.find('#about-values').text()).toContain('Nilai')
+    // Tahap kelima memakai ulang warna tahap pertama.
+    expect(wrapper.findAll('.step')[4].classes()).toContain('lime')
+    expect(wrapper.find('.steps').element.previousElementSibling.querySelector('.note')).toBeNull()
+    expect(wrapper.findAll('.sec-t h2')[1].text()).toBe('Jejaklangkah')
+    expect(wrapper.find('.yr-i p').exists()).toBe(false)
+  })
+
+  it('daftar yang dikosongkan menyembunyikan seksinya', async () => {
+    serve({ values: { items: [] }, steps: { items: [] }, timeline: { items: [] } })
+    const wrapper = await mountAbout()
+    await flushPromises()
+
+    expect(wrapper.find('.vals').exists()).toBe(false)
+    expect(wrapper.find('.steps').exists()).toBe(false)
+    expect(wrapper.find('.years').exists()).toBe(false)
+    expect(wrapper.find('.team-photo').exists()).toBe(true)
   })
 })
 
