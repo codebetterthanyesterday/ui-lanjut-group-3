@@ -1,12 +1,15 @@
 <script setup>
 /**
- * Editor satu halaman pengunjung (E9-11, Modul 3 & 4).
+ * Editor satu halaman pengunjung (E9-11 & E9-12, Modul 3, 4, 5).
  * Form tidak ditulis tangan: setiap seksi dan isian dibangkitkan dari skema
- * src/content/<halaman>.js lewat CmsField (<component :is>). Simpan draf hanya
- * mengirim isian yang berbeda dari bawaan; versi terbit tidak berubah (E9-12).
+ * src/content/<halaman>.js lewat CmsField (<component :is>).
+ * Alur konten: Simpan draf -> Terbitkan (pengunjung baru melihatnya) atau Buang draf.
+ * Meninggalkan editor dengan perubahan belum disimpan memunculkan dialog konfirmasi.
  */
-import { computed, onMounted } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeRouteLeave } from 'vue-router'
 import AppButton from '@/components/AppButton.vue'
+import AppModal from '@/components/AppModal.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
 import UiState from '@/components/UiState.vue'
 import CmsField from '@/components/cms/CmsField.vue'
@@ -21,28 +24,92 @@ const props = defineProps({
 })
 
 const editor = usePageEditor(props.pageKey)
-const { page, defaults, record, form, loading, saving, error, fieldErrors, dirty } = editor
+const {
+  page,
+  defaults,
+  record,
+  form,
+  loading,
+  saving,
+  publishing,
+  discarding,
+  busy,
+  error,
+  saveError,
+  fieldErrors,
+  dirty,
+  hasDraft,
+} = editor
 const { toast } = useToast()
 
 const status = computed(() => {
-  if (record.value?.has_draft) return 'draft'
+  if (hasDraft.value) return 'draft'
   if (record.value?.published_at) return 'published'
   return 'default'
 })
 
 const errorCount = computed(() => Object.keys(fieldErrors.value).length)
+const canPublish = computed(() => hasDraft.value || dirty.value)
 
 async function save() {
-  if (saving.value) return
+  if (busy.value) return false
   const ok = await editor.save()
   if (ok) toast('Draf disimpan. Pengunjung belum melihat perubahan ini.')
   else toast('Periksa kembali isian yang ditandai.', { bad: true })
+  return ok
+}
+
+// ---- Terbitkan & buang draf (konfirmasi lewat AppModal) ----
+const confirm = ref(null) // 'publish' | 'discard' | null
+
+async function publish() {
+  confirm.value = null
+  const ok = await editor.publish()
+  if (ok) toast(`${page.label} diterbitkan. Pengunjung sekarang melihat versi ini.`)
+  else if (errorCount.value) toast('Periksa kembali isian yang ditandai.', { bad: true })
+  else toast(saveError.value?.message ?? 'Gagal menerbitkan.', { bad: true })
+}
+
+async function discard() {
+  confirm.value = null
+  const ok = await editor.discard()
+  if (ok) toast('Draf dibuang. Isian kembali ke versi yang sedang terbit.')
+  else toast(saveError.value?.message ?? 'Gagal membuang draf.', { bad: true })
+}
+
+// ---- Peringatan perubahan belum disimpan (Modul 5: navigation guard) ----
+const leaving = ref(null) // fungsi resolve dari guard yang sedang menunggu jawaban
+
+onBeforeRouteLeave(() => {
+  if (!dirty.value) return true
+  return new Promise((resolve) => {
+    leaving.value = resolve
+  })
+})
+
+function answerLeave(go) {
+  leaving.value?.(go)
+  leaving.value = null
+}
+
+async function saveAndLeave() {
+  const ok = await save()
+  answerLeave(ok)
+}
+
+function onBeforeUnload(event) {
+  if (!dirty.value) return
+  event.preventDefault()
+  event.returnValue = ''
 }
 
 onMounted(() => {
   setBreadcrumbLabel(page.label)
   editor.load()
+  window.addEventListener('beforeunload', onBeforeUnload)
 })
+
+onBeforeUnmount(() => window.removeEventListener('beforeunload', onBeforeUnload))
 </script>
 
 <template>
@@ -68,16 +135,42 @@ onMounted(() => {
           <FieldSearch :sections="page.sections" />
           <p v-if="errorCount" class="bad" role="alert">{{ errorCount }} isian perlu diperbaiki.</p>
           <p v-else-if="dirty" class="note">Ada perubahan yang belum disimpan.</p>
-          <AppButton type="submit" icon="check" :loading="saving" :disabled="!dirty">
-            Simpan draf
-          </AppButton>
+          <div class="actions">
+            <AppButton
+              v-if="hasDraft"
+              variant="ghost"
+              icon="trash"
+              :disabled="busy"
+              :loading="discarding"
+              @click="confirm = 'discard'"
+            >
+              Buang draf
+            </AppButton>
+            <AppButton
+              type="submit"
+              variant="soft"
+              icon="check"
+              :loading="saving"
+              :disabled="!dirty || busy"
+            >
+              Simpan draf
+            </AppButton>
+            <AppButton
+              icon="send"
+              :loading="publishing"
+              :disabled="!canPublish || busy"
+              @click="confirm = 'publish'"
+            >
+              Terbitkan
+            </AppButton>
+          </div>
         </div>
 
         <fieldset
           v-for="(section, name) in page.sections"
           :key="name"
           class="section"
-          :disabled="saving"
+          :disabled="busy"
         >
           <legend>{{ section.label }}</legend>
           <p v-if="section.hint" class="hint">{{ section.hint }}</p>
@@ -93,6 +186,51 @@ onMounted(() => {
         </fieldset>
       </form>
     </UiState>
+
+    <AppModal
+      :open="confirm === 'publish'"
+      :title="`Terbitkan ${page.label}?`"
+      @close="confirm = null"
+    >
+      <p class="sb2">
+        Pengunjung akan langsung melihat versi ini<template v-if="dirty"
+          >, termasuk perubahan yang belum disimpan</template
+        >. Versi yang sedang terbit tetap tersimpan di riwayat revisi.
+      </p>
+      <template #footer>
+        <AppButton variant="ghost" @click="confirm = null">Batal</AppButton>
+        <AppButton icon="send" class="confirm-publish" @click="publish">Terbitkan</AppButton>
+      </template>
+    </AppModal>
+
+    <AppModal :open="confirm === 'discard'" title="Buang draf?" @close="confirm = null">
+      <p class="sb2">
+        Semua isian kembali ke versi yang sedang terbit. Draf yang dibuang tidak bisa dipulihkan.
+      </p>
+      <template #footer>
+        <AppButton variant="ghost" @click="confirm = null">Batal</AppButton>
+        <AppButton variant="danger" icon="trash" class="confirm-discard" @click="discard">
+          Buang draf
+        </AppButton>
+      </template>
+    </AppModal>
+
+    <AppModal
+      :open="Boolean(leaving)"
+      title="Tinggalkan tanpa menyimpan?"
+      @close="answerLeave(false)"
+    >
+      <p class="sb2">Ada perubahan di {{ page.label }} yang belum disimpan sebagai draf.</p>
+      <template #footer>
+        <AppButton variant="ghost" @click="answerLeave(false)">Tetap di sini</AppButton>
+        <AppButton variant="danger" class="confirm-leave" @click="answerLeave(true)">
+          Buang perubahan
+        </AppButton>
+        <AppButton icon="check" class="save-leave" :loading="saving" @click="saveAndLeave">
+          Simpan draf
+        </AppButton>
+      </template>
+    </AppModal>
   </section>
 </template>
 
@@ -154,6 +292,12 @@ form {
 .bar p {
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }
 
 .note {

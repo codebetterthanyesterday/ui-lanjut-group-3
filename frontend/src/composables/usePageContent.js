@@ -146,6 +146,18 @@ export function startPreviewListener(win = window) {
   return () => win.removeEventListener('message', onMessage)
 }
 
+/**
+ * Setelah admin menerbitkan (E9-12), cache diisi versi terbit yang baru supaya
+ * halaman publik di tab yang sama langsung berubah tanpa memuat ulang.
+ */
+export function setPublishedContent(key, content) {
+  const state = stateOf(key)
+  state.content = content ?? null
+  state.loaded = true
+  state.error = null
+  requests.set(key, Promise.resolve())
+}
+
 /** Hanya untuk test: kosongkan cache dan draf pratinjau. */
 export function resetPageContent() {
   for (const key of Object.keys(pages)) delete pages[key]

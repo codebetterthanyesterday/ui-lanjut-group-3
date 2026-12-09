@@ -1,6 +1,6 @@
 import { computed, ref, shallowRef } from 'vue'
 import { ApiError, apiFetch } from '@/composables/useApi'
-import { mergeContent } from '@/composables/usePageContent'
+import { mergeContent, setPublishedContent } from '@/composables/usePageContent'
 import { getDefaults, getPage } from '@/content'
 import { clone, diffContent, isEqual } from '@/content/diff'
 
@@ -9,6 +9,8 @@ import { clone, diffContent, isEqual } from '@/content/diff'
  * - `form` berisi semua isian: bawaan digabung dengan draf (atau versi terbit bila belum ada draf).
  * - `save()` hanya mengirim isian yang berbeda dari bawaan ke PUT /admin/pages/{key}.
  * - Galat 422 disimpan per jalur bertitik ("hero.lede") untuk ditampilkan di bawah isiannya.
+ * - `publish()` menerbitkan draf (E9-12); perubahan yang belum disimpan ikut disimpan dulu.
+ * - `discard()` membuang draf, form kembali ke versi terbit.
  */
 export function usePageEditor(key) {
   const page = getPage(key)
@@ -19,11 +21,15 @@ export function usePageEditor(key) {
   const saved = ref(clone(defaults))
   const loading = ref(false)
   const saving = ref(false)
+  const publishing = ref(false)
+  const discarding = ref(false)
   const error = ref(null)
   const saveError = ref(null)
   const fieldErrors = ref({})
 
   const dirty = computed(() => !isEqual(form.value, saved.value))
+  const hasDraft = computed(() => Boolean(record.value?.has_draft))
+  const busy = computed(() => saving.value || publishing.value || discarding.value)
 
   function fill(data) {
     record.value = data
@@ -63,6 +69,39 @@ export function usePageEditor(key) {
     }
   }
 
+  async function publish() {
+    if (dirty.value && !(await save())) return false
+    publishing.value = true
+    saveError.value = null
+    try {
+      const payload = await apiFetch(`/admin/pages/${key}/publish`, { method: 'POST' })
+      fill(payload?.data)
+      setPublishedContent(key, payload?.data?.published)
+      return true
+    } catch (err) {
+      saveError.value = err
+      return false
+    } finally {
+      publishing.value = false
+    }
+  }
+
+  async function discard() {
+    discarding.value = true
+    saveError.value = null
+    fieldErrors.value = {}
+    try {
+      await apiFetch(`/admin/pages/${key}/draft`, { method: 'DELETE' })
+      fill({ ...record.value, draft: null, has_draft: false })
+      return true
+    } catch (err) {
+      saveError.value = err
+      return false
+    } finally {
+      discarding.value = false
+    }
+  }
+
   return {
     page,
     defaults,
@@ -70,11 +109,17 @@ export function usePageEditor(key) {
     form,
     loading,
     saving,
+    publishing,
+    discarding,
+    busy,
     error,
     saveError,
     fieldErrors,
     dirty,
+    hasDraft,
     load,
     save,
+    publish,
+    discard,
   }
 }

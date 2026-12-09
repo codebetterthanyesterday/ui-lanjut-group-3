@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { mockApi, seedSession, VALID_TOKEN } from './support/mock-api'
+import { mockPages } from './support/mock-pages'
 
 const record = (key, extra = {}) => ({
   key,
@@ -69,4 +70,52 @@ test('admin membuka Tampilan situs, mengubah Beranda, dan menyimpan draf', async
   await expect(page.getByText('Draf disimpan.')).toBeVisible()
   await expect(page.getByText('Ada draf belum terbit')).toBeVisible()
   expect(sent.at(-1)).toEqual({ hero: { lede: 'Kami membangun web yang rapi.' } })
+})
+
+test('terbitkan, buang draf, dan peringatan saat meninggalkan editor', async ({ page }) => {
+  await mockApi(page)
+  await seedSession(page, VALID_TOKEN)
+  await page.route('**/api/members', (route) => route.fulfill({ json: { data: [] } }))
+  await page.route('**/api/projects*', (route) =>
+    route.fulfill({ json: { data: [], meta: { total: 0 } } }),
+  )
+  await mockPages(page)
+
+  await page.goto('/admin/pages/home')
+  const lede = page.getByLabel('Kalimat pembuka')
+  await expect(page.getByRole('button', { name: 'Terbitkan' })).toBeDisabled()
+
+  // Ubah lalu langsung Terbitkan: perubahan ikut disimpan dulu.
+  await lede.fill('Versi terbit pertama.')
+  await page.getByRole('button', { name: 'Terbitkan' }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toContainText('termasuk perubahan yang belum disimpan')
+  await dialog.getByRole('button', { name: 'Terbitkan' }).click()
+  await expect(page.getByText('Beranda diterbitkan.')).toBeVisible()
+  await expect(page.locator('.ahead').getByText('Terbit', { exact: true })).toBeVisible()
+
+  // Simpan draf lalu buang: isian kembali ke versi terbit.
+  await lede.fill('Draf yang akan dibuang.')
+  await page.getByRole('button', { name: 'Simpan draf' }).click()
+  await expect(page.locator('.ahead').getByText('Ada draf belum terbit')).toBeVisible()
+  await page.getByRole('button', { name: 'Buang draf' }).click()
+  await dialog.getByRole('button', { name: 'Buang draf' }).click()
+  await expect(lede).toHaveValue('Versi terbit pertama.')
+  await expect(page.getByRole('button', { name: 'Buang draf' })).toHaveCount(0)
+
+  // Perubahan belum disimpan: pindah halaman memunculkan dialog.
+  await lede.fill('Belum disimpan.')
+  await page.getByRole('link', { name: 'Tampilan situs' }).first().click()
+  await expect(dialog).toContainText('Tinggalkan tanpa menyimpan?')
+  await dialog.getByRole('button', { name: 'Tetap di sini' }).click()
+  await expect(page).toHaveURL('/admin/pages/home')
+  await expect(lede).toHaveValue('Belum disimpan.')
+
+  await page.getByRole('link', { name: 'Tampilan situs' }).first().click()
+  await dialog.getByRole('button', { name: 'Buang perubahan' }).click()
+  await expect(page).toHaveURL('/admin/pages')
+
+  // Pengunjung melihat versi terbit, bukan draf.
+  await page.goto('/')
+  await expect(page.getByText('Versi terbit pertama.')).toBeVisible()
 })

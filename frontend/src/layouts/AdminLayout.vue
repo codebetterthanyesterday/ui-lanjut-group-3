@@ -77,13 +77,6 @@ async function handleLogout() {
           <AppIcon name="layout" />
           Tampilan situs
         </RouterLink>
-        <RouterLink
-          :to="{ name: 'admin-settings' }"
-          :class="{ active: isActive('admin-settings') }"
-        >
-          <AppIcon name="globe" />
-          Pengaturan situs
-        </RouterLink>
         <RouterLink :to="{ name: 'home' }">
           <AppIcon name="globe" />
           Lihat situs
@@ -118,9 +111,6 @@ async function handleLogout() {
       <ThemeToggle />
       <RouterLink :to="{ name: 'admin-pages' }" class="icon-btn" aria-label="Tampilan situs">
         <AppIcon name="layout" />
-      </RouterLink>
-      <RouterLink :to="{ name: 'admin-settings' }" class="icon-btn" aria-label="Pengaturan situs">
-        <AppIcon name="globe" />
       </RouterLink>
       <RouterLink :to="{ name: 'admin-account' }" class="icon-btn" aria-label="Akun">
         <AppIcon name="user" />

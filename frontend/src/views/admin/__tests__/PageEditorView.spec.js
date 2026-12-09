@@ -130,6 +130,60 @@ describe('PageEditorView', () => {
     expect(useToast().toasts.value[0].bad).toBe(true)
   })
 
+  it('Terbitkan menyimpan perubahan dulu lalu menerbitkan setelah konfirmasi', async () => {
+    let item = record('home')
+    route((path, method, body) => {
+      if (method === 'PUT') item = record('home', { draft: body.content, has_draft: true })
+      if (method === 'POST') {
+        item = record('home', { published: item.draft, published_at: '2026-12-09T07:00:00Z' })
+      }
+      return json(200, { data: item })
+    })
+    const { wrapper } = await mountView(PageEditorView, '/admin/pages/home', { pageKey: 'home' })
+
+    const publish = () => wrapper.findAll('button').find((b) => b.text() === 'Terbitkan')
+    expect(publish().attributes('disabled')).toBeDefined()
+    await wrapper.find('[data-path="hero.lede"] textarea').setValue('Terbit baru')
+    await publish().trigger('click')
+    expect(calls.some((call) => call.method === 'POST')).toBe(false)
+    await document.querySelector('.confirm-publish').click()
+    await flushPromises()
+
+    expect(calls.filter((c) => c.method !== 'GET').map((c) => `${c.method} ${c.path}`)).toEqual([
+      'PUT /admin/pages/home',
+      'POST /admin/pages/home/publish',
+    ])
+    expect(useToast().toasts.value.at(-1).text).toContain('Beranda diterbitkan')
+    expect(wrapper.find('.ahead').text()).toContain('Terbit')
+  })
+
+  it('Buang draf menghapus draf dan mengembalikan isian ke versi terbit', async () => {
+    route((path, method) => {
+      if (method === 'DELETE') return new Response(null, { status: 204 })
+      return json(200, {
+        data: record('home', {
+          draft: { hero: { lede: 'Draf' } },
+          published: { hero: { lede: 'Terbit' } },
+          has_draft: true,
+        }),
+      })
+    })
+    const { wrapper } = await mountView(PageEditorView, '/admin/pages/home', { pageKey: 'home' })
+    const lede = wrapper.find('[data-path="hero.lede"] textarea')
+    expect(lede.element.value).toBe('Draf')
+
+    await wrapper
+      .findAll('button')
+      .find((b) => b.text() === 'Buang draf')
+      .trigger('click')
+    await document.querySelector('.confirm-discard').click()
+    await flushPromises()
+
+    expect(calls.at(-1)).toMatchObject({ method: 'DELETE', path: '/admin/pages/home/draft' })
+    expect(lede.element.value).toBe('Terbit')
+    expect(wrapper.findAll('button').some((b) => b.text() === 'Buang draf')).toBe(false)
+  })
+
   it('pencarian isian memfokuskan isian yang dipilih', async () => {
     route(() => json(200, { data: record('home') }))
     const { wrapper } = await mountView(PageEditorView, '/admin/pages/home', { pageKey: 'home' })
