@@ -119,3 +119,50 @@ test('terbitkan, buang draf, dan peringatan saat meninggalkan editor', async ({ 
   await page.goto('/')
   await expect(page.getByText('Versi terbit pertama.')).toBeVisible()
 })
+
+test('pratinjau langsung berubah saat mengetik tanpa menyimpan', async ({ page, isMobile }) => {
+  await mockApi(page)
+  await seedSession(page, VALID_TOKEN)
+  await page.route('**/api/members', (route) => route.fulfill({ json: { data: [] } }))
+  await page.route('**/api/projects*', (route) =>
+    route.fulfill({ json: { data: [], meta: { total: 0 } } }),
+  )
+  const store = await mockPages(page)
+
+  await page.goto('/admin/pages/home')
+  const preview = page.frameLocator('iframe[title^="Pratinjau"]')
+  const lead = page.getByLabel('Judul awal')
+
+  if (isMobile) {
+    // Layar sempit: ubah dulu, lalu buka pratinjau sebagai lembar penuh.
+    await lead.fill('Halo')
+    await page.getByRole('button', { name: 'Pratinjau', exact: true }).click()
+    await expect(preview.locator('h1')).toContainText('Halo')
+  } else {
+    // Layar lebar: panel pratinjau sudah terbuka di kanan dan berubah saat mengetik.
+    await expect(preview.locator('h1')).toContainText('Kami')
+    await lead.fill('Halo')
+    await expect(preview.locator('h1')).toContainText('Halo')
+  }
+
+  await page.getByRole('button', { name: 'Pratinjau tema gelap' }).click()
+  await expect(preview.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'dark')
+
+  // Tidak ada yang tersimpan: pratinjau hanya lewat postMessage.
+  expect(store.home?.draft ?? null).toBeNull()
+})
+
+test('pengunjung biasa tidak bisa memicu mode pratinjau', async ({ page }) => {
+  await page.route('**/api/**', (route) => route.fulfill({ json: { data: [] } }))
+  await page.goto('/?preview')
+  await expect(page.locator('h1')).toContainText('Kami')
+  await page.evaluate(() =>
+    window.postMessage(
+      { type: 'cms:preview', key: 'home', content: { hero: { title_lead: 'Diretas' } } },
+      window.location.origin,
+    ),
+  )
+  await page.waitForTimeout(300)
+  await expect(page.locator('h1')).not.toContainText('Diretas')
+})

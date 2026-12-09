@@ -13,6 +13,8 @@ import { getDefaults, getPage } from '@/content'
 
 export const PREVIEW_MESSAGE = 'cms:preview'
 export const PREVIEW_READY = 'cms:preview-ready'
+export const PREVIEW_THEME = 'cms:preview-theme'
+const PREVIEW_THEMES = ['light', 'dark']
 
 /** @type {Record<string, { content: object|null, loading: boolean, loaded: boolean, error: Error|null }>} */
 const pages = reactive({})
@@ -99,16 +101,25 @@ export function usePageContent(key) {
 
 // ---- Mode pratinjau -------------------------------------------------------
 
-/** Aktif hanya bila halaman dibuka di dalam iframe dengan ?preview (oleh editor). */
+/**
+ * Aktif hanya bila halaman dibuka di dalam iframe dengan ?preview, dan induknya adalah
+ * halaman admin di origin yang sama. Pengunjung biasa (atau situs lain yang membingkai
+ * halaman ini) tidak bisa menyalakan mode pratinjau.
+ */
 export function detectPreviewMode(win = typeof window === 'undefined' ? null : window) {
   if (!win) return false
   let framed
   try {
     framed = win.self !== win.top
   } catch {
-    framed = true // akses ke top diblokir: pasti di dalam frame lintas origin
+    framed = true
   }
-  return framed && new URLSearchParams(win.location.search).has('preview')
+  if (!framed || !new URLSearchParams(win.location.search).has('preview')) return false
+  try {
+    return win.parent.location.pathname.startsWith('/admin')
+  } catch {
+    return false // induk lintas origin: lokasinya tidak bisa dibaca
+  }
 }
 
 export const isPreview = detectPreviewMode()
@@ -121,7 +132,13 @@ export function receivePreviewMessage(event, win = window) {
   if (event.origin !== win.location.origin) return false
   if (event.source !== win.parent) return false
 
-  const { type, key, content } = event.data ?? {}
+  const { type, key, content, theme } = event.data ?? {}
+  if (type === PREVIEW_THEME) {
+    // Tema pratinjau hanya untuk iframe ini; pilihan tema pengunjung di localStorage tidak berubah.
+    if (!PREVIEW_THEMES.includes(theme)) return false
+    win.document.documentElement.setAttribute('data-theme', theme)
+    return true
+  }
   if (type !== PREVIEW_MESSAGE) return false
   try {
     getPage(key)
