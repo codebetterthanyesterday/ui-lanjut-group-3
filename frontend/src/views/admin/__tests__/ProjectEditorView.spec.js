@@ -100,4 +100,48 @@ describe('ProjectEditorView', () => {
     await wrapper.find('input[placeholder*="Sistem Informasi"]').setValue('Portal Portofolio')
     expect(preview.text()).toContain('Portal Portofolio')
   })
+
+  it('tombol Terbitkan mengirim status published dan berpindah ke daftar proyek', async () => {
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(200, { data: [] }))
+      .mockResolvedValueOnce(jsonResponse(200, { data: [], meta: { total: 0 } }))
+      .mockResolvedValueOnce(
+        jsonResponse(201, { data: { id: 20, slug: 'karya-baru', title: 'Karya Baru', status: 'published' } }),
+      )
+
+    const { wrapper, router } = await mountEditor()
+    await wrapper.find('input[placeholder*="Sistem Informasi"]').setValue('Karya Baru')
+
+    const publishBtn = wrapper.findAll('button').find((b) => b.text().includes('Terbitkan'))
+    await publishBtn.trigger('click')
+    await flushPromises()
+
+    const postCall = fetchMock.mock.calls.find((c) => c[1]?.method === 'POST')
+    expect(JSON.parse(postCall[1].body).status).toBe('published')
+    await vi.waitFor(() => {
+      expect(router.currentRoute.value.name).toBe('admin-projects')
+    })
+  })
+
+  it('galat 422 dari server memindahkan tab ke lokasi kolom yang salah', async () => {
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(200, { data: [] }))
+      .mockResolvedValueOnce(jsonResponse(200, { data: [], meta: { total: 0 } }))
+      .mockResolvedValueOnce(
+        jsonResponse(422, {
+          message: 'Validasi gagal',
+          errors: { seo_title: ['Judul SEO terlalu panjang.'] },
+        }),
+      )
+
+    const { wrapper } = await mountEditor()
+    await wrapper.find('input[placeholder*="Sistem Informasi"]').setValue('Karya Baru')
+
+    const publishBtn = wrapper.findAll('button').find((b) => b.text().includes('Terbitkan'))
+    await publishBtn.trigger('click')
+    await flushPromises()
+
+    expect(wrapper.find('.tab-btn.active').text()).toBe('SEO')
+    expect(wrapper.text()).toContain('Judul SEO terlalu panjang.')
+  })
 })

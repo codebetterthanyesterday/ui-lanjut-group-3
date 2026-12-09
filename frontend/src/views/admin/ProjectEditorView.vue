@@ -25,6 +25,24 @@ const TABS = [
   { key: 'seo', label: 'SEO', component: ProjectTabSeo },
 ]
 
+const FIELD_TAB_MAP = {
+  title: 'info',
+  slug: 'info',
+  summary: 'info',
+  category_id: 'info',
+  year: 'info',
+  client: 'info',
+  tone: 'info',
+  status: 'info',
+  body: 'story',
+  highlights: 'story',
+  stack: 'story',
+  cover_media_id: 'gallery',
+  members: 'team',
+  seo_title: 'seo',
+  seo_description: 'seo',
+}
+
 const router = useRouter()
 const { toast } = useToast()
 const {
@@ -161,11 +179,24 @@ function buildPayload() {
   }
 }
 
-async function submit() {
+function focusFirstErrorTab() {
+  const firstKey = Object.keys(fieldErrors.value)[0]
+  if (!firstKey) return
+  const baseKey = firstKey.split('.')[0]
+  if (FIELD_TAB_MAP[baseKey]) {
+    activeTabKey.value = FIELD_TAB_MAP[baseKey]
+  }
+}
+
+async function submit(targetStatus = null) {
   localErrors.title = form.title.trim() ? '' : 'Judul proyek wajib diisi.'
   if (localErrors.title) {
     activeTabKey.value = 'info'
     return
+  }
+
+  if (typeof targetStatus === 'string') {
+    form.status = targetStatus
   }
 
   const payload = buildPayload()
@@ -173,10 +204,19 @@ async function submit() {
     ? await createProject(payload)
     : await updateProject(props.id, payload)
 
-  if (saved) {
-    toast(isNew.value ? 'Proyek berhasil dibuat.' : 'Perubahan proyek disimpan.')
-    router.push({ name: 'admin-projects' })
+  if (!saved) {
+    focusFirstErrorTab()
+    return
   }
+
+  const msg =
+    form.status === 'published'
+      ? 'Proyek berhasil diterbitkan.'
+      : isNew.value
+        ? 'Draf proyek disimpan.'
+        : 'Perubahan proyek disimpan.'
+  toast(msg)
+  router.push({ name: 'admin-projects' })
 }
 </script>
 
@@ -189,8 +229,11 @@ async function submit() {
       </div>
       <div class="head-actions">
         <AppButton :to="{ name: 'admin-projects' }" variant="ghost">Kembali</AppButton>
-        <AppButton type="button" :loading="saving" icon="check" @click="submit">
-          Simpan
+        <AppButton type="button" variant="soft" :loading="saving" @click="submit('draft')">
+          Simpan draf
+        </AppButton>
+        <AppButton type="button" :loading="saving" icon="check" @click="submit('published')">
+          Terbitkan
         </AppButton>
       </div>
     </header>
