@@ -1,18 +1,26 @@
 <script setup>
+import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import AppButton from '@/components/AppButton.vue'
+import { usePageContent } from '@/composables/usePageContent'
+import { splitText } from '@/content/text'
 
 const route = useRoute()
+const { content } = usePageContent('not-found')
+const message = computed(() => content.value.message)
+// {alamat} diganti alamat yang dibuka, ditampilkan sebagai <code>.
+const text = computed(() => splitText(message.value.text, 'alamat'))
 </script>
 
 <template>
   <section class="page not-found">
-    <p class="code">404</p>
-    <h1>Halaman tidak ditemukan</h1>
+    <p v-if="message.code" class="code">{{ message.code }}</p>
+    <h1>{{ message.title }}</h1>
     <p>
-      Alamat <code>{{ route.fullPath }}</code> tidak ada atau sudah dipindahkan.
+      {{ text.before }}<code v-if="text.found">{{ route.fullPath }}</code
+      >{{ text.after }}
     </p>
-    <AppButton :to="{ name: 'home' }" icon="home">Ke beranda</AppButton>
+    <AppButton :to="{ name: 'home' }" icon="home">{{ message.button }}</AppButton>
   </section>
 </template>
 

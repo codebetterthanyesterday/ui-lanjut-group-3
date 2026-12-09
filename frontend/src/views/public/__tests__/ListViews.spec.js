@@ -4,6 +4,7 @@ import { createRouter, createMemoryHistory } from 'vue-router'
 import { routes } from '@/router/routes'
 import TeamView from '../TeamView.vue'
 import ProjectsView from '../ProjectsView.vue'
+import { resetPageContent } from '@/composables/usePageContent'
 
 function jsonResponse(status, body) {
   return new Response(JSON.stringify(body), {
@@ -23,7 +24,13 @@ let fetchMock
 
 beforeEach(() => {
   fetchMock = vi.fn()
-  vi.stubGlobal('fetch', fetchMock)
+  resetPageContent()
+  // Konten halaman (CMS) dijawab terpisah agar fetchMock hanya melihat API data.
+  vi.stubGlobal('fetch', (url, init) =>
+    String(url).includes('/pages/')
+      ? Promise.resolve(jsonResponse(404, { message: 'Tidak ditemukan' }))
+      : fetchMock(url, init),
+  )
 })
 
 afterEach(() => vi.unstubAllGlobals())

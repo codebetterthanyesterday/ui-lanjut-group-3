@@ -3,6 +3,7 @@ import { mount, flushPromises } from '@vue/test-utils'
 import { createRouter, createMemoryHistory } from 'vue-router'
 import { routes } from '@/router/routes'
 import TeamView from '../TeamView.vue'
+import { resetPageContent } from '@/composables/usePageContent'
 
 const MEMBERS = [
   {
@@ -69,7 +70,13 @@ let fetchMock
 
 beforeEach(() => {
   fetchMock = vi.fn()
-  vi.stubGlobal('fetch', fetchMock)
+  resetPageContent()
+  // Konten halaman (CMS) dijawab terpisah agar fetchMock hanya melihat API data.
+  vi.stubGlobal('fetch', (url, init) =>
+    String(url).includes('/pages/')
+      ? Promise.resolve(jsonResponse(404, { message: 'Tidak ditemukan' }))
+      : fetchMock(url, init),
+  )
 })
 
 afterEach(() => {

@@ -9,6 +9,8 @@ import MemberCard from '@/components/MemberCard.vue'
 import UiState from '@/components/UiState.vue'
 import PageBreadcrumb from '@/components/public/PageBreadcrumb.vue'
 import { getSkillName, useMembers } from '@/composables/useMembers'
+import { usePageContent } from '@/composables/usePageContent'
+import { getDefaults } from '@/content'
 
 const COUNT_WORDS = [
   'Tim',
@@ -39,17 +41,21 @@ const {
   fetchMembers,
 } = useMembers()
 
-const titleLead = computed(() => {
-  const n = members.value.length
-  if (!loaded.value || n === 0 || n >= COUNT_WORDS.length) return 'Tim'
-  return COUNT_WORDS[n]
-})
+const { content } = usePageContent('team')
+const page = computed(() => content.value)
 
-const titleSub = computed(() => {
+// Selama judul masih bawaan ("Tim kami."), judul berubah otomatis menjadi "Enam orang." dst.
+// Judul yang diisi dari CMS selalu dipakai apa adanya.
+const DEFAULT_INTRO = getDefaults('team').intro
+const countTitle = computed(() => {
+  const { title, title_thin } = page.value.intro
   const n = members.value.length
-  if (!loaded.value || n === 0 || n >= COUNT_WORDS.length) return 'kami.'
-  return 'orang.'
+  if (title !== DEFAULT_INTRO.title || title_thin !== DEFAULT_INTRO.title_thin) return null
+  if (!loaded.value || n === 0 || n >= COUNT_WORDS.length) return null
+  return { lead: COUNT_WORDS[n], sub: 'orang.' }
 })
+const titleLead = computed(() => countTitle.value?.lead ?? page.value.intro.title)
+const titleSub = computed(() => countTitle.value?.sub ?? page.value.intro.title_thin)
 
 const roleOptions = computed(() => [
   { value: 'all', label: 'Semua', count: members.value.length },
@@ -115,7 +121,7 @@ onUnmounted(() => {
 
     <div class="psub">
       <p>
-        Setiap orang punya peran yang jelas.
+        {{ page.intro.lede }}
         <template v-if="loaded">{{ availableCount }} sedang menerima proyek baru.</template>
       </p>
 
@@ -165,9 +171,9 @@ onUnmounted(() => {
       :error="error"
       :empty="members.length === 0"
       :rows="5"
-      error-title="Gagal memuat anggota"
-      empty-title="Belum ada anggota"
-      empty-text="Tambahkan anggota dari dashboard admin."
+      :error-title="page.states.error_title"
+      :empty-title="page.states.empty_title"
+      :empty-text="page.states.empty_text"
       empty-icon="users"
       @retry="fetchMembers"
     >

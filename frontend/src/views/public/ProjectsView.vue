@@ -9,6 +9,10 @@ import ProjectCard from '@/components/ProjectCard.vue'
 import UiState from '@/components/UiState.vue'
 import PageBreadcrumb from '@/components/public/PageBreadcrumb.vue'
 import { useProjects } from '@/composables/useProjects'
+import { usePageContent } from '@/composables/usePageContent'
+
+const { content } = usePageContent('projects')
+const page = computed(() => content.value)
 
 const route = useRoute()
 const router = useRouter()
@@ -36,14 +40,16 @@ const categoryOptions = computed(() => {
   const list = cachedCategories.value.length ? cachedCategories.value : categories.value
   const allCount = cachedTotal.value ?? meta.value?.total ?? projects.value.length
   return [
-    { value: 'all', label: 'Semua', count: allCount },
+    { value: 'all', label: page.value.filter.all_label, count: allCount },
     ...list.map((item) => ({ value: item.slug, label: item.name, count: item.count })),
   ]
 })
 
 const hasCategoryTabs = computed(() => categoryOptions.value.length > 1)
 
+// Kalimat pembuka dari CMS bila diisi; kalau kosong, jumlah proyek terbit dihitung otomatis.
 const subtitle = computed(() => {
+  if (page.value.intro.lede) return page.value.intro.lede
   const total = cachedTotal.value ?? meta.value?.total
   if (!loaded.value || total == null) return 'Katalog proyek yang pernah dikerjakan tim.'
   return `${total} proyek terbit: web app, mobile, desain, sampai API.`
@@ -91,7 +97,9 @@ onMounted(() => {
 <template>
   <section class="page wrap">
     <PageBreadcrumb />
-    <h1 class="ptitle">Karya<br /><span class="thin">kami.</span></h1>
+    <h1 class="ptitle">
+      {{ page.intro.title }}<br /><span class="thin">{{ page.intro.title_thin }}</span>
+    </h1>
 
     <div class="psub">
       <p>{{ subtitle }}</p>
@@ -104,8 +112,8 @@ onMounted(() => {
         <input
           v-model="search"
           type="search"
-          placeholder="Cari proyek atau teknologi"
-          aria-label="Cari proyek atau teknologi"
+          :placeholder="page.filter.search_placeholder"
+          :aria-label="page.filter.search_placeholder"
         />
         <button
           v-if="search"
@@ -131,18 +139,18 @@ onMounted(() => {
       :error="error"
       :empty="projects.length === 0 && category === 'all'"
       skeleton="works"
-      error-title="Gagal memuat karya"
-      empty-title="Belum ada karya"
-      empty-text="Karya yang sudah diterbitkan akan muncul di sini."
+      :error-title="page.states.error_title"
+      :empty-title="page.states.empty_title"
+      :empty-text="page.states.empty_text"
       empty-icon="grid"
       @retry="loadProjects()"
     >
       <EmptyState
         v-if="sortedProjects.length === 0"
-        title="Proyek tidak ditemukan"
-        text="Belum ada proyek yang cocok dengan pencarian atau kategori yang dipilih."
+        :title="page.filter.no_match_title"
+        :text="page.filter.no_match_text"
       >
-        <AppButton variant="ghost" @click="clearFilters">Hapus filter</AppButton>
+        <AppButton variant="ghost" @click="clearFilters">{{ page.filter.clear_label }}</AppButton>
       </EmptyState>
 
       <div v-else class="works list">
