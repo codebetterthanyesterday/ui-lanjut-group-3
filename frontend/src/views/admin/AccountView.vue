@@ -1,5 +1,6 @@
 <script setup>
 import AppButton from '@/components/AppButton.vue'
+import FormField from '@/components/FormField.vue'
 import { useToast } from '@/composables/useToast'
 import { reactive, ref } from 'vue'
 import { useApi } from '@/composables/useApi'
@@ -68,43 +69,60 @@ async function submit() {
         {{ error.message }}
       </p>
 
-      <label for="current-password">Kata sandi lama</label>
-      <input
-        id="current-password"
-        v-model="form.current_password"
-        type="password"
-        autocomplete="current-password"
-        :aria-invalid="Boolean(errorFor('current_password'))"
-        aria-describedby="current-password-error"
-      />
-      <small id="current-password-error" class="field-error">{{
-        errorFor('current_password')
-      }}</small>
+      <FormField
+        v-slot="{ id, invalid, describedBy }"
+        label="Kata sandi lama"
+        for-id="current-password"
+        :error="errorFor('current_password')"
+        :error-role="''"
+      >
+        <input
+          :id="id"
+          v-model="form.current_password"
+          class="inp"
+          type="password"
+          autocomplete="current-password"
+          :aria-invalid="invalid"
+          :aria-describedby="describedBy"
+        />
+      </FormField>
 
-      <label for="new-password">Kata sandi baru</label>
-      <input
-        id="new-password"
-        v-model="form.password"
-        type="password"
-        autocomplete="new-password"
-        :aria-invalid="Boolean(errorFor('password'))"
-        aria-describedby="new-password-hint new-password-error"
-      />
-      <small id="new-password-hint" class="hint">Minimal 8 karakter.</small>
-      <small id="new-password-error" class="field-error">{{ errorFor('password') }}</small>
+      <FormField
+        v-slot="{ id, invalid, describedBy }"
+        label="Kata sandi baru"
+        for-id="new-password"
+        hint="Minimal 8 karakter."
+        :error="errorFor('password')"
+        :error-role="''"
+      >
+        <input
+          :id="id"
+          v-model="form.password"
+          class="inp"
+          type="password"
+          autocomplete="new-password"
+          :aria-invalid="invalid"
+          :aria-describedby="describedBy"
+        />
+      </FormField>
 
-      <label for="confirm-password">Ulangi kata sandi baru</label>
-      <input
-        id="confirm-password"
-        v-model="form.password_confirmation"
-        type="password"
-        autocomplete="new-password"
-        :aria-invalid="Boolean(errorFor('password_confirmation'))"
-        aria-describedby="confirm-password-error"
-      />
-      <small id="confirm-password-error" class="field-error">{{
-        errorFor('password_confirmation')
-      }}</small>
+      <FormField
+        v-slot="{ id, invalid, describedBy }"
+        label="Ulangi kata sandi baru"
+        for-id="confirm-password"
+        :error="errorFor('password_confirmation')"
+        :error-role="''"
+      >
+        <input
+          :id="id"
+          v-model="form.password_confirmation"
+          class="inp"
+          type="password"
+          autocomplete="new-password"
+          :aria-invalid="invalid"
+          :aria-describedby="describedBy"
+        />
+      </FormField>
 
       <AppButton type="submit" :loading="loading" icon="check">Simpan kata sandi</AppButton>
     </form>
