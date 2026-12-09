@@ -29,7 +29,7 @@ class SiteSettingsApiTest extends TestCase
         $this->putJson('/api/admin/site-settings', ['hero' => ['lede' => 'Halo']])
             ->assertUnauthorized();
 
-        $this->assertDatabaseCount('site_settings', 0);
+        $this->assertDatabaseCount('page_contents', 0);
     }
 
     public function test_admin_can_replace_settings_and_public_can_read_them(): void
@@ -52,7 +52,7 @@ class SiteSettingsApiTest extends TestCase
         $replacement = ['hero' => ['lede' => null]];
         $this->putJson('/api/admin/site-settings', $replacement, $headers)->assertOk();
         $this->getJson('/api/site-settings')->assertExactJson(['data' => $replacement]);
-        $this->assertDatabaseCount('site_settings', 1);
+        $this->assertDatabaseCount('page_contents', 3);
     }
 
     public function test_invalid_update_leaves_saved_values_intact(): void

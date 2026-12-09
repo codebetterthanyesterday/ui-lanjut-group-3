@@ -2,10 +2,13 @@
 
 use App\Http\Controllers\Api\Admin\AuthController;
 use App\Http\Controllers\Api\Admin\MemberController as AdminMemberController;
+use App\Http\Controllers\Api\Admin\PageContentController as AdminPageContentController;
 use App\Http\Controllers\Api\Admin\ProjectController as AdminProjectController;
 use App\Http\Controllers\Api\MemberController;
+use App\Http\Controllers\Api\PageContentController;
 use App\Http\Controllers\Api\ProjectController;
 use App\Http\Controllers\Api\SiteSettingsController;
+use App\Models\PageContent;
 use Illuminate\Support\Facades\Route;
 
 // Cek koneksi frontend ke backend (dipakai untuk uji CORS dari Vite).
@@ -23,6 +26,11 @@ Route::get('/members/{slug}', [MemberController::class, 'show'])->name('members.
 
 Route::get('/site-settings', [SiteSettingsController::class, 'show'])->name('site-settings.show');
 
+// Konten halaman pengunjung (CMS Tampilan): hanya versi Terbit.
+Route::get('/pages/{key}', [PageContentController::class, 'show'])
+    ->whereIn('key', PageContent::KEYS)
+    ->name('pages.show');
+
 // Autentikasi admin CMS dengan token Sanctum.
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])
@@ -35,6 +43,15 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('/password', [AuthController::class, 'updatePassword'])->name('password');
 
         Route::put('/site-settings', [SiteSettingsController::class, 'update'])->name('site-settings.update');
+
+        // CMS Tampilan: draf, terbitkan, buang draf per halaman.
+        Route::get('/pages', [AdminPageContentController::class, 'index'])->name('pages.index');
+        Route::prefix('pages/{key}')->whereIn('key', PageContent::KEYS)->name('pages.')->group(function () {
+            Route::get('/', [AdminPageContentController::class, 'show'])->name('show');
+            Route::put('/', [AdminPageContentController::class, 'update'])->name('update');
+            Route::post('/publish', [AdminPageContentController::class, 'publish'])->name('publish');
+            Route::delete('/draft', [AdminPageContentController::class, 'discardDraft'])->name('draft.destroy');
+        });
 
         Route::patch('/members/reorder', [AdminMemberController::class, 'reorder'])->name('members.reorder');
         Route::apiResource('members', AdminMemberController::class);
