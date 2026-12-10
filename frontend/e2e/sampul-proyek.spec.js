@@ -63,7 +63,7 @@ test('editor proyek: sampul tersimpan tampil lagi setelah dimuat ulang', async (
   await seedSession(page, VALID_TOKEN)
   await page.goto('/admin/projects/1')
   await page.getByRole('button', { name: 'Galeri', exact: true }).click()
-  const uploader = page.locator('.uploader')
+  const uploader = page.locator('.uploader').first() // sampul; uploader kedua milik galeri
   await expect(uploader.locator('.preview img')).toHaveAttribute(
     'src',
     'http://localhost:8000/storage/media/2026/12/sampul-dasbor.jpg',

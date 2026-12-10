@@ -1,5 +1,6 @@
 <script setup>
 import ImageUploader from '@/components/ImageUploader.vue'
+import GalleryEditor from './GalleryEditor.vue'
 
 const props = defineProps({
   modelValue: { type: Object, required: true },
@@ -11,6 +12,10 @@ const emit = defineEmits(['update:modelValue'])
 function updateCover(value) {
   emit('update:modelValue', { ...props.modelValue, coverMedia: value })
 }
+
+function updateGallery(value) {
+  emit('update:modelValue', { ...props.modelValue, gallery: value })
+}
 </script>
 
 <template>
@@ -20,6 +25,11 @@ function updateCover(value) {
       label="Gambar sampul proyek"
       :error="errorFor('cover_media_id')"
       @update:model-value="updateCover"
+    />
+    <GalleryEditor
+      :model-value="modelValue.gallery"
+      :error-for="errorFor"
+      @update:model-value="updateGallery"
     />
   </div>
 </template>

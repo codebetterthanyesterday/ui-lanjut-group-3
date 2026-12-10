@@ -84,6 +84,15 @@ class Project extends Model
         return $this->belongsTo(Media::class, 'cover_media_id');
     }
 
+    /** Galeri (E10-03): gambar Media berurutan dengan keterangan. */
+    public function gallery(): BelongsToMany
+    {
+        return $this->belongsToMany(Media::class, 'project_media')
+            ->withPivot(['caption', 'sort_order'])
+            ->withTimestamps()
+            ->orderByPivot('sort_order');
+    }
+
     public function members(): BelongsToMany
     {
         return $this->belongsToMany(Member::class, 'project_member')

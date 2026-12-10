@@ -59,6 +59,11 @@ abstract class ProjectRequest extends FormRequest
             'members' => ['nullable', 'array', 'max:30'],
             'members.*.id' => ['required', 'integer', 'distinct', 'exists:members,id'],
             'members.*.contribution' => ['nullable', 'string', 'max:100'],
+
+            // Galeri (E10-03): urutan = urutan array.
+            'gallery' => ['nullable', 'array', 'max:20'],
+            'gallery.*.media_id' => ['required', 'integer', 'distinct', 'exists:media,id'],
+            'gallery.*.caption' => ['nullable', 'string', 'max:160'],
         ];
     }
 
@@ -111,6 +116,9 @@ abstract class ProjectRequest extends FormRequest
             'members' => 'anggota tim',
             'members.*.id' => 'anggota',
             'members.*.contribution' => 'kontribusi anggota',
+            'gallery' => 'galeri',
+            'gallery.*.media_id' => 'gambar galeri',
+            'gallery.*.caption' => 'keterangan gambar',
         ];
     }
 }

@@ -13,6 +13,7 @@ export default {
       cta: text('Tombol ajakan', 60),
       related: text('Judul proyek terkait', 40),
       all_projects: text('Tautan semua karya', 30),
+      gallery: text('Judul galeri', 40),
     }),
     not_found: notFoundSection(),
     seo: seoSection(),
@@ -25,6 +26,7 @@ export default {
       cta: 'Mau proyek seperti ini?',
       related: 'Proyek terkait',
       all_projects: 'Semua karya',
+      gallery: 'Galeri',
     },
     not_found: {
       title: 'Proyek tidak ditemukan',

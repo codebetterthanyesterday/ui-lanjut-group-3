@@ -77,12 +77,13 @@ class ProjectController extends Controller
     public function store(StoreProjectRequest $request): JsonResponse
     {
         $project = DB::transaction(function () use ($request) {
-            $data = $request->safe()->except('members');
+            $data = $request->safe()->except(['members', 'gallery']);
             $data['status'] ??= Project::STATUS_DRAFT;
             $data['sort_order'] ??= (int) Project::max('sort_order') + 1;
 
             $project = Project::create($data);
             $this->syncMembers($project, $request->validated('members'));
+            $this->syncGallery($project, $request->validated('gallery'));
 
             return $project;
         });
@@ -100,10 +101,13 @@ class ProjectController extends Controller
     public function update(UpdateProjectRequest $request, Project $project): ProjectResource
     {
         DB::transaction(function () use ($request, $project) {
-            $project->update($request->safe()->except('members'));
+            $project->update($request->safe()->except(['members', 'gallery']));
 
             if ($request->has('members')) {
                 $this->syncMembers($project, $request->validated('members'));
+            }
+            if ($request->has('gallery')) {
+                $this->syncGallery($project, $request->validated('gallery'));
             }
         });
 
@@ -161,8 +165,22 @@ class ProjectController extends Controller
         $project->members()->sync($pivot);
     }
 
+    /** Sinkronkan galeri lewat pivot project_media: urutan mengikuti array, dengan keterangan. */
+    private function syncGallery(Project $project, ?array $gallery): void
+    {
+        $pivot = [];
+        foreach ($gallery ?? [] as $i => $item) {
+            $pivot[$item['media_id']] = [
+                'caption' => filled($item['caption'] ?? null) ? $item['caption'] : null,
+                'sort_order' => $i,
+            ];
+        }
+
+        $project->gallery()->sync($pivot);
+    }
+
     private function detail(Project $project): ProjectResource
     {
-        return new ProjectResource($project->fresh()->load(['category', 'members.photo', 'cover']));
+        return new ProjectResource($project->fresh()->load(['category', 'members.photo', 'cover', 'gallery']));
     }
 }

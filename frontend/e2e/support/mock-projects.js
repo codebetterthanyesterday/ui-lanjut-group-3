@@ -36,6 +36,41 @@ export const PROJECTS = [
       height: 600,
     },
     cover_media_id: 11,
+    // Galeri (E10-03): satu tanpa keterangan, satu berkasnya hilang (404).
+    gallery: [
+      {
+        id: 31,
+        url: `${MEDIA}/galeri-masuk.jpg`,
+        alt: 'Halaman masuk Gatra',
+        width: 800,
+        height: 600,
+        caption: 'Halaman masuk dengan validasi per kolom',
+      },
+      {
+        id: 32,
+        url: `${MEDIA}/galeri-laporan.jpg`,
+        alt: 'Laporan penjualan',
+        width: 800,
+        height: 600,
+        caption: null,
+      },
+      {
+        id: 33,
+        url: `${MEDIA}/hilang.jpg`,
+        alt: 'Berkas hilang',
+        width: 800,
+        height: 600,
+        caption: 'Berkas ini sudah tidak ada',
+      },
+      {
+        id: 11,
+        url: `${MEDIA}/sampul-dasbor.jpg`,
+        alt: 'Dasbor Gatra',
+        width: 800,
+        height: 600,
+        caption: 'Dasbor penjualan harian',
+      },
+    ],
   },
   {
     id: 2,
@@ -93,7 +128,17 @@ export const PROJECTS = [
   },
 ]
 
-const admin = (project) => ({ ...project, status: 'published', sort_order: project.id })
+const admin = (project) => ({
+  ...project,
+  gallery: project.gallery ?? [],
+  status: 'published',
+  sort_order: project.id,
+})
+// Daftar (publik & admin) tidak membawa galeri, sama seperti API (supaya ringan).
+const listItem = (project) => {
+  const { gallery: _gallery, ...rest } = project
+  return rest
+}
 
 /** Layani /api/projects (publik & admin) dan berkas sampulnya. Pasang SETELAH mockApi. */
 export async function mockProjects(page, projects = PROJECTS) {
@@ -103,17 +148,19 @@ export async function mockProjects(page, projects = PROJECTS) {
     return route.fulfill({ path: fixture(name), contentType: 'image/jpeg' })
   })
   await page.route('**/api/projects*', (route) =>
-    route.fulfill({ json: { data: projects, meta: { total: projects.length } } }),
+    route.fulfill({ json: { data: projects.map(listItem), meta: { total: projects.length } } }),
   )
   await page.route('**/api/projects/*', (route) => {
     const slug = new URL(route.request().url()).pathname.split('/').pop()
     const project = projects.find((p) => p.slug === slug)
     return project
-      ? route.fulfill({ json: { data: project } })
+      ? route.fulfill({ json: { data: { gallery: [], ...project } } })
       : route.fulfill({ status: 404, json: { message: 'Proyek tidak ditemukan.' } })
   })
   await page.route('**/api/admin/projects*', (route) =>
-    route.fulfill({ json: { data: projects.map(admin), meta: { total: projects.length } } }),
+    route.fulfill({
+      json: { data: projects.map((p) => listItem(admin(p))), meta: { total: projects.length } },
+    }),
   )
   await page.route('**/api/admin/projects/*', (route) => {
     const id = Number(new URL(route.request().url()).pathname.split('/').pop())
