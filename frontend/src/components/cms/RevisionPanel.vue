@@ -4,22 +4,29 @@
  * Menampilkan versi terbit terakhir (waktu + penerbit). Tombol Pulihkan tidak langsung
  * menerbitkan: induk mengisi draf dari revisi itu, lalu menampilkan toast Urungkan.
  *
- * Props : pageKey, published (konten yang sedang terbit), busy (editor sedang bekerja)
- * Emit  : restore(revision), close
+ * Bandingkan (E9-20): tampilkan hanya isian yang berbeda antara revisi dan draf sekarang
+ * (sebelum/sesudah), dihitung lewat `computed`, dan setiap isian bisa dipulihkan sendiri.
+ *
+ * Props : pageKey, published (konten yang sedang terbit), busy (editor sedang bekerja),
+ *         current (isi form editor sekarang)
+ * Emit  : restore(revision), restore-field({ path, value, label }), close
  */
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import UiState from '@/components/UiState.vue'
 import { usePageRevisions } from '@/composables/usePageRevisions'
-import { isEqual } from '@/content/diff'
+import { getPage } from '@/content'
+import { compareContent, formatValue } from '@/content/compare'
+import { clone, isEqual } from '@/content/diff'
 
 const props = defineProps({
   pageKey: { type: String, required: true },
   published: { type: Object, default: () => ({}) },
   busy: { type: Boolean, default: false },
+  current: { type: Object, default: () => ({}) },
 })
-const emit = defineEmits(['restore', 'close'])
+const emit = defineEmits(['restore', 'restore-field', 'close'])
 
 const { revisions, loading, loaded, error, load } = usePageRevisions(props.pageKey)
 
@@ -33,8 +40,39 @@ const liveId = computed(
 
 const panel = ref(null)
 
+// ---- Bandingkan (E9-20) ----
+const sections = getPage(props.pageKey).sections
+const comparing = ref(null) // { revision, number } | null
+const backButton = ref(null)
+
+const differences = computed(() =>
+  comparing.value
+    ? compareContent(props.pageKey, comparing.value.revision.content, props.current)
+    : [],
+)
+
+async function openCompare(revision, number) {
+  comparing.value = { revision, number }
+  await nextTick()
+  backButton.value?.focus()
+}
+
+async function closeCompare() {
+  const number = comparing.value?.number
+  comparing.value = null
+  await nextTick()
+  panel.value?.querySelector(`[data-compare="${number}"]`)?.focus()
+}
+
+function restoreField(row) {
+  emit('restore-field', { path: row.path, value: clone(row.before), label: row.label })
+}
+
 function onKey(event) {
-  if (event.key === 'Escape') emit('close')
+  if (event.key !== 'Escape') return
+  // Esc di tampilan Bandingkan kembali ke riwayat dulu, baru menutup panel.
+  if (comparing.value) closeCompare()
+  else emit('close')
 }
 
 onMounted(() => {
@@ -51,6 +89,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
     <aside
       ref="panel"
       class="panel"
+      :class="{ wide: comparing }"
       role="dialog"
       aria-modal="true"
       aria-labelledby="revision-title"
@@ -69,7 +108,75 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
         </button>
       </header>
 
+      <section v-if="comparing" class="compare-view" aria-labelledby="compare-title">
+        <button ref="backButton" type="button" class="back" @click="closeCompare">
+          <AppIcon name="arrowL" :size="16" />
+          Kembali ke riwayat
+        </button>
+        <div class="compare-head">
+          <h3 id="compare-title">Revisi {{ comparing.number }} vs draf sekarang</h3>
+          <p v-if="differences.length" aria-live="polite">
+            {{ differences.length }} isian berbeda. Memulihkan satu isian hanya mengubah form;
+            simpan draf untuk menyimpannya.
+          </p>
+        </div>
+
+        <div v-if="!differences.length" class="same" role="status">
+          <AppIcon name="check" :size="22" />
+          <b>Tidak ada perbedaan</b>
+          <p>
+            Isi revisi {{ comparing.number }} sama dengan draf sekarang, jadi tidak ada yang perlu
+            dipulihkan.
+          </p>
+        </div>
+
+        <ul v-else class="diffs">
+          <li v-for="row in differences" :key="row.path" :data-path="row.path">
+            <p class="where">
+              <template v-if="row.label !== row.sectionLabel">
+                <span>{{ row.sectionLabel }}</span>
+                <AppIcon name="chevR" :size="14" />
+              </template>
+              <b>{{ row.label }}</b>
+            </p>
+            <div class="versions">
+              <div class="version before">
+                <small>Revisi</small>
+                <p>{{ formatValue(row.before, sections) }}</p>
+              </div>
+              <div class="version after">
+                <small>Sekarang</small>
+                <p>{{ formatValue(row.after, sections) }}</p>
+              </div>
+            </div>
+            <AppButton
+              variant="soft"
+              size="sm"
+              icon="history"
+              class="restore-field"
+              :disabled="busy"
+              :aria-label="`Pulihkan isian ini: ${row.label}`"
+              @click="restoreField(row)"
+            >
+              Pulihkan isian ini
+            </AppButton>
+          </li>
+        </ul>
+
+        <AppButton
+          v-if="differences.length"
+          variant="ghost"
+          icon="history"
+          class="restore-all"
+          :disabled="busy"
+          @click="emit('restore', comparing.revision)"
+        >
+          Pulihkan semua
+        </AppButton>
+      </section>
+
       <UiState
+        v-else
         :loading="loading && !loaded"
         :error="error"
         :empty="loaded && !revisions.length"
@@ -90,16 +197,30 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
               <time :datetime="rev.published_at">{{ formatDate(rev.published_at) }}</time>
               <small>oleh {{ rev.published_by ?? 'admin yang sudah dihapus' }}</small>
             </div>
-            <AppButton
-              variant="soft"
-              icon="history"
-              class="restore"
-              :disabled="busy"
-              :aria-label="`Pulihkan revisi ${revisions.length - index} ke draf`"
-              @click="emit('restore', rev)"
-            >
-              Pulihkan
-            </AppButton>
+            <div class="row-actions">
+              <AppButton
+                variant="ghost"
+                size="sm"
+                icon="compare"
+                class="compare"
+                :data-compare="revisions.length - index"
+                :aria-label="`Bandingkan revisi ${revisions.length - index} dengan draf sekarang`"
+                @click="openCompare(rev, revisions.length - index)"
+              >
+                Bandingkan
+              </AppButton>
+              <AppButton
+                variant="soft"
+                size="sm"
+                icon="history"
+                class="restore"
+                :disabled="busy"
+                :aria-label="`Pulihkan revisi ${revisions.length - index} ke draf`"
+                @click="emit('restore', rev)"
+              >
+                Pulihkan
+              </AppButton>
+            </div>
           </li>
         </ol>
       </UiState>
@@ -186,6 +307,13 @@ header p {
   background: var(--color-surface);
 }
 
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
 .list li.live {
   border-color: var(--color-ink);
 }
@@ -221,6 +349,154 @@ header p {
   color: var(--palette-dark);
   font-size: var(--text-xs);
   font-weight: var(--weight-bold);
+}
+
+.panel.wide {
+  width: min(40rem, 100%);
+}
+
+/* ---- Bandingkan (E9-20) ---- */
+.compare-view {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--space-2);
+  padding: 6px 12px 6px 8px;
+  border: 1.5px solid var(--color-line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.back:hover {
+  border-color: var(--color-ink);
+}
+
+.compare-head h3 {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+}
+
+.compare-head p {
+  margin-top: var(--space-1);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.same {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-4);
+  border: 1.5px dashed var(--color-line-strong);
+  border-radius: var(--radius-xl);
+  text-align: center;
+}
+
+.same p {
+  max-width: 28ch;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.diffs {
+  display: grid;
+  gap: var(--space-3);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.diffs li {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1.5px solid var(--color-line-strong);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+}
+
+.where {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+}
+
+.where span {
+  color: var(--color-muted);
+  font-weight: var(--weight-semibold);
+}
+
+.where b {
+  font-weight: var(--weight-bold);
+}
+
+.versions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: var(--space-2);
+}
+
+.version {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-2);
+}
+
+.version.before {
+  border: 1.5px dashed var(--color-line-strong);
+}
+
+.version.after {
+  border: 1.5px solid var(--color-ink);
+}
+
+.version small {
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.version p {
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.restore-field {
+  justify-self: start;
+}
+
+.restore-all {
+  justify-self: start;
+}
+
+@media (max-width: 480px) {
+  .list li {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .row-actions {
+    justify-content: flex-start;
+  }
 }
 
 @keyframes slide-in {

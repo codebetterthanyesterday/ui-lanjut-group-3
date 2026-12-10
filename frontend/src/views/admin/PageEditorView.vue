@@ -6,6 +6,7 @@
  * Alur konten: Simpan draf -> Terbitkan (pengunjung baru melihatnya) atau Buang draf.
  * Meninggalkan editor dengan perubahan belum disimpan memunculkan dialog konfirmasi.
  * Riwayat revisi: pulihkan versi terbit lama ke draf, lalu toast Urungkan 6 detik.
+ * Bandingkan revisi (E9-20): pulihkan satu isian ke form (belum disimpan), dengan Urungkan.
  * Klik-untuk-ubah: klik teks di pratinjau -> isiannya digulir ke tengah dan difokuskan.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
@@ -23,6 +24,7 @@ import SeoPreview from '@/components/cms/SeoPreview.vue'
 import { fieldId } from '@/components/cms/fieldId'
 import { setBreadcrumbLabel } from '@/composables/useBreadcrumb'
 import { getPage } from '@/content'
+import { clone, getPath } from '@/content/diff'
 import { normalizeLayout } from '@/content/layout'
 import { usePageEditor } from '@/composables/usePageEditor'
 import { useToast } from '@/composables/useToast'
@@ -183,6 +185,30 @@ async function undoRestore(previous) {
   const ok = await editor.restoreDraft(previous)
   if (ok) toast('Pemulihan diurungkan. Draf kembali seperti sebelumnya.')
   else toast(saveError.value?.message ?? 'Gagal mengurungkan pemulihan.', { bad: true })
+}
+
+// ---- Pulihkan satu isian dari tampilan Bandingkan (E9-20) ----
+// Hanya mengubah form (tidak menyimpan), jadi editor menjadi "belum disimpan".
+function setField(path, value) {
+  const keys = path.split('.')
+  const last = keys.pop()
+  const parent = keys.length ? getPath(form.value, keys.join('.')) : form.value
+  if (parent) parent[last] = value
+}
+
+function restoreField({ path, value, label }) {
+  const previous = clone(getPath(form.value, path))
+  setField(path, value)
+  toast(`Isian “${label}” dipulihkan dari revisi. Simpan draf untuk menyimpannya.`, {
+    duration: UNDO_DURATION,
+    action: {
+      label: 'Urungkan',
+      onClick: () => {
+        setField(path, previous)
+        toast(`Isian “${label}” dikembalikan seperti sebelumnya.`)
+      },
+    },
+  })
 }
 
 // ---- Peringatan perubahan belum disimpan (Modul 5: navigation guard) ----
@@ -367,7 +393,9 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', onBeforeUnload)
       :page-key="page.key"
       :published="record?.published ?? {}"
       :busy="busy"
+      :current="form"
       @restore="askRestore"
+      @restore-field="restoreField"
       @close="showHistory = false"
     />
 
