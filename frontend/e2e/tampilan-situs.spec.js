@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import { expect, test } from '@playwright/test'
 import { mockApi, seedSession, VALID_TOKEN } from './support/mock-api'
 import { mockPages } from './support/mock-pages'
@@ -372,6 +373,59 @@ test('jadwal terbit: draf terbit sendiri saat waktunya tiba, dan jadwal bisa dib
   await expect(card).not.toContainText('Terjadwal')
   await page.goto('/')
   await expect(page.getByText('Terbit sesuai jadwal.')).toBeVisible()
+})
+
+test('isian gambar: unggah lewat ImageUploader, tampil di pratinjau dan halaman publik', async ({
+  page,
+  isMobile,
+}) => {
+  const PNG = fileURLToPath(new URL('../../postman/fixtures/contoh-media.png', import.meta.url))
+  const URL_GAMBAR = 'http://localhost:8000/storage/media/2026/12/tim.png'
+  await mockApi(page)
+  await seedSession(page, VALID_TOKEN)
+  await page.route('**/api/members', (route) => route.fulfill({ json: { data: [] } }))
+  await page.route('**/api/projects*', (route) =>
+    route.fulfill({ json: { data: [], meta: { total: 0 } } }),
+  )
+  let uploaded = null
+  await page.route('**/api/admin/media', (route) => {
+    uploaded = route.request().postData()
+    route.fulfill({
+      status: 201,
+      json: { data: { id: 7, url: URL_GAMBAR, alt_text: 'Foto bersama tim' } },
+    })
+  })
+  await page.route(URL_GAMBAR, (route) => route.fulfill({ path: PNG }))
+  const store = await mockPages(page)
+
+  await page.goto('/admin/pages/about')
+  const field = page.locator('[data-path="team_photo.image"]')
+  await field.getByLabel('Teks alternatif (alt text)').fill('Foto bersama tim')
+  await field.locator('input[type="file"]').setInputFiles(PNG)
+  await expect(field.locator('.uploader img')).toHaveAttribute('src', URL_GAMBAR)
+  await expect(field.getByLabel('Atau tempel URL gambar')).toHaveValue(URL_GAMBAR)
+  expect(uploaded).toContain('Foto bersama tim')
+
+  // Pratinjau langsung memakai gambar yang baru diunggah.
+  if (isMobile) await page.getByRole('button', { name: 'Pratinjau' }).click()
+  const preview = page.frameLocator('.preview-pane iframe')
+  await expect(preview.locator(`img[src="${URL_GAMBAR}"]`)).toBeVisible()
+  if (isMobile) await page.getByRole('button', { name: 'Tutup pratinjau' }).click()
+
+  await page.getByRole('button', { name: 'Terbitkan' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Terbitkan' }).click()
+  await expect(page.getByText('Tentang diterbitkan.').last()).toBeVisible()
+  // Kontrak konten tetap { url, alt }: id media tidak ikut tersimpan.
+  expect(store.about.published.team_photo.image).toEqual({
+    url: URL_GAMBAR,
+    alt: 'Foto bersama tim',
+  })
+
+  await page.goto('/about')
+  const img = page.getByRole('img', { name: 'Foto bersama tim' })
+  await img.scrollIntoViewIfNeeded()
+  await expect(img).toHaveAttribute('src', URL_GAMBAR)
+  await expect.poll(() => img.evaluate((el) => el.complete && el.naturalWidth > 0)).toBe(true)
 })
 
 test('klik-untuk-ubah: klik teks di pratinjau memfokuskan isiannya', async ({ page, isMobile }) => {

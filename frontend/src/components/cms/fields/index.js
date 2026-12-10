@@ -1,7 +1,6 @@
 // Peta jenis isian skema -> komponen editor. CmsField memilih komponennya lewat <component :is>.
-// Setelah ImageUploader (E4-04) merged, cukup ganti baris `image` dengan ImageUploader:
-// kontrak v-model { url, alt } sudah sama.
-import ImageUrlField from './ImageUrlField.vue'
+// Isian gambar memakai ImageUploader (E4-04) lewat ImageField, kontrak konten tetap { url, alt }.
+import ImageField from './ImageField.vue'
 import ListField from './ListField.vue'
 import MembersField from './MembersField.vue'
 import NavField from './NavField.vue'
@@ -20,7 +19,7 @@ export const FIELD_COMPONENTS = {
   select: SelectField,
   tags: TagsField,
   members: MembersField,
-  image: ImageUrlField,
+  image: ImageField,
   list: ListField,
   nav: NavField,
 }
