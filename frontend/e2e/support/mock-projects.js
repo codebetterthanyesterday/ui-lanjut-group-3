@@ -22,6 +22,14 @@ export const PROJECTS = [
     summary: 'Dasbor penjualan untuk UMKM dengan grafik harian.',
     category: 'Web App',
     category_slug: 'web-app',
+    // Ikon kategori (E10-07); Mobile & UI/UX tanpa ikon -> huruf awal.
+    category_icon: {
+      id: 61,
+      url: `${MEDIA}/logo-gatra.png`,
+      alt: 'Web App',
+      width: 256,
+      height: 256,
+    },
     year: 2026,
     tone: 'blue',
     featured: true,

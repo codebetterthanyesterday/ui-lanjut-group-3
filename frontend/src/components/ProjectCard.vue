@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
+import CategoryIcon from '@/components/CategoryIcon.vue'
 import MediaImage from '@/components/MediaImage.vue'
 import MemberAvatar from '@/components/MemberAvatar.vue'
 import ProjectArt from '@/components/ProjectArt.vue'
@@ -52,7 +53,15 @@ const visibleStack = computed(() =>
     </div>
 
     <div v-if="metaLabel || visibleMembers.length" class="wm">
-      <span v-if="metaLabel">{{ metaLabel }}</span>
+      <span v-if="metaLabel" class="meta">
+        <CategoryIcon
+          v-if="project.category"
+          :icon="project.category_icon"
+          :name="project.category"
+          :slug="project.category_slug"
+        />
+        {{ metaLabel }}
+      </span>
       <div v-if="visibleMembers.length" class="avs" aria-label="Anggota tim">
         <MemberAvatar
           v-for="member in visibleMembers"
@@ -145,6 +154,12 @@ const visibleStack = computed(() =>
   font-size: var(--text-sm);
   color: var(--color-muted);
   min-height: 28px;
+}
+
+.meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .avs {

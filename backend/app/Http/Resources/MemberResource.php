@@ -51,6 +51,7 @@ class MemberResource extends JsonResource
                 'summary' => $project->summary,
                 'category' => $project->category?->name,
                 'category_slug' => $project->category?->slug,
+                'category_icon' => $project->category?->icon?->toImage($project->category->name),
                 'year' => $project->year,
                 'tone' => $project->tone,
                 'featured' => $project->is_featured,

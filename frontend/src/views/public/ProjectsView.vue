@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
@@ -36,12 +36,30 @@ const {
 const cachedCategories = ref([])
 const cachedTotal = ref(null)
 
+// Ikon kategori (E10-07) dari data proyek, per slug. Disimpan lintas filter supaya chip
+// kategori lain tetap berikon saat daftar sedang disaring.
+const iconBySlug = ref({})
+watch(projects, (list) => {
+  for (const project of list ?? []) {
+    if (project?.category_slug && project.category_icon) {
+      iconBySlug.value = { ...iconBySlug.value, [project.category_slug]: project.category_icon }
+    }
+  }
+})
+
 const categoryOptions = computed(() => {
   const list = cachedCategories.value.length ? cachedCategories.value : categories.value
   const allCount = cachedTotal.value ?? meta.value?.total ?? projects.value.length
   return [
     { value: 'all', label: page.value.filter.all_label, count: allCount },
-    ...list.map((item) => ({ value: item.slug, label: item.name, count: item.count })),
+    // Ikon kategori (E10-07) tampil di chip filter.
+    ...list.map((item) => ({
+      value: item.slug,
+      label: item.name,
+      count: item.count,
+      icon: iconBySlug.value[item.slug] ?? null,
+      withIcon: true,
+    })),
   ]
 })
 
