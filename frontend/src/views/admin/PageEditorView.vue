@@ -15,6 +15,7 @@ import UiState from '@/components/UiState.vue'
 import CmsField from '@/components/cms/CmsField.vue'
 import FieldSearch from '@/components/cms/FieldSearch.vue'
 import PagePreview from '@/components/cms/PagePreview.vue'
+import SeoPreview from '@/components/cms/SeoPreview.vue'
 import { setBreadcrumbLabel } from '@/composables/useBreadcrumb'
 import { usePageEditor } from '@/composables/usePageEditor'
 import { useToast } from '@/composables/useToast'
@@ -200,6 +201,12 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', onBeforeUnload)
               :path="`${name}.${fieldName}`"
               :default-value="defaults[name][fieldName]"
               :errors="fieldErrors"
+            />
+            <SeoPreview
+              v-if="name === 'seo'"
+              :page-key="page.key"
+              :route="page.route"
+              :content="form"
             />
           </fieldset>
         </form>

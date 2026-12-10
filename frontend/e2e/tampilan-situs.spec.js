@@ -166,3 +166,32 @@ test('pengunjung biasa tidak bisa memicu mode pratinjau', async ({ page }) => {
   await page.waitForTimeout(300)
   await expect(page.locator('h1')).not.toContainText('Diretas')
 })
+
+test('SEO halaman: pratinjau hasil pencarian lalu judul tab berubah setelah terbit', async ({
+  page,
+}) => {
+  await mockApi(page)
+  await seedSession(page, VALID_TOKEN)
+  await page.route('**/api/members', (route) => route.fulfill({ json: { data: [] } }))
+  await mockPages(page)
+
+  await page.goto('/admin/pages/team')
+  const result = page.getByLabel('Pratinjau hasil pencarian')
+  await expect(result).toContainText("Tim · 3's Studio")
+
+  await page.getByLabel('Judul tab').fill('Kenalan dengan tim kami')
+  await page.getByLabel('Deskripsi meta').fill('Enam mahasiswa, satu studio.')
+  await expect(result).toContainText('Kenalan dengan tim kami')
+  await expect(page.getByText(/Deskripsi 28 karakter, masih pendek/)).toBeVisible()
+
+  await page.getByRole('button', { name: 'Terbitkan' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Terbitkan' }).click()
+  await expect(page.getByText('Tim diterbitkan.')).toBeVisible()
+
+  await page.goto('/team')
+  await expect(page).toHaveTitle('Kenalan dengan tim kami')
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    'content',
+    'Enam mahasiswa, satu studio.',
+  )
+})

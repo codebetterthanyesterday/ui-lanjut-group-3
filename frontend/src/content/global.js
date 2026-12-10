@@ -1,4 +1,4 @@
-import { email, nav, section, seoSection, text, textarea, url } from './fields'
+import { email, nav, section, text, textarea, url } from './fields'
 
 // Nama dashboard admin bukan bagian halaman pengunjung, jadi tidak diatur dari CMS.
 export const ADMIN_NAME = "3's Admin"
@@ -35,7 +35,15 @@ export default {
       admin_link: text('Tautan masuk admin', 40),
       copyright: text('Hak cipta', 120),
     }),
-    seo: seoSection(),
+    // SEO bawaan seluruh situs (E9-16). Halaman lain punya seksi SEO sendiri.
+    seo: section('SEO bawaan', {
+      title: text('Akhiran judul tab', 120, {
+        hint: 'Mis. "Tim · <akhiran>". Kosongkan untuk memakai nama situs.',
+      }),
+      description: textarea('Deskripsi meta bawaan', 320, {
+        hint: 'Dipakai halaman yang deskripsinya kosong. Idealnya 120 sampai 160 karakter.',
+      }),
+    }),
   },
   defaults: {
     identity: {
@@ -70,8 +78,9 @@ export default {
       copyright: "© 2026 3's Studio",
     },
     seo: {
-      title: "3's Studio",
-      description: 'Portofolio tim 3’s Studio: karya, anggota, dan cara kami bekerja.',
+      title: '',
+      description:
+        'Portofolio tim 3’s Studio: enam mahasiswa yang merancang, membangun, dan menguji produk digital. Lihat karya, kenali anggota, dan cara kami bekerja.',
     },
   },
 }
