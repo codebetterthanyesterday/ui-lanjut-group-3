@@ -40,6 +40,9 @@ class MemberResource extends JsonResource
                 'title' => $exp->title,
                 'org' => $exp->org,
                 'description' => $exp->description,
+                // Logo organisasi (E10-06): {id, url, alt, width, height} atau null.
+                'logo' => $exp->logo?->toImage($exp->org),
+                ...($request->is('api/admin/*') ? ['logo_media_id' => $exp->logo_media_id] : []),
             ])),
             'projects' => $this->whenLoaded('projects', fn () => $this->projects->map(fn ($project) => [
                 'id' => $project->id,

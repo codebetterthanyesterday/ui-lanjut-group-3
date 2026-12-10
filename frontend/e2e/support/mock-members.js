@@ -30,6 +30,48 @@ export const MEMBERS = [
     tone: 'lime',
     photo_media_id: 21,
     photo: photo(21, 'foto-fathin.jpg', 'Potret Fathin Abrar'),
+    // Logo organisasi (E10-06): ada logo, tanpa logo, dan logo yang berkasnya hilang.
+    experiences: [
+      {
+        id: 1,
+        period: '2026 - kini',
+        title: 'Fullstack Developer',
+        org: 'Gatra Studio',
+        description: 'Membangun dasbor penjualan.',
+        logo_media_id: 51,
+        logo: {
+          id: 51,
+          url: `${MEDIA}/logo-gatra.png`,
+          alt: 'Logo Gatra Studio',
+          width: 256,
+          height: 256,
+        },
+      },
+      {
+        id: 2,
+        period: '2025',
+        title: 'Asisten Praktikum',
+        org: 'Lab RPL',
+        description: null,
+        logo_media_id: null,
+        logo: null,
+      },
+      {
+        id: 3,
+        period: '2024',
+        title: 'Magang Frontend',
+        org: 'Kopi Kita Digital',
+        description: null,
+        logo_media_id: 53,
+        logo: {
+          id: 53,
+          url: `${MEDIA}/hilang.jpg`,
+          alt: 'Logo Kopi Kita',
+          width: 256,
+          height: 256,
+        },
+      },
+    ],
   }),
   base({
     id: 2,
@@ -69,7 +111,8 @@ export async function mockMembers(page, members = MEMBERS) {
   await page.route(`${MEDIA}/*`, (route) => {
     const name = new URL(route.request().url()).pathname.split('/').pop()
     if (name === 'hilang.jpg') return route.fulfill({ status: 404, body: '' })
-    return route.fulfill({ path: fixture(name), contentType: 'image/jpeg' })
+    const contentType = name.endsWith('.png') ? 'image/png' : 'image/jpeg'
+    return route.fulfill({ path: fixture(name), contentType })
   })
   await page.route('**/api/members', (route) => route.fulfill({ json: { data: members } }))
   await page.route('**/api/members/*', (route) => {

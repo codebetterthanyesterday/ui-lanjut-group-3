@@ -6,6 +6,7 @@ import AppModal from '@/components/AppModal.vue'
 import ChipInput from '@/components/ChipInput.vue'
 import FormField from '@/components/FormField.vue'
 import ImageUploader from '@/components/ImageUploader.vue'
+import LogoField from '@/components/admin/LogoField.vue'
 import MemberAvatar from '@/components/MemberAvatar.vue'
 import RepeaterField from '@/components/RepeaterField.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
@@ -39,7 +40,7 @@ let seq = 0
 const nextKey = () => `exp-${++seq}`
 
 function blankExperience() {
-  return { _key: nextKey(), period: '', title: '', org: '', description: '' }
+  return { _key: nextKey(), period: '', title: '', org: '', description: '', logo: null }
 }
 
 const form = reactive({
@@ -81,11 +82,12 @@ function serializeForm() {
     skills: form.skills,
     socials: form.socials,
     photo: form.photo?.id ?? null,
-    experiences: form.experiences.map(({ period, title, org, description }) => ({
+    experiences: form.experiences.map(({ period, title, org, description, logo }) => ({
       period,
       title,
       org,
       description,
+      logo: logo?.id ?? null,
     })),
   })
 }
@@ -129,6 +131,10 @@ function hydrateForm(data) {
         title: e?.title ?? '',
         org: e?.org ?? '',
         description: e?.description ?? '',
+        // Logo organisasi (E10-06) dari Media.
+        logo: e?.logo
+          ? { id: e.logo_media_id ?? e.logo.id, url: e.logo.url, alt: e.logo.alt ?? '' }
+          : null,
       }))
     : []
   localErrors.value = {}
@@ -216,6 +222,7 @@ function buildPayload() {
       title: String(e.title).trim(),
       org: String(e.org).trim(),
       description: String(e.description ?? '').trim() || null,
+      logo_media_id: e.logo?.id ?? null,
     })),
   }
 }
@@ -603,6 +610,14 @@ onBeforeUnmount(() => {
                     </template>
                   </FormField>
                 </div>
+
+                <LogoField
+                  :model-value="item.logo"
+                  :org="item.org"
+                  :tone="form.tone"
+                  :error="errorFor(`experiences.${index}.logo_media_id`)"
+                  @update:model-value="update({ logo: $event })"
+                />
 
                 <FormField
                   label="Organisasi / Proyek"

@@ -91,7 +91,13 @@ describe('MemberEditorView', () => {
     expect(sent.name).toBe('Junhaikal')
     expect(sent.skills).toEqual([{ name: 'Playwright', level: 80 }])
     expect(sent.experiences).toEqual([
-      { period: '2026', title: 'QA Engineer', org: "3's Studio", description: null },
+      {
+        period: '2026',
+        title: 'QA Engineer',
+        org: "3's Studio",
+        description: null,
+        logo_media_id: null,
+      },
     ])
     await vi.waitFor(() => {
       expect(router.currentRoute.value.name).toBe('admin-members')
@@ -149,8 +155,12 @@ describe('MemberEditorView', () => {
       alt: 'Potret Junhaikal',
     }
     fetchMock
-      .mockResolvedValueOnce(jsonResponse(200, { data: { ...EXISTING, photo_media_id: 21, photo } }))
-      .mockResolvedValueOnce(jsonResponse(200, { data: { ...EXISTING, photo_media_id: 21, photo } }))
+      .mockResolvedValueOnce(
+        jsonResponse(200, { data: { ...EXISTING, photo_media_id: 21, photo } }),
+      )
+      .mockResolvedValueOnce(
+        jsonResponse(200, { data: { ...EXISTING, photo_media_id: 21, photo } }),
+      )
 
     const { wrapper } = await mountEditor('/admin/members/5', '5')
     expect(wrapper.find('.uploader .preview img').attributes('src')).toBe(photo.url)
@@ -164,7 +174,9 @@ describe('MemberEditorView', () => {
 
   it('tanpa foto: uploader kosong, pratinjau memakai avatar inisial, photo_media_id null', async () => {
     fetchMock
-      .mockResolvedValueOnce(jsonResponse(200, { data: { ...EXISTING, photo_media_id: null, photo: null } }))
+      .mockResolvedValueOnce(
+        jsonResponse(200, { data: { ...EXISTING, photo_media_id: null, photo: null } }),
+      )
       .mockResolvedValueOnce(jsonResponse(200, { data: EXISTING }))
 
     const { wrapper } = await mountEditor('/admin/members/5', '5')
@@ -176,5 +188,38 @@ describe('MemberEditorView', () => {
     await flushPromises()
     expect(JSON.parse(fetchMock.mock.calls[1][1].body).photo_media_id).toBeNull()
   })
-})
 
+  it('logo pengalaman: dimuat dari experience.logo, bisa dilepas, dikirim sebagai logo_media_id (E10-06)', async () => {
+    const data = {
+      ...EXISTING,
+      experiences: [
+        {
+          ...EXISTING.experiences[0],
+          logo_media_id: 41,
+          logo: { id: 41, url: '/m/logo.png', alt: 'Logo 3s' },
+        },
+        { id: 2, period: '2025', title: 'Asisten', org: 'Lab RPL', description: null, logo: null },
+      ],
+    }
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(200, { data }))
+      .mockResolvedValueOnce(jsonResponse(200, { data }))
+      .mockResolvedValueOnce(jsonResponse(200, { data }))
+
+    const { wrapper } = await mountEditor('/admin/members/5', '5')
+    const logos = wrapper.findAll('.logo-field')
+    expect(logos[0].find('img').attributes('src')).toBe('/m/logo.png')
+    expect(logos[1].find('.initials').text()).toBe('LR')
+
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    expect(
+      JSON.parse(fetchMock.mock.calls[1][1].body).experiences.map((e) => e.logo_media_id),
+    ).toEqual([41, null])
+
+    await logos[0].find('[aria-label^="Lepas logo"]').trigger('click')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    expect(JSON.parse(fetchMock.mock.calls[2][1].body).experiences[0].logo_media_id).toBeNull()
+  })
+})

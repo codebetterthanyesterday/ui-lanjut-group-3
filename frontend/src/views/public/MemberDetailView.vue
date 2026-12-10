@@ -13,6 +13,7 @@ import { usePageContent } from '@/composables/usePageContent'
 
 import { fillText } from '@/content/text'
 import { setRouteImage } from '@/router/title'
+import OrgLogo from '@/components/OrgLogo.vue'
 
 const { content: global } = usePageContent('global')
 const { content } = usePageContent('member-detail')
@@ -342,10 +343,14 @@ onBeforeUnmount(() => {
                     class="tl-i"
                   >
                     <span class="yr">{{ exp.period }}</span>
-                    <div>
-                      <h3>{{ exp.title }}</h3>
-                      <div class="org">{{ exp.org }}</div>
-                      <p v-if="exp.description">{{ exp.description }}</p>
+                    <div class="tl-body">
+                      <!-- Logo organisasi (E10-06); placeholder inisial bernada tone anggota. -->
+                      <OrgLogo :logo="exp.logo" :org="exp.org" :tone="member.tone" />
+                      <div>
+                        <h3>{{ exp.title }}</h3>
+                        <div class="org">{{ exp.org }}</div>
+                        <p v-if="exp.description">{{ exp.description }}</p>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -726,6 +731,13 @@ onBeforeUnmount(() => {
   gap: 20px;
   padding: 20px 0;
   border-bottom: 1px solid var(--color-line-strong);
+}
+
+.tl-body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
 }
 
 .tl-i .yr {
