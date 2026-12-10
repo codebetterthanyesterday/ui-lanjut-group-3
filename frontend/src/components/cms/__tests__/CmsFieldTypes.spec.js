@@ -72,22 +72,68 @@ describe('isian pilihan', () => {
   })
 })
 
-describe('isian gambar', () => {
-  it('mengubah url dan alt tanpa menghapus pasangannya', async () => {
-    const { wrapper, model } = mountField(image('Foto'), { url: '', alt: '' })
-    const [url, alt] = wrapper.findAll('input')
-    await url.setValue('/media/tim.jpg')
-    await alt.setValue('Foto tim')
-    expect(model.value).toEqual({ url: '/media/tim.jpg', alt: 'Foto tim' })
+describe('isian gambar (ImageUploader, E9-22)', () => {
+  const urlInput = (wrapper) => wrapper.find('input[type="url"]')
+  const altInput = (wrapper) => wrapper.find('.uploader input[type="text"]')
+
+  it('nilai lama {url, alt} tampil di ImageUploader dan di isian URL', () => {
+    const { wrapper } = mountField(image('Foto'), { url: '/images/tim.jpg', alt: 'Foto tim' })
+    expect(wrapper.find('.uploader .preview img').attributes('src')).toBe('/images/tim.jpg')
+    expect(altInput(wrapper).element.value).toBe('Foto tim')
+    expect(urlInput(wrapper).element.value).toBe('/images/tim.jpg')
+    // Label isian dari skema mengarah ke isian URL.
+    expect(wrapper.find(`label[for="${urlInput(wrapper).attributes('id')}"]`).text()).toContain(
+      'Foto',
+    )
   })
 
-  it('pratinjau hanya tampil untuk URL https atau jalur publik', async () => {
-    const { wrapper } = mountField(image('Foto'), { url: 'javascript:alert(1)', alt: '' })
-    expect(wrapper.find('.thumb img').exists()).toBe(false)
+  it('unggah lewat ImageUploader disimpan sebagai {url, alt} tanpa id media', async () => {
+    fetch.mockImplementation(async () =>
+      json({
+        data: { id: 9, url: 'http://localhost:8000/storage/media/tim.png', alt_text: 'Tim' },
+      }),
+    )
+    const { wrapper, model } = mountField(image('Foto'), { url: '', alt: '' })
+    expect(wrapper.find('.uploader .drop-trigger').exists()).toBe(true)
+
+    await altInput(wrapper).setValue('Tim')
+    expect(model.value).toEqual({ url: '', alt: 'Tim' })
+    const png = new File(['png'], 'tim.png', { type: 'image/png' })
+    await wrapper.find('.dropzone').trigger('drop', { dataTransfer: { files: [png] } })
+    await flushPromises()
+
+    const [url, options] = fetch.mock.calls.at(-1)
+    expect(String(url)).toMatch(/\/admin\/media$/)
+    expect(options.method).toBe('POST')
+    expect(model.value).toEqual({ url: 'http://localhost:8000/storage/media/tim.png', alt: 'Tim' })
+  })
+
+  it('mengubah alt dan URL manual tanpa menghapus pasangannya', async () => {
+    const { wrapper, model } = mountField(image('Foto'), { url: '/images/a.jpg', alt: 'A' })
+    await altInput(wrapper).setValue('Foto bersama')
+    expect(model.value).toEqual({ url: '/images/a.jpg', alt: 'Foto bersama' })
+    await urlInput(wrapper).setValue('  https://contoh.test/b.jpg ')
+    await urlInput(wrapper).trigger('change')
+    expect(model.value).toEqual({ url: 'https://contoh.test/b.jpg', alt: 'Foto bersama' })
+  })
+
+  it('Hapus hanya mengosongkan URL dan tidak menghapus berkas di Media', async () => {
+    const { wrapper, model } = mountField(image('Foto'), { url: '/storage/media/a.png', alt: 'A' })
+    fetch.mockClear()
+    const remove = wrapper.findAll('.uploader button').find((b) => b.text() === 'Hapus')
+    await remove.trigger('click')
+    await flushPromises()
+    expect(fetch).not.toHaveBeenCalled()
+    expect(model.value).toEqual({ url: '', alt: 'A' })
+  })
+
+  it('URL yang tidak aman tidak ditampilkan sebagai gambar, tapi tetap utuh saat alt diubah', async () => {
+    const { wrapper, model } = mountField(image('Foto'), { url: 'javascript:alert(1)', alt: '' })
+    expect(wrapper.find('.uploader img').exists()).toBe(false)
     await wrapper.setProps({ modelValue: { url: '//situs-lain.test/a.jpg', alt: '' } })
-    expect(wrapper.find('.thumb img').exists()).toBe(false)
-    await wrapper.setProps({ modelValue: { url: 'https://contoh.test/a.jpg', alt: '' } })
-    expect(wrapper.find('.thumb img').attributes('src')).toBe('https://contoh.test/a.jpg')
+    expect(wrapper.find('.uploader img').exists()).toBe(false)
+    await altInput(wrapper).setValue('Alt')
+    expect(model.value).toEqual({ url: '//situs-lain.test/a.jpg', alt: 'Alt' })
   })
 })
 

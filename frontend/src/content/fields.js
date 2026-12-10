@@ -8,7 +8,7 @@ export const number = (label, min, max, opts = {}) => ({ type: 'number', label, 
 export const email = (label, opts = {}) => ({ type: 'email', label, max: 254, ...opts })
 export const url = (label, opts = {}) => ({ type: 'url', label, max: 500, ...opts })
 
-/** Gambar dengan kontrak v-model {url, alt}, sama seperti ImageUploader (E4-04). */
+/** Gambar {url, alt}. Editor memakai ImageUploader (E4-04) lewat cms/fields/ImageField.vue. */
 export const image = (label, opts = {}) => ({ type: 'image', label, ...opts })
 
 /** Pilihan dari daftar tetap, mis. warna atau bentuk. */
