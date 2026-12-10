@@ -335,6 +335,92 @@ describe('PageEditorView', () => {
     })
   })
 
+  describe('klik-untuk-ubah (E9-19)', () => {
+    beforeEach(() => {
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          observe() {}
+          disconnect() {}
+        },
+      )
+    })
+
+    async function openPreview(wrapper) {
+      await wrapper.find('.open-preview').trigger('click')
+      return wrapper.findComponent({ name: 'PagePreview' })
+    }
+
+    it('teks halaman ini: isiannya difokuskan dan disorot', async () => {
+      route(() => json(200, { data: record('home') }))
+      const { wrapper } = await mountView(PageEditorView, '/admin/pages/home', { pageKey: 'home' })
+      Element.prototype.scrollIntoView = vi.fn()
+      const preview = await openPreview(wrapper)
+      preview.vm.$emit('focus-field', {
+        key: 'home',
+        path: 'hero.lede',
+      })
+      await flushPromises()
+
+      const box = wrapper.find('[data-path="hero.lede"]')
+      expect(document.activeElement).toBe(box.find('textarea').element)
+      expect(box.classes()).toContain('flash')
+      expect(Element.prototype.scrollIntoView).toHaveBeenCalled()
+    })
+
+    it('jalur di dalam isian menu memfokuskan isian induknya', async () => {
+      route(() => json(200, { data: record('global') }))
+      const { wrapper } = await mountView(PageEditorView, '/admin/pages/global', {
+        pageKey: 'global',
+      })
+      Element.prototype.scrollIntoView = vi.fn()
+      const preview = await openPreview(wrapper)
+      preview.vm.$emit('focus-field', {
+        key: 'global',
+        path: 'nav.header.1.label',
+      })
+      await flushPromises()
+      expect(wrapper.find('[data-path="nav.header"]').classes()).toContain('flash')
+    })
+
+    it('teks milik halaman lain ditawarkan untuk dibuka di editornya', async () => {
+      route((path) => json(200, { data: record(path.split('/').pop()) }))
+      const { wrapper, router } = await mountView(PageEditorView, '/admin/pages/home', {
+        pageKey: 'home',
+      })
+      const preview = await openPreview(wrapper)
+      preview.vm.$emit('focus-field', {
+        key: 'global',
+        path: 'footer.explore_title',
+      })
+      await flushPromises()
+
+      const toast = useToast().toasts.value.at(-1)
+      expect(toast.text).toBe('Teks ini diatur di halaman Global.')
+      expect(toast.action.label).toBe('Buka Global')
+      await toast.action.onClick()
+      await flushPromises()
+      expect(router.currentRoute.value.fullPath).toBe(
+        '/admin/pages/global?field=footer.explore_title',
+      )
+    })
+
+    it('dibuka dengan ?field= memfokuskan isian itu setelah konten dimuat', async () => {
+      route(() => json(200, { data: record('global') }))
+      Element.prototype.scrollIntoView = vi.fn()
+      const { wrapper, router } = await mountView(
+        PageEditorView,
+        '/admin/pages/global?field=footer.explore_title',
+        { pageKey: 'global' },
+      )
+      await flushPromises()
+      expect(document.activeElement).toBe(
+        wrapper.find('[data-path="footer.explore_title"] input').element,
+      )
+      expect(router.currentRoute.value.query).toEqual({})
+    })
+  })
+
   it('pencarian isian memfokuskan isian yang dipilih', async () => {
     route(() => json(200, { data: record('home') }))
     const { wrapper } = await mountView(PageEditorView, '/admin/pages/home', { pageKey: 'home' })

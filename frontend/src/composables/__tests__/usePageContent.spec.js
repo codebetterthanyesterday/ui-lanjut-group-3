@@ -171,13 +171,21 @@ describe('mode pratinjau', () => {
   })
 
   it('di dalam editor memasang listener dan memberi tahu editor bahwa siap', () => {
-    const win = fakeWindow()
+    const win = Object.assign(fakeWindow(), {
+      document,
+      MutationObserver,
+      requestAnimationFrame: (cb) => setTimeout(cb),
+      cancelAnimationFrame: clearTimeout,
+    })
     const stop = startPreviewListener(win)
 
     expect(win.addEventListener).toHaveBeenCalledWith('message', expect.any(Function))
     expect(parent.postMessage).toHaveBeenCalledWith({ type: PREVIEW_READY }, origin)
+    // Klik-untuk-ubah (E9-19) ikut aktif: gaya sorotan dipasang, lalu dilepas saat berhenti.
+    expect(document.querySelector('style[data-cms-preview]')).not.toBeNull()
     stop()
     expect(win.removeEventListener).toHaveBeenCalled()
+    expect(document.querySelector('style[data-cms-preview]')).toBeNull()
   })
 
   it('draf dari editor langsung tampil, lalu null kembali ke konten terbit', async () => {

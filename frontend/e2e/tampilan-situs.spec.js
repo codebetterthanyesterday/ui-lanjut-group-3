@@ -271,3 +271,38 @@ test('riwayat revisi: pulihkan versi lama ke draf lalu Urungkan', async ({ page 
   await page.goto('/')
   await expect(page.getByText('Versi kedua.')).toBeVisible()
 })
+
+test('klik-untuk-ubah: klik teks di pratinjau memfokuskan isiannya', async ({ page, isMobile }) => {
+  await mockApi(page)
+  await seedSession(page, VALID_TOKEN)
+  await page.route('**/api/members', (route) => route.fulfill({ json: { data: [] } }))
+  await page.route('**/api/projects*', (route) =>
+    route.fulfill({ json: { data: [], meta: { total: 0 } } }),
+  )
+  await mockPages(page)
+
+  await page.goto('/admin/pages/home')
+  const openPreview = async () => {
+    if (isMobile) await page.getByRole('button', { name: 'Pratinjau' }).click()
+  }
+  const frame = page.frameLocator('iframe')
+
+  // Teks halaman ini: isiannya digulir & difokuskan (di HP lembar pratinjau ditutup dulu).
+  await page.getByLabel('Kalimat pembuka').fill('Kalimat yang bisa diklik.')
+  await openPreview()
+  await frame.getByText('Kalimat yang bisa diklik.').click()
+  await expect(page.getByLabel('Kalimat pembuka')).toBeFocused()
+
+  await openPreview()
+  await frame.locator('[data-cms-field="home:contact_cta.button"]').first().click()
+  await expect(page).toHaveURL('/admin/pages/home')
+  await expect(page.locator('[data-path="contact_cta.button"] input')).toBeFocused()
+
+  // Teks milik Global (footer): ditawarkan untuk membuka editor Global.
+  await openPreview()
+  await frame.locator('[data-cms-field^="global:footer."]').first().click()
+  await expect(page.getByText('Teks ini diatur di halaman Global.')).toBeVisible()
+  await page.getByRole('button', { name: 'Buka Global' }).click()
+  await expect(page).toHaveURL('/admin/pages/global')
+  await expect(page.locator('.cms-field.flash')).toHaveCount(1)
+})

@@ -6,9 +6,10 @@
  * Alur konten: Simpan draf -> Terbitkan (pengunjung baru melihatnya) atau Buang draf.
  * Meninggalkan editor dengan perubahan belum disimpan memunculkan dialog konfirmasi.
  * Riwayat revisi: pulihkan versi terbit lama ke draf, lalu toast Urungkan 6 detik.
+ * Klik-untuk-ubah: klik teks di pratinjau -> isiannya digulir ke tengah dan difokuskan.
  */
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { onBeforeRouteLeave } from 'vue-router'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 import AppButton from '@/components/AppButton.vue'
 import AppModal from '@/components/AppModal.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
@@ -19,7 +20,9 @@ import PagePreview from '@/components/cms/PagePreview.vue'
 import RevisionPanel from '@/components/cms/RevisionPanel.vue'
 import SectionOrder from '@/components/cms/SectionOrder.vue'
 import SeoPreview from '@/components/cms/SeoPreview.vue'
+import { fieldId } from '@/components/cms/fieldId'
 import { setBreadcrumbLabel } from '@/composables/useBreadcrumb'
+import { getPage } from '@/content'
 import { normalizeLayout } from '@/content/layout'
 import { usePageEditor } from '@/composables/usePageEditor'
 import { useToast } from '@/composables/useToast'
@@ -75,6 +78,60 @@ async function save() {
 // Layar lebar: panel di kanan, terbuka sejak awal. Layar sempit: lembar penuh lewat tombol.
 const WIDE = '(min-width: 1200px)'
 const showPreview = ref(typeof window !== 'undefined' && window.matchMedia?.(WIDE).matches)
+
+// ---- Klik-untuk-ubah (E9-19) ----
+// Pratinjau mengirim { key, path } teks yang diklik. Isian halaman ini langsung difokuskan;
+// teks milik halaman lain (mis. header/footer = Global) ditawarkan untuk dibuka.
+const route = useRoute()
+const router = useRouter()
+const flashed = ref(null)
+
+async function focusField(path) {
+  // Layar sempit: pratinjau menutupi form, jadi tutup dulu.
+  if (!window.matchMedia?.(WIDE).matches) showPreview.value = false
+  await nextTick()
+  // Jalur paling spesifik dulu; bila isiannya tidak punya elemen sendiri (mis. label di
+  // dalam isian menu), naik ke induknya: "nav.header.0.label" -> "nav.header".
+  let el = null
+  for (let parts = path.split('.'); parts.length && !el; parts.pop()) {
+    el = document.getElementById(fieldId(parts.join('.')))
+  }
+  const box = el?.closest('.cms-field')
+  if (!box) return false
+  box.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  const control = el.matches('input, textarea, select, button')
+    ? el
+    : el.querySelector('input, textarea, select, button')
+  control?.focus({ preventScroll: true })
+  flashed.value?.classList.remove('flash')
+  box.classList.add('flash')
+  flashed.value = box
+  return true
+}
+
+async function onPreviewFocus({ key, path }) {
+  if (key === page.key) {
+    if (!(await focusField(path))) toast('Isian untuk teks ini tidak ditemukan.', { bad: true })
+    return
+  }
+  const other = getPage(key)
+  toast(`Teks ini diatur di halaman ${other.label}.`, {
+    action: {
+      label: `Buka ${other.label}`,
+      onClick: () =>
+        router.push({ name: 'admin-page-edit', params: { key }, query: { field: path } }),
+    },
+  })
+}
+
+// Dibuka dari halaman lain lewat ?field=jalur: fokuskan isiannya setelah konten dimuat.
+watch(record, async (value) => {
+  const path = route.query.field
+  if (!value || typeof path !== 'string') return
+  await nextTick()
+  focusField(path)
+  router.replace({ query: {} })
+})
 
 // ---- Terbitkan & buang draf (konfirmasi lewat AppModal) ----
 const confirm = ref(null) // 'publish' | 'discard' | null
@@ -283,6 +340,7 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', onBeforeUnload)
             :route="page.route"
             :content="form"
             @close="showPreview = false"
+            @focus-field="onPreviewFocus"
           />
         </aside>
       </div>
@@ -473,6 +531,21 @@ form {
   border: 1.5px solid var(--color-line-strong);
   border-radius: var(--radius-2xl);
   background: var(--color-surface);
+}
+
+:deep(.cms-field.flash) {
+  animation: flash 1.6s var(--ease-out);
+  border-radius: var(--radius-lg);
+}
+
+@keyframes flash {
+  0%,
+  40% {
+    box-shadow: 0 0 0 4px var(--color-accent-lime);
+  }
+  100% {
+    box-shadow: 0 0 0 4px transparent;
+  }
 }
 
 legend .off {

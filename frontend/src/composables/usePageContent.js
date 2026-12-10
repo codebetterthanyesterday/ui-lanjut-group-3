@@ -1,6 +1,7 @@
 import { computed, reactive } from 'vue'
 import { apiFetch } from '@/composables/useApi'
 import { getDefaults, getPage } from '@/content'
+import { startClickToEdit } from '@/composables/clickToEdit'
 
 // Konten halaman pengunjung dari CMS (E9).
 //
@@ -14,6 +15,7 @@ import { getDefaults, getPage } from '@/content'
 export const PREVIEW_MESSAGE = 'cms:preview'
 export const PREVIEW_READY = 'cms:preview-ready'
 export const PREVIEW_THEME = 'cms:preview-theme'
+export { PREVIEW_FOCUS } from '@/composables/clickToEdit'
 const PREVIEW_THEMES = ['light', 'dark']
 
 /** @type {Record<string, { content: object|null, loading: boolean, loaded: boolean, error: Error|null }>} */
@@ -153,14 +155,32 @@ export function receivePreviewMessage(event, win = window) {
   return true
 }
 
+/**
+ * Konten yang sedang tampil di pratinjau, per halaman: draf dari editor dulu,
+ * lalu halaman lain yang sudah dimuat, dan Global paling akhir (header/footer).
+ * @returns {[string, object][]}
+ */
+export function previewContents() {
+  const keys = [...new Set([...Object.keys(drafts), ...Object.keys(pages)])]
+  keys.sort((a, b) => (a === 'global') - (b === 'global'))
+  return keys.map((key) => [
+    key,
+    mergeContent(getDefaults(key), key in drafts ? drafts[key] : pages[key]?.content),
+  ])
+}
+
 /** Dipanggil sekali dari main.js. Di luar mode pratinjau tidak melakukan apa-apa. */
 export function startPreviewListener(win = window) {
   if (!detectPreviewMode(win)) return () => {}
 
   const onMessage = (event) => receivePreviewMessage(event, win)
   win.addEventListener('message', onMessage)
+  const stopFocus = startClickToEdit(win, previewContents)
   win.parent.postMessage({ type: PREVIEW_READY }, win.location.origin)
-  return () => win.removeEventListener('message', onMessage)
+  return () => {
+    win.removeEventListener('message', onMessage)
+    stopFocus()
+  }
 }
 
 /**

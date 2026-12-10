@@ -2,7 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { routes } from '@/router/routes'
-import { PREVIEW_MESSAGE, PREVIEW_READY, PREVIEW_THEME } from '@/composables/usePageContent'
+import {
+  PREVIEW_FOCUS,
+  PREVIEW_MESSAGE,
+  PREVIEW_READY,
+  PREVIEW_THEME,
+} from '@/composables/usePageContent'
 import PagePreview from '../PagePreview.vue'
 
 const origin = window.location.origin
@@ -84,6 +89,25 @@ describe('PagePreview', () => {
     ready(undefined, 'https://jahat.test')
     await flushPromises()
     expect(post).not.toHaveBeenCalled()
+  })
+
+  it('klik teks di pratinjau diteruskan sebagai focus-field (E9-19)', async () => {
+    const { wrapper, frame } = await mountPreview()
+    const send = (data, source = frame.contentWindow, from = origin) =>
+      window.dispatchEvent(new MessageEvent('message', { origin: from, source, data }))
+
+    send({ type: PREVIEW_FOCUS, key: 'home', path: 'hero.lede' })
+    send({ type: PREVIEW_FOCUS, key: 'global', path: 'footer.items.0.title' })
+    // Ditolak: kunci tak dikenal, jalur aneh, jendela lain, origin lain.
+    send({ type: PREVIEW_FOCUS, key: 'rahasia', path: 'hero.lede' })
+    send({ type: PREVIEW_FOCUS, key: 'home', path: 'hero"><img' })
+    send({ type: PREVIEW_FOCUS, key: 'home', path: 'hero.lede' }, window)
+    send({ type: PREVIEW_FOCUS, key: 'home', path: 'hero.lede' }, undefined, 'https://jahat.test')
+
+    expect(wrapper.emitted('focus-field')).toEqual([
+      [{ key: 'home', path: 'hero.lede' }],
+      [{ key: 'global', path: 'footer.items.0.title' }],
+    ])
   })
 
   it('tombol tema dan ukuran hanya mengubah pratinjau', async () => {
