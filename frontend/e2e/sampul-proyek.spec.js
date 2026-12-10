@@ -26,16 +26,16 @@ test('Karya: kartu dengan sampul menampilkan gambar, tanpa sampul memakai ilustr
   await expect.poll(() => loaded(dasbor)).toBe(true)
 
   // Alt kosong -> judul proyek.
-  await expect(card('Pasar Tani').locator('img')).toHaveAttribute('alt', 'Pasar Tani')
+  await expect(card('Pasar Tani').locator('.art img')).toHaveAttribute('alt', 'Pasar Tani')
 
   // Tanpa sampul -> ProjectArt, tanpa <img>.
-  await expect(card('Kopi Kita').locator('img')).toHaveCount(0)
+  await expect(card('Kopi Kita').locator('.art img')).toHaveCount(0)
   await expect(card('Kopi Kita').getByRole('img', { name: 'Ilustrasi Kopi Kita' })).toBeVisible()
 
   // Berkas sampul hilang (404) -> kembali ke ilustrasi, tanpa ikon gambar rusak.
   const rusak = card('Sampul Rusak')
   await rusak.scrollIntoViewIfNeeded()
-  await expect(rusak.locator('img')).toHaveCount(0)
+  await expect(rusak.locator('.art img')).toHaveCount(0)
   await expect(rusak.getByRole('img', { name: 'Ilustrasi Sampul Rusak' })).toBeVisible()
 
   // Rasio kartu tetap 4:3 dengan atau tanpa sampul.

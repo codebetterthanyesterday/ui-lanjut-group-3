@@ -6,7 +6,13 @@ import { fileURLToPath } from 'node:url'
 const MEDIA = 'http://localhost:8000/storage/media/2026/12'
 const fixture = (name) => fileURLToPath(new URL(`../fixtures/${name}`, import.meta.url))
 
-const member = { slug: 'fathin', name: 'Fathin', role: 'Fullstack', tone: 'lime' }
+const member = {
+  slug: 'fathin',
+  name: 'Fathin',
+  role: 'Fullstack',
+  tone: 'lime',
+  photo: { id: 21, url: `${MEDIA}/foto-fathin.jpg`, alt: 'Potret Fathin', width: 600, height: 720 },
+}
 
 export const PROJECTS = [
   {

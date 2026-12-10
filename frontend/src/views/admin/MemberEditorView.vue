@@ -5,6 +5,7 @@ import AppButton from '@/components/AppButton.vue'
 import AppModal from '@/components/AppModal.vue'
 import ChipInput from '@/components/ChipInput.vue'
 import FormField from '@/components/FormField.vue'
+import ImageUploader from '@/components/ImageUploader.vue'
 import MemberAvatar from '@/components/MemberAvatar.vue'
 import RepeaterField from '@/components/RepeaterField.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
@@ -55,6 +56,8 @@ const form = reactive({
   skills: [],
   socials: { github: '', linkedin: '', instagram: '', website: '' },
   experiences: [],
+  // Foto dari pustaka Media (E10-02): { id, url, alt_text } seperti ImageUploader, atau null.
+  photo: null,
 })
 
 const localErrors = ref({})
@@ -77,6 +80,7 @@ function serializeForm() {
     is_available: form.is_available,
     skills: form.skills,
     socials: form.socials,
+    photo: form.photo?.id ?? null,
     experiences: form.experiences.map(({ period, title, org, description }) => ({
       period,
       title,
@@ -111,6 +115,13 @@ function hydrateForm(data) {
     instagram: data?.socials?.instagram ?? '',
     website: data?.socials?.website ?? '',
   }
+  form.photo = data?.photo_media_id
+    ? {
+        id: data.photo_media_id,
+        url: data.photo?.url ?? '',
+        alt_text: data.photo?.alt ?? data.name ?? '',
+      }
+    : null
   form.experiences = Array.isArray(data?.experiences)
     ? data.experiences.map((e) => ({
         _key: nextKey(),
@@ -199,6 +210,7 @@ function buildPayload() {
       level: Math.max(0, Math.min(100, Math.round(Number(s.level) || 0))),
     })),
     socials,
+    photo_media_id: form.photo?.id ?? null,
     experiences: form.experiences.map((e) => ({
       period: String(e.period).trim(),
       title: String(e.title).trim(),
@@ -238,6 +250,7 @@ const previewMember = computed(() => ({
   role: form.role.trim() || 'Peran Anggota',
   tone: form.tone,
   available: form.is_available,
+  photo: form.photo?.url ? { url: form.photo.url, alt: form.photo.alt_text || form.name } : null,
 }))
 
 let removeNavGuard = null
@@ -457,6 +470,18 @@ onBeforeUnmount(() => {
                 ></textarea>
               </template>
             </FormField>
+          </section>
+
+          <section class="panel">
+            <h2>Foto</h2>
+            <p class="panel-note">
+              Tampil di halaman Tim dan profil. Tanpa foto, avatar inisial berwarna pita yang dipakai.
+            </p>
+            <ImageUploader
+              v-model="form.photo"
+              label="Foto anggota"
+              :error="errorFor('photo_media_id')"
+            />
           </section>
 
           <section class="panel">

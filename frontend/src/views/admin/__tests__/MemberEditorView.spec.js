@@ -141,4 +141,40 @@ describe('MemberEditorView', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1)
     expect(wrapper.text()).toContain('Format email tidak valid.')
   })
+
+  it('foto: dimuat dari member.photo, tampil di pratinjau, dan dikirim sebagai photo_media_id (E10-02)', async () => {
+    const photo = {
+      id: 21,
+      url: 'http://localhost:8000/storage/media/junhaikal.jpg',
+      alt: 'Potret Junhaikal',
+    }
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(200, { data: { ...EXISTING, photo_media_id: 21, photo } }))
+      .mockResolvedValueOnce(jsonResponse(200, { data: { ...EXISTING, photo_media_id: 21, photo } }))
+
+    const { wrapper } = await mountEditor('/admin/members/5', '5')
+    expect(wrapper.find('.uploader .preview img').attributes('src')).toBe(photo.url)
+    expect(wrapper.find('.uploader input[type="text"]').element.value).toBe('Potret Junhaikal')
+    expect(wrapper.find('.prev-av img').attributes('src')).toBe(photo.url)
+
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body).photo_media_id).toBe(21)
+  })
+
+  it('tanpa foto: uploader kosong, pratinjau memakai avatar inisial, photo_media_id null', async () => {
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(200, { data: { ...EXISTING, photo_media_id: null, photo: null } }))
+      .mockResolvedValueOnce(jsonResponse(200, { data: EXISTING }))
+
+    const { wrapper } = await mountEditor('/admin/members/5', '5')
+    expect(wrapper.find('.uploader .drop-trigger').exists()).toBe(true)
+    expect(wrapper.find('.prev-av').element.tagName.toLowerCase()).toBe('svg')
+
+    await wrapper.find('input[placeholder="Bandung"]').setValue('Jakarta')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body).photo_media_id).toBeNull()
+  })
 })
+

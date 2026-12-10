@@ -16,6 +16,7 @@ class MemberController extends Controller
     public function index(): AnonymousResourceCollection
     {
         $members = Member::ordered()
+            ->with('photo')
             ->withCount(['projects' => fn ($query) => $query->published()])
             ->get();
 
@@ -30,8 +31,9 @@ class MemberController extends Controller
     {
         $member = Member::where('slug', $slug)
             ->with([
+                'photo',
                 'experiences',
-                'projects' => fn ($query) => $query->published()->with(['category', 'members', 'cover'])->ordered(),
+                'projects' => fn ($query) => $query->published()->with(['category', 'members.photo', 'cover'])->ordered(),
             ])
             ->first();
 

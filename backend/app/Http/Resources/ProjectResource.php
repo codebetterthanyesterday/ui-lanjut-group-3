@@ -50,6 +50,7 @@ class ProjectResource extends JsonResource
                 'name' => $member->name,
                 'role' => $member->role,
                 'tone' => $member->tone,
+                'photo' => $member->photo?->toImage($member->name),
                 'contribution' => $member->pivot->contribution,
             ])),
         ];

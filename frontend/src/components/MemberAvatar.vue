@@ -1,105 +1,51 @@
 <script setup>
-import { computed } from 'vue'
-
 /**
- * Avatar ilustrasi anggota: inisial besar di atas warna nada (tone) anggota.
- * round = versi bulat dengan dua huruf inisial (untuk daftar kecil).
+ * Avatar anggota (E10-02). Bila anggota punya foto dari Media, foto ditampilkan lewat
+ * MediaImage (lazy, object-fit cover). Tanpa foto, atau saat foto gagal dimuat, yang tampil
+ * avatar inisial bernada tone (MemberInitials), jadi tampilan tetap rapi.
+ *
+ * Props sama seperti sebelumnya: member ({ name, slug, tone, photo? }), round.
+ * Ukuran dan sudut diatur pemakai lewat class `.av`, seperti avatar inisial.
  */
+import { computed } from 'vue'
+import MediaImage from '@/components/MediaImage.vue'
+import MemberInitials from '@/components/MemberInitials.vue'
+
 const props = defineProps({
   member: { type: Object, default: null },
   round: { type: Boolean, default: false },
 })
 
-const TONES = {
-  blue: 'var(--palette-blue)',
-  sage: 'var(--palette-sage)',
-  lime: 'var(--palette-lime)',
-}
-
-const initials = computed(() =>
-  (props.member?.name || '?')
-    .split(' ')
-    .filter(Boolean)
-    .map((word) => word[0]),
-)
-const bg = computed(() => TONES[props.member?.tone] ?? TONES.blue)
-const accent = computed(() =>
-  props.member?.tone === 'lime' ? 'var(--palette-dark)' : 'var(--palette-lime)',
-)
-
-// Posisi hiasan dibuat dari slug supaya tiap anggota punya komposisi tetap tapi berbeda.
-const shape = computed(() => {
-  let seed = 0
-  for (const ch of String(props.member?.slug ?? props.member?.id ?? 'x')) {
-    seed = (seed * 31 + ch.charCodeAt(0)) % 9973
-  }
-  return {
-    cx: 56 + (seed % 30),
-    cy: 30 + ((seed >> 3) % 20),
-    rx: 66 + ((seed >> 2) % 14),
-    rot: (seed % 50) - 25,
-  }
-})
+const photoUrl = computed(() => props.member?.photo?.url || '')
+const alt = computed(() => props.member?.photo?.alt || props.member?.name || '')
 </script>
 
 <template>
-  <svg
-    class="av"
-    :class="{ round }"
-    viewBox="0 0 100 120"
-    preserveAspectRatio="xMidYMid slice"
-    role="img"
-    :aria-label="member?.name"
-  >
-    <rect width="100" height="120" :fill="bg" />
-    <text
-      v-if="round"
-      x="50"
-      y="62"
-      text-anchor="middle"
-      dominant-baseline="middle"
-      font-weight="800"
-      font-size="40"
-      fill="var(--palette-dark)"
-      letter-spacing="-2"
-    >
-      {{ initials[0] }}{{ initials[1] }}
-    </text>
-    <template v-else>
-      <circle :cx="shape.cx" :cy="shape.cy" r="34" fill="var(--palette-white)" opacity=".45" />
-      <rect
-        :x="shape.rx"
-        y="14"
-        width="22"
-        height="22"
-        rx="5"
-        :fill="accent"
-        :transform="`rotate(${shape.rot} ${shape.rx + 11} 25)`"
-      />
-      <text
-        x="-6"
-        y="128"
-        font-weight="900"
-        font-size="128"
-        fill="var(--palette-dark)"
-        letter-spacing="-8"
-      >
-        {{ initials[0] }}
-      </text>
-      <text x="70" y="112" font-weight="300" font-size="34" fill="var(--palette-dark)">
-        {{ initials[1] }}
-      </text>
-    </template>
-  </svg>
+  <MemberInitials v-if="!photoUrl" :member="member" :round="round" />
+  <span v-else class="av av-photo" :class="{ round }">
+    <MediaImage :src="photoUrl" :alt="alt" :tone="member?.tone">
+      <template #placeholder>
+        <MemberInitials :member="member" :round="round" />
+      </template>
+    </MediaImage>
+  </span>
 </template>
 
 <style scoped>
-.av {
+.av-photo {
+  position: relative;
   display: block;
-  font-family: var(--font-sans);
+  overflow: hidden;
+  /* Sama dengan viewBox avatar inisial (100 x 120) bila pemakai tidak mengatur tinggi. */
+  aspect-ratio: 100 / 120;
 }
 
-.av.round {
+.av-photo.round {
   border-radius: 50%;
+}
+
+.av-photo :deep(.ph svg) {
+  width: 100%;
+  height: 100%;
 }
 </style>

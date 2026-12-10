@@ -63,7 +63,7 @@ function removeMember(id) {
           :class="{ selected: isSelected(member.id) }"
           @click="toggleMember(member)"
         >
-          <MemberAvatar :name="member.name" :tone="member.tone" round />
+          <MemberAvatar :member="member" round />
           <span>{{ member.name }}</span>
         </button>
       </div>
