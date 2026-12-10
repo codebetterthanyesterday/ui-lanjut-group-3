@@ -14,6 +14,8 @@ class PageContentController extends Controller
     /** GET /api/pages/{key} */
     public function show(string $key): JsonResponse
     {
+        // Jadwal terbit (E9-21) diperiksa di sini juga, jadi demo lokal tetap jalan tanpa cron.
+        PageContent::publishDue();
         $page = PageContent::where('key', $key)->first();
 
         return response()->json(['data' => [

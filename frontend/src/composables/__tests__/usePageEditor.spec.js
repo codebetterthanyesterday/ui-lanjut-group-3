@@ -1,4 +1,4 @@
-// Composable editor CMS (E9-11, E9-12, E9-15) diuji langsung tanpa komponen.
+// Composable editor CMS (E9-11, E9-12, E9-15, E9-21) diuji langsung tanpa komponen.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { usePageEditor } from '../usePageEditor'
 import { usePageRevisions } from '../usePageRevisions'
@@ -178,6 +178,84 @@ describe('usePageEditor', () => {
     expect(result.ok).toBe(false)
     expect(editor.saveError.value.status).toBe(404)
     expect(editor.form.value.hero.lede).toBe('Terbit')
+  })
+})
+
+describe('usePageEditor: jadwal terbit (E9-21)', () => {
+  const AT = '2026-12-11T09:00:00+07:00'
+
+  it('schedule menyimpan perubahan dulu lalu menjadwalkan; scheduledAt mengikuti respons', async () => {
+    let item = record({ draft: { hero: { lede: 'Draf' } }, has_draft: true })
+    handler = (path, method, body) => {
+      if (method === 'PUT') item = { ...item, draft: body.content }
+      if (path.endsWith('/schedule') && method === 'POST')
+        item = { ...item, scheduled_at: AT, scheduled_by: 'Fathin' }
+      return json(200, { data: item })
+    }
+    const editor = usePageEditor('home')
+    await editor.load()
+    expect(editor.scheduledAt.value).toBeNull()
+    editor.form.value.hero.lede = 'Draf terbaru'
+
+    const pending = editor.schedule('2026-12-11T02:00:00.000Z')
+    expect(editor.busy.value).toBe(true)
+    expect(await pending).toBe(true)
+
+    expect(writes()).toEqual(['PUT /admin/pages/home', 'POST /admin/pages/home/schedule'])
+    expect(calls.at(-1).body).toEqual({ publish_at: '2026-12-11T02:00:00.000Z' })
+    expect(editor.scheduledAt.value).toBe(AT)
+    expect(editor.form.value.hero.lede).toBe('Draf terbaru')
+    expect(editor.dirty.value).toBe(false)
+    expect(editor.busy.value).toBe(false)
+  })
+
+  it('schedule berhenti bila penyimpanan gagal, dan galat 422 disimpan di saveError', async () => {
+    handler = (path, method) => {
+      if (method === 'PUT')
+        return json(422, {
+          message: 'Periksa isian.',
+          errors: { 'content.hero.lede': ['Wajib diisi.'] },
+        })
+      if (method === 'POST') return json(422, { message: 'Simpan draf dulu sebelum menjadwalkan.' })
+      return json(200, { data: record() })
+    }
+    const editor = usePageEditor('home')
+    await editor.load()
+    editor.form.value.hero.lede = ''
+    expect(await editor.schedule(AT)).toBe(false)
+    expect(writes()).toEqual(['PUT /admin/pages/home'])
+
+    editor.form.value.hero.lede = getDefaults('home').hero.lede
+    expect(await editor.schedule(AT)).toBe(false)
+    expect(editor.saveError.value.message).toBe('Simpan draf dulu sebelum menjadwalkan.')
+  })
+
+  it('cancelSchedule menghapus jadwal tanpa menyentuh isian yang belum disimpan', async () => {
+    const item = record({ draft: { hero: { lede: 'Draf' } }, has_draft: true, scheduled_at: AT })
+    handler = (path, method) =>
+      json(200, { data: method === 'DELETE' ? { ...item, scheduled_at: null } : item })
+    const editor = usePageEditor('home')
+    await editor.load()
+    editor.form.value.hero.lede = 'Sedang diketik'
+
+    expect(await editor.cancelSchedule()).toBe(true)
+    expect(writes()).toEqual(['DELETE /admin/pages/home/schedule'])
+    expect(editor.scheduledAt.value).toBeNull()
+    expect(editor.form.value.hero.lede).toBe('Sedang diketik')
+    expect(editor.dirty.value).toBe(true)
+  })
+
+  it('discard ikut menghapus jadwal', async () => {
+    handler = (path, method) =>
+      method === 'DELETE'
+        ? json(204)
+        : json(200, {
+            data: record({ draft: { hero: { lede: 'D' } }, has_draft: true, scheduled_at: AT }),
+          })
+    const editor = usePageEditor('home')
+    await editor.load()
+    expect(await editor.discard()).toBe(true)
+    expect(editor.scheduledAt.value).toBeNull()
   })
 })
 

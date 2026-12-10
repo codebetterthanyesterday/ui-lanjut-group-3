@@ -4266,6 +4266,382 @@
           ]
         },
         {
+          "id": "1b65dd0b-ed40-5ce1-9f5a-08b26fb680ac",
+          "name": "Jadwalkan terbit",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Besok pada jam yang sama, supaya selalu di masa depan.",
+                  "pm.collectionVariables.set('publish_at', new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Jadwal tersimpan', function () {",
+                  "    const data = pm.response.json().data;",
+                  "    pm.expect(data.scheduled_at).to.be.a('string');",
+                  "    pm.expect(data.scheduled_by).to.be.a('string');",
+                  "    pm.expect(data.has_draft).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/pages/{{page_key}}/schedule",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "pages",
+                "{{page_key}}",
+                "schedule"
+              ]
+            },
+            "description": "Jadwalkan draf terbit otomatis (E9-21). Body: `publish_at` (wajib) = waktu ISO 8601, boleh dengan zona waktu, harus setelah sekarang. Situs publik belum berubah; saat waktunya lewat, draf diterbitkan oleh perintah `php artisan pages:publish-scheduled` (scheduler tiap menit) atau saat konten dibaca (GET publik/admin), dan dicatat di riwayat revisi atas nama `scheduled_by`. Menyimpan draf baru tidak menghapus jadwal; Terbitkan manual dan Buang draf menghapusnya.\n\nGalat: **401** tanpa token, **422** `Simpan draf dulu sebelum menjadwalkan.` bila belum ada draf, **422** `errors.publish_at` bila waktu kosong, tidak valid, atau sudah lewat.\n\nPre-request script mengisi `{{publish_at}}` = besok.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"publish_at\": \"{{publish_at}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "id": "2073b0d8-19c4-5ec7-b47f-8d93383e9aff",
+              "name": "200 Terjadwal",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/pages/{{page_key}}/schedule",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "pages",
+                    "{{page_key}}",
+                    "schedule"
+                  ]
+                },
+                "description": "Jadwalkan draf terbit otomatis (E9-21). Body: `publish_at` (wajib) = waktu ISO 8601, boleh dengan zona waktu, harus setelah sekarang. Situs publik belum berubah; saat waktunya lewat, draf diterbitkan oleh perintah `php artisan pages:publish-scheduled` (scheduler tiap menit) atau saat konten dibaca (GET publik/admin), dan dicatat di riwayat revisi atas nama `scheduled_by`. Menyimpan draf baru tidak menghapus jadwal; Terbitkan manual dan Buang draf menghapusnya.\n\nGalat: **401** tanpa token, **422** `Simpan draf dulu sebelum menjadwalkan.` bila belum ada draf, **422** `errors.publish_at` bila waktu kosong, tidak valid, atau sudah lewat.\n\nPre-request script mengisi `{{publish_at}}` = besok.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"publish_at\": \"{{publish_at}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": {\n        \"key\": \"not-found\",\n        \"draft\": {\n            \"message\": {\n                \"title\": \"Halaman tidak ditemukan\"\n            }\n        },\n        \"published\": {},\n        \"has_draft\": true,\n        \"published_at\": null,\n        \"scheduled_at\": \"2026-12-12T09:00:00+07:00\",\n        \"scheduled_by\": \"Admin Portofolio\",\n        \"updated_at\": \"2026-12-10T12:37:00+07:00\",\n        \"updated_by\": \"Admin Portofolio\"\n    }\n}"
+            },
+            {
+              "id": "fb50b8e5-a339-5e07-9b1d-8c3f87fcfeb4",
+              "name": "422 Belum ada draf",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/pages/{{page_key}}/schedule",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "pages",
+                    "{{page_key}}",
+                    "schedule"
+                  ]
+                },
+                "description": "Jadwalkan draf terbit otomatis (E9-21). Body: `publish_at` (wajib) = waktu ISO 8601, boleh dengan zona waktu, harus setelah sekarang. Situs publik belum berubah; saat waktunya lewat, draf diterbitkan oleh perintah `php artisan pages:publish-scheduled` (scheduler tiap menit) atau saat konten dibaca (GET publik/admin), dan dicatat di riwayat revisi atas nama `scheduled_by`. Menyimpan draf baru tidak menghapus jadwal; Terbitkan manual dan Buang draf menghapusnya.\n\nGalat: **401** tanpa token, **422** `Simpan draf dulu sebelum menjadwalkan.` bila belum ada draf, **422** `errors.publish_at` bila waktu kosong, tidak valid, atau sudah lewat.\n\nPre-request script mengisi `{{publish_at}}` = besok.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"publish_at\": \"{{publish_at}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"message\": \"Simpan draf dulu sebelum menjadwalkan.\"\n}"
+            }
+          ]
+        },
+        {
+          "id": "2341dd5d-b279-50dc-b7aa-370a993daad0",
+          "name": "Jadwalkan terbit (waktu lampau)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test('Galat di publish_at', function () {",
+                  "    pm.expect(pm.response.json().errors).to.have.property('publish_at');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/pages/{{page_key}}/schedule",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "pages",
+                "{{page_key}}",
+                "schedule"
+              ]
+            },
+            "description": "Waktu terbit yang sudah lewat ditolak → **422** dengan `errors.publish_at`. Jadwal yang sudah ada tidak berubah.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"publish_at\": \"2020-01-01T09:00:00+07:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "id": "0cdddaa7-4342-56ab-a0d3-b45518fedf9b",
+              "name": "422 Waktu sudah lewat",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/pages/{{page_key}}/schedule",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "pages",
+                    "{{page_key}}",
+                    "schedule"
+                  ]
+                },
+                "description": "Waktu terbit yang sudah lewat ditolak → **422** dengan `errors.publish_at`. Jadwal yang sudah ada tidak berubah.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"publish_at\": \"2020-01-01T09:00:00+07:00\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"message\": \"Waktu terbit harus setelah sekarang.\",\n    \"errors\": {\n        \"publish_at\": [\n            \"Waktu terbit harus setelah sekarang.\"\n        ]\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "36c7d0fb-3fcd-5a1a-b58f-9c8a18265736",
+          "name": "Batalkan jadwal terbit",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Jadwal dihapus, draf tetap ada', function () {",
+                  "    const data = pm.response.json().data;",
+                  "    pm.expect(data.scheduled_at).to.eql(null);",
+                  "    pm.expect(data.has_draft).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/pages/{{page_key}}/schedule",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "pages",
+                "{{page_key}}",
+                "schedule"
+              ]
+            },
+            "description": "Batalkan jadwal terbit; draf tetap ada dan bisa diterbitkan manual atau dijadwalkan lagi. Aman dipanggil walau tidak ada jadwal (tetap **200**). Galat: **401** tanpa token."
+          },
+          "response": [
+            {
+              "id": "bd2cc85c-c638-51da-92b4-56eec3da29f8",
+              "name": "200 Jadwal dibatalkan",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/pages/{{page_key}}/schedule",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "pages",
+                    "{{page_key}}",
+                    "schedule"
+                  ]
+                },
+                "description": "Batalkan jadwal terbit; draf tetap ada dan bisa diterbitkan manual atau dijadwalkan lagi. Aman dipanggil walau tidak ada jadwal (tetap **200**). Galat: **401** tanpa token."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": {\n        \"key\": \"not-found\",\n        \"draft\": {\n            \"message\": {\n                \"title\": \"Halaman tidak ditemukan\"\n            }\n        },\n        \"published\": {},\n        \"has_draft\": true,\n        \"published_at\": null,\n        \"scheduled_at\": null,\n        \"scheduled_by\": null,\n        \"updated_at\": \"2026-12-10T12:37:01+07:00\",\n        \"updated_by\": \"Admin Portofolio\"\n    }\n}"
+            }
+          ]
+        },
+        {
           "id": "2320c9b4-6497-5798-b020-8b3ff86c9bdc",
           "name": "Simpan draf (gagal validasi)",
           "event": [
@@ -6324,6 +6700,10 @@
     },
     {
       "key": "media_id",
+      "value": ""
+    },
+    {
+      "key": "publish_at",
       "value": ""
     }
   ]

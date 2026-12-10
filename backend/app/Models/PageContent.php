@@ -34,7 +34,7 @@ class PageContent extends Model
         'seo' => ['global', 'seo'],
     ];
 
-    protected $fillable = ['key', 'draft', 'published', 'published_at', 'updated_by'];
+    protected $fillable = ['key', 'draft', 'published', 'published_at', 'scheduled_at', 'scheduled_by', 'updated_by'];
 
     protected function casts(): array
     {
@@ -42,12 +42,18 @@ class PageContent extends Model
             'draft' => 'array',
             'published' => 'array',
             'published_at' => 'datetime',
+            'scheduled_at' => 'datetime',
         ];
     }
 
     public function editor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    public function scheduler(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'scheduled_by');
     }
 
     public function revisions(): HasMany
@@ -66,12 +72,63 @@ class PageContent extends Model
         return $this->draft !== null;
     }
 
-    /** Pindahkan draf ke versi terbit lalu kosongkan draf, dan catat sebagai revisi. */
+    public function isScheduled(): bool
+    {
+        return $this->scheduled_at !== null;
+    }
+
+    /** Jadwalkan draf terbit otomatis pada waktu tertentu (E9-21). */
+    public function schedule(\DateTimeInterface $at, ?User $user): void
+    {
+        $this->scheduled_at = $at;
+        $this->scheduled_by = $user?->id;
+        $this->save();
+    }
+
+    /** Batalkan jadwal terbit. Draf tetap ada. */
+    public function cancelSchedule(): void
+    {
+        $this->scheduled_at = null;
+        $this->scheduled_by = null;
+        $this->save();
+    }
+
+    /**
+     * Terbitkan semua halaman yang jadwalnya sudah lewat (E9-21).
+     * Dipanggil oleh perintah `pages:publish-scheduled` (scheduler tiap menit) dan
+     * di awal endpoint baca konten, supaya demo lokal tetap jalan tanpa cron.
+     *
+     * @return list<string> kunci halaman yang diterbitkan
+     */
+    public static function publishDue(): array
+    {
+        $published = [];
+        $due = static::with('scheduler')
+            ->whereNotNull('scheduled_at')
+            ->where('scheduled_at', '<=', now())
+            ->get();
+
+        foreach ($due as $page) {
+            if ($page->hasDraft()) {
+                $page->publish($page->scheduler);
+                $published[] = $page->key;
+            } else {
+                // Draf sudah dibuang lewat jalur lain: jadwalnya tidak berarti lagi.
+                $page->cancelSchedule();
+            }
+        }
+
+        return $published;
+    }
+
+    /** Pindahkan draf ke versi terbit lalu kosongkan draf dan jadwal, dan catat sebagai revisi. */
     public function publish(?User $user): void
     {
         DB::transaction(function () use ($user): void {
             $this->published = $this->draft;
             $this->draft = null;
+            $this->scheduled_at = null;
+            $this->scheduled_by = null;
             $this->published_at = now();
             $this->updated_by = $user?->id;
             $this->save();

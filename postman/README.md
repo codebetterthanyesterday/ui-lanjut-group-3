@@ -35,7 +35,7 @@ Urutan folder sudah disusun sebagai satu alur (login, baca data publik, buat →
   npx newman run postman/3s-studio-api.postman_collection.json -e postman/lokal.postman_environment.json
   ```
 
-Hasil yang diharapkan: 67 request dan 97 assertion lulus tanpa galat. Jalankan dengan jeda minimal 1 menit antar-run, karena login dibatasi 10 kali per menit (galat 429). Koleksi bisa dijalankan berulang kali karena data uji yang dibuat juga dihapus lagi, urutan tidak diubah, kata sandi admin dikembalikan, gambar uji yang diunggah dihapus lagi beserta berkasnya, dan konten halaman yang diterbitkan sama dengan bawaan frontend. Riwayat revisi halaman `not-found` bertambah setiap run, tapi dibatasi 20 per halaman dan isinya tetap sama dengan bawaan.
+Hasil yang diharapkan: 70 request dan 103 assertion lulus tanpa galat. Jalankan dengan jeda minimal 1 menit antar-run, karena login dibatasi 10 kali per menit (galat 429). Koleksi bisa dijalankan berulang kali karena data uji yang dibuat juga dihapus lagi, urutan tidak diubah, kata sandi admin dikembalikan, gambar uji yang diunggah dihapus lagi beserta berkasnya, dan konten halaman yang diterbitkan sama dengan bawaan frontend. Riwayat revisi halaman `not-found` bertambah setiap run, tapi dibatasi 20 per halaman dan isinya tetap sama dengan bawaan.
 
 Catatan: **Simpan pengaturan situs** mengganti seluruh pengaturan situs dengan isi contoh di body-nya. Jalankan di database lokal, bukan di data yang sudah diisi lewat CMS.
 
@@ -51,7 +51,7 @@ Catatan: **Simpan pengaturan situs** mengganti seluruh pengaturan situs dengan i
 | 05 Konten halaman (publik) | `GET /pages/{key}` |
 | 06 Admin Proyek | `GET/POST /admin/projects`, `GET/PATCH/DELETE /admin/projects/{id}`, `PATCH /admin/projects/reorder` |
 | 07 Admin Anggota | `GET/POST /admin/members`, `GET/PATCH/DELETE /admin/members/{id}`, `PATCH /admin/members/reorder` |
-| 08 Admin Konten halaman | `GET /admin/pages`, `GET/PUT /admin/pages/{key}`, `POST /admin/pages/{key}/publish`, `DELETE /admin/pages/{key}/draft`, `GET /admin/pages/{key}/revisions`, `POST /admin/pages/{key}/revisions/{id}/restore` |
+| 08 Admin Konten halaman | `GET /admin/pages`, `GET/PUT /admin/pages/{key}`, `POST /admin/pages/{key}/publish`, `DELETE /admin/pages/{key}/draft`, `POST/DELETE /admin/pages/{key}/schedule`, `GET /admin/pages/{key}/revisions`, `POST /admin/pages/{key}/revisions/{id}/restore` |
 | 09 Pesan & Dashboard | `POST /messages`, `GET /messages/{reference}`, `GET /admin/dashboard`, `GET /admin/messages`, `GET/DELETE /admin/messages/{id}`, `PATCH /admin/messages/{id}/status`, `POST /admin/messages/{id}/reply`, `GET /admin/trash`, `POST /admin/trash/{type}/{id}/restore`, `DELETE /admin/trash/{type}/{id}` |
 | 10 Admin Media | `GET/POST /admin/media` (unggah via form-data, contoh berkas di `fixtures/contoh-media.png`), `DELETE /admin/media/{id}` |
 | 99 Keluar | `POST /admin/logout` |

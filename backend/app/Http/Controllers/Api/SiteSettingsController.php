@@ -15,6 +15,7 @@ class SiteSettingsController
 {
     public function show(): JsonResponse
     {
+        PageContent::publishDue();
         $pages = PageContent::whereIn('key', $this->pageKeys())->get()->keyBy('key');
         $settings = [];
 

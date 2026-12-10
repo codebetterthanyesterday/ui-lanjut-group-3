@@ -43,6 +43,6 @@ class PageRevisionController extends Controller
         $page = PageContent::forKey($key);
         $page->restore($found, $request->user());
 
-        return new PageContentResource($page->load('editor'));
+        return new PageContentResource($page->load(['editor', 'scheduler']));
     }
 }

@@ -8,11 +8,14 @@
  * Riwayat revisi: pulihkan versi terbit lama ke draf, lalu toast Urungkan 6 detik.
  * Bandingkan revisi (E9-20): pulihkan satu isian ke form (belum disimpan), dengan Urungkan.
  * Klik-untuk-ubah: klik teks di pratinjau -> isiannya digulir ke tengah dan difokuskan.
+ * Jadwal terbit (E9-21): draf diterbitkan otomatis pada waktu yang dipilih; bisa dibatalkan.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 import AppButton from '@/components/AppButton.vue'
+import AppIcon from '@/components/AppIcon.vue'
 import AppModal from '@/components/AppModal.vue'
+import FormField from '@/components/FormField.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
 import UiState from '@/components/UiState.vue'
 import CmsField from '@/components/cms/CmsField.vue'
@@ -45,16 +48,19 @@ const {
   publishing,
   discarding,
   restoring,
+  scheduling,
   busy,
   error,
   saveError,
   fieldErrors,
   dirty,
   hasDraft,
+  scheduledAt,
 } = editor
 const { toast } = useToast()
 
 const status = computed(() => {
+  if (hasDraft.value && scheduledAt.value) return 'scheduled'
   if (hasDraft.value) return 'draft'
   if (record.value?.published_at) return 'published'
   return 'default'
@@ -136,7 +142,7 @@ watch(record, async (value) => {
 })
 
 // ---- Terbitkan & buang draf (konfirmasi lewat AppModal) ----
-const confirm = ref(null) // 'publish' | 'discard' | null
+const confirm = ref(null) // 'publish' | 'discard' | 'schedule' | null
 
 async function publish() {
   confirm.value = null
@@ -211,6 +217,77 @@ function restoreField({ path, value, label }) {
   })
 }
 
+// ---- Jadwal terbit otomatis (E9-21) ----
+const SCHEDULE_DATE = new Intl.DateTimeFormat('id-ID', { dateStyle: 'full', timeStyle: 'short' })
+const scheduleInput = ref('') // nilai <input type="datetime-local">, zona waktu lokal
+const scheduleNow = ref(Date.now())
+
+/** Date -> "YYYY-MM-DDTHH:mm" dalam zona waktu lokal, format datetime-local. */
+function toLocalInput(date) {
+  const pad = (n) => String(n).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
+}
+
+const scheduleMin = computed(() => toLocalInput(new Date(scheduleNow.value + 60_000)))
+const scheduleDate = computed(() => (scheduleInput.value ? new Date(scheduleInput.value) : null))
+const scheduleError = computed(() => {
+  const date = scheduleDate.value
+  if (!date || Number.isNaN(date.getTime())) return 'Pilih tanggal dan jam terbit.'
+  if (date.getTime() <= scheduleNow.value) return 'Waktu terbit harus setelah sekarang.'
+  return ''
+})
+const scheduledLabel = computed(() =>
+  scheduledAt.value ? DATE.format(new Date(scheduledAt.value)) : '',
+)
+
+function openSchedule() {
+  scheduleNow.value = Date.now()
+  // Usulan awal: satu jam lagi, dibulatkan ke menit.
+  scheduleInput.value = scheduledAt.value
+    ? toLocalInput(new Date(scheduledAt.value))
+    : toLocalInput(new Date(scheduleNow.value + 60 * 60_000))
+  confirm.value = 'schedule'
+}
+
+async function schedule() {
+  scheduleNow.value = Date.now()
+  if (scheduleError.value) return
+  confirm.value = null
+  const ok = await editor.schedule(scheduleDate.value.toISOString())
+  if (ok) {
+    toast(`${page.label} dijadwalkan terbit ${SCHEDULE_DATE.format(scheduleDate.value)}.`)
+  } else if (errorCount.value) {
+    toast('Periksa kembali isian yang ditandai.', { bad: true })
+  } else {
+    toast(saveError.value?.message ?? 'Gagal menjadwalkan.', { bad: true })
+  }
+}
+
+async function cancelSchedule() {
+  const ok = await editor.cancelSchedule()
+  if (ok) toast('Jadwal terbit dibatalkan. Draf tetap tersimpan.')
+  else toast(saveError.value?.message ?? 'Gagal membatalkan jadwal.', { bad: true })
+}
+
+// Editor terbuka saat jadwal tiba: muat ulang supaya status berubah menjadi Terbit.
+// Tidak dimuat ulang bila ada perubahan yang belum disimpan, agar ketikan tidak hilang.
+const MAX_TIMER = 2_147_483_647
+let scheduleTimer = null
+watch(scheduledAt, (value) => {
+  clearTimeout(scheduleTimer)
+  if (!value) return
+  const delay = new Date(value).getTime() - Date.now() + 2000
+  if (delay > MAX_TIMER) return
+  scheduleTimer = setTimeout(
+    async () => {
+      if (dirty.value || busy.value) return
+      await editor.load()
+      if (!scheduledAt.value) toast(`${page.label} sudah terbit sesuai jadwal.`)
+    },
+    Math.max(delay, 0),
+  )
+})
+
 // ---- Peringatan perubahan belum disimpan (Modul 5: navigation guard) ----
 const leaving = ref(null) // fungsi resolve dari guard yang sedang menunggu jawaban
 
@@ -243,7 +320,10 @@ onMounted(() => {
   window.addEventListener('beforeunload', onBeforeUnload)
 })
 
-onBeforeUnmount(() => window.removeEventListener('beforeunload', onBeforeUnload))
+onBeforeUnmount(() => {
+  window.removeEventListener('beforeunload', onBeforeUnload)
+  clearTimeout(scheduleTimer)
+})
 </script>
 
 <template>
@@ -272,6 +352,18 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', onBeforeUnload)
               {{ errorCount }} isian perlu diperbaiki.
             </p>
             <p v-else-if="dirty" class="note">Ada perubahan yang belum disimpan.</p>
+            <div v-if="scheduledAt && hasDraft" class="scheduled" role="status">
+              <AppIcon name="clock" :size="16" />
+              <span>Terbit otomatis {{ scheduledLabel }}</span>
+              <button
+                type="button"
+                class="cancel-schedule"
+                :disabled="busy"
+                @click="cancelSchedule"
+              >
+                Batalkan jadwal
+              </button>
+            </div>
             <div class="actions">
               <AppButton
                 v-if="!showPreview"
@@ -310,6 +402,16 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', onBeforeUnload)
                 :disabled="!dirty || busy"
               >
                 Simpan draf
+              </AppButton>
+              <AppButton
+                variant="ghost"
+                icon="clock"
+                class="open-schedule"
+                :loading="scheduling"
+                :disabled="!canPublish || busy"
+                @click="openSchedule"
+              >
+                {{ scheduledAt ? 'Ubah jadwal' : 'Jadwalkan' }}
               </AppButton>
               <AppButton
                 icon="send"
@@ -385,6 +487,51 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', onBeforeUnload)
       <template #footer>
         <AppButton variant="ghost" @click="confirm = null">Batal</AppButton>
         <AppButton icon="send" class="confirm-publish" @click="publish">Terbitkan</AppButton>
+      </template>
+    </AppModal>
+
+    <AppModal
+      :open="confirm === 'schedule'"
+      :title="`Jadwalkan ${page.label}`"
+      @close="confirm = null"
+    >
+      <p class="sb2">
+        Draf<template v-if="dirty"> (termasuk perubahan yang belum disimpan)</template> akan terbit
+        otomatis pada waktu ini. Sampai saat itu pengunjung masih melihat versi yang sedang terbit.
+      </p>
+      <form class="schedule-form" novalidate @submit.prevent="schedule">
+        <FormField
+          v-slot="{ id, invalid, describedBy }"
+          label="Tanggal dan jam terbit"
+          for-id="schedule-at"
+          hint="Waktu setempat"
+        >
+          <input
+            :id="id"
+            v-model="scheduleInput"
+            type="datetime-local"
+            class="inp"
+            :min="scheduleMin"
+            required
+            :aria-invalid="invalid"
+            :aria-describedby="describedBy ?? 'schedule-preview'"
+          />
+        </FormField>
+        <p id="schedule-preview" class="preview" :class="{ bad: scheduleError }" aria-live="polite">
+          <template v-if="scheduleError">{{ scheduleError }}</template>
+          <template v-else>Terbit {{ SCHEDULE_DATE.format(scheduleDate) }}</template>
+        </p>
+      </form>
+      <template #footer>
+        <AppButton variant="ghost" @click="confirm = null">Batal</AppButton>
+        <AppButton
+          icon="clock"
+          class="confirm-schedule"
+          :disabled="Boolean(scheduleError)"
+          @click="schedule"
+        >
+          Jadwalkan
+        </AppButton>
       </template>
     </AppModal>
 
@@ -544,6 +691,51 @@ form {
 
 .note {
   color: var(--color-muted);
+}
+
+.scheduled {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 6px 6px 6px 12px;
+  border-radius: var(--radius-xl);
+  background: var(--color-accent-blue);
+  color: var(--palette-dark);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.cancel-schedule {
+  padding: 4px 12px;
+  border: 1.5px solid currentColor;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+}
+
+.cancel-schedule:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.schedule-form {
+  display: grid;
+  gap: var(--space-3);
+  /* Sejajar dengan paragraf .sb2 dan tombol di AppModal. */
+  padding: var(--space-3) var(--space-5) 0;
+}
+
+.schedule-form .preview {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.schedule-form .preview.bad {
+  color: var(--color-danger);
 }
 
 .bad {
