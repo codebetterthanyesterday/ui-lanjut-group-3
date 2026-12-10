@@ -86,6 +86,11 @@ async function save() {
 // Layar lebar: panel di kanan, terbuka sejak awal. Layar sempit: lembar penuh lewat tombol.
 const WIDE = '(min-width: 1200px)'
 const showPreview = ref(typeof window !== 'undefined' && window.matchMedia?.(WIDE).matches)
+// Layar penuh (E9-23): wadah pratinjau dinaikkan ke lapisan modal agar menutupi bar editor.
+const previewFullscreen = ref(false)
+watch(showPreview, (open) => {
+  if (!open) previewFullscreen.value = false
+})
 
 // ---- Klik-untuk-ubah (E9-19) ----
 // Pratinjau mengirim { key, path } teks yang diklik. Isian halaman ini langsung difokuskan;
@@ -462,13 +467,19 @@ onBeforeUnmount(() => {
           </fieldset>
         </form>
 
-        <aside v-if="showPreview" class="preview-pane" aria-label="Pratinjau halaman">
+        <aside
+          v-if="showPreview"
+          class="preview-pane"
+          :class="{ fullscreen: previewFullscreen }"
+          aria-label="Pratinjau halaman"
+        >
           <PagePreview
             :page-key="page.key"
             :route="page.route"
             :content="form"
             @close="showPreview = false"
             @focus-field="onPreviewFocus"
+            @fullscreen="previewFullscreen = $event"
           />
         </aside>
       </div>
@@ -613,6 +624,10 @@ onBeforeUnmount(() => {
   background: var(--color-bg);
 }
 
+.preview-pane.fullscreen {
+  z-index: var(--z-modal);
+}
+
 @media (min-width: 1200px) {
   .workspace.with-preview {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
@@ -625,6 +640,10 @@ onBeforeUnmount(() => {
     z-index: auto;
     height: calc(100vh - 2 * var(--space-4));
     padding: 0;
+  }
+
+  .preview-pane.fullscreen {
+    z-index: var(--z-modal);
   }
 }
 
