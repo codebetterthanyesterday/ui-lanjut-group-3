@@ -4,12 +4,19 @@
  * Halaman publik asli dimuat di iframe dengan ?preview. Setiap perubahan form dikirim
  * lewat postMessage (origin sama) tanpa disimpan, jadi pratinjau berubah saat mengetik.
  * Ukuran HP/desktop dan tema terang/gelap hanya berlaku di dalam iframe.
+ * Klik teks di pratinjau (E9-19) memancarkan focus-field { key, path } ke editor.
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
 import { apiFetch } from '@/composables/useApi'
-import { PREVIEW_MESSAGE, PREVIEW_READY, PREVIEW_THEME } from '@/composables/usePageContent'
+import {
+  PREVIEW_FOCUS,
+  PREVIEW_MESSAGE,
+  PREVIEW_READY,
+  PREVIEW_THEME,
+} from '@/composables/usePageContent'
+import { PAGE_KEYS } from '@/content'
 import { useTheme } from '@/composables/useTheme'
 import { clone } from '@/content/diff'
 
@@ -19,7 +26,7 @@ const props = defineProps({
   /** Isian form editor (belum disimpan). */
   content: { type: Object, required: true },
 })
-defineEmits(['close'])
+const emit = defineEmits(['close', 'focus-field'])
 
 const DEVICES = {
   mobile: { width: 390, label: 'HP', icon: 'phone' },
@@ -85,7 +92,14 @@ function sendTheme() {
 function onMessage(event) {
   if (event.origin !== window.location.origin) return
   if (event.source !== frame.value?.contentWindow) return
-  if (event.data?.type !== PREVIEW_READY) return
+  const { type, key, path } = event.data ?? {}
+  if (type === PREVIEW_FOCUS) {
+    if (PAGE_KEYS.includes(key) && typeof path === 'string' && /^[\w.]+$/.test(path)) {
+      emit('focus-field', { key, path })
+    }
+    return
+  }
+  if (type !== PREVIEW_READY) return
   ready.value = true
   sendTheme()
   sendContent()
@@ -163,7 +177,10 @@ onBeforeUnmount(() => {
         @load="sendTheme"
       ></iframe>
     </div>
-    <p class="note">Belum disimpan. Pengunjung belum melihat perubahan ini.</p>
+    <p class="note">
+      Klik teks di pratinjau untuk langsung ke isiannya. Perubahan belum disimpan dan belum dilihat
+      pengunjung.
+    </p>
   </div>
 </template>
 
