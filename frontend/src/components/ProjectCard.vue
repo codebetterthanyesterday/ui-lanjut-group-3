@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
+import MediaImage from '@/components/MediaImage.vue'
 import MemberAvatar from '@/components/MemberAvatar.vue'
 import ProjectArt from '@/components/ProjectArt.vue'
 import SkillBadge from '@/components/SkillBadge.vue'
@@ -36,7 +37,14 @@ const visibleStack = computed(() =>
     class="work"
   >
     <div class="art">
-      <ProjectArt :project="project" />
+      <!-- Sampul dari Media (E10-01); tanpa sampul tetap ilustrasi ProjectArt. -->
+      <MediaImage
+        :src="project.cover?.url"
+        :alt="project.cover?.alt || project.title"
+        :tone="project.tone"
+      >
+        <template #placeholder><ProjectArt :project="project" /></template>
+      </MediaImage>
       <span v-if="isFeatured" class="chip-featured">
         <AppIcon name="star" :size="13" :stroke-width="2.6" />
         Pilihan
@@ -92,7 +100,14 @@ const visibleStack = computed(() =>
   transition: transform 1s var(--ease-out);
 }
 
-.work:hover .art :deep(svg) {
+.art :deep(img) {
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    transform 1s var(--ease-out);
+}
+
+.work:hover .art :deep(svg),
+.work:hover .art :deep(img) {
   transform: scale(1.08);
 }
 
@@ -110,6 +125,14 @@ const visibleStack = computed(() =>
   font-weight: 700;
   background: var(--palette-dark);
   color: var(--palette-lime);
+}
+
+.chip-featured :deep(svg) {
+  /* Jangan ikut aturan ilustrasi `.art svg` (mengisi kartu): ikon bintang tetap kecil. */
+  position: static;
+  width: 13px;
+  height: 13px;
+  transform: none;
 }
 
 .wm {
@@ -163,7 +186,8 @@ p {
 
 @media (prefers-reduced-motion: reduce) {
   .art,
-  .art :deep(svg) {
+  .art :deep(svg),
+  .art :deep(img) {
     transition: none;
   }
 }

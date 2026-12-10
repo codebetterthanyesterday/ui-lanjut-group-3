@@ -49,6 +49,7 @@ class MemberResource extends JsonResource
                 'year' => $project->year,
                 'tone' => $project->tone,
                 'featured' => $project->is_featured,
+                'cover' => $project->cover?->toImage($project->title),
                 'stack' => $project->stack ?? [],
                 'contribution' => $project->pivot->contribution,
                 ...($project->relationLoaded('members') ? [
