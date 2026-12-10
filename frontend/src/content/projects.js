@@ -36,6 +36,6 @@ export default {
       empty_title: 'Belum ada karya',
       empty_text: 'Karya yang sudah diterbitkan akan muncul di sini.',
     },
-    seo: { title: '', description: '' },
+    seo: { title: '', description: '', image: { url: '', alt: '' } },
   },
 }

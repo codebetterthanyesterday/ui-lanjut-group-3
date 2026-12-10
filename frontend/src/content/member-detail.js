@@ -34,6 +34,6 @@ export default {
       button: 'Kembali ke tim',
       error_title: 'Gagal memuat profil',
     },
-    seo: { title: '', description: '' },
+    seo: { title: '', description: '', image: { url: '', alt: '' } },
   },
 }

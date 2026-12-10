@@ -6,6 +6,7 @@ import AppIcon from '@/components/AppIcon.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import MemberAvatar from '@/components/MemberAvatar.vue'
 import ProjectGallery from '@/components/public/ProjectGallery.vue'
+import { setRouteImage } from '@/router/title'
 import MediaImage from '@/components/MediaImage.vue'
 import ProjectArt from '@/components/ProjectArt.vue'
 import ProjectCard from '@/components/ProjectCard.vue'
@@ -65,6 +66,8 @@ async function load(slug) {
 }
 
 watch(() => props.slug, load, { immediate: true })
+// Gambar berbagi (E10-04): sampul proyek dipakai bila SEO halaman tidak punya gambar.
+watch(project, (value) => setRouteImage(value?.cover), { immediate: true })
 onBeforeUnmount(resetBreadcrumbLabel)
 </script>
 

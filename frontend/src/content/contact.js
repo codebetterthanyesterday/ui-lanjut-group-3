@@ -102,6 +102,6 @@ export default {
       empty_text: 'Pesan yang kamu kirim lewat form kontak akan muncul di sini sebagai tiket.',
       empty_button: 'Kirim pesan pertama',
     },
-    seo: { title: '', description: '' },
+    seo: { title: '', description: '', image: { url: '', alt: '' } },
   },
 }
