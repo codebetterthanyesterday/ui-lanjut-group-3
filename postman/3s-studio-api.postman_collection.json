@@ -1159,6 +1159,9 @@
                   "});",
                   "pm.test('Ada field cover (objek atau null)', function () {",
                   "    pm.expect(pm.response.json().data).to.have.property('cover');",
+                  "});",
+                  "pm.test('Galeri berupa daftar', function () {",
+                  "    pm.expect(pm.response.json().data.gallery).to.be.an('array');",
                   "});"
                 ]
               }
@@ -1182,7 +1185,7 @@
                 "{{project_slug}}"
               ]
             },
-            "description": "Halaman studi kasus `/projects/:slug`. Variabel `project_slug` diisi otomatis oleh *Daftar proyek*.\n\n`cover` (E10-01): sampul dari pustaka Media `{id, url, alt, width, height}` atau `null` bila tidak ada; `alt` jatuh ke judul proyek bila alt_text kosong. Frontend menampilkan ilustrasi ProjectArt sebagai placeholder."
+            "description": "Halaman studi kasus `/projects/:slug`. Variabel `project_slug` diisi otomatis oleh *Daftar proyek*.\n\n`cover` (E10-01): sampul dari pustaka Media `{id, url, alt, width, height}` atau `null` bila tidak ada; `alt` jatuh ke judul proyek bila alt_text kosong. Frontend menampilkan ilustrasi ProjectArt sebagai placeholder.\n\n`gallery` (E10-03): galeri berurutan `[{id, url, alt, width, height, caption}]`, hanya di detail (publik & admin), tidak di daftar supaya ringan. Simpan lewat body `gallery: [{media_id, caption}]` (maks. 20, urutan = urutan array; id dari **10 Admin Media → Unggah gambar**). Kirim `[]` untuk mengosongkan, atau jangan kirim `gallery` agar tidak berubah. Media yang dihapus otomatis keluar dari galeri."
           },
           "response": [
             {
@@ -1206,7 +1209,7 @@
                     "{{project_slug}}"
                   ]
                 },
-                "description": "Halaman studi kasus `/projects/:slug`. Variabel `project_slug` diisi otomatis oleh *Daftar proyek*.\n\n`cover` (E10-01): sampul dari pustaka Media `{id, url, alt, width, height}` atau `null` bila tidak ada; `alt` jatuh ke judul proyek bila alt_text kosong. Frontend menampilkan ilustrasi ProjectArt sebagai placeholder."
+                "description": "Halaman studi kasus `/projects/:slug`. Variabel `project_slug` diisi otomatis oleh *Daftar proyek*.\n\n`cover` (E10-01): sampul dari pustaka Media `{id, url, alt, width, height}` atau `null` bila tidak ada; `alt` jatuh ke judul proyek bila alt_text kosong. Frontend menampilkan ilustrasi ProjectArt sebagai placeholder.\n\n`gallery` (E10-03): galeri berurutan `[{id, url, alt, width, height, caption}]`, hanya di detail (publik & admin), tidak di daftar supaya ringan. Simpan lewat body `gallery: [{media_id, caption}]` (maks. 20, urutan = urutan array; id dari **10 Admin Media → Unggah gambar**). Kirim `[]` untuk mengosongkan, atau jangan kirim `gallery` agar tidak berubah. Media yang dihapus otomatis keluar dari galeri."
               },
               "status": "OK",
               "code": 200,
@@ -1222,7 +1225,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"data\": {\n        \"id\": 1,\n        \"slug\": \"gatra-tiket\",\n        \"title\": \"Gatra Tiket\",\n        \"summary\": \"Platform tiket acara komunitas dengan kuota real-time.\",\n        \"body\": \"Gatra membantu komunitas menjual tiket tanpa ribet. Panitia membuat acara, mengatur kuota, lalu memantau penjualan dari dashboard. Pengunjung membeli tiket dalam tiga langkah dan menerima QR langsung di HP.\",\n        \"category\": \"Web App\",\n        \"category_slug\": \"web-app\",\n        \"year\": 2026,\n        \"client\": \"Komunitas Musik Bandung\",\n        \"tone\": \"blue\",\n        \"featured\": true,\n        \"highlights\": [\n            \"Alur beli tiket 3 langkah dengan validasi per kolom\",\n            \"Dashboard panitia dengan metrik penjualan\",\n            \"REST API Laravel + autentikasi Sanctum\"\n        ],\n        \"stack\": [\n            \"Vue 3\",\n            \"Laravel\",\n            \"MySQL\",\n            \"Vitest\"\n        ],\n        \"published_at\": \"2026-12-09T10:49:07+07:00\",\n        \"cover\": {\n            \"id\": 1,\n            \"url\": \"http://localhost:8001/storage/media/2026/12/z1lsJTwU8ksDeSfx5OeOpr1nxZZ8FsuGmx9NDuug.jpg\",\n            \"alt\": \"Dasbor penjualan di layar laptop\",\n            \"width\": 800,\n            \"height\": 600\n        },\n        \"members\": [\n            {\n                \"slug\": \"fathin\",\n                \"name\": \"Fathin Abrar Athaullah\",\n                \"role\": \"Fullstack Developer\",\n                \"tone\": \"lime\",\n                \"photo\": {\n                    \"id\": 1,\n                    \"url\": \"http://localhost:8001/storage/media/2026/12/mUyMYEbhNVxpUBzqMj9XMWH9bCM464iE4D6Z3qI3.jpg\",\n                    \"alt\": \"Potret Fathin Abrar\",\n                    \"width\": 600,\n                    \"height\": 720\n                },\n                \"contribution\": \"Frontend & router\"\n            },\n            {\n                \"slug\": \"junhaikal\",\n                \"name\": \"Junhaikal\",\n                \"role\": \"Backend Developer\",\n                \"tone\": \"blue\",\n                \"photo\": null,\n                \"contribution\": \"API & autentikasi\"\n            },\n            {\n                \"slug\": \"yudi\",\n                \"name\": \"Yudi\",\n                \"role\": \"UI/UX Designer\",\n                \"tone\": \"blue\",\n                \"photo\": null,\n                \"contribution\": \"Desain antarmuka\"\n            }\n        ]\n    }\n}"
+              "body": "{\n    \"data\": {\n        \"id\": 1,\n        \"slug\": \"gatra-tiket\",\n        \"title\": \"Gatra Tiket\",\n        \"summary\": \"Platform tiket acara komunitas dengan kuota real-time.\",\n        \"body\": \"Gatra membantu komunitas menjual tiket tanpa ribet. Panitia membuat acara, mengatur kuota, lalu memantau penjualan dari dashboard. Pengunjung membeli tiket dalam tiga langkah dan menerima QR langsung di HP.\",\n        \"category\": \"Web App\",\n        \"category_slug\": \"web-app\",\n        \"year\": 2026,\n        \"client\": \"Komunitas Musik Bandung\",\n        \"tone\": \"blue\",\n        \"featured\": true,\n        \"highlights\": [\n            \"Alur beli tiket 3 langkah dengan validasi per kolom\",\n            \"Dashboard panitia dengan metrik penjualan\",\n            \"REST API Laravel + autentikasi Sanctum\"\n        ],\n        \"stack\": [\n            \"Vue 3\",\n            \"Laravel\",\n            \"MySQL\",\n            \"Vitest\"\n        ],\n        \"published_at\": \"2026-12-09T10:49:07+07:00\",\n        \"cover\": {\n            \"id\": 1,\n            \"url\": \"http://localhost:8001/storage/media/2026/12/z1lsJTwU8ksDeSfx5OeOpr1nxZZ8FsuGmx9NDuug.jpg\",\n            \"alt\": \"Dasbor penjualan di layar laptop\",\n            \"width\": 800,\n            \"height\": 600\n        },\n        \"gallery\": [\n            {\n                \"id\": 1,\n                \"url\": \"http://localhost:8001/storage/media/2026/12/UCpQ8UciYdByfUydjNeAKYCY9J4lqenUK49yHqf8.jpg\",\n                \"alt\": \"Halaman masuk Gatra\",\n                \"width\": 800,\n                \"height\": 600,\n                \"caption\": \"Halaman masuk dengan validasi per kolom\"\n            },\n            {\n                \"id\": 2,\n                \"url\": \"http://localhost:8001/storage/media/2026/12/pZVYEuku1rkb3fJMohsSRh8Alkf973W5lsb2F8XY.jpg\",\n                \"alt\": \"Gatra Tiket\",\n                \"width\": 800,\n                \"height\": 600,\n                \"caption\": null\n            }\n        ],\n        \"members\": [\n            {\n                \"slug\": \"fathin\",\n                \"name\": \"Fathin Abrar Athaullah\",\n                \"role\": \"Fullstack Developer\",\n                \"tone\": \"lime\",\n                \"photo\": {\n                    \"id\": 1,\n                    \"url\": \"http://localhost:8001/storage/media/2026/12/mUyMYEbhNVxpUBzqMj9XMWH9bCM464iE4D6Z3qI3.jpg\",\n                    \"alt\": \"Potret Fathin Abrar\",\n                    \"width\": 600,\n                    \"height\": 720\n                },\n                \"contribution\": \"Frontend & router\"\n            },\n            {\n                \"slug\": \"junhaikal\",\n                \"name\": \"Junhaikal\",\n                \"role\": \"Backend Developer\",\n                \"tone\": \"blue\",\n                \"photo\": null,\n                \"contribution\": \"API & autentikasi\"\n            },\n            {\n                \"slug\": \"yudi\",\n                \"name\": \"Yudi\",\n                \"role\": \"UI/UX Designer\",\n                \"tone\": \"blue\",\n                \"photo\": null,\n                \"contribution\": \"Desain antarmuka\"\n            }\n        ]\n    }\n}"
             }
           ]
         },
@@ -2364,14 +2367,14 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"title\": \"Contoh Proyek Postman\",\n    \"summary\": \"Proyek uji yang dibuat dari koleksi Postman.\",\n    \"body\": \"Cerita proyek singkat untuk menguji API.\",\n    \"category_id\": 1,\n    \"year\": 2026,\n    \"client\": \"Internal\",\n    \"status\": \"draft\",\n    \"is_featured\": false,\n    \"tone\": \"sage\",\n    \"highlights\": [\n        \"Dibuat lewat API\"\n    ],\n    \"stack\": [\n        \"Laravel\",\n        \"Postman\"\n    ],\n    \"members\": [\n        {\n            \"id\": 1,\n            \"contribution\": \"Dokumentasi API\"\n        }\n    ]\n}",
+              "raw": "{\n    \"title\": \"Contoh Proyek Postman\",\n    \"summary\": \"Proyek uji yang dibuat dari koleksi Postman.\",\n    \"body\": \"Cerita proyek singkat untuk menguji API.\",\n    \"category_id\": 1,\n    \"year\": 2026,\n    \"client\": \"Internal\",\n    \"status\": \"draft\",\n    \"is_featured\": false,\n    \"tone\": \"sage\",\n    \"highlights\": [\n        \"Dibuat lewat API\"\n    ],\n    \"stack\": [\n        \"Laravel\",\n        \"Postman\"\n    ],\n    \"members\": [\n        {\n            \"id\": 1,\n            \"contribution\": \"Dokumentasi API\"\n        }\n    ],\n    \"gallery\": []\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             },
-            "description": "Balas **201 Created**. `slug` dibuat otomatis dari judul bila kosong; `status` bawaan `draft`.\n`members` mengisi pivot `project_member` (kontribusi + urutan). `category_id`: 1 Web App, 2 UI/UX, 3 Mobile, 4 API (data seeder)."
+            "description": "Balas **201 Created**. `slug` dibuat otomatis dari judul bila kosong; `status` bawaan `draft`.\n`members` mengisi pivot `project_member` (kontribusi + urutan). `category_id`: 1 Web App, 2 UI/UX, 3 Mobile, 4 API (data seeder).\n\n`gallery` (E10-03): galeri berurutan `[{id, url, alt, width, height, caption}]`, hanya di detail (publik & admin), tidak di daftar supaya ringan. Simpan lewat body `gallery: [{media_id, caption}]` (maks. 20, urutan = urutan array; id dari **10 Admin Media → Unggah gambar**). Kirim `[]` untuk mengosongkan, atau jangan kirim `gallery` agar tidak berubah. Media yang dihapus otomatis keluar dari galeri."
           },
           "response": [
             {
@@ -2401,14 +2404,14 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n    \"title\": \"Contoh Proyek Postman\",\n    \"summary\": \"Proyek uji yang dibuat dari koleksi Postman.\",\n    \"body\": \"Cerita proyek singkat untuk menguji API.\",\n    \"category_id\": 1,\n    \"year\": 2026,\n    \"client\": \"Internal\",\n    \"status\": \"draft\",\n    \"is_featured\": false,\n    \"tone\": \"sage\",\n    \"highlights\": [\n        \"Dibuat lewat API\"\n    ],\n    \"stack\": [\n        \"Laravel\",\n        \"Postman\"\n    ],\n    \"members\": [\n        {\n            \"id\": 1,\n            \"contribution\": \"Dokumentasi API\"\n        }\n    ]\n}",
+                  "raw": "{\n    \"title\": \"Contoh Proyek Postman\",\n    \"summary\": \"Proyek uji yang dibuat dari koleksi Postman.\",\n    \"body\": \"Cerita proyek singkat untuk menguji API.\",\n    \"category_id\": 1,\n    \"year\": 2026,\n    \"client\": \"Internal\",\n    \"status\": \"draft\",\n    \"is_featured\": false,\n    \"tone\": \"sage\",\n    \"highlights\": [\n        \"Dibuat lewat API\"\n    ],\n    \"stack\": [\n        \"Laravel\",\n        \"Postman\"\n    ],\n    \"members\": [\n        {\n            \"id\": 1,\n            \"contribution\": \"Dokumentasi API\"\n        }\n    ],\n    \"gallery\": []\n}",
                   "options": {
                     "raw": {
                       "language": "json"
                     }
                   }
                 },
-                "description": "Balas **201 Created**. `slug` dibuat otomatis dari judul bila kosong; `status` bawaan `draft`.\n`members` mengisi pivot `project_member` (kontribusi + urutan). `category_id`: 1 Web App, 2 UI/UX, 3 Mobile, 4 API (data seeder)."
+                "description": "Balas **201 Created**. `slug` dibuat otomatis dari judul bila kosong; `status` bawaan `draft`.\n`members` mengisi pivot `project_member` (kontribusi + urutan). `category_id`: 1 Web App, 2 UI/UX, 3 Mobile, 4 API (data seeder).\n\n`gallery` (E10-03): galeri berurutan `[{id, url, alt, width, height, caption}]`, hanya di detail (publik & admin), tidak di daftar supaya ringan. Simpan lewat body `gallery: [{media_id, caption}]` (maks. 20, urutan = urutan array; id dari **10 Admin Media → Unggah gambar**). Kirim `[]` untuk mengosongkan, atau jangan kirim `gallery` agar tidak berubah. Media yang dihapus otomatis keluar dari galeri."
               },
               "status": "Created",
               "code": 201,
@@ -2424,7 +2427,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"data\": {\n        \"id\": 8,\n        \"slug\": \"contoh-proyek-postman\",\n        \"title\": \"Contoh Proyek Postman\",\n        \"summary\": \"Proyek uji yang dibuat dari koleksi Postman.\",\n        \"body\": \"Cerita proyek singkat untuk menguji API.\",\n        \"category\": \"Web App\",\n        \"category_slug\": \"web-app\",\n        \"year\": 2026,\n        \"client\": \"Internal\",\n        \"tone\": \"sage\",\n        \"featured\": false,\n        \"highlights\": [\n            \"Dibuat lewat API\"\n        ],\n        \"stack\": [\n            \"Laravel\",\n            \"Postman\"\n        ],\n        \"published_at\": null,\n        \"cover\": null,\n        \"category_id\": 1,\n        \"status\": \"draft\",\n        \"sort_order\": 7,\n        \"cover_media_id\": null,\n        \"seo_title\": null,\n        \"seo_description\": null,\n        \"created_at\": \"2026-12-09T10:49:09+07:00\",\n        \"updated_at\": \"2026-12-09T10:49:09+07:00\",\n        \"members\": [\n            {\n                \"id\": 1,\n                \"slug\": \"fathin\",\n                \"name\": \"Fathin Abrar Athaullah\",\n                \"role\": \"Fullstack Developer\",\n                \"tone\": \"lime\",\n                \"photo\": {\n                    \"id\": 1,\n                    \"url\": \"http://localhost:8001/storage/media/2026/12/mUyMYEbhNVxpUBzqMj9XMWH9bCM464iE4D6Z3qI3.jpg\",\n                    \"alt\": \"Potret Fathin Abrar\",\n                    \"width\": 600,\n                    \"height\": 720\n                },\n                \"contribution\": \"Dokumentasi API\"\n            }\n        ]\n    }\n}"
+              "body": "{\n    \"data\": {\n        \"id\": 8,\n        \"slug\": \"contoh-proyek-postman\",\n        \"title\": \"Contoh Proyek Postman\",\n        \"summary\": \"Proyek uji yang dibuat dari koleksi Postman.\",\n        \"body\": \"Cerita proyek singkat untuk menguji API.\",\n        \"category\": \"Web App\",\n        \"category_slug\": \"web-app\",\n        \"year\": 2026,\n        \"client\": \"Internal\",\n        \"tone\": \"sage\",\n        \"featured\": false,\n        \"highlights\": [\n            \"Dibuat lewat API\"\n        ],\n        \"stack\": [\n            \"Laravel\",\n            \"Postman\"\n        ],\n        \"published_at\": null,\n        \"cover\": null,\n        \"gallery\": [],\n        \"category_id\": 1,\n        \"status\": \"draft\",\n        \"sort_order\": 7,\n        \"cover_media_id\": null,\n        \"seo_title\": null,\n        \"seo_description\": null,\n        \"created_at\": \"2026-12-09T10:49:09+07:00\",\n        \"updated_at\": \"2026-12-09T10:49:09+07:00\",\n        \"members\": [\n            {\n                \"id\": 1,\n                \"slug\": \"fathin\",\n                \"name\": \"Fathin Abrar Athaullah\",\n                \"role\": \"Fullstack Developer\",\n                \"tone\": \"lime\",\n                \"photo\": {\n                    \"id\": 1,\n                    \"url\": \"http://localhost:8001/storage/media/2026/12/mUyMYEbhNVxpUBzqMj9XMWH9bCM464iE4D6Z3qI3.jpg\",\n                    \"alt\": \"Potret Fathin Abrar\",\n                    \"width\": 600,\n                    \"height\": 720\n                },\n                \"contribution\": \"Dokumentasi API\"\n            }\n        ]\n    }\n}"
             }
           ]
         },
@@ -2442,6 +2445,9 @@
                   "});",
                   "pm.test('Ada field cover (objek atau null)', function () {",
                   "    pm.expect(pm.response.json().data).to.have.property('cover');",
+                  "});",
+                  "pm.test('Galeri berupa daftar', function () {",
+                  "    pm.expect(pm.response.json().data.gallery).to.be.an('array');",
                   "});"
                 ]
               }
@@ -2466,7 +2472,7 @@
                 "{{project_id}}"
               ]
             },
-            "description": "Detail proyek apa pun statusnya (untuk form edit).\n\n`cover` (E10-01): sampul dari pustaka Media `{id, url, alt, width, height}` atau `null` bila tidak ada; `alt` jatuh ke judul proyek bila alt_text kosong. Frontend menampilkan ilustrasi ProjectArt sebagai placeholder."
+            "description": "Detail proyek apa pun statusnya (untuk form edit).\n\n`cover` (E10-01): sampul dari pustaka Media `{id, url, alt, width, height}` atau `null` bila tidak ada; `alt` jatuh ke judul proyek bila alt_text kosong. Frontend menampilkan ilustrasi ProjectArt sebagai placeholder.\n\n`gallery` (E10-03): galeri berurutan `[{id, url, alt, width, height, caption}]`, hanya di detail (publik & admin), tidak di daftar supaya ringan. Simpan lewat body `gallery: [{media_id, caption}]` (maks. 20, urutan = urutan array; id dari **10 Admin Media → Unggah gambar**). Kirim `[]` untuk mengosongkan, atau jangan kirim `gallery` agar tidak berubah. Media yang dihapus otomatis keluar dari galeri."
           },
           "response": [
             {
@@ -2491,7 +2497,7 @@
                     "{{project_id}}"
                   ]
                 },
-                "description": "Detail proyek apa pun statusnya (untuk form edit).\n\n`cover` (E10-01): sampul dari pustaka Media `{id, url, alt, width, height}` atau `null` bila tidak ada; `alt` jatuh ke judul proyek bila alt_text kosong. Frontend menampilkan ilustrasi ProjectArt sebagai placeholder."
+                "description": "Detail proyek apa pun statusnya (untuk form edit).\n\n`cover` (E10-01): sampul dari pustaka Media `{id, url, alt, width, height}` atau `null` bila tidak ada; `alt` jatuh ke judul proyek bila alt_text kosong. Frontend menampilkan ilustrasi ProjectArt sebagai placeholder.\n\n`gallery` (E10-03): galeri berurutan `[{id, url, alt, width, height, caption}]`, hanya di detail (publik & admin), tidak di daftar supaya ringan. Simpan lewat body `gallery: [{media_id, caption}]` (maks. 20, urutan = urutan array; id dari **10 Admin Media → Unggah gambar**). Kirim `[]` untuk mengosongkan, atau jangan kirim `gallery` agar tidak berubah. Media yang dihapus otomatis keluar dari galeri."
               },
               "status": "OK",
               "code": 200,
@@ -2507,7 +2513,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"data\": {\n        \"id\": 8,\n        \"slug\": \"contoh-proyek-postman\",\n        \"title\": \"Contoh Proyek Postman\",\n        \"summary\": \"Proyek uji yang dibuat dari koleksi Postman.\",\n        \"body\": \"Cerita proyek singkat untuk menguji API.\",\n        \"category\": \"Web App\",\n        \"category_slug\": \"web-app\",\n        \"year\": 2026,\n        \"client\": \"Internal\",\n        \"tone\": \"sage\",\n        \"featured\": false,\n        \"highlights\": [\n            \"Dibuat lewat API\"\n        ],\n        \"stack\": [\n            \"Laravel\",\n            \"Postman\"\n        ],\n        \"published_at\": null,\n        \"cover\": {\n            \"id\": 1,\n            \"url\": \"http://localhost:8001/storage/media/2026/12/z1lsJTwU8ksDeSfx5OeOpr1nxZZ8FsuGmx9NDuug.jpg\",\n            \"alt\": \"Dasbor penjualan di layar laptop\",\n            \"width\": 800,\n            \"height\": 600\n        },\n        \"category_id\": 1,\n        \"status\": \"draft\",\n        \"sort_order\": 7,\n        \"cover_media_id\": null,\n        \"seo_title\": null,\n        \"seo_description\": null,\n        \"created_at\": \"2026-12-09T10:49:09+07:00\",\n        \"updated_at\": \"2026-12-09T10:49:09+07:00\",\n        \"members\": [\n            {\n                \"id\": 1,\n                \"slug\": \"fathin\",\n                \"name\": \"Fathin Abrar Athaullah\",\n                \"role\": \"Fullstack Developer\",\n                \"tone\": \"lime\",\n                \"photo\": {\n                    \"id\": 1,\n                    \"url\": \"http://localhost:8001/storage/media/2026/12/mUyMYEbhNVxpUBzqMj9XMWH9bCM464iE4D6Z3qI3.jpg\",\n                    \"alt\": \"Potret Fathin Abrar\",\n                    \"width\": 600,\n                    \"height\": 720\n                },\n                \"contribution\": \"Dokumentasi API\"\n            }\n        ]\n    }\n}"
+              "body": "{\n    \"data\": {\n        \"id\": 8,\n        \"slug\": \"contoh-proyek-postman\",\n        \"title\": \"Contoh Proyek Postman\",\n        \"summary\": \"Proyek uji yang dibuat dari koleksi Postman.\",\n        \"body\": \"Cerita proyek singkat untuk menguji API.\",\n        \"category\": \"Web App\",\n        \"category_slug\": \"web-app\",\n        \"year\": 2026,\n        \"client\": \"Internal\",\n        \"tone\": \"sage\",\n        \"featured\": false,\n        \"highlights\": [\n            \"Dibuat lewat API\"\n        ],\n        \"stack\": [\n            \"Laravel\",\n            \"Postman\"\n        ],\n        \"published_at\": null,\n        \"cover\": {\n            \"id\": 1,\n            \"url\": \"http://localhost:8001/storage/media/2026/12/z1lsJTwU8ksDeSfx5OeOpr1nxZZ8FsuGmx9NDuug.jpg\",\n            \"alt\": \"Dasbor penjualan di layar laptop\",\n            \"width\": 800,\n            \"height\": 600\n        },\n        \"gallery\": [\n            {\n                \"id\": 1,\n                \"url\": \"http://localhost:8001/storage/media/2026/12/UCpQ8UciYdByfUydjNeAKYCY9J4lqenUK49yHqf8.jpg\",\n                \"alt\": \"Halaman masuk Gatra\",\n                \"width\": 800,\n                \"height\": 600,\n                \"caption\": \"Halaman masuk dengan validasi per kolom\"\n            },\n            {\n                \"id\": 2,\n                \"url\": \"http://localhost:8001/storage/media/2026/12/pZVYEuku1rkb3fJMohsSRh8Alkf973W5lsb2F8XY.jpg\",\n                \"alt\": \"Gatra Tiket\",\n                \"width\": 800,\n                \"height\": 600,\n                \"caption\": null\n            }\n        ],\n        \"category_id\": 1,\n        \"status\": \"draft\",\n        \"sort_order\": 7,\n        \"cover_media_id\": null,\n        \"seo_title\": null,\n        \"seo_description\": null,\n        \"created_at\": \"2026-12-09T10:49:09+07:00\",\n        \"updated_at\": \"2026-12-09T10:49:09+07:00\",\n        \"members\": [\n            {\n                \"id\": 1,\n                \"slug\": \"fathin\",\n                \"name\": \"Fathin Abrar Athaullah\",\n                \"role\": \"Fullstack Developer\",\n                \"tone\": \"lime\",\n                \"photo\": {\n                    \"id\": 1,\n                    \"url\": \"http://localhost:8001/storage/media/2026/12/mUyMYEbhNVxpUBzqMj9XMWH9bCM464iE4D6Z3qI3.jpg\",\n                    \"alt\": \"Potret Fathin Abrar\",\n                    \"width\": 600,\n                    \"height\": 720\n                },\n                \"contribution\": \"Dokumentasi API\"\n            }\n        ]\n    }\n}"
             }
           ]
         },
@@ -2562,7 +2568,7 @@
                 }
               }
             },
-            "description": "`PATCH` boleh mengirim sebagian kolom saja. Mengubah `status` ke `published` untuk pertama kali mengisi `published_at`."
+            "description": "`PATCH` boleh mengirim sebagian kolom saja. Mengubah `status` ke `published` untuk pertama kali mengisi `published_at`.\n\n`gallery` (E10-03): galeri berurutan `[{id, url, alt, width, height, caption}]`, hanya di detail (publik & admin), tidak di daftar supaya ringan. Simpan lewat body `gallery: [{media_id, caption}]` (maks. 20, urutan = urutan array; id dari **10 Admin Media → Unggah gambar**). Kirim `[]` untuk mengosongkan, atau jangan kirim `gallery` agar tidak berubah. Media yang dihapus otomatis keluar dari galeri."
           },
           "response": [
             {
@@ -2600,7 +2606,7 @@
                     }
                   }
                 },
-                "description": "`PATCH` boleh mengirim sebagian kolom saja. Mengubah `status` ke `published` untuk pertama kali mengisi `published_at`."
+                "description": "`PATCH` boleh mengirim sebagian kolom saja. Mengubah `status` ke `published` untuk pertama kali mengisi `published_at`.\n\n`gallery` (E10-03): galeri berurutan `[{id, url, alt, width, height, caption}]`, hanya di detail (publik & admin), tidak di daftar supaya ringan. Simpan lewat body `gallery: [{media_id, caption}]` (maks. 20, urutan = urutan array; id dari **10 Admin Media → Unggah gambar**). Kirim `[]` untuk mengosongkan, atau jangan kirim `gallery` agar tidak berubah. Media yang dihapus otomatis keluar dari galeri."
               },
               "status": "OK",
               "code": 200,
@@ -2616,7 +2622,117 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"data\": {\n        \"id\": 8,\n        \"slug\": \"contoh-proyek-postman\",\n        \"title\": \"Contoh Proyek Postman\",\n        \"summary\": \"Proyek uji yang dibuat dari koleksi Postman.\",\n        \"body\": \"Cerita proyek singkat untuk menguji API.\",\n        \"category\": \"Web App\",\n        \"category_slug\": \"web-app\",\n        \"year\": 2026,\n        \"client\": \"Internal\",\n        \"tone\": \"sage\",\n        \"featured\": true,\n        \"highlights\": [\n            \"Dibuat lewat API\"\n        ],\n        \"stack\": [\n            \"Laravel\",\n            \"Postman\"\n        ],\n        \"published_at\": \"2026-12-09T10:49:09+07:00\",\n        \"cover\": {\n            \"id\": 1,\n            \"url\": \"http://localhost:8001/storage/media/2026/12/z1lsJTwU8ksDeSfx5OeOpr1nxZZ8FsuGmx9NDuug.jpg\",\n            \"alt\": \"Dasbor penjualan di layar laptop\",\n            \"width\": 800,\n            \"height\": 600\n        },\n        \"category_id\": 1,\n        \"status\": \"published\",\n        \"sort_order\": 7,\n        \"cover_media_id\": null,\n        \"seo_title\": null,\n        \"seo_description\": null,\n        \"created_at\": \"2026-12-09T10:49:09+07:00\",\n        \"updated_at\": \"2026-12-09T10:49:09+07:00\",\n        \"members\": [\n            {\n                \"id\": 1,\n                \"slug\": \"fathin\",\n                \"name\": \"Fathin Abrar Athaullah\",\n                \"role\": \"Fullstack Developer\",\n                \"tone\": \"lime\",\n                \"photo\": {\n                    \"id\": 1,\n                    \"url\": \"http://localhost:8001/storage/media/2026/12/mUyMYEbhNVxpUBzqMj9XMWH9bCM464iE4D6Z3qI3.jpg\",\n                    \"alt\": \"Potret Fathin Abrar\",\n                    \"width\": 600,\n                    \"height\": 720\n                },\n                \"contribution\": \"Dokumentasi API\"\n            }\n        ]\n    }\n}"
+              "body": "{\n    \"data\": {\n        \"id\": 8,\n        \"slug\": \"contoh-proyek-postman\",\n        \"title\": \"Contoh Proyek Postman\",\n        \"summary\": \"Proyek uji yang dibuat dari koleksi Postman.\",\n        \"body\": \"Cerita proyek singkat untuk menguji API.\",\n        \"category\": \"Web App\",\n        \"category_slug\": \"web-app\",\n        \"year\": 2026,\n        \"client\": \"Internal\",\n        \"tone\": \"sage\",\n        \"featured\": true,\n        \"highlights\": [\n            \"Dibuat lewat API\"\n        ],\n        \"stack\": [\n            \"Laravel\",\n            \"Postman\"\n        ],\n        \"published_at\": \"2026-12-09T10:49:09+07:00\",\n        \"cover\": {\n            \"id\": 1,\n            \"url\": \"http://localhost:8001/storage/media/2026/12/z1lsJTwU8ksDeSfx5OeOpr1nxZZ8FsuGmx9NDuug.jpg\",\n            \"alt\": \"Dasbor penjualan di layar laptop\",\n            \"width\": 800,\n            \"height\": 600\n        },\n        \"gallery\": [\n            {\n                \"id\": 1,\n                \"url\": \"http://localhost:8001/storage/media/2026/12/UCpQ8UciYdByfUydjNeAKYCY9J4lqenUK49yHqf8.jpg\",\n                \"alt\": \"Halaman masuk Gatra\",\n                \"width\": 800,\n                \"height\": 600,\n                \"caption\": \"Halaman masuk dengan validasi per kolom\"\n            },\n            {\n                \"id\": 2,\n                \"url\": \"http://localhost:8001/storage/media/2026/12/pZVYEuku1rkb3fJMohsSRh8Alkf973W5lsb2F8XY.jpg\",\n                \"alt\": \"Gatra Tiket\",\n                \"width\": 800,\n                \"height\": 600,\n                \"caption\": null\n            }\n        ],\n        \"category_id\": 1,\n        \"status\": \"published\",\n        \"sort_order\": 7,\n        \"cover_media_id\": null,\n        \"seo_title\": null,\n        \"seo_description\": null,\n        \"created_at\": \"2026-12-09T10:49:09+07:00\",\n        \"updated_at\": \"2026-12-09T10:49:09+07:00\",\n        \"members\": [\n            {\n                \"id\": 1,\n                \"slug\": \"fathin\",\n                \"name\": \"Fathin Abrar Athaullah\",\n                \"role\": \"Fullstack Developer\",\n                \"tone\": \"lime\",\n                \"photo\": {\n                    \"id\": 1,\n                    \"url\": \"http://localhost:8001/storage/media/2026/12/mUyMYEbhNVxpUBzqMj9XMWH9bCM464iE4D6Z3qI3.jpg\",\n                    \"alt\": \"Potret Fathin Abrar\",\n                    \"width\": 600,\n                    \"height\": 720\n                },\n                \"contribution\": \"Dokumentasi API\"\n            }\n        ]\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "86fb83c3-4be9-5926-835d-20381fac4017",
+          "name": "Ubah galeri proyek (gagal validasi)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test('Galat per butir galeri', function () {",
+                  "    const errors = pm.response.json().errors;",
+                  "    pm.expect(errors).to.have.property('gallery.0.media_id');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/projects/{{project_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "projects",
+                "{{project_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"gallery\": [\n        {\n            \"media_id\": 999999\n        },\n        {\n            \"media_id\": 1,\n            \"caption\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"\n        }\n    ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Galeri tidak valid → **422** dengan galat per butir: `gallery.N.media_id` (wajib, harus ada di Media, tidak boleh duplikat), `gallery.N.caption` (maks. 160 karakter), dan `gallery` (maks. 20 gambar). Data proyek tidak berubah."
+          },
+          "response": [
+            {
+              "id": "750bc1c8-15c5-5c9a-8322-8684e9e387c6",
+              "name": "422 Galeri tidak valid",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/projects/{{project_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "projects",
+                    "{{project_id}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"gallery\": [\n        {\n            \"media_id\": 999999\n        },\n        {\n            \"media_id\": 1,\n            \"caption\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"\n        }\n    ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Galeri tidak valid → **422** dengan galat per butir: `gallery.N.media_id` (wajib, harus ada di Media, tidak boleh duplikat), `gallery.N.caption` (maks. 160 karakter), dan `gallery` (maks. 20 gambar). Data proyek tidak berubah."
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"message\": \"Gambar galeri tidak ditemukan. (and 1 more error)\",\n    \"errors\": {\n        \"gallery.0.media_id\": [\n            \"Gambar galeri tidak ditemukan.\"\n        ],\n        \"gallery.1.caption\": [\n            \"Keterangan gambar melebihi batas (maksimal 160).\"\n        ]\n    }\n}"
             }
           ]
         },

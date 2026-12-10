@@ -34,6 +34,11 @@ class ProjectResource extends JsonResource
             'published_at' => $this->published_at?->toIso8601String(),
             // Sampul (E10-01): {id, url, alt, width, height} atau null; frontend memakai placeholder.
             'cover' => $this->cover?->toImage($this->title),
+            // Galeri (E10-03) hanya di detail (publik & admin) supaya daftar tetap ringan.
+            'gallery' => $this->whenLoaded('gallery', fn () => $this->gallery->map(fn ($media) => [
+                ...$media->toImage($this->title),
+                'caption' => $media->pivot->caption,
+            ])),
             $this->mergeWhen($isAdmin, fn () => [
                 'category_id' => $this->category_id,
                 'status' => $this->status,

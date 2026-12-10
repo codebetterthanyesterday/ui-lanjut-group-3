@@ -236,6 +236,7 @@ class PageContentRules
                 'cta' => self::text(60),
                 'related' => self::text(40),
                 'all_projects' => self::text(30),
+                'gallery' => self::text(40),
             ]),
             ...self::notFoundBlock(),
             ...self::seo(),

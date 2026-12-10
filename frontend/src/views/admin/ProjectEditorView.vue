@@ -40,6 +40,7 @@ const FIELD_TAB_MAP = {
   highlights: 'story',
   stack: 'story',
   cover_media_id: 'gallery',
+  gallery: 'gallery',
   members: 'team',
   seo_title: 'seo',
   seo_description: 'seo',
@@ -77,6 +78,8 @@ const form = reactive({
   is_featured: false,
   tone: 'blue',
   coverMedia: null,
+  // Galeri (E10-03): [{ media_id, url, alt, caption }], urutan array = urutan tampil.
+  gallery: [],
   highlights: [],
   stack: [],
   members: [],
@@ -203,6 +206,14 @@ function hydrateForm(project) {
         alt_text: project.cover?.alt ?? project.title ?? '',
       }
     : null
+  form.gallery = Array.isArray(project.gallery)
+    ? project.gallery.map((image) => ({
+        media_id: image.id,
+        url: image.url ?? '',
+        alt: image.alt ?? '',
+        caption: image.caption ?? '',
+      }))
+    : []
   form.highlights = Array.isArray(project.highlights) ? [...project.highlights] : []
   form.stack = Array.isArray(project.stack) ? [...project.stack] : []
   form.members = Array.isArray(project.members)
@@ -253,6 +264,10 @@ function buildPayload() {
     is_featured: Boolean(form.is_featured),
     tone: form.tone,
     cover_media_id: form.coverMedia?.id ?? null,
+    gallery: form.gallery.map(({ media_id, caption }) => ({
+      media_id,
+      caption: caption.trim() || null,
+    })),
     highlights: form.highlights,
     stack: form.stack,
     members: form.members.map((m) => ({

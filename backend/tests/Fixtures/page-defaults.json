@@ -341,7 +341,8 @@
       "no_team": "Belum ada anggota terhubung.",
       "cta": "Mau proyek seperti ini?",
       "related": "Proyek terkait",
-      "all_projects": "Semua karya"
+      "all_projects": "Semua karya",
+      "gallery": "Galeri"
     },
     "not_found": {
       "title": "Proyek tidak ditemukan",

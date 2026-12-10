@@ -48,7 +48,7 @@ class ProjectController extends Controller
     public function show(string $slug): ProjectResource
     {
         $project = Project::published()
-            ->with(['category', 'members.photo', 'cover'])
+            ->with(['category', 'members.photo', 'cover', 'gallery'])
             ->where('slug', $slug)
             ->first();
 

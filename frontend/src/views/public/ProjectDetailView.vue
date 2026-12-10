@@ -5,6 +5,7 @@ import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import MemberAvatar from '@/components/MemberAvatar.vue'
+import ProjectGallery from '@/components/public/ProjectGallery.vue'
 import MediaImage from '@/components/MediaImage.vue'
 import ProjectArt from '@/components/ProjectArt.vue'
 import ProjectCard from '@/components/ProjectCard.vue'
@@ -189,6 +190,14 @@ onBeforeUnmount(resetBreadcrumbLabel)
           </div>
         </div>
       </div>
+
+      <!-- Galeri (E10-03): seksi disembunyikan bila kosong. -->
+      <ProjectGallery
+        v-if="project.gallery?.length"
+        :items="project.gallery"
+        :title="page.labels.gallery"
+        :tone="project.tone"
+      />
 
       <section v-if="relatedProjects.length" class="related">
         <div class="rel-head">

@@ -212,5 +212,44 @@ describe('ProjectEditorView', () => {
     expect(wrapper.find('.uploader .preview img').attributes('src')).toBe(project.cover.url)
     expect(wrapper.find('.uploader input[type="text"]').element.value).toBe('Layar Gatra')
   })
+
+  it('galeri: dimuat dari project.gallery dan dikirim sebagai [{ media_id, caption }] (E10-03)', async () => {
+    const project = {
+      id: 6,
+      slug: 'galeri',
+      title: 'Proyek Galeri',
+      tone: 'blue',
+      status: 'draft',
+      members: [],
+      stack: [],
+      highlights: [],
+      gallery: [
+        { id: 31, url: '/m/31.jpg', alt: 'Satu', caption: 'Halaman masuk' },
+        { id: 32, url: '/m/32.jpg', alt: 'Dua', caption: null },
+      ],
+    }
+    fetchMock.mockImplementation(async (url, options = {}) => {
+      if (String(url).includes('/admin/projects/6') && options.method === 'PUT')
+        return jsonResponse(200, { data: project })
+      if (String(url).includes('/admin/projects/6')) return jsonResponse(200, { data: project })
+      return jsonResponse(200, { data: [], meta: { total: 0 } })
+    })
+
+    const { wrapper } = await mountEditor('/admin/projects/6', '6')
+    await wrapper.findAll('.tab-btn')[2].trigger('click')
+    const captions = wrapper.findAll('.gallery-editor .caption input')
+    expect(captions.map((c) => c.element.value)).toEqual(['Halaman masuk', ''])
+
+    await wrapper.find('[aria-label="Pindahkan gambar 2 ke atas"]').trigger('click')
+    await wrapper.findAll('.gallery-editor .caption input')[0].setValue('  Dasbor  ')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+
+    const put = fetchMock.mock.calls.find(([, o]) => o?.method === 'PUT' || o?.method === 'PATCH')
+    expect(JSON.parse(put[1].body).gallery).toEqual([
+      { media_id: 32, caption: 'Dasbor' },
+      { media_id: 31, caption: 'Halaman masuk' },
+    ])
+  })
 })
 
