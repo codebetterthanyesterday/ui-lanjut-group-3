@@ -58,13 +58,15 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::put('/site-settings', [SiteSettingsController::class, 'update'])->name('site-settings.update');
 
-        // CMS Tampilan: draf, terbitkan, buang draf per halaman.
+        // CMS Tampilan: draf, terbitkan, jadwalkan, buang draf per halaman.
         Route::get('/pages', [AdminPageContentController::class, 'index'])->name('pages.index');
         Route::prefix('pages/{key}')->whereIn('key', PageContent::KEYS)->name('pages.')->group(function () {
             Route::get('/', [AdminPageContentController::class, 'show'])->name('show');
             Route::put('/', [AdminPageContentController::class, 'update'])->name('update');
             Route::post('/publish', [AdminPageContentController::class, 'publish'])->name('publish');
             Route::delete('/draft', [AdminPageContentController::class, 'discardDraft'])->name('draft.destroy');
+            Route::post('/schedule', [AdminPageContentController::class, 'schedule'])->name('schedule');
+            Route::delete('/schedule', [AdminPageContentController::class, 'cancelSchedule'])->name('schedule.destroy');
             Route::get('/revisions', [PageRevisionController::class, 'index'])->name('revisions.index');
             Route::post('/revisions/{revision}/restore', [PageRevisionController::class, 'restore'])
                 ->whereNumber('revision')

@@ -1,7 +1,8 @@
 <script setup>
 /**
  * Daftar halaman pengunjung yang bisa diubah dari CMS Tampilan (E9-11).
- * Status tiap halaman: Bawaan (belum pernah diubah), Terbit, atau Ada draf belum terbit.
+ * Status tiap halaman: Bawaan (belum pernah diubah), Terbit, Ada draf belum terbit, atau
+ * Terjadwal (draf akan terbit otomatis, E9-21).
  */
 import { computed, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -22,6 +23,7 @@ const records = computed(() =>
 const DATE = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' })
 
 function pageStatus(record) {
+  if (record?.has_draft && record?.scheduled_at) return 'scheduled'
   if (record?.has_draft) return 'draft'
   if (record?.published_at) return 'published'
   return 'default'
@@ -35,6 +37,10 @@ const rows = computed(() =>
       status: pageStatus(record),
       updatedAt: record?.updated_at ? DATE.format(new Date(record.updated_at)) : null,
       updatedBy: record?.updated_by ?? null,
+      scheduledAt:
+        record?.has_draft && record?.scheduled_at
+          ? DATE.format(new Date(record.scheduled_at))
+          : null,
     }
   }),
 )
@@ -66,6 +72,7 @@ const rows = computed(() =>
             </div>
             <div class="meta">
               <StatusBadge kind="page" :status="row.status" />
+              <small v-if="row.scheduledAt" class="when">Terbit {{ row.scheduledAt }}</small>
               <small v-if="row.updatedAt">
                 {{ row.updatedAt }}<template v-if="row.updatedBy"> · {{ row.updatedBy }}</template>
               </small>

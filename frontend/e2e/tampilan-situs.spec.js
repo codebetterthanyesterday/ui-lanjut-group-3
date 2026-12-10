@@ -320,6 +320,60 @@ test('bandingkan revisi: hanya isian yang berubah, pulihkan satu isian ke form',
   await expect(page.locator('.ahead').getByText('Terbit', { exact: true })).toBeVisible()
 })
 
+test('jadwal terbit: draf terbit sendiri saat waktunya tiba, dan jadwal bisa dibatalkan', async ({
+  page,
+}) => {
+  let now = Date.parse('2026-12-10T02:00:00Z')
+  await page.clock.install({ time: now })
+  await mockApi(page)
+  await seedSession(page, VALID_TOKEN)
+  await page.route('**/api/members', (route) => route.fulfill({ json: { data: [] } }))
+  await page.route('**/api/projects*', (route) =>
+    route.fulfill({ json: { data: [], meta: { total: 0 } } }),
+  )
+  await mockPages(page, { now: () => now })
+
+  await page.goto('/admin/pages/home')
+  const lede = page.getByLabel('Kalimat pembuka')
+  const status = page.locator('.ahead')
+  const note = page.getByRole('status').filter({ hasText: 'Terbit otomatis' })
+  const modal = page.getByRole('dialog', { name: 'Jadwalkan Beranda' })
+
+  // Jadwalkan lalu batalkan.
+  await lede.fill('Terbit sesuai jadwal.')
+  await page.getByRole('button', { name: 'Jadwalkan' }).click()
+  await expect(modal.getByLabel('Tanggal dan jam terbit')).toHaveValue(/T\d\d:\d\d$/)
+  await expect(modal.getByText(/^Terbit .*Desember 2026/)).toBeVisible()
+  await modal.getByRole('button', { name: 'Jadwalkan' }).click()
+  await expect(page.getByText(/Beranda dijadwalkan terbit/)).toBeVisible()
+  await expect(status.getByText('Terjadwal')).toBeVisible()
+  await expect(note).toBeVisible()
+
+  await note.getByRole('button', { name: 'Batalkan jadwal' }).click()
+  await expect(page.getByText('Jadwal terbit dibatalkan. Draf tetap tersimpan.')).toBeVisible()
+  await expect(status.getByText('Ada draf belum terbit')).toBeVisible()
+  await expect(note).toHaveCount(0)
+
+  // Jadwalkan lagi (usulan awal: satu jam lagi), lalu majukan waktu melewati jadwal.
+  await page.getByRole('button', { name: 'Jadwalkan' }).click()
+  await modal.getByRole('button', { name: 'Jadwalkan' }).click()
+  await expect(status.getByText('Terjadwal')).toBeVisible()
+  await expect(page).toHaveURL(/admin\/pages\/home/)
+
+  now += 2 * 60 * 60 * 1000
+  await page.clock.fastForward('02:00:00')
+  await expect(page.getByText('Beranda sudah terbit sesuai jadwal.')).toBeVisible()
+  await expect(status.getByText('Terbit', { exact: true })).toBeVisible()
+  await expect(note).toHaveCount(0)
+
+  await page.goto('/admin/pages')
+  const card = page.locator('.card', { hasText: 'Beranda' })
+  await expect(card).toContainText('Terbit')
+  await expect(card).not.toContainText('Terjadwal')
+  await page.goto('/')
+  await expect(page.getByText('Terbit sesuai jadwal.')).toBeVisible()
+})
+
 test('klik-untuk-ubah: klik teks di pratinjau memfokuskan isiannya', async ({ page, isMobile }) => {
   await mockApi(page)
   await seedSession(page, VALID_TOKEN)

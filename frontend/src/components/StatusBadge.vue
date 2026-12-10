@@ -28,6 +28,7 @@ const STATUS = {
     default: ['Bawaan', 'line'],
     published: ['Terbit', 'sage'],
     draft: ['Ada draf belum terbit', 'lime'],
+    scheduled: ['Terjadwal', 'blue'],
   },
 }
 

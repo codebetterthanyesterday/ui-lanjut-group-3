@@ -8,6 +8,12 @@ import { PAGES } from '@/content'
 import PageEditorView from '../PageEditorView.vue'
 import PageListView from '../PageListView.vue'
 
+/** Date -> nilai <input type="datetime-local"> dalam zona waktu lokal. */
+const toLocal = (date) => {
+  const pad = (n) => String(n).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
+}
+
 const json = (status, body) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 
@@ -396,6 +402,102 @@ describe('PageEditorView', () => {
     })
   })
 
+  describe('jadwal terbit (E9-21)', () => {
+    const AT = '2026-12-11T02:00:00.000Z'
+
+    function routeSchedule({ draft = { hero: { lede: 'Draf' } }, scheduled = null } = {}) {
+      let item = record('home', {
+        draft,
+        has_draft: draft !== null,
+        scheduled_at: scheduled,
+        published: { hero: { lede: 'Terbit' } },
+        published_at: '2026-12-09T07:00:00Z',
+      })
+      route((path, method, body) => {
+        if (method === 'PUT') item = { ...item, draft: body.content, has_draft: true }
+        if (path.endsWith('/schedule') && method === 'POST')
+          item = { ...item, scheduled_at: body.publish_at, scheduled_by: 'Admin' }
+        if (path.endsWith('/schedule') && method === 'DELETE')
+          item = { ...item, scheduled_at: null, scheduled_by: null }
+        return json(200, { data: item })
+      })
+    }
+
+    const modalInput = () => document.querySelector('#schedule-at')
+    const setInput = async (value) => {
+      const input = modalInput()
+      input.value = value
+      input.dispatchEvent(new Event('input'))
+      await flushPromises()
+    }
+
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date('2026-12-10T02:00:00Z'))
+    })
+    afterEach(() => vi.useRealTimers())
+
+    it('Jadwalkan: pilih waktu, simpan perubahan dulu, lalu status Terjadwal dan catatan terbit otomatis', async () => {
+      routeSchedule()
+      const { wrapper } = await mountView(PageEditorView, '/admin/pages/home', { pageKey: 'home' })
+      await wrapper.find('[data-path="hero.lede"] textarea').setValue('Belum disimpan')
+      await wrapper.find('.open-schedule').trigger('click')
+      await flushPromises()
+
+      expect(document.body.textContent).toContain('Jadwalkan Beranda')
+      expect(modalInput().min).toBe(toLocal(new Date('2026-12-10T02:01:00Z')))
+      await setInput(toLocal(new Date(AT)))
+      expect(document.querySelector('#schedule-preview').textContent).toContain('Desember 2026')
+
+      document.querySelector('.confirm-schedule').click()
+      await flushPromises()
+      expect(calls.filter((c) => c.method !== 'GET').map((c) => `${c.method} ${c.path}`)).toEqual([
+        'PUT /admin/pages/home',
+        'POST /admin/pages/home/schedule',
+      ])
+      expect(calls.at(-1).body).toEqual({ publish_at: AT })
+      expect(wrapper.find('.ahead').text()).toContain('Terjadwal')
+      expect(wrapper.find('.scheduled').text()).toContain('Terbit otomatis')
+      expect(wrapper.find('.open-schedule').text()).toBe('Ubah jadwal')
+      expect(useToast().toasts.value.at(-1).text).toContain('Beranda dijadwalkan terbit')
+    })
+
+    it('waktu yang sudah lewat ditolak sebelum dikirim', async () => {
+      routeSchedule()
+      const { wrapper } = await mountView(PageEditorView, '/admin/pages/home', { pageKey: 'home' })
+      await wrapper.find('.open-schedule').trigger('click')
+      await flushPromises()
+      await setInput(toLocal(new Date('2026-12-10T01:00:00Z')))
+
+      expect(document.querySelector('#schedule-preview').textContent).toContain(
+        'Waktu terbit harus setelah sekarang.',
+      )
+      expect(document.querySelector('.confirm-schedule').disabled).toBe(true)
+      expect(calls.some((c) => c.path.endsWith('/schedule'))).toBe(false)
+    })
+
+    it('Jadwalkan nonaktif bila tidak ada draf maupun perubahan', async () => {
+      routeSchedule({ draft: null })
+      const { wrapper } = await mountView(PageEditorView, '/admin/pages/home', { pageKey: 'home' })
+      expect(wrapper.find('.open-schedule').attributes('disabled')).toBeDefined()
+    })
+
+    it('Batalkan jadwal menghapus jadwal; status kembali Ada draf', async () => {
+      routeSchedule({ scheduled: '2026-12-11T09:00:00+07:00' })
+      const { wrapper } = await mountView(PageEditorView, '/admin/pages/home', { pageKey: 'home' })
+      expect(wrapper.find('.ahead').text()).toContain('Terjadwal')
+
+      await wrapper.find('.cancel-schedule').trigger('click')
+      await flushPromises()
+      expect(calls.at(-1)).toMatchObject({ method: 'DELETE', path: '/admin/pages/home/schedule' })
+      expect(wrapper.find('.scheduled').exists()).toBe(false)
+      expect(wrapper.find('.ahead').text()).toContain('Ada draf belum terbit')
+      expect(useToast().toasts.value.at(-1).text).toBe(
+        'Jadwal terbit dibatalkan. Draf tetap tersimpan.',
+      )
+    })
+  })
+
   describe('klik-untuk-ubah (E9-19)', () => {
     beforeEach(() => {
       vi.stubGlobal(
@@ -495,7 +597,7 @@ describe('PageEditorView', () => {
 })
 
 describe('PageListView', () => {
-  it('menampilkan semua halaman dengan status Bawaan, Terbit, atau Ada draf', async () => {
+  it('menampilkan semua halaman dengan status Bawaan, Terbit, Ada draf, atau Terjadwal', async () => {
     route(() =>
       json(200, {
         data: [
@@ -505,6 +607,10 @@ describe('PageListView', () => {
             updated_by: 'Fathin',
           }),
           record('about', { published_at: '2026-12-08T03:00:00Z' }),
+          record('team', {
+            has_draft: true,
+            scheduled_at: '2026-12-11T02:00:00Z',
+          }),
         ],
       }),
     )
@@ -517,6 +623,8 @@ describe('PageListView', () => {
     expect(byLabel['Beranda'].text()).toContain('Fathin')
     expect(byLabel['Tentang'].text()).toContain('Terbit')
     expect(byLabel['Kontak'].text()).toContain('Bawaan')
+    expect(byLabel['Tim'].text()).toContain('Terjadwal')
+    expect(byLabel['Tim'].find('.when').text()).toMatch(/^Terbit \d+ Des 2026/)
     expect(byLabel['Beranda'].attributes('href')).toBe('/admin/pages/home')
   })
 })

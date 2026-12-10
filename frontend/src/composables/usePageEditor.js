@@ -13,6 +13,8 @@ import { clone, diffContent, isEqual } from '@/content/diff'
  * - `discard()` membuang draf, form kembali ke versi terbit.
  * - `restore(id)` mengisi draf dari revisi lama (E9-15) dan mengembalikan draf sebelumnya,
  *   supaya `restoreDraft(previous)` bisa mengurungkannya.
+ * - `schedule(iso)` menjadwalkan draf terbit otomatis (E9-21); perubahan belum disimpan ikut
+ *   disimpan dulu. `cancelSchedule()` membatalkannya. `scheduledAt` = jadwal saat ini atau null.
  */
 export function usePageEditor(key) {
   const page = getPage(key)
@@ -26,14 +28,17 @@ export function usePageEditor(key) {
   const publishing = ref(false)
   const discarding = ref(false)
   const restoring = ref(false)
+  const scheduling = ref(false)
   const error = ref(null)
   const saveError = ref(null)
   const fieldErrors = ref({})
 
   const dirty = computed(() => !isEqual(form.value, saved.value))
   const hasDraft = computed(() => Boolean(record.value?.has_draft))
+  const scheduledAt = computed(() => record.value?.scheduled_at ?? null)
   const busy = computed(
-    () => saving.value || publishing.value || discarding.value || restoring.value,
+    () =>
+      saving.value || publishing.value || discarding.value || restoring.value || scheduling.value,
   )
 
   function fill(data) {
@@ -97,13 +102,56 @@ export function usePageEditor(key) {
     fieldErrors.value = {}
     try {
       await apiFetch(`/admin/pages/${key}/draft`, { method: 'DELETE' })
-      fill({ ...record.value, draft: null, has_draft: false })
+      // Membuang draf juga membatalkan jadwal terbitnya (sama seperti backend).
+      fill({
+        ...record.value,
+        draft: null,
+        has_draft: false,
+        scheduled_at: null,
+        scheduled_by: null,
+      })
       return true
     } catch (err) {
       saveError.value = err
       return false
     } finally {
       discarding.value = false
+    }
+  }
+
+  /** Jadwalkan draf terbit otomatis pada waktu ISO `publishAt` (E9-21). */
+  async function schedule(publishAt) {
+    if (dirty.value && !(await save())) return false
+    scheduling.value = true
+    saveError.value = null
+    try {
+      const payload = await apiFetch(`/admin/pages/${key}/schedule`, {
+        method: 'POST',
+        body: { publish_at: publishAt },
+      })
+      fill(payload?.data)
+      return true
+    } catch (err) {
+      saveError.value = err
+      return false
+    } finally {
+      scheduling.value = false
+    }
+  }
+
+  /** Batalkan jadwal terbit; draf tetap ada. Isian yang belum disimpan tidak disentuh. */
+  async function cancelSchedule() {
+    scheduling.value = true
+    saveError.value = null
+    try {
+      const payload = await apiFetch(`/admin/pages/${key}/schedule`, { method: 'DELETE' })
+      record.value = payload?.data
+      return true
+    } catch (err) {
+      saveError.value = err
+      return false
+    } finally {
+      scheduling.value = false
     }
   }
 
@@ -161,17 +209,21 @@ export function usePageEditor(key) {
     publishing,
     discarding,
     restoring,
+    scheduling,
     busy,
     error,
     saveError,
     fieldErrors,
     dirty,
     hasDraft,
+    scheduledAt,
     load,
     save,
     publish,
     discard,
     restore,
     restoreDraft,
+    schedule,
+    cancelSchedule,
   }
 }
