@@ -325,6 +325,67 @@ describe('PageEditorView', () => {
       expect(wrapper.find('[data-path="hero.lede"] textarea').element.value).toBe('Versi lama')
     })
 
+    it('Bandingkan: Pulihkan isian ini mengubah form tanpa menyimpan, lalu Urungkan', async () => {
+      routeRevisions()
+      const { wrapper } = await mountView(PageEditorView, '/admin/pages/home', { pageKey: 'home' })
+      const lede = () => wrapper.find('[data-path="hero.lede"] textarea').element.value
+      await openHistory(wrapper)
+      await wrapper
+        .find('button[aria-label="Bandingkan revisi 1 dengan draf sekarang"]')
+        .trigger('click')
+
+      const rows = wrapper.findAll('.diffs li')
+      expect(rows).toHaveLength(1)
+      expect(rows[0].attributes('data-path')).toBe('hero.lede')
+      const before = calls.length
+      await rows[0].find('.restore-field').trigger('click')
+      await flushPromises()
+
+      expect(lede()).toBe('Versi lama')
+      expect(calls).toHaveLength(before) // tidak ada permintaan simpan
+      expect(wrapper.text()).toContain('Ada perubahan yang belum disimpan.')
+      expect(wrapper.text()).toContain('Tidak ada perbedaan')
+      const toast = useToast().toasts.value.at(-1)
+      expect(toast.text).toBe(
+        'Isian “Kalimat pembuka” dipulihkan dari revisi. Simpan draf untuk menyimpannya.',
+      )
+      expect(toast.action.label).toBe('Urungkan')
+
+      toast.action.onClick()
+      await flushPromises()
+      expect(lede()).toBe('Terbit')
+      expect(wrapper.text()).not.toContain('Ada perubahan yang belum disimpan.')
+      expect(wrapper.findAll('.diffs li')).toHaveLength(1)
+    })
+
+    it('Bandingkan: Susunan seksi bisa dipulihkan sendiri', async () => {
+      REVISIONS.push({
+        id: 1,
+        content: { layout: { order: ['stack', 'members'], hidden: ['featured'] } },
+        published_at: '2026-12-01T02:00:00Z',
+        published_by: 'Admin',
+      })
+      try {
+        routeRevisions()
+        const { wrapper } = await mountView(PageEditorView, '/admin/pages/home', {
+          pageKey: 'home',
+        })
+        await openHistory(wrapper)
+        await wrapper
+          .find('button[aria-label="Bandingkan revisi 1 dengan draf sekarang"]')
+          .trigger('click')
+        const row = wrapper.find('.diffs li[data-path="layout"]')
+        expect(row.find('.before p').text()).toContain('Teknologi berjalan, Pita anggota')
+        await row.find('.restore-field').trigger('click')
+        await flushPromises()
+
+        expect(wrapper.find('.diffs li[data-path="layout"]').exists()).toBe(false)
+        expect(wrapper.text()).toContain('Ada perubahan yang belum disimpan.')
+      } finally {
+        REVISIONS.pop()
+      }
+    })
+
     it('riwayat kosong menampilkan keadaan kosong', async () => {
       route((path) =>
         path.endsWith('/revisions') ? json(200, { data: [] }) : json(200, { data: record('home') }),

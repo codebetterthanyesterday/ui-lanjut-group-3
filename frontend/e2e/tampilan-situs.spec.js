@@ -272,6 +272,54 @@ test('riwayat revisi: pulihkan versi lama ke draf lalu Urungkan', async ({ page 
   await expect(page.getByText('Versi kedua.')).toBeVisible()
 })
 
+test('bandingkan revisi: hanya isian yang berubah, pulihkan satu isian ke form', async ({
+  page,
+}) => {
+  await mockApi(page)
+  await seedSession(page, VALID_TOKEN)
+  await page.route('**/api/members', (route) => route.fulfill({ json: { data: [] } }))
+  await page.route('**/api/projects*', (route) =>
+    route.fulfill({ json: { data: [], meta: { total: 0 } } }),
+  )
+  await mockPages(page)
+
+  await page.goto('/admin/pages/home')
+  const lede = page.getByLabel('Kalimat pembuka')
+  const dialog = page.getByRole('dialog')
+  const publish = async (text) => {
+    await lede.fill(text)
+    await page.getByRole('button', { name: 'Terbitkan' }).click()
+    await dialog.getByRole('button', { name: 'Terbitkan' }).click()
+    await expect(page.getByText('Beranda diterbitkan.').last()).toBeVisible()
+    await expect(dialog).toHaveCount(0)
+  }
+  await publish('Versi pertama.')
+  await publish('Versi kedua.')
+
+  await page.getByRole('button', { name: 'Riwayat' }).click()
+  const panel = page.getByRole('dialog', { name: 'Riwayat revisi' })
+  await panel.getByRole('button', { name: 'Bandingkan revisi 1 dengan draf sekarang' }).click()
+  await expect(panel.getByRole('heading', { name: 'Revisi 1 vs draf sekarang' })).toBeVisible()
+
+  // Hanya isian yang berubah yang tampil.
+  const rows = panel.locator('.diffs li')
+  await expect(rows).toHaveCount(1)
+  await expect(rows.first()).toContainText('Kalimat pembuka')
+  await expect(rows.first().locator('.before')).toContainText('Versi pertama.')
+  await expect(rows.first().locator('.after')).toContainText('Versi kedua.')
+
+  await panel.getByRole('button', { name: 'Pulihkan isian ini: Kalimat pembuka' }).click()
+  await expect(panel.getByText('Tidak ada perbedaan')).toBeVisible()
+  await expect(page.getByText('Isian “Kalimat pembuka” dipulihkan dari revisi.')).toBeVisible()
+
+  await panel.getByRole('button', { name: 'Kembali ke riwayat' }).click()
+  await panel.getByRole('button', { name: 'Tutup riwayat' }).click()
+  await expect(lede).toHaveValue('Versi pertama.')
+  // Belum disimpan: hanya form yang berubah, status halaman tetap Terbit.
+  await expect(page.getByText('Ada perubahan yang belum disimpan.')).toBeVisible()
+  await expect(page.locator('.ahead').getByText('Terbit', { exact: true })).toBeVisible()
+})
+
 test('klik-untuk-ubah: klik teks di pratinjau memfokuskan isiannya', async ({ page, isMobile }) => {
   await mockApi(page)
   await seedSession(page, VALID_TOKEN)

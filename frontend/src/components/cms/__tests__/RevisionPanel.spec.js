@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
+import { getDefaults } from '@/content'
+import { clone } from '@/content/diff'
 import RevisionPanel from '../RevisionPanel.vue'
 
 const json = (status, body) =>
@@ -91,5 +93,82 @@ describe('RevisionPanel', () => {
     await wrapper.find('.scrim').trigger('click')
     await wrapper.find('.panel').trigger('click')
     expect(wrapper.emitted('close')).toHaveLength(3)
+  })
+
+  describe('Bandingkan (E9-20)', () => {
+    const draft = (lede) => {
+      const form = clone(getDefaults('home'))
+      form.hero.lede = lede
+      return form
+    }
+    const compare = (wrapper, n) =>
+      wrapper
+        .find(`button[aria-label="Bandingkan revisi ${n} dengan draf sekarang"]`)
+        .trigger('click')
+
+    it('hanya isian yang berbeda tampil, sebelum (Revisi) dan sesudah (Sekarang)', async () => {
+      const wrapper = await mountPanel({ current: draft('B') })
+      await compare(wrapper, 1)
+
+      expect(wrapper.find('h3').text()).toBe('Revisi 1 vs draf sekarang')
+      expect(wrapper.find('.list').exists()).toBe(false)
+      const rows = wrapper.findAll('.diffs li')
+      expect(rows).toHaveLength(1)
+      expect(rows[0].find('.where').text()).toContain('Hero')
+      expect(rows[0].find('.where').text()).toContain('Kalimat pembuka')
+      expect(rows[0].find('.before p').text()).toBe('A')
+      expect(rows[0].find('.after p').text()).toBe('B')
+      expect(document.activeElement.textContent).toContain('Kembali ke riwayat')
+    })
+
+    it('Pulihkan isian ini mengirim jalur dan nilai revisi; isian hilang setelah dipulihkan', async () => {
+      const wrapper = await mountPanel({ current: draft('B') })
+      await compare(wrapper, 1)
+      await wrapper.find('.restore-field').trigger('click')
+
+      expect(wrapper.emitted('restore-field')[0][0]).toEqual({
+        path: 'hero.lede',
+        value: 'A',
+        label: 'Kalimat pembuka',
+      })
+      await wrapper.setProps({ current: draft('A') })
+      expect(wrapper.find('.diffs').exists()).toBe(false)
+      expect(wrapper.text()).toContain('Tidak ada perbedaan')
+    })
+
+    it('revisi yang sama dengan draf menampilkan keadaan Tidak ada perbedaan', async () => {
+      const wrapper = await mountPanel({ current: draft('B') })
+      await compare(wrapper, 2)
+      expect(wrapper.find('.same').text()).toContain('Tidak ada perbedaan')
+      expect(wrapper.find('.same').text()).toContain('sama dengan draf sekarang')
+      expect(wrapper.find('.restore-all').exists()).toBe(false)
+    })
+
+    it('Pulihkan semua mengirim revisinya, dan tombol dinonaktifkan saat editor sibuk', async () => {
+      const wrapper = await mountPanel({ current: draft('B') })
+      await compare(wrapper, 1)
+      await wrapper.find('.restore-all').trigger('click')
+      expect(wrapper.emitted('restore')[0][0].id).toBe(4)
+
+      await wrapper.setProps({ busy: true })
+      expect(wrapper.find('.restore-field').attributes('disabled')).toBeDefined()
+      expect(wrapper.find('.restore-all').attributes('disabled')).toBeDefined()
+    })
+
+    it('Kembali ke riwayat dan Esc kembali ke daftar tanpa menutup panel', async () => {
+      const wrapper = await mountPanel({ current: draft('B') })
+      await compare(wrapper, 1)
+      await wrapper.find('.back').trigger('click')
+      expect(wrapper.findAll('.list li')).toHaveLength(2)
+      expect(document.activeElement.getAttribute('aria-label')).toBe(
+        'Bandingkan revisi 1 dengan draf sekarang',
+      )
+
+      await compare(wrapper, 1)
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+      await flushPromises()
+      expect(wrapper.find('.list').exists()).toBe(true)
+      expect(wrapper.emitted('close')).toBeUndefined()
+    })
   })
 })
