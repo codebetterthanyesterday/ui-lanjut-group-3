@@ -5,8 +5,10 @@
  * lewat postMessage (origin sama) tanpa disimpan, jadi pratinjau berubah saat mengetik.
  * Ukuran HP/desktop dan tema terang/gelap hanya berlaku di dalam iframe.
  * Klik teks di pratinjau (E9-19) memancarkan focus-field { key, path } ke editor.
+ * Layar penuh (E9-23): overlay CSS di dalam aplikasi (bukan Fullscreen API) supaya juga jalan
+ * di HP/iOS. Iframe tidak dipindah, jadi isi pratinjau tidak dimuat ulang.
  */
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
 import { apiFetch } from '@/composables/useApi'
@@ -26,7 +28,7 @@ const props = defineProps({
   /** Isian form editor (belum disimpan). */
   content: { type: Object, required: true },
 })
-const emit = defineEmits(['close', 'focus-field'])
+const emit = defineEmits(['close', 'focus-field', 'fullscreen'])
 
 const DEVICES = {
   mobile: { width: 390, label: 'HP', icon: 'phone' },
@@ -42,6 +44,8 @@ const stage = ref(null)
 const stageSize = ref({ width: 0, height: 0 })
 const sample = ref(null)
 const ready = ref(false)
+const fullscreen = ref(false)
+const fullscreenButton = ref(null)
 
 // Halaman detail butuh slug: pakai anggota/karya pertama, atau slug contoh bila kosong.
 const SAMPLE_SOURCES = {
@@ -95,6 +99,8 @@ function onMessage(event) {
   const { type, key, path } = event.data ?? {}
   if (type === PREVIEW_FOCUS) {
     if (PAGE_KEYS.includes(key) && typeof path === 'string' && /^[\w.]+$/.test(path)) {
+      // Dari layar penuh: kembali ke editor dulu supaya isiannya terlihat.
+      if (fullscreen.value) setFullscreen(false, { restoreFocus: false })
       emit('focus-field', { key, path })
     }
     return
@@ -103,6 +109,36 @@ function onMessage(event) {
   ready.value = true
   sendTheme()
   sendContent()
+}
+
+// ---- Layar penuh (E9-23) ----
+let previousOverflow = ''
+
+function onFullscreenKey(event) {
+  if (event.key !== 'Escape') return
+  event.stopPropagation()
+  setFullscreen(false)
+}
+
+async function setFullscreen(on, { restoreFocus = true } = {}) {
+  if (fullscreen.value === on) return
+  fullscreen.value = on
+  // Induk perlu tahu: wadah pratinjau (sticky) membuat stacking context sendiri.
+  emit('fullscreen', on)
+  const root = document.documentElement
+  if (on) {
+    previousOverflow = root.style.overflow
+    root.style.overflow = 'hidden'
+    window.addEventListener('keydown', onFullscreenKey, true)
+  } else {
+    root.style.overflow = previousOverflow
+    window.removeEventListener('keydown', onFullscreenKey, true)
+  }
+  if (on || restoreFocus) {
+    // Tombol yang sama berganti peran (Layar penuh <-> Keluar layar penuh): fokus tetap di sana.
+    await nextTick()
+    fullscreenButton.value?.focus()
+  }
 }
 
 watch(() => props.content, sendContent, { deep: true })
@@ -130,6 +166,7 @@ onMounted(async () => {
 })
 
 onBeforeUnmount(() => {
+  setFullscreen(false, { restoreFocus: false })
   window.removeEventListener('message', onMessage)
   observer?.disconnect()
   cancelAnimationFrame(pending)
@@ -137,7 +174,13 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="preview">
+  <div
+    class="preview"
+    :class="{ fullscreen }"
+    :role="fullscreen ? 'dialog' : undefined"
+    :aria-modal="fullscreen ? 'true' : undefined"
+    :aria-label="fullscreen ? 'Pratinjau layar penuh' : undefined"
+  >
     <div class="tools">
       <b>Pratinjau</b>
       <div class="seg" role="group" aria-label="Ukuran layar pratinjau">
@@ -154,6 +197,17 @@ onBeforeUnmount(() => {
         </button>
       </div>
       <button
+        ref="fullscreenButton"
+        type="button"
+        class="icon full"
+        :aria-pressed="fullscreen"
+        :aria-label="fullscreen ? 'Keluar layar penuh' : 'Layar penuh'"
+        :title="fullscreen ? 'Keluar layar penuh (Esc)' : 'Layar penuh'"
+        @click="setFullscreen(!fullscreen)"
+      >
+        <AppIcon :name="fullscreen ? 'collapse' : 'expand'" :size="16" />
+      </button>
+      <button
         type="button"
         class="icon"
         :aria-label="theme === 'dark' ? 'Pratinjau tema terang' : 'Pratinjau tema gelap'"
@@ -162,7 +216,13 @@ onBeforeUnmount(() => {
       >
         <AppIcon :name="theme === 'dark' ? 'sun' : 'moon'" :size="16" />
       </button>
-      <button type="button" class="icon close" aria-label="Tutup pratinjau" @click="$emit('close')">
+      <button
+        v-if="!fullscreen"
+        type="button"
+        class="icon close"
+        aria-label="Tutup pratinjau"
+        @click="$emit('close')"
+      >
         <AppIcon name="x" :size="16" />
       </button>
     </div>
@@ -178,6 +238,7 @@ onBeforeUnmount(() => {
       ></iframe>
     </div>
     <p class="note">
+      <template v-if="fullscreen">Tekan Esc untuk kembali ke editor. </template>
       Klik teks di pratinjau untuk langsung ke isiannya. Perubahan belum disimpan dan belum dilihat
       pengunjung.
     </p>
@@ -191,6 +252,21 @@ onBeforeUnmount(() => {
   gap: var(--space-2);
   height: 100%;
   min-height: 0;
+}
+
+.preview.fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  height: auto;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  background: var(--color-bg);
+}
+
+.icon.full[aria-pressed='true'] {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-bg);
 }
 
 .tools {

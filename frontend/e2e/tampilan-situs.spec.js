@@ -462,3 +462,65 @@ test('klik-untuk-ubah: klik teks di pratinjau memfokuskan isiannya', async ({ pa
   await expect(page).toHaveURL('/admin/pages/global')
   await expect(page.locator('.cms-field.flash')).toHaveCount(1)
 })
+
+test('pratinjau layar penuh: menutupi layar, ganti ukuran, Esc kembali, klik teks ke isian', async ({
+  page,
+  isMobile,
+}) => {
+  await mockApi(page)
+  await seedSession(page, VALID_TOKEN)
+  await page.route('**/api/members', (route) => route.fulfill({ json: { data: [] } }))
+  await page.route('**/api/projects*', (route) =>
+    route.fulfill({ json: { data: [], meta: { total: 0 } } }),
+  )
+  await mockPages(page)
+
+  await page.goto('/admin/pages/home')
+  await page.getByLabel('Kalimat pembuka').fill('Terlihat di layar penuh.')
+  if (isMobile) await page.getByRole('button', { name: 'Pratinjau' }).click()
+  const frame = page.frameLocator('iframe')
+  await expect(frame.getByText('Terlihat di layar penuh.')).toBeVisible()
+
+  const enter = page.getByRole('button', { name: 'Layar penuh', exact: true })
+  await enter.click()
+  const overlay = page.getByRole('dialog', { name: 'Pratinjau layar penuh' })
+  await expect(overlay).toBeVisible()
+  const exit = overlay.getByRole('button', { name: 'Keluar layar penuh' })
+  await expect(exit).toBeFocused()
+  await expect(exit).toHaveAttribute('aria-pressed', 'true')
+
+  // Menutupi seluruh viewport, dan isi pratinjau tidak dimuat ulang.
+  const viewport = page.viewportSize()
+  const box = await overlay.boundingBox()
+  expect(box).toEqual({ x: 0, y: 0, width: viewport.width, height: viewport.height })
+  // Benar-benar paling atas: bar editor (sticky) dan menu admin tidak menembus overlay.
+  const topmost = await page.evaluate(
+    ([w, h]) =>
+      [
+        [w * 0.4, 40],
+        [w * 0.4, 150],
+        [20, h / 2],
+        [w - 20, h - 20],
+      ].every(([x, y]) => document.elementFromPoint(x, y)?.closest('.preview.fullscreen')),
+    [viewport.width, viewport.height],
+  )
+  expect(topmost).toBe(true)
+  await expect(frame.getByText('Terlihat di layar penuh.')).toBeVisible()
+
+  // Mode Desktop diskalakan agar muat di area yang lebih besar.
+  await overlay.getByRole('button', { name: 'Desktop' }).click()
+  const iframe = overlay.locator('iframe')
+  await expect(iframe).toHaveAttribute('style', /width: 1280px/)
+  const frameBox = await iframe.boundingBox()
+  expect(frameBox.width).toBeLessThanOrEqual(viewport.width)
+
+  await page.keyboard.press('Escape')
+  await expect(overlay).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Layar penuh', exact: true })).toBeFocused()
+
+  // Klik teks dari layar penuh: keluar dulu, lalu isiannya difokuskan.
+  await page.getByRole('button', { name: 'Layar penuh', exact: true }).click()
+  await frame.getByText('Terlihat di layar penuh.').click()
+  await expect(overlay).toHaveCount(0)
+  await expect(page.getByLabel('Kalimat pembuka')).toBeFocused()
+})

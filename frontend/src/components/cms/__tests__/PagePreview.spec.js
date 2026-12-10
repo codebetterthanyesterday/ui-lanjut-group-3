@@ -33,7 +33,9 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  vi.restoreAllMocks()
   document.body.innerHTML = ''
+  document.documentElement.style.overflow = ''
 })
 
 async function mountPreview(props) {
@@ -122,5 +124,89 @@ describe('PagePreview', () => {
     await desktop.trigger('click')
     expect(desktop.attributes('aria-pressed')).toBe('true')
     expect(wrapper.find('iframe').attributes('style')).toContain('width: 1280px')
+  })
+
+  describe('layar penuh (E9-23)', () => {
+    const toggle = (wrapper) => wrapper.find('button.full')
+    const esc = () =>
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+
+    it('tombol Layar penuh membuka overlay, mengunci scroll, dan memindah fokus', async () => {
+      const { wrapper, frame } = await mountPreview()
+      const button = toggle(wrapper)
+      expect(button.attributes('aria-pressed')).toBe('false')
+      expect(button.attributes('aria-label')).toBe('Layar penuh')
+
+      await button.trigger('click')
+      await flushPromises()
+      const root = wrapper.find('.preview')
+      expect(root.classes()).toContain('fullscreen')
+      expect(root.attributes('role')).toBe('dialog')
+      expect(root.attributes('aria-label')).toBe('Pratinjau layar penuh')
+      expect(button.attributes('aria-pressed')).toBe('true')
+      expect(button.attributes('aria-label')).toBe('Keluar layar penuh')
+      expect(document.activeElement).toBe(button.element)
+      expect(document.documentElement.style.overflow).toBe('hidden')
+      // Iframe yang sama tetap dipakai (tidak dimuat ulang).
+      expect(wrapper.find('iframe').element).toBe(frame)
+      expect(wrapper.find('button[aria-label="Tutup pratinjau"]').exists()).toBe(false)
+
+      await button.trigger('click')
+      await flushPromises()
+      expect(root.classes()).not.toContain('fullscreen')
+      expect(document.documentElement.style.overflow).toBe('')
+      expect(document.activeElement).toBe(button.element)
+      expect(wrapper.emitted('fullscreen')).toEqual([[true], [false]])
+    })
+
+    it('Esc keluar dari layar penuh; listener dilepas setelahnya', async () => {
+      const { wrapper } = await mountPreview()
+      const add = vi.spyOn(window, 'addEventListener')
+      const remove = vi.spyOn(window, 'removeEventListener')
+      await toggle(wrapper).trigger('click')
+      await flushPromises()
+      const handler = add.mock.calls.find(([type]) => type === 'keydown')[1]
+
+      esc()
+      await flushPromises()
+      expect(wrapper.find('.preview').classes()).not.toContain('fullscreen')
+      expect(toggle(wrapper).attributes('aria-pressed')).toBe('false')
+      expect(remove).toHaveBeenCalledWith('keydown', handler, true)
+      expect(wrapper.emitted('close')).toBeUndefined()
+    })
+
+    it('mode HP/Desktop tetap bisa diganti di layar penuh', async () => {
+      const { wrapper } = await mountPreview()
+      await toggle(wrapper).trigger('click')
+      const desktop = wrapper.findAll('.seg button').find((b) => b.text() === 'Desktop')
+      await desktop.trigger('click')
+      expect(wrapper.find('iframe').attributes('style')).toContain('width: 1280px')
+      expect(wrapper.find('.preview').classes()).toContain('fullscreen')
+    })
+
+    it('klik-untuk-ubah dari layar penuh keluar dulu, lalu meneruskan focus-field', async () => {
+      const { wrapper, frame } = await mountPreview()
+      await toggle(wrapper).trigger('click')
+      await flushPromises()
+      window.dispatchEvent(
+        new MessageEvent('message', {
+          origin,
+          source: frame.contentWindow,
+          data: { type: PREVIEW_FOCUS, key: 'home', path: 'hero.lede' },
+        }),
+      )
+      await flushPromises()
+      expect(wrapper.find('.preview').classes()).not.toContain('fullscreen')
+      expect(wrapper.emitted('focus-field')).toEqual([[{ key: 'home', path: 'hero.lede' }]])
+      expect(document.documentElement.style.overflow).toBe('')
+    })
+
+    it('dilepas saat komponen ditutup ketika masih layar penuh', async () => {
+      const { wrapper } = await mountPreview()
+      await toggle(wrapper).trigger('click')
+      await flushPromises()
+      wrapper.unmount()
+      expect(document.documentElement.style.overflow).toBe('')
+    })
   })
 })
