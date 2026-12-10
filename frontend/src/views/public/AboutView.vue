@@ -2,9 +2,14 @@
 import PageBreadcrumb from '@/components/public/PageBreadcrumb.vue'
 import TeamPhoto from '@/components/public/TeamPhoto.vue'
 import ThinText from '@/components/ThinText.vue'
+import { computed } from 'vue'
 import { usePageContent } from '@/composables/usePageContent'
+import { getPage } from '@/content'
+import { visibleSections } from '@/content/layout'
 
 const { content: about } = usePageContent('about')
+// Urutan dan visibilitas seksi dari CMS (E9-14). Judul dan manifesto selalu di atas.
+const sections = computed(() => visibleSections(getPage('about').layout, about.value.layout))
 
 const TONES = {
   blue: 'var(--palette-blue)',
@@ -33,66 +38,69 @@ const STEP_CLASSES = ['lime', 'sage', 'blue', 'dark']
 
     <!-- F-pattern: judul kiri atas, manifesto, lalu nilai berjajar horizontal.
          Judul seksi nilai tidak tampil di prototype, jadi hanya untuk pembaca layar. -->
-    <section v-if="about.values.items.length" aria-labelledby="about-values">
-      <h2 id="about-values" class="sr-only">
-        {{ about.values.title }} {{ about.values.title_thin }}
-      </h2>
-      <div class="vals">
-        <div v-for="(v, i) in about.values.items" :key="i" class="val">
-          <svg class="sh" viewBox="0 0 56 56" aria-hidden="true">
-            <path :d="SHAPES[v.shape] ?? SHAPES.circle" :fill="TONES[v.tone] ?? TONES.blue" />
-          </svg>
-          <h3>{{ v.title }}</h3>
-          <p v-if="v.text">{{ v.text }}</p>
-        </div>
-      </div>
-    </section>
-
     <!-- Tambahan dari backlog (tidak ada di prototype): foto tim -->
-    <TeamPhoto
-      :src="about.team_photo.image.url"
-      :alt="about.team_photo.image.alt || undefined"
-      :caption="about.team_photo.caption"
-    />
-
-    <section v-if="about.steps.items.length" class="sec no-bottom">
-      <div class="sec-t">
-        <h2 class="h2">
-          {{ about.steps.title }}<br /><span class="thin">{{ about.steps.title_thin }}</span>
+    <template v-for="id in sections" :key="id">
+      <section v-if="id === 'values' && about.values.items.length" aria-labelledby="about-values">
+        <h2 id="about-values" class="sr-only">
+          {{ about.values.title }} {{ about.values.title_thin }}
         </h2>
-        <p v-if="about.steps.note" class="note">{{ about.steps.note }}</p>
-      </div>
-      <ol class="steps">
-        <li
-          v-for="(s, i) in about.steps.items"
-          :key="i"
-          class="step"
-          :class="STEP_CLASSES[i % STEP_CLASSES.length]"
-        >
-          <b>{{ i + 1 }}</b>
-          <h3>{{ s.title }}</h3>
-          <p v-if="s.text">{{ s.text }}</p>
-        </li>
-      </ol>
-    </section>
-
-    <section v-if="about.timeline.items.length" class="sec no-bottom">
-      <div class="sec-t">
-        <h2 class="h2">
-          {{ about.timeline.title
-          }}<template v-if="about.timeline.title_thin"
-            ><br /><span class="thin">{{ about.timeline.title_thin }}</span></template
-          >
-        </h2>
-      </div>
-      <div class="years">
-        <div v-for="(t, i) in about.timeline.items" :key="i" class="yr-i">
-          <b>{{ t.year }}</b>
-          <h3>{{ t.title }}</h3>
-          <p v-if="t.text">{{ t.text }}</p>
+        <div class="vals">
+          <div v-for="(v, i) in about.values.items" :key="i" class="val">
+            <svg class="sh" viewBox="0 0 56 56" aria-hidden="true">
+              <path :d="SHAPES[v.shape] ?? SHAPES.circle" :fill="TONES[v.tone] ?? TONES.blue" />
+            </svg>
+            <h3>{{ v.title }}</h3>
+            <p v-if="v.text">{{ v.text }}</p>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+
+      <TeamPhoto
+        v-else-if="id === 'team_photo'"
+        :src="about.team_photo.image.url"
+        :alt="about.team_photo.image.alt || undefined"
+        :caption="about.team_photo.caption"
+      />
+
+      <section v-else-if="id === 'steps' && about.steps.items.length" class="sec no-bottom">
+        <div class="sec-t">
+          <h2 class="h2">
+            {{ about.steps.title }}<br /><span class="thin">{{ about.steps.title_thin }}</span>
+          </h2>
+          <p v-if="about.steps.note" class="note">{{ about.steps.note }}</p>
+        </div>
+        <ol class="steps">
+          <li
+            v-for="(s, i) in about.steps.items"
+            :key="i"
+            class="step"
+            :class="STEP_CLASSES[i % STEP_CLASSES.length]"
+          >
+            <b>{{ i + 1 }}</b>
+            <h3>{{ s.title }}</h3>
+            <p v-if="s.text">{{ s.text }}</p>
+          </li>
+        </ol>
+      </section>
+
+      <section v-else-if="id === 'timeline' && about.timeline.items.length" class="sec no-bottom">
+        <div class="sec-t">
+          <h2 class="h2">
+            {{ about.timeline.title
+            }}<template v-if="about.timeline.title_thin"
+              ><br /><span class="thin">{{ about.timeline.title_thin }}</span></template
+            >
+          </h2>
+        </div>
+        <div class="years">
+          <div v-for="(t, i) in about.timeline.items" :key="i" class="yr-i">
+            <b>{{ t.year }}</b>
+            <h3>{{ t.title }}</h3>
+            <p v-if="t.text">{{ t.text }}</p>
+          </div>
+        </div>
+      </section>
+    </template>
   </div>
 </template>
 
