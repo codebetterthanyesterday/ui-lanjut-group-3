@@ -19,6 +19,9 @@ const props = defineProps({
   org: { type: String, default: '' },
   tone: { type: String, default: 'blue' },
   error: { type: String, default: '' },
+  /** Dipakai ulang untuk ikon kategori (E10-07). */
+  label: { type: String, default: 'Logo organisasi' },
+  noun: { type: String, default: 'logo' },
 })
 const model = defineModel({ type: Object, default: null })
 
@@ -32,20 +35,21 @@ async function onFile(event) {
   if (!file) return
   localError.value = ''
   if (!ALLOWED_TYPES.includes(file.type)) {
-    localError.value = 'Format logo harus JPG, PNG, WebP, atau SVG.'
+    localError.value = `Format ${props.noun} harus JPG, PNG, WebP, atau SVG.`
     return
   }
   if (file.size > MAX_BYTES) {
-    localError.value = 'Ukuran logo maksimal 2 MB.'
+    localError.value = `Ukuran ${props.noun} maksimal 2 MB.`
     return
   }
   const body = new FormData()
   body.append('file', file)
-  body.append('alt_text', props.org.trim() ? `Logo ${props.org.trim()}` : 'Logo organisasi')
+  const noun = props.noun.charAt(0).toUpperCase() + props.noun.slice(1)
+  body.append('alt_text', props.org.trim() ? `${noun} ${props.org.trim()}` : props.label)
   const response = await post('/admin/media', body)
   const media = response?.data
   if (!media?.id) {
-    localError.value = 'Gagal mengunggah logo. Coba lagi.'
+    localError.value = `Gagal mengunggah ${props.noun}. Coba lagi.`
     return
   }
   model.value = { id: media.id, url: media.url, alt: media.alt_text ?? '' }
@@ -56,14 +60,14 @@ async function onFile(event) {
   <div class="logo-field">
     <OrgLogo :logo="model" :org="org" :tone="tone" />
     <div class="side">
-      <span class="label">Logo organisasi <small>opsional</small></span>
+      <span class="label">{{ label }} <small>opsional</small></span>
       <div class="acts">
         <input
           ref="fileInput"
           type="file"
           accept="image/jpeg,image/png,image/webp,image/svg+xml"
           class="sr-only"
-          :aria-label="`Unggah logo ${org || 'organisasi'}`"
+          :aria-label="`Unggah ${noun} ${org || 'organisasi'}`"
           @change="onFile"
         />
         <AppButton
@@ -73,14 +77,14 @@ async function onFile(event) {
           :loading="loading"
           @click="fileInput?.click()"
         >
-          {{ model ? 'Ganti logo' : 'Unggah logo' }}
+          {{ model ? `Ganti ${noun}` : `Unggah ${noun}` }}
         </AppButton>
         <AppButton
           v-if="model"
           type="button"
           size="sm"
           variant="ghost"
-          :aria-label="`Lepas logo ${org || 'organisasi'}`"
+          :aria-label="`Lepas ${noun} ${org || 'organisasi'}`"
           @click="model = null"
         >
           Lepas

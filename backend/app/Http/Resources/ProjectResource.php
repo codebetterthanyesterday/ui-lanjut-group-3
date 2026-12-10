@@ -25,6 +25,8 @@ class ProjectResource extends JsonResource
             'body' => $this->body,
             'category' => $this->category?->name,
             'category_slug' => $this->category?->slug,
+            // Ikon kategori (E10-07): {id, url, alt, width, height} atau null.
+            'category_icon' => $this->category?->icon?->toImage($this->category->name),
             'year' => $this->year,
             'client' => $this->client,
             'tone' => $this->tone,

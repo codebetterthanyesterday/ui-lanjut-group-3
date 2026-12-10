@@ -80,6 +80,13 @@ async function handleLogout() {
       </nav>
 
       <nav class="rail-nav secondary" aria-label="Tautan lain">
+        <RouterLink
+          :to="{ name: 'admin-categories' }"
+          :class="{ active: route.name === 'admin-categories' }"
+        >
+          <AppIcon name="tag" />
+          Kategori
+        </RouterLink>
         <RouterLink :to="{ name: 'admin-account' }" :class="{ active: isActive('admin-account') }">
           <AppIcon name="user" />
           Akun

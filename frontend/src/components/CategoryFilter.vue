@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue'
+import CategoryIcon from '@/components/CategoryIcon.vue'
 
 /**
  * Deretan tombol tab filter kategori dengan stabilo lime aktif (sesuai prototype).
@@ -31,6 +32,13 @@ const normalizedOptions = computed(() =>
       :class="{ on: modelValue === option.value }"
       @click="$emit('update:modelValue', option.value)"
     >
+      <CategoryIcon
+        v-if="option.withIcon"
+        :icon="option.icon"
+        :name="option.label"
+        :slug="option.value"
+        class="cat-icon"
+      />
       {{ option.label }}<sup v-if="option.count != null">{{ option.count }}</sup>
     </button>
   </div>
@@ -113,5 +121,12 @@ const normalizedOptions = computed(() =>
   .filters button.on::before {
     animation: none;
   }
+}
+
+/* Ikon kategori di chip filter Karya (E10-07). */
+.filters .cat-icon {
+  --size: 22px;
+  margin-right: 6px;
+  vertical-align: -4px;
 }
 </style>

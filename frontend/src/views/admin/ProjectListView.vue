@@ -308,9 +308,15 @@ onMounted(load)
         <h1>Proyek</h1>
         <p>Kelola daftar proyek: cari, saring, dan atur urutan tampil.</p>
       </div>
-      <AppButton :to="{ name: 'admin-project-new' }" variant="accent" icon="plus">
-        Tambah proyek
-      </AppButton>
+      <div class="ahead-acts">
+        <!-- Kategori proyek (E10-07): juga bisa dibuka dari menu samping. -->
+        <AppButton :to="{ name: 'admin-categories' }" variant="ghost" icon="tag">
+          Kategori
+        </AppButton>
+        <AppButton :to="{ name: 'admin-project-new' }" variant="accent" icon="plus">
+          Tambah proyek
+        </AppButton>
+      </div>
     </header>
 
     <FilterBar
@@ -698,6 +704,11 @@ onMounted(load)
 
 .pager-btns {
   display: flex;
+  gap: var(--space-2);
+}
+.ahead-acts {
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
 }
 </style>

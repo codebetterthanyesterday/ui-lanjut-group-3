@@ -106,6 +106,13 @@ export const routes = [
         meta: { parent: 'admin-projects', title: 'Ubah Proyek' },
       },
       {
+        // Kategori proyek beserta ikon (E10-07).
+        path: 'categories',
+        name: 'admin-categories',
+        component: () => import('@/views/admin/CategoryListView.vue'),
+        meta: { parent: 'admin-projects', title: 'Kategori' },
+      },
+      {
         path: 'members',
         name: 'admin-members',
         component: () => import('@/views/admin/MemberListView.vue'),

@@ -1036,7 +1036,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"data\": [\n        {\n            \"id\": 1,\n            \"slug\": \"gatra-tiket\",\n            \"title\": \"Gatra Tiket\",\n            \"summary\": \"Platform tiket acara komunitas dengan kuota real-time.\",\n            \"body\": \"Gatra membantu komunitas menjual tiket tanpa ribet. Panitia membuat acara, mengatur kuota, lalu memantau penjualan dari dashboard. Pengunjung membeli tiket dalam tiga langkah dan menerima QR langsung di HP.\",\n            \"category\": \"Web App\",\n            \"category_slug\": \"web-app\",\n            \"year\": 2026,\n            \"client\": \"Komunitas Musik Bandung\",\n            \"tone\": \"blue\",\n            \"featured\": true,\n            \"highlights\": [\n                \"Alur beli tiket 3 langkah dengan validasi per kolom\",\n                \"Dashboard panitia dengan metrik penjualan\",\n                \"REST API Laravel + autentikasi Sanctum\"\n            ],\n            \"stack\": [\n                \"Vue 3\",\n                \"Laravel\",\n                \"MySQL\",\n                \"Vitest\"\n            ],\n            \"published_at\": \"2026-12-09T10:49:07+07:00\",\n            \"cover\": null,\n            \"members\": [\n                {\n                    \"slug\": \"fathin\",\n                    \"name\": \"Fathin Abrar Athaullah\",\n                    \"role\": \"Fullstack Developer\",\n                    \"tone\": \"lime\",\n                    \"photo\": {\n                        \"id\": 1,\n                        \"url\": \"http://localhost:8001/storage/media/2026/12/mUyMYEbhNVxpUBzqMj9XMWH9bCM464iE4D6Z3qI3.jpg\",\n                        \"alt\": \"Potret Fathin Abrar\",\n                        \"width\": 600,\n                        \"height\": 720\n                    },\n                    \"contribution\": \"Frontend & router\"\n                },\n                {\n                    \"slug\": \"junhaikal\",\n                    \"name\": \"Junhaikal\",\n                    \"role\": \"Backend Developer\",\n                    \"tone\": \"blue\",\n                    \"photo\": null,\n                    \"contribution\": \"API & autentikasi\"\n                },\n                {\n                    \"slug\": \"yudi\",\n                    \"name\": \"Yudi\",\n                    \"role\": \"UI/UX Designer\",\n                    \"tone\": \"blue\",\n                    \"photo\": null,\n                    \"contribution\": \"Desain antarmuka\"\n                }\n            ]\n        }\n    ],\n    \"meta\": {\n        \"total\": 6\n    }\n}"
+              "body": "{\n    \"data\": [\n        {\n            \"id\": 1,\n            \"slug\": \"gatra-tiket\",\n            \"title\": \"Gatra Tiket\",\n            \"summary\": \"Platform tiket acara komunitas dengan kuota real-time.\",\n            \"body\": \"Gatra membantu komunitas menjual tiket tanpa ribet. Panitia membuat acara, mengatur kuota, lalu memantau penjualan dari dashboard. Pengunjung membeli tiket dalam tiga langkah dan menerima QR langsung di HP.\",\n            \"category\": \"Web App\",\n            \"category_slug\": \"web-app\",\n            \"category_icon\": {\n                \"id\": 1,\n                \"url\": \"http://localhost:8001/storage/media/2026/12/IF2PuNnqOmksYasAwAY4KMdh3dBW1KPZTHMdLqqy.png\",\n                \"alt\": \"Ikon Web App\",\n                \"width\": 256,\n                \"height\": 256\n            },\n            \"year\": 2026,\n            \"client\": \"Komunitas Musik Bandung\",\n            \"tone\": \"blue\",\n            \"featured\": true,\n            \"highlights\": [\n                \"Alur beli tiket 3 langkah dengan validasi per kolom\",\n                \"Dashboard panitia dengan metrik penjualan\",\n                \"REST API Laravel + autentikasi Sanctum\"\n            ],\n            \"stack\": [\n                \"Vue 3\",\n                \"Laravel\",\n                \"MySQL\",\n                \"Vitest\"\n            ],\n            \"published_at\": \"2026-12-09T10:49:07+07:00\",\n            \"cover\": null,\n            \"members\": [\n                {\n                    \"slug\": \"fathin\",\n                    \"name\": \"Fathin Abrar Athaullah\",\n                    \"role\": \"Fullstack Developer\",\n                    \"tone\": \"lime\",\n                    \"photo\": {\n                        \"id\": 1,\n                        \"url\": \"http://localhost:8001/storage/media/2026/12/mUyMYEbhNVxpUBzqMj9XMWH9bCM464iE4D6Z3qI3.jpg\",\n                        \"alt\": \"Potret Fathin Abrar\",\n                        \"width\": 600,\n                        \"height\": 720\n                    },\n                    \"contribution\": \"Frontend & router\"\n                },\n                {\n                    \"slug\": \"junhaikal\",\n                    \"name\": \"Junhaikal\",\n                    \"role\": \"Backend Developer\",\n                    \"tone\": \"blue\",\n                    \"photo\": null,\n                    \"contribution\": \"API & autentikasi\"\n                },\n                {\n                    \"slug\": \"yudi\",\n                    \"name\": \"Yudi\",\n                    \"role\": \"UI/UX Designer\",\n                    \"tone\": \"blue\",\n                    \"photo\": null,\n                    \"contribution\": \"Desain antarmuka\"\n                }\n            ]\n        }\n    ],\n    \"meta\": {\n        \"total\": 6\n    }\n}"
             }
           ]
         },
@@ -1141,7 +1141,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"data\": [\n        {\n            \"id\": 3,\n            \"slug\": \"sehatku-design-system\",\n            \"title\": \"Sehatku Design System\",\n            \"summary\": \"Design system dan alur booking dokter yang lebih singkat.\",\n            \"body\": \"Kami merancang ulang alur booking dari tujuh layar menjadi empat, lalu menyusun design system berisi token warna, tipografi, dan 40 komponen yang siap dipakai developer.\",\n            \"category\": \"UI/UX\",\n            \"category_slug\": \"uiux\",\n            \"year\": 2025,\n            \"client\": \"Klinik Sehatku\",\n            \"tone\": \"lime\",\n            \"featured\": true,\n            \"highlights\": [\n                \"Riset pengguna dengan 12 pasien\",\n                \"Token desain dan 40 komponen terdokumentasi\",\n                \"Waktu booking turun 38%\"\n            ],\n            \"stack\": [\n                \"Figma\",\n                \"Design Tokens\",\n                \"Storybook\"\n            ],\n            \"published_at\": \"2026-12-09T10:49:07+07:00\",\n            \"cover\": null,\n            \"members\": [\n                {\n                    \"slug\": \"yudi\",\n                    \"name\": \"Yudi\",\n                    \"role\": \"UI/UX Designer\",\n                    \"tone\": \"blue\",\n                    \"photo\": null,\n                    \"contribution\": \"Riset & desain\"\n                },\n                {\n                    \"slug\": \"fathin\",\n                    \"name\": \"Fathin Abrar Athaullah\",\n                    \"role\": \"Fullstack Developer\",\n                    \"tone\": \"lime\",\n                    \"photo\": {\n                        \"id\": 1,\n                        \"url\": \"http://localhost:8001/storage/media/2026/12/mUyMYEbhNVxpUBzqMj9XMWH9bCM464iE4D6Z3qI3.jpg\",\n                        \"alt\": \"Potret Fathin Abrar\",\n                        \"width\": 600,\n                        \"height\": 720\n                    },\n                    \"contribution\": \"Token desain\"\n                }\n            ]\n        }\n    ],\n    \"meta\": {\n        \"total\": 1\n    }\n}"
+              "body": "{\n    \"data\": [\n        {\n            \"id\": 3,\n            \"slug\": \"sehatku-design-system\",\n            \"title\": \"Sehatku Design System\",\n            \"summary\": \"Design system dan alur booking dokter yang lebih singkat.\",\n            \"body\": \"Kami merancang ulang alur booking dari tujuh layar menjadi empat, lalu menyusun design system berisi token warna, tipografi, dan 40 komponen yang siap dipakai developer.\",\n            \"category\": \"UI/UX\",\n            \"category_slug\": \"uiux\",\n            \"category_icon\": null,\n            \"year\": 2025,\n            \"client\": \"Klinik Sehatku\",\n            \"tone\": \"lime\",\n            \"featured\": true,\n            \"highlights\": [\n                \"Riset pengguna dengan 12 pasien\",\n                \"Token desain dan 40 komponen terdokumentasi\",\n                \"Waktu booking turun 38%\"\n            ],\n            \"stack\": [\n                \"Figma\",\n                \"Design Tokens\",\n                \"Storybook\"\n            ],\n            \"published_at\": \"2026-12-09T10:49:07+07:00\",\n            \"cover\": null,\n            \"members\": [\n                {\n                    \"slug\": \"yudi\",\n                    \"name\": \"Yudi\",\n                    \"role\": \"UI/UX Designer\",\n                    \"tone\": \"blue\",\n                    \"photo\": null,\n                    \"contribution\": \"Riset & desain\"\n                },\n                {\n                    \"slug\": \"fathin\",\n                    \"name\": \"Fathin Abrar Athaullah\",\n                    \"role\": \"Fullstack Developer\",\n                    \"tone\": \"lime\",\n                    \"photo\": {\n                        \"id\": 1,\n                        \"url\": \"http://localhost:8001/storage/media/2026/12/mUyMYEbhNVxpUBzqMj9XMWH9bCM464iE4D6Z3qI3.jpg\",\n                        \"alt\": \"Potret Fathin Abrar\",\n                        \"width\": 600,\n                        \"height\": 720\n                    },\n                    \"contribution\": \"Token desain\"\n                }\n            ]\n        }\n    ],\n    \"meta\": {\n        \"total\": 1\n    }\n}"
             }
           ]
         },
@@ -1225,7 +1225,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"data\": {\n        \"id\": 1,\n        \"slug\": \"gatra-tiket\",\n        \"title\": \"Gatra Tiket\",\n        \"summary\": \"Platform tiket acara komunitas dengan kuota real-time.\",\n        \"body\": \"Gatra membantu komunitas menjual tiket tanpa ribet. Panitia membuat acara, mengatur kuota, lalu memantau penjualan dari dashboard. Pengunjung membeli tiket dalam tiga langkah dan menerima QR langsung di HP.\",\n        \"category\": \"Web App\",\n        \"category_slug\": \"web-app\",\n        \"year\": 2026,\n        \"client\": \"Komunitas Musik Bandung\",\n        \"tone\": \"blue\",\n        \"featured\": true,\n        \"highlights\": [\n            \"Alur beli tiket 3 langkah dengan validasi per kolom\",\n            \"Dashboard panitia dengan metrik penjualan\",\n            \"REST API Laravel + autentikasi Sanctum\"\n        ],\n        \"stack\": [\n            \"Vue 3\",\n            \"Laravel\",\n            \"MySQL\",\n            \"Vitest\"\n        ],\n        \"published_at\": \"2026-12-09T10:49:07+07:00\",\n        \"cover\": {\n            \"id\": 1,\n            \"url\": \"http://localhost:8001/storage/media/2026/12/z1lsJTwU8ksDeSfx5OeOpr1nxZZ8FsuGmx9NDuug.jpg\",\n            \"alt\": \"Dasbor penjualan di layar laptop\",\n            \"width\": 800,\n            \"height\": 600\n        },\n        \"gallery\": [\n            {\n                \"id\": 1,\n                \"url\": \"http://localhost:8001/storage/media/2026/12/UCpQ8UciYdByfUydjNeAKYCY9J4lqenUK49yHqf8.jpg\",\n                \"alt\": \"Halaman masuk Gatra\",\n                \"width\": 800,\n                \"height\": 600,\n                \"caption\": \"Halaman masuk dengan validasi per kolom\"\n            },\n            {\n                \"id\": 2,\n                \"url\": \"http://localhost:8001/storage/media/2026/12/pZVYEuku1rkb3fJMohsSRh8Alkf973W5lsb2F8XY.jpg\",\n                \"alt\": \"Gatra Tiket\",\n                \"width\": 800,\n                \"height\": 600,\n                \"caption\": null\n            }\n        ],\n        \"members\": [\n            {\n                \"slug\": \"fathin\",\n                \"name\": \"Fathin Abrar Athaullah\",\n                \"role\": \"Fullstack Developer\",\n                \"tone\": \"lime\",\n                \"photo\": {\n                    \"id\": 1,\n                    \"url\": \"http://localhost:8001/storage/media/2026/12/mUyMYEbhNVxpUBzqMj9XMWH9bCM464iE4D6Z3qI3.jpg\",\n                    \"alt\": \"Potret Fathin Abrar\",\n                    \"width\": 600,\n                    \"height\": 720\n                },\n                \"contribution\": \"Frontend & router\"\n            },\n            {\n                \"slug\": \"junhaikal\",\n                \"name\": \"Junhaikal\",\n                \"role\": \"Backend Developer\",\n                \"tone\": \"blue\",\n                \"photo\": null,\n                \"contribution\": \"API & autentikasi\"\n            },\n            {\n                \"slug\": \"yudi\",\n                \"name\": \"Yudi\",\n                \"role\": \"UI/UX Designer\",\n                \"tone\": \"blue\",\n                \"photo\": null,\n                \"contribution\": \"Desain antarmuka\"\n            }\n        ]\n    }\n}"
+              "body": "{\n    \"data\": {\n        \"id\": 1,\n        \"slug\": \"gatra-tiket\",\n        \"title\": \"Gatra Tiket\",\n        \"summary\": \"Platform tiket acara komunitas dengan kuota real-time.\",\n        \"body\": \"Gatra membantu komunitas menjual tiket tanpa ribet. Panitia membuat acara, mengatur kuota, lalu memantau penjualan dari dashboard. Pengunjung membeli tiket dalam tiga langkah dan menerima QR langsung di HP.\",\n        \"category\": \"Web App\",\n        \"category_slug\": \"web-app\",\n        \"category_icon\": {\n            \"id\": 1,\n            \"url\": \"http://localhost:8001/storage/media/2026/12/IF2PuNnqOmksYasAwAY4KMdh3dBW1KPZTHMdLqqy.png\",\n            \"alt\": \"Ikon Web App\",\n            \"width\": 256,\n            \"height\": 256\n        },\n        \"year\": 2026,\n        \"client\": \"Komunitas Musik Bandung\",\n        \"tone\": \"blue\",\n        \"featured\": true,\n        \"highlights\": [\n            \"Alur beli tiket 3 langkah dengan validasi per kolom\",\n            \"Dashboard panitia dengan metrik penjualan\",\n            \"REST API Laravel + autentikasi Sanctum\"\n        ],\n        \"stack\": [\n            \"Vue 3\",\n            \"Laravel\",\n            \"MySQL\",\n            \"Vitest\"\n        ],\n        \"published_at\": \"2026-12-09T10:49:07+07:00\",\n        \"cover\": {\n            \"id\": 1,\n            \"url\": \"http://localhost:8001/storage/media/2026/12/z1lsJTwU8ksDeSfx5OeOpr1nxZZ8FsuGmx9NDuug.jpg\",\n            \"alt\": \"Dasbor penjualan di layar laptop\",\n            \"width\": 800,\n            \"height\": 600\n        },\n        \"gallery\": [\n            {\n                \"id\": 1,\n                \"url\": \"http://localhost:8001/storage/media/2026/12/UCpQ8UciYdByfUydjNeAKYCY9J4lqenUK49yHqf8.jpg\",\n                \"alt\": \"Halaman masuk Gatra\",\n                \"width\": 800,\n                \"height\": 600,\n                \"caption\": \"Halaman masuk dengan validasi per kolom\"\n            },\n            {\n                \"id\": 2,\n                \"url\": \"http://localhost:8001/storage/media/2026/12/pZVYEuku1rkb3fJMohsSRh8Alkf973W5lsb2F8XY.jpg\",\n                \"alt\": \"Gatra Tiket\",\n                \"width\": 800,\n                \"height\": 600,\n                \"caption\": null\n            }\n        ],\n        \"members\": [\n            {\n                \"slug\": \"fathin\",\n                \"name\": \"Fathin Abrar Athaullah\",\n                \"role\": \"Fullstack Developer\",\n                \"tone\": \"lime\",\n                \"photo\": {\n                    \"id\": 1,\n                    \"url\": \"http://localhost:8001/storage/media/2026/12/mUyMYEbhNVxpUBzqMj9XMWH9bCM464iE4D6Z3qI3.jpg\",\n                    \"alt\": \"Potret Fathin Abrar\",\n                    \"width\": 600,\n                    \"height\": 720\n                },\n                \"contribution\": \"Frontend & router\"\n            },\n            {\n                \"slug\": \"junhaikal\",\n                \"name\": \"Junhaikal\",\n                \"role\": \"Backend Developer\",\n                \"tone\": \"blue\",\n                \"photo\": null,\n                \"contribution\": \"API & autentikasi\"\n            },\n            {\n                \"slug\": \"yudi\",\n                \"name\": \"Yudi\",\n                \"role\": \"UI/UX Designer\",\n                \"tone\": \"blue\",\n                \"photo\": null,\n                \"contribution\": \"Desain antarmuka\"\n            }\n        ]\n    }\n}"
             }
           ]
         },
@@ -1478,7 +1478,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"data\": {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\",\n        \"role\": \"Fullstack Developer\",\n        \"role_key\": \"fullstack\",\n        \"bio\": \"Menyambungkan Vue dan Laravel, dari autentikasi sampai sistem desain.\",\n        \"about\": \"Fathin memegang fondasi aplikasi: router, autentikasi admin, dan sistem desain. Ia juga menjaga alur kerja tim di GitHub.\",\n        \"city\": \"Bandung\",\n        \"email\": null,\n        \"tone\": \"lime\",\n        \"available\": true,\n        \"sort_order\": 0,\n        \"skills\": [\n            {\n                \"name\": \"Vue.js\",\n                \"level\": 88\n            },\n            {\n                \"name\": \"Laravel\",\n                \"level\": 82\n            },\n            {\n                \"name\": \"Design System\",\n                \"level\": 80\n            },\n            {\n                \"name\": \"Git\",\n                \"level\": 86\n            }\n        ],\n        \"socials\": {\n            \"github\": \"codebetterthanyesterday\"\n        },\n        \"photo_media_id\": null,\n        \"photo\": {\n            \"id\": 1,\n            \"url\": \"http://localhost:8001/storage/media/2026/12/mUyMYEbhNVxpUBzqMj9XMWH9bCM464iE4D6Z3qI3.jpg\",\n            \"alt\": \"Potret Fathin Abrar\",\n            \"width\": 600,\n            \"height\": 720\n        },\n        \"experiences\": [\n            {\n                \"id\": 1,\n                \"period\": \"2026\",\n                \"title\": \"Fullstack Developer\",\n                \"org\": \"3's Studio\",\n                \"description\": \"Membangun fondasi web portofolio tim: router, autentikasi, dan token desain.\",\n                \"logo\": {\n                    \"id\": 1,\n                    \"url\": \"http://localhost:8001/storage/media/2026/12/PAz8oMqZl7BHTmthXbUym5UDj5fdTgUK2uHsMN0S.png\",\n                    \"alt\": \"Logo 3's Studio\",\n                    \"width\": 256,\n                    \"height\": 256\n                }\n            }\n        ],\n        \"projects\": [\n            {\n                \"id\": 1,\n                \"slug\": \"gatra-tiket\",\n                \"title\": \"Gatra Tiket\",\n                \"summary\": \"Platform tiket acara komunitas dengan kuota real-time.\",\n                \"category\": \"Web App\",\n                \"category_slug\": \"web-app\",\n                \"year\": 2026,\n                \"tone\": \"blue\",\n                \"featured\": true,\n                \"cover\": null,\n                \"stack\": [\n                    \"Vue 3\",\n                    \"Laravel\",\n                    \"MySQL\",\n                    \"Vitest\"\n                ],\n                \"contribution\": \"Frontend & router\",\n                \"members\": [\n                    {\n                        \"slug\": \"fathin\",\n                        \"name\": \"Fathin Abrar Athaullah\",\n                        \"role\": \"Fullstack Developer\",\n                        \"tone\": \"lime\",\n                        \"photo\": {\n                            \"id\": 1,\n                            \"url\": \"http://localhost:8001/storage/media/2026/12/mUyMYEbhNVxpUBzqMj9XMWH9bCM464iE4D6Z3qI3.jpg\",\n                            \"alt\": \"Potret Fathin Abrar\",\n                            \"width\": 600,\n                            \"height\": 720\n                        }\n                    },\n                    {\n                        \"slug\": \"junhaikal\",\n                        \"name\": \"Junhaikal\",\n                        \"role\": \"Backend Developer\",\n                        \"tone\": \"blue\",\n                        \"photo\": null\n                    },\n                    {\n                        \"slug\": \"yudi\",\n                        \"name\": \"Yudi\",\n                        \"role\": \"UI/UX Designer\",\n                        \"tone\": \"blue\",\n                        \"photo\": null\n                    }\n                ]\n            },\n            {\n                \"id\": 3,\n                \"slug\": \"sehatku-design-system\",\n                \"title\": \"Sehatku Design System\",\n                \"summary\": \"Design system dan alur booking dokter yang lebih singkat.\",\n                \"category\": \"UI/UX\",\n                \"category_slug\": \"uiux\",\n                \"year\": 2025,\n                \"tone\": \"lime\",\n                \"featured\": true,\n                \"cover\": null,\n                \"stack\": [\n                    \"Figma\",\n                    \"Design Tokens\",\n                    \"Storybook\"\n                ],\n                \"contribution\": \"Token desain\",\n                \"members\": [\n                    {\n                        \"slug\": \"yudi\",\n                        \"name\": \"Yudi\",\n                        \"role\": \"UI/UX Designer\",\n                        \"tone\": \"blue\",\n                        \"photo\": null\n                    },\n                    {\n                        \"slug\": \"fathin\",\n                        \"name\": \"Fathin Abrar Athaullah\",\n                        \"role\": \"Fullstack Developer\",\n                        \"tone\": \"lime\",\n                        \"photo\": {\n                            \"id\": 1,\n                            \"url\": \"http://localhost:8001/storage/media/2026/12/mUyMYEbhNVxpUBzqMj9XMWH9bCM464iE4D6Z3qI3.jpg\",\n                            \"alt\": \"Potret Fathin Abrar\",\n                            \"width\": 600,\n                            \"height\": 720\n                        }\n                    }\n                ]\n            }\n        ]\n    }\n}"
+              "body": "{\n    \"data\": {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\",\n        \"role\": \"Fullstack Developer\",\n        \"role_key\": \"fullstack\",\n        \"bio\": \"Menyambungkan Vue dan Laravel, dari autentikasi sampai sistem desain.\",\n        \"about\": \"Fathin memegang fondasi aplikasi: router, autentikasi admin, dan sistem desain. Ia juga menjaga alur kerja tim di GitHub.\",\n        \"city\": \"Bandung\",\n        \"email\": null,\n        \"tone\": \"lime\",\n        \"available\": true,\n        \"sort_order\": 0,\n        \"skills\": [\n            {\n                \"name\": \"Vue.js\",\n                \"level\": 88\n            },\n            {\n                \"name\": \"Laravel\",\n                \"level\": 82\n            },\n            {\n                \"name\": \"Design System\",\n                \"level\": 80\n            },\n            {\n                \"name\": \"Git\",\n                \"level\": 86\n            }\n        ],\n        \"socials\": {\n            \"github\": \"codebetterthanyesterday\"\n        },\n        \"photo_media_id\": null,\n        \"photo\": {\n            \"id\": 1,\n            \"url\": \"http://localhost:8001/storage/media/2026/12/mUyMYEbhNVxpUBzqMj9XMWH9bCM464iE4D6Z3qI3.jpg\",\n            \"alt\": \"Potret Fathin Abrar\",\n            \"width\": 600,\n            \"height\": 720\n        },\n        \"experiences\": [\n            {\n                \"id\": 1,\n                \"period\": \"2026\",\n                \"title\": \"Fullstack Developer\",\n                \"org\": \"3's Studio\",\n                \"description\": \"Membangun fondasi web portofolio tim: router, autentikasi, dan token desain.\",\n                \"logo\": {\n                    \"id\": 1,\n                    \"url\": \"http://localhost:8001/storage/media/2026/12/PAz8oMqZl7BHTmthXbUym5UDj5fdTgUK2uHsMN0S.png\",\n                    \"alt\": \"Logo 3's Studio\",\n                    \"width\": 256,\n                    \"height\": 256\n                }\n            }\n        ],\n        \"projects\": [\n            {\n                \"id\": 1,\n                \"slug\": \"gatra-tiket\",\n                \"title\": \"Gatra Tiket\",\n                \"summary\": \"Platform tiket acara komunitas dengan kuota real-time.\",\n                \"category\": \"Web App\",\n                \"category_slug\": \"web-app\",\n                \"category_icon\": {\n                    \"id\": 1,\n                    \"url\": \"http://localhost:8001/storage/media/2026/12/IF2PuNnqOmksYasAwAY4KMdh3dBW1KPZTHMdLqqy.png\",\n                    \"alt\": \"Ikon Web App\",\n                    \"width\": 256,\n                    \"height\": 256\n                },\n                \"year\": 2026,\n                \"tone\": \"blue\",\n                \"featured\": true,\n                \"cover\": null,\n                \"stack\": [\n                    \"Vue 3\",\n                    \"Laravel\",\n                    \"MySQL\",\n                    \"Vitest\"\n                ],\n                \"contribution\": \"Frontend & router\",\n                \"members\": [\n                    {\n                        \"slug\": \"fathin\",\n                        \"name\": \"Fathin Abrar Athaullah\",\n                        \"role\": \"Fullstack Developer\",\n                        \"tone\": \"lime\",\n                        \"photo\": {\n                            \"id\": 1,\n                            \"url\": \"http://localhost:8001/storage/media/2026/12/mUyMYEbhNVxpUBzqMj9XMWH9bCM464iE4D6Z3qI3.jpg\",\n                            \"alt\": \"Potret Fathin Abrar\",\n                            \"width\": 600,\n                            \"height\": 720\n                        }\n                    },\n                    {\n                        \"slug\": \"junhaikal\",\n                        \"name\": \"Junhaikal\",\n                        \"role\": \"Backend Developer\",\n                        \"tone\": \"blue\",\n                        \"photo\": null\n                    },\n                    {\n                        \"slug\": \"yudi\",\n                        \"name\": \"Yudi\",\n                        \"role\": \"UI/UX Designer\",\n                        \"tone\": \"blue\",\n                        \"photo\": null\n                    }\n                ]\n            },\n            {\n                \"id\": 3,\n                \"slug\": \"sehatku-design-system\",\n                \"title\": \"Sehatku Design System\",\n                \"summary\": \"Design system dan alur booking dokter yang lebih singkat.\",\n                \"category\": \"UI/UX\",\n                \"category_slug\": \"uiux\",\n                \"category_icon\": null,\n                \"year\": 2025,\n                \"tone\": \"lime\",\n                \"featured\": true,\n                \"cover\": null,\n                \"stack\": [\n                    \"Figma\",\n                    \"Design Tokens\",\n                    \"Storybook\"\n                ],\n                \"contribution\": \"Token desain\",\n                \"members\": [\n                    {\n                        \"slug\": \"yudi\",\n                        \"name\": \"Yudi\",\n                        \"role\": \"UI/UX Designer\",\n                        \"tone\": \"blue\",\n                        \"photo\": null\n                    },\n                    {\n                        \"slug\": \"fathin\",\n                        \"name\": \"Fathin Abrar Athaullah\",\n                        \"role\": \"Fullstack Developer\",\n                        \"tone\": \"lime\",\n                        \"photo\": {\n                            \"id\": 1,\n                            \"url\": \"http://localhost:8001/storage/media/2026/12/mUyMYEbhNVxpUBzqMj9XMWH9bCM464iE4D6Z3qI3.jpg\",\n                            \"alt\": \"Potret Fathin Abrar\",\n                            \"width\": 600,\n                            \"height\": 720\n                        }\n                    }\n                ]\n            }\n        ]\n    }\n}"
             }
           ]
         },
@@ -2212,7 +2212,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"data\": [\n        {\n            \"id\": 1,\n            \"slug\": \"gatra-tiket\",\n            \"title\": \"Gatra Tiket\",\n            \"summary\": \"Platform tiket acara komunitas dengan kuota real-time.\",\n            \"body\": \"Gatra membantu komunitas menjual tiket tanpa ribet. Panitia membuat acara, mengatur kuota, lalu memantau penjualan dari dashboard. Pengunjung membeli tiket dalam tiga langkah dan menerima QR langsung di HP.\",\n            \"category\": \"Web App\",\n            \"category_slug\": \"web-app\",\n            \"year\": 2026,\n            \"client\": \"Komunitas Musik Bandung\",\n            \"tone\": \"blue\",\n            \"featured\": true,\n            \"highlights\": [\n                \"Alur beli tiket 3 langkah dengan validasi per kolom\",\n                \"Dashboard panitia dengan metrik penjualan\",\n                \"REST API Laravel + autentikasi Sanctum\"\n            ],\n            \"stack\": [\n                \"Vue 3\",\n                \"Laravel\",\n                \"MySQL\",\n                \"Vitest\"\n            ],\n            \"published_at\": \"2026-12-09T10:49:07+07:00\",\n            \"cover\": null,\n            \"category_id\": 1,\n            \"status\": \"published\",\n            \"sort_order\": 0,\n            \"cover_media_id\": null,\n            \"seo_title\": null,\n            \"seo_description\": null,\n            \"created_at\": \"2026-12-09T10:49:07+07:00\",\n            \"updated_at\": \"2026-12-09T10:49:07+07:00\",\n            \"members\": [\n                {\n                    \"id\": 1,\n                    \"slug\": \"fathin\",\n                    \"name\": \"Fathin Abrar Athaullah\",\n                    \"role\": \"Fullstack Developer\",\n                    \"tone\": \"lime\",\n                    \"photo\": {\n                        \"id\": 1,\n                        \"url\": \"http://localhost:8001/storage/media/2026/12/mUyMYEbhNVxpUBzqMj9XMWH9bCM464iE4D6Z3qI3.jpg\",\n                        \"alt\": \"Potret Fathin Abrar\",\n                        \"width\": 600,\n                        \"height\": 720\n                    },\n                    \"contribution\": \"Frontend & router\"\n                },\n                {\n                    \"id\": 5,\n                    \"slug\": \"junhaikal\",\n                    \"name\": \"Junhaikal\",\n                    \"role\": \"Backend Developer\",\n                    \"tone\": \"blue\",\n                    \"photo\": null,\n                    \"contribution\": \"API & autentikasi\"\n                },\n                {\n                    \"id\": 2,\n                    \"slug\": \"yudi\",\n                    \"name\": \"Yudi\",\n                    \"role\": \"UI/UX Designer\",\n                    \"tone\": \"blue\",\n                    \"photo\": null,\n                    \"contribution\": \"Desain antarmuka\"\n                }\n            ]\n        }\n    ],\n    \"links\": {\n        \"first\": \"http://localhost:8001/api/admin/projects?sort=featured&per_page=15&page=1\",\n        \"last\": \"http://localhost:8001/api/admin/projects?sort=featured&per_page=15&page=1\",\n        \"prev\": null,\n        \"next\": null\n    },\n    \"meta\": {\n        \"current_page\": 1,\n        \"from\": 1,\n        \"last_page\": 1,\n        \"links\": [\n            {\n                \"url\": null,\n                \"label\": \"&laquo; Previous\",\n                \"active\": false\n            },\n            {\n                \"url\": \"http://localhost:8001/api/admin/projects?sort=featured&per_page=15&page=1\",\n                \"label\": \"1\",\n                \"active\": true\n            },\n            {\n                \"url\": null,\n                \"label\": \"Next &raquo;\",\n                \"active\": false\n            }\n        ],\n        \"path\": \"http://localhost:8001/api/admin/projects\",\n        \"per_page\": 15,\n        \"to\": 7,\n        \"total\": 7\n    }\n}"
+              "body": "{\n    \"data\": [\n        {\n            \"id\": 1,\n            \"slug\": \"gatra-tiket\",\n            \"title\": \"Gatra Tiket\",\n            \"summary\": \"Platform tiket acara komunitas dengan kuota real-time.\",\n            \"body\": \"Gatra membantu komunitas menjual tiket tanpa ribet. Panitia membuat acara, mengatur kuota, lalu memantau penjualan dari dashboard. Pengunjung membeli tiket dalam tiga langkah dan menerima QR langsung di HP.\",\n            \"category\": \"Web App\",\n            \"category_slug\": \"web-app\",\n            \"category_icon\": {\n                \"id\": 1,\n                \"url\": \"http://localhost:8001/storage/media/2026/12/IF2PuNnqOmksYasAwAY4KMdh3dBW1KPZTHMdLqqy.png\",\n                \"alt\": \"Ikon Web App\",\n                \"width\": 256,\n                \"height\": 256\n            },\n            \"year\": 2026,\n            \"client\": \"Komunitas Musik Bandung\",\n            \"tone\": \"blue\",\n            \"featured\": true,\n            \"highlights\": [\n                \"Alur beli tiket 3 langkah dengan validasi per kolom\",\n                \"Dashboard panitia dengan metrik penjualan\",\n                \"REST API Laravel + autentikasi Sanctum\"\n            ],\n            \"stack\": [\n                \"Vue 3\",\n                \"Laravel\",\n                \"MySQL\",\n                \"Vitest\"\n            ],\n            \"published_at\": \"2026-12-09T10:49:07+07:00\",\n            \"cover\": null,\n            \"category_id\": 1,\n            \"status\": \"published\",\n            \"sort_order\": 0,\n            \"cover_media_id\": null,\n            \"seo_title\": null,\n            \"seo_description\": null,\n            \"created_at\": \"2026-12-09T10:49:07+07:00\",\n            \"updated_at\": \"2026-12-09T10:49:07+07:00\",\n            \"members\": [\n                {\n                    \"id\": 1,\n                    \"slug\": \"fathin\",\n                    \"name\": \"Fathin Abrar Athaullah\",\n                    \"role\": \"Fullstack Developer\",\n                    \"tone\": \"lime\",\n                    \"photo\": {\n                        \"id\": 1,\n                        \"url\": \"http://localhost:8001/storage/media/2026/12/mUyMYEbhNVxpUBzqMj9XMWH9bCM464iE4D6Z3qI3.jpg\",\n                        \"alt\": \"Potret Fathin Abrar\",\n                        \"width\": 600,\n                        \"height\": 720\n                    },\n                    \"contribution\": \"Frontend & router\"\n                },\n                {\n                    \"id\": 5,\n                    \"slug\": \"junhaikal\",\n                    \"name\": \"Junhaikal\",\n                    \"role\": \"Backend Developer\",\n                    \"tone\": \"blue\",\n                    \"photo\": null,\n                    \"contribution\": \"API & autentikasi\"\n                },\n                {\n                    \"id\": 2,\n                    \"slug\": \"yudi\",\n                    \"name\": \"Yudi\",\n                    \"role\": \"UI/UX Designer\",\n                    \"tone\": \"blue\",\n                    \"photo\": null,\n                    \"contribution\": \"Desain antarmuka\"\n                }\n            ]\n        }\n    ],\n    \"links\": {\n        \"first\": \"http://localhost:8001/api/admin/projects?sort=featured&per_page=15&page=1\",\n        \"last\": \"http://localhost:8001/api/admin/projects?sort=featured&per_page=15&page=1\",\n        \"prev\": null,\n        \"next\": null\n    },\n    \"meta\": {\n        \"current_page\": 1,\n        \"from\": 1,\n        \"last_page\": 1,\n        \"links\": [\n            {\n                \"url\": null,\n                \"label\": \"&laquo; Previous\",\n                \"active\": false\n            },\n            {\n                \"url\": \"http://localhost:8001/api/admin/projects?sort=featured&per_page=15&page=1\",\n                \"label\": \"1\",\n                \"active\": true\n            },\n            {\n                \"url\": null,\n                \"label\": \"Next &raquo;\",\n                \"active\": false\n            }\n        ],\n        \"path\": \"http://localhost:8001/api/admin/projects\",\n        \"per_page\": 15,\n        \"to\": 7,\n        \"total\": 7\n    }\n}"
             }
           ]
         },
@@ -2431,7 +2431,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"data\": {\n        \"id\": 8,\n        \"slug\": \"contoh-proyek-postman\",\n        \"title\": \"Contoh Proyek Postman\",\n        \"summary\": \"Proyek uji yang dibuat dari koleksi Postman.\",\n        \"body\": \"Cerita proyek singkat untuk menguji API.\",\n        \"category\": \"Web App\",\n        \"category_slug\": \"web-app\",\n        \"year\": 2026,\n        \"client\": \"Internal\",\n        \"tone\": \"sage\",\n        \"featured\": false,\n        \"highlights\": [\n            \"Dibuat lewat API\"\n        ],\n        \"stack\": [\n            \"Laravel\",\n            \"Postman\"\n        ],\n        \"published_at\": null,\n        \"cover\": null,\n        \"gallery\": [],\n        \"category_id\": 1,\n        \"status\": \"draft\",\n        \"sort_order\": 7,\n        \"cover_media_id\": null,\n        \"seo_title\": null,\n        \"seo_description\": null,\n        \"created_at\": \"2026-12-09T10:49:09+07:00\",\n        \"updated_at\": \"2026-12-09T10:49:09+07:00\",\n        \"members\": [\n            {\n                \"id\": 1,\n                \"slug\": \"fathin\",\n                \"name\": \"Fathin Abrar Athaullah\",\n                \"role\": \"Fullstack Developer\",\n                \"tone\": \"lime\",\n                \"photo\": {\n                    \"id\": 1,\n                    \"url\": \"http://localhost:8001/storage/media/2026/12/mUyMYEbhNVxpUBzqMj9XMWH9bCM464iE4D6Z3qI3.jpg\",\n                    \"alt\": \"Potret Fathin Abrar\",\n                    \"width\": 600,\n                    \"height\": 720\n                },\n                \"contribution\": \"Dokumentasi API\"\n            }\n        ]\n    }\n}"
+              "body": "{\n    \"data\": {\n        \"id\": 8,\n        \"slug\": \"contoh-proyek-postman\",\n        \"title\": \"Contoh Proyek Postman\",\n        \"summary\": \"Proyek uji yang dibuat dari koleksi Postman.\",\n        \"body\": \"Cerita proyek singkat untuk menguji API.\",\n        \"category\": \"Web App\",\n        \"category_slug\": \"web-app\",\n        \"category_icon\": {\n            \"id\": 1,\n            \"url\": \"http://localhost:8001/storage/media/2026/12/IF2PuNnqOmksYasAwAY4KMdh3dBW1KPZTHMdLqqy.png\",\n            \"alt\": \"Ikon Web App\",\n            \"width\": 256,\n            \"height\": 256\n        },\n        \"year\": 2026,\n        \"client\": \"Internal\",\n        \"tone\": \"sage\",\n        \"featured\": false,\n        \"highlights\": [\n            \"Dibuat lewat API\"\n        ],\n        \"stack\": [\n            \"Laravel\",\n            \"Postman\"\n        ],\n        \"published_at\": null,\n        \"cover\": null,\n        \"gallery\": [],\n        \"category_id\": 1,\n        \"status\": \"draft\",\n        \"sort_order\": 7,\n        \"cover_media_id\": null,\n        \"seo_title\": null,\n        \"seo_description\": null,\n        \"created_at\": \"2026-12-09T10:49:09+07:00\",\n        \"updated_at\": \"2026-12-09T10:49:09+07:00\",\n        \"members\": [\n            {\n                \"id\": 1,\n                \"slug\": \"fathin\",\n                \"name\": \"Fathin Abrar Athaullah\",\n                \"role\": \"Fullstack Developer\",\n                \"tone\": \"lime\",\n                \"photo\": {\n                    \"id\": 1,\n                    \"url\": \"http://localhost:8001/storage/media/2026/12/mUyMYEbhNVxpUBzqMj9XMWH9bCM464iE4D6Z3qI3.jpg\",\n                    \"alt\": \"Potret Fathin Abrar\",\n                    \"width\": 600,\n                    \"height\": 720\n                },\n                \"contribution\": \"Dokumentasi API\"\n            }\n        ]\n    }\n}"
             }
           ]
         },
@@ -2517,7 +2517,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"data\": {\n        \"id\": 8,\n        \"slug\": \"contoh-proyek-postman\",\n        \"title\": \"Contoh Proyek Postman\",\n        \"summary\": \"Proyek uji yang dibuat dari koleksi Postman.\",\n        \"body\": \"Cerita proyek singkat untuk menguji API.\",\n        \"category\": \"Web App\",\n        \"category_slug\": \"web-app\",\n        \"year\": 2026,\n        \"client\": \"Internal\",\n        \"tone\": \"sage\",\n        \"featured\": false,\n        \"highlights\": [\n            \"Dibuat lewat API\"\n        ],\n        \"stack\": [\n            \"Laravel\",\n            \"Postman\"\n        ],\n        \"published_at\": null,\n        \"cover\": {\n            \"id\": 1,\n            \"url\": \"http://localhost:8001/storage/media/2026/12/z1lsJTwU8ksDeSfx5OeOpr1nxZZ8FsuGmx9NDuug.jpg\",\n            \"alt\": \"Dasbor penjualan di layar laptop\",\n            \"width\": 800,\n            \"height\": 600\n        },\n        \"gallery\": [\n            {\n                \"id\": 1,\n                \"url\": \"http://localhost:8001/storage/media/2026/12/UCpQ8UciYdByfUydjNeAKYCY9J4lqenUK49yHqf8.jpg\",\n                \"alt\": \"Halaman masuk Gatra\",\n                \"width\": 800,\n                \"height\": 600,\n                \"caption\": \"Halaman masuk dengan validasi per kolom\"\n            },\n            {\n                \"id\": 2,\n                \"url\": \"http://localhost:8001/storage/media/2026/12/pZVYEuku1rkb3fJMohsSRh8Alkf973W5lsb2F8XY.jpg\",\n                \"alt\": \"Gatra Tiket\",\n                \"width\": 800,\n                \"height\": 600,\n                \"caption\": null\n            }\n        ],\n        \"category_id\": 1,\n        \"status\": \"draft\",\n        \"sort_order\": 7,\n        \"cover_media_id\": null,\n        \"seo_title\": null,\n        \"seo_description\": null,\n        \"created_at\": \"2026-12-09T10:49:09+07:00\",\n        \"updated_at\": \"2026-12-09T10:49:09+07:00\",\n        \"members\": [\n            {\n                \"id\": 1,\n                \"slug\": \"fathin\",\n                \"name\": \"Fathin Abrar Athaullah\",\n                \"role\": \"Fullstack Developer\",\n                \"tone\": \"lime\",\n                \"photo\": {\n                    \"id\": 1,\n                    \"url\": \"http://localhost:8001/storage/media/2026/12/mUyMYEbhNVxpUBzqMj9XMWH9bCM464iE4D6Z3qI3.jpg\",\n                    \"alt\": \"Potret Fathin Abrar\",\n                    \"width\": 600,\n                    \"height\": 720\n                },\n                \"contribution\": \"Dokumentasi API\"\n            }\n        ]\n    }\n}"
+              "body": "{\n    \"data\": {\n        \"id\": 8,\n        \"slug\": \"contoh-proyek-postman\",\n        \"title\": \"Contoh Proyek Postman\",\n        \"summary\": \"Proyek uji yang dibuat dari koleksi Postman.\",\n        \"body\": \"Cerita proyek singkat untuk menguji API.\",\n        \"category\": \"Web App\",\n        \"category_slug\": \"web-app\",\n        \"category_icon\": {\n            \"id\": 1,\n            \"url\": \"http://localhost:8001/storage/media/2026/12/IF2PuNnqOmksYasAwAY4KMdh3dBW1KPZTHMdLqqy.png\",\n            \"alt\": \"Ikon Web App\",\n            \"width\": 256,\n            \"height\": 256\n        },\n        \"year\": 2026,\n        \"client\": \"Internal\",\n        \"tone\": \"sage\",\n        \"featured\": false,\n        \"highlights\": [\n            \"Dibuat lewat API\"\n        ],\n        \"stack\": [\n            \"Laravel\",\n            \"Postman\"\n        ],\n        \"published_at\": null,\n        \"cover\": {\n            \"id\": 1,\n            \"url\": \"http://localhost:8001/storage/media/2026/12/z1lsJTwU8ksDeSfx5OeOpr1nxZZ8FsuGmx9NDuug.jpg\",\n            \"alt\": \"Dasbor penjualan di layar laptop\",\n            \"width\": 800,\n            \"height\": 600\n        },\n        \"gallery\": [\n            {\n                \"id\": 1,\n                \"url\": \"http://localhost:8001/storage/media/2026/12/UCpQ8UciYdByfUydjNeAKYCY9J4lqenUK49yHqf8.jpg\",\n                \"alt\": \"Halaman masuk Gatra\",\n                \"width\": 800,\n                \"height\": 600,\n                \"caption\": \"Halaman masuk dengan validasi per kolom\"\n            },\n            {\n                \"id\": 2,\n                \"url\": \"http://localhost:8001/storage/media/2026/12/pZVYEuku1rkb3fJMohsSRh8Alkf973W5lsb2F8XY.jpg\",\n                \"alt\": \"Gatra Tiket\",\n                \"width\": 800,\n                \"height\": 600,\n                \"caption\": null\n            }\n        ],\n        \"category_id\": 1,\n        \"status\": \"draft\",\n        \"sort_order\": 7,\n        \"cover_media_id\": null,\n        \"seo_title\": null,\n        \"seo_description\": null,\n        \"created_at\": \"2026-12-09T10:49:09+07:00\",\n        \"updated_at\": \"2026-12-09T10:49:09+07:00\",\n        \"members\": [\n            {\n                \"id\": 1,\n                \"slug\": \"fathin\",\n                \"name\": \"Fathin Abrar Athaullah\",\n                \"role\": \"Fullstack Developer\",\n                \"tone\": \"lime\",\n                \"photo\": {\n                    \"id\": 1,\n                    \"url\": \"http://localhost:8001/storage/media/2026/12/mUyMYEbhNVxpUBzqMj9XMWH9bCM464iE4D6Z3qI3.jpg\",\n                    \"alt\": \"Potret Fathin Abrar\",\n                    \"width\": 600,\n                    \"height\": 720\n                },\n                \"contribution\": \"Dokumentasi API\"\n            }\n        ]\n    }\n}"
             }
           ]
         },
@@ -2626,7 +2626,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"data\": {\n        \"id\": 8,\n        \"slug\": \"contoh-proyek-postman\",\n        \"title\": \"Contoh Proyek Postman\",\n        \"summary\": \"Proyek uji yang dibuat dari koleksi Postman.\",\n        \"body\": \"Cerita proyek singkat untuk menguji API.\",\n        \"category\": \"Web App\",\n        \"category_slug\": \"web-app\",\n        \"year\": 2026,\n        \"client\": \"Internal\",\n        \"tone\": \"sage\",\n        \"featured\": true,\n        \"highlights\": [\n            \"Dibuat lewat API\"\n        ],\n        \"stack\": [\n            \"Laravel\",\n            \"Postman\"\n        ],\n        \"published_at\": \"2026-12-09T10:49:09+07:00\",\n        \"cover\": {\n            \"id\": 1,\n            \"url\": \"http://localhost:8001/storage/media/2026/12/z1lsJTwU8ksDeSfx5OeOpr1nxZZ8FsuGmx9NDuug.jpg\",\n            \"alt\": \"Dasbor penjualan di layar laptop\",\n            \"width\": 800,\n            \"height\": 600\n        },\n        \"gallery\": [\n            {\n                \"id\": 1,\n                \"url\": \"http://localhost:8001/storage/media/2026/12/UCpQ8UciYdByfUydjNeAKYCY9J4lqenUK49yHqf8.jpg\",\n                \"alt\": \"Halaman masuk Gatra\",\n                \"width\": 800,\n                \"height\": 600,\n                \"caption\": \"Halaman masuk dengan validasi per kolom\"\n            },\n            {\n                \"id\": 2,\n                \"url\": \"http://localhost:8001/storage/media/2026/12/pZVYEuku1rkb3fJMohsSRh8Alkf973W5lsb2F8XY.jpg\",\n                \"alt\": \"Gatra Tiket\",\n                \"width\": 800,\n                \"height\": 600,\n                \"caption\": null\n            }\n        ],\n        \"category_id\": 1,\n        \"status\": \"published\",\n        \"sort_order\": 7,\n        \"cover_media_id\": null,\n        \"seo_title\": null,\n        \"seo_description\": null,\n        \"created_at\": \"2026-12-09T10:49:09+07:00\",\n        \"updated_at\": \"2026-12-09T10:49:09+07:00\",\n        \"members\": [\n            {\n                \"id\": 1,\n                \"slug\": \"fathin\",\n                \"name\": \"Fathin Abrar Athaullah\",\n                \"role\": \"Fullstack Developer\",\n                \"tone\": \"lime\",\n                \"photo\": {\n                    \"id\": 1,\n                    \"url\": \"http://localhost:8001/storage/media/2026/12/mUyMYEbhNVxpUBzqMj9XMWH9bCM464iE4D6Z3qI3.jpg\",\n                    \"alt\": \"Potret Fathin Abrar\",\n                    \"width\": 600,\n                    \"height\": 720\n                },\n                \"contribution\": \"Dokumentasi API\"\n            }\n        ]\n    }\n}"
+              "body": "{\n    \"data\": {\n        \"id\": 8,\n        \"slug\": \"contoh-proyek-postman\",\n        \"title\": \"Contoh Proyek Postman\",\n        \"summary\": \"Proyek uji yang dibuat dari koleksi Postman.\",\n        \"body\": \"Cerita proyek singkat untuk menguji API.\",\n        \"category\": \"Web App\",\n        \"category_slug\": \"web-app\",\n        \"category_icon\": {\n            \"id\": 1,\n            \"url\": \"http://localhost:8001/storage/media/2026/12/IF2PuNnqOmksYasAwAY4KMdh3dBW1KPZTHMdLqqy.png\",\n            \"alt\": \"Ikon Web App\",\n            \"width\": 256,\n            \"height\": 256\n        },\n        \"year\": 2026,\n        \"client\": \"Internal\",\n        \"tone\": \"sage\",\n        \"featured\": true,\n        \"highlights\": [\n            \"Dibuat lewat API\"\n        ],\n        \"stack\": [\n            \"Laravel\",\n            \"Postman\"\n        ],\n        \"published_at\": \"2026-12-09T10:49:09+07:00\",\n        \"cover\": {\n            \"id\": 1,\n            \"url\": \"http://localhost:8001/storage/media/2026/12/z1lsJTwU8ksDeSfx5OeOpr1nxZZ8FsuGmx9NDuug.jpg\",\n            \"alt\": \"Dasbor penjualan di layar laptop\",\n            \"width\": 800,\n            \"height\": 600\n        },\n        \"gallery\": [\n            {\n                \"id\": 1,\n                \"url\": \"http://localhost:8001/storage/media/2026/12/UCpQ8UciYdByfUydjNeAKYCY9J4lqenUK49yHqf8.jpg\",\n                \"alt\": \"Halaman masuk Gatra\",\n                \"width\": 800,\n                \"height\": 600,\n                \"caption\": \"Halaman masuk dengan validasi per kolom\"\n            },\n            {\n                \"id\": 2,\n                \"url\": \"http://localhost:8001/storage/media/2026/12/pZVYEuku1rkb3fJMohsSRh8Alkf973W5lsb2F8XY.jpg\",\n                \"alt\": \"Gatra Tiket\",\n                \"width\": 800,\n                \"height\": 600,\n                \"caption\": null\n            }\n        ],\n        \"category_id\": 1,\n        \"status\": \"published\",\n        \"sort_order\": 7,\n        \"cover_media_id\": null,\n        \"seo_title\": null,\n        \"seo_description\": null,\n        \"created_at\": \"2026-12-09T10:49:09+07:00\",\n        \"updated_at\": \"2026-12-09T10:49:09+07:00\",\n        \"members\": [\n            {\n                \"id\": 1,\n                \"slug\": \"fathin\",\n                \"name\": \"Fathin Abrar Athaullah\",\n                \"role\": \"Fullstack Developer\",\n                \"tone\": \"lime\",\n                \"photo\": {\n                    \"id\": 1,\n                    \"url\": \"http://localhost:8001/storage/media/2026/12/mUyMYEbhNVxpUBzqMj9XMWH9bCM464iE4D6Z3qI3.jpg\",\n                    \"alt\": \"Potret Fathin Abrar\",\n                    \"width\": 600,\n                    \"height\": 720\n                },\n                \"contribution\": \"Dokumentasi API\"\n            }\n        ]\n    }\n}"
             }
           ]
         },
@@ -2842,7 +2842,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"data\": [\n        {\n            \"id\": 1,\n            \"slug\": \"gatra-tiket\",\n            \"title\": \"Gatra Tiket\",\n            \"summary\": \"Platform tiket acara komunitas dengan kuota real-time.\",\n            \"body\": \"Gatra membantu komunitas menjual tiket tanpa ribet. Panitia membuat acara, mengatur kuota, lalu memantau penjualan dari dashboard. Pengunjung membeli tiket dalam tiga langkah dan menerima QR langsung di HP.\",\n            \"category\": \"Web App\",\n            \"category_slug\": \"web-app\",\n            \"year\": 2026,\n            \"client\": \"Komunitas Musik Bandung\",\n            \"tone\": \"blue\",\n            \"featured\": true,\n            \"highlights\": [\n                \"Alur beli tiket 3 langkah dengan validasi per kolom\",\n                \"Dashboard panitia dengan metrik penjualan\",\n                \"REST API Laravel + autentikasi Sanctum\"\n            ],\n            \"stack\": [\n                \"Vue 3\",\n                \"Laravel\",\n                \"MySQL\",\n                \"Vitest\"\n            ],\n            \"published_at\": \"2026-12-09T10:49:07+07:00\",\n            \"cover\": null,\n            \"category_id\": 1,\n            \"status\": \"published\",\n            \"sort_order\": 0,\n            \"cover_media_id\": null,\n            \"seo_title\": null,\n            \"seo_description\": null,\n            \"created_at\": \"2026-12-09T10:49:07+07:00\",\n            \"updated_at\": \"2026-12-09T10:49:09+07:00\",\n            \"members\": [\n                {\n                    \"id\": 1,\n                    \"slug\": \"fathin\",\n                    \"name\": \"Fathin Abrar Athaullah\",\n                    \"role\": \"Fullstack Developer\",\n                    \"tone\": \"lime\",\n                    \"photo\": {\n                        \"id\": 1,\n                        \"url\": \"http://localhost:8001/storage/media/2026/12/mUyMYEbhNVxpUBzqMj9XMWH9bCM464iE4D6Z3qI3.jpg\",\n                        \"alt\": \"Potret Fathin Abrar\",\n                        \"width\": 600,\n                        \"height\": 720\n                    },\n                    \"contribution\": \"Frontend & router\"\n                },\n                {\n                    \"id\": 5,\n                    \"slug\": \"junhaikal\",\n                    \"name\": \"Junhaikal\",\n                    \"role\": \"Backend Developer\",\n                    \"tone\": \"blue\",\n                    \"photo\": null,\n                    \"contribution\": \"API & autentikasi\"\n                },\n                {\n                    \"id\": 2,\n                    \"slug\": \"yudi\",\n                    \"name\": \"Yudi\",\n                    \"role\": \"UI/UX Designer\",\n                    \"tone\": \"blue\",\n                    \"photo\": null,\n                    \"contribution\": \"Desain antarmuka\"\n                }\n            ]\n        }\n    ]\n}"
+              "body": "{\n    \"data\": [\n        {\n            \"id\": 1,\n            \"slug\": \"gatra-tiket\",\n            \"title\": \"Gatra Tiket\",\n            \"summary\": \"Platform tiket acara komunitas dengan kuota real-time.\",\n            \"body\": \"Gatra membantu komunitas menjual tiket tanpa ribet. Panitia membuat acara, mengatur kuota, lalu memantau penjualan dari dashboard. Pengunjung membeli tiket dalam tiga langkah dan menerima QR langsung di HP.\",\n            \"category\": \"Web App\",\n            \"category_slug\": \"web-app\",\n            \"category_icon\": {\n                \"id\": 1,\n                \"url\": \"http://localhost:8001/storage/media/2026/12/IF2PuNnqOmksYasAwAY4KMdh3dBW1KPZTHMdLqqy.png\",\n                \"alt\": \"Ikon Web App\",\n                \"width\": 256,\n                \"height\": 256\n            },\n            \"year\": 2026,\n            \"client\": \"Komunitas Musik Bandung\",\n            \"tone\": \"blue\",\n            \"featured\": true,\n            \"highlights\": [\n                \"Alur beli tiket 3 langkah dengan validasi per kolom\",\n                \"Dashboard panitia dengan metrik penjualan\",\n                \"REST API Laravel + autentikasi Sanctum\"\n            ],\n            \"stack\": [\n                \"Vue 3\",\n                \"Laravel\",\n                \"MySQL\",\n                \"Vitest\"\n            ],\n            \"published_at\": \"2026-12-09T10:49:07+07:00\",\n            \"cover\": null,\n            \"category_id\": 1,\n            \"status\": \"published\",\n            \"sort_order\": 0,\n            \"cover_media_id\": null,\n            \"seo_title\": null,\n            \"seo_description\": null,\n            \"created_at\": \"2026-12-09T10:49:07+07:00\",\n            \"updated_at\": \"2026-12-09T10:49:09+07:00\",\n            \"members\": [\n                {\n                    \"id\": 1,\n                    \"slug\": \"fathin\",\n                    \"name\": \"Fathin Abrar Athaullah\",\n                    \"role\": \"Fullstack Developer\",\n                    \"tone\": \"lime\",\n                    \"photo\": {\n                        \"id\": 1,\n                        \"url\": \"http://localhost:8001/storage/media/2026/12/mUyMYEbhNVxpUBzqMj9XMWH9bCM464iE4D6Z3qI3.jpg\",\n                        \"alt\": \"Potret Fathin Abrar\",\n                        \"width\": 600,\n                        \"height\": 720\n                    },\n                    \"contribution\": \"Frontend & router\"\n                },\n                {\n                    \"id\": 5,\n                    \"slug\": \"junhaikal\",\n                    \"name\": \"Junhaikal\",\n                    \"role\": \"Backend Developer\",\n                    \"tone\": \"blue\",\n                    \"photo\": null,\n                    \"contribution\": \"API & autentikasi\"\n                },\n                {\n                    \"id\": 2,\n                    \"slug\": \"yudi\",\n                    \"name\": \"Yudi\",\n                    \"role\": \"UI/UX Designer\",\n                    \"tone\": \"blue\",\n                    \"photo\": null,\n                    \"contribution\": \"Desain antarmuka\"\n                }\n            ]\n        }\n    ]\n}"
             }
           ]
         },
@@ -6641,6 +6641,611 @@
       ]
     },
     {
+      "id": "dbcadf12-7e4c-5cf5-a47b-993ed65dea83",
+      "name": "11 Admin Kategori",
+      "description": "Kelola kategori proyek beserta ikon (E10-07, butuh token). Alur: daftar → buat → buat (gagal) → ubah → ubah (404) → hapus. Variabel `category_id` diisi otomatis oleh *Buat kategori*; kategori uji dihapus lagi di akhir folder.\n**Kemungkinan galat**\n- `401` token tidak ada / kedaluwarsa\n- `404` `{\"message\": \"Kategori tidak ditemukan.\"}`\n- `422` validasi gagal: `{\"message\": \"...\", \"errors\": {\"kolom\": [\"pesan\"]}}`\n",
+      "item": [
+        {
+          "id": "521c014d-3b49-5ba6-b129-69d081b1391e",
+          "name": "Daftar kategori",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Setiap kategori punya ikon (atau null) dan jumlah proyek', function () {",
+                  "    pm.response.json().data.forEach((cat) => {",
+                  "        pm.expect(cat).to.have.property('icon');",
+                  "        pm.expect(cat.project_count).to.be.a('number');",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/categories",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "categories"
+              ]
+            },
+            "description": "Semua kategori proyek, berurutan (`sort_order`, lalu nama), dengan `icon` `{id, url, alt, width, height}` atau `null` dan `project_count` (proyek yang tidak di tempat sampah)."
+          },
+          "response": [
+            {
+              "id": "035f499a-f552-5263-b7bd-8bcade5a3ef5",
+              "name": "200 Daftar kategori",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/categories",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "categories"
+                  ]
+                },
+                "description": "Semua kategori proyek, berurutan (`sort_order`, lalu nama), dengan `icon` `{id, url, alt, width, height}` atau `null` dan `project_count` (proyek yang tidak di tempat sampah)."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": [\n        {\n            \"id\": 4,\n            \"name\": \"API\",\n            \"slug\": \"api\",\n            \"sort_order\": 0,\n            \"icon_media_id\": null,\n            \"icon\": null,\n            \"project_count\": 1,\n            \"updated_at\": \"2026-12-10T20:32:07+07:00\"\n        },\n        {\n            \"id\": 3,\n            \"name\": \"Mobile\",\n            \"slug\": \"mobile\",\n            \"sort_order\": 0,\n            \"icon_media_id\": null,\n            \"icon\": null,\n            \"project_count\": 2,\n            \"updated_at\": \"2026-12-10T20:32:07+07:00\"\n        },\n        {\n            \"id\": 2,\n            \"name\": \"UI/UX\",\n            \"slug\": \"uiux\",\n            \"sort_order\": 0,\n            \"icon_media_id\": null,\n            \"icon\": null,\n            \"project_count\": 1,\n            \"updated_at\": \"2026-12-10T20:32:07+07:00\"\n        },\n        {\n            \"id\": 1,\n            \"name\": \"Web App\",\n            \"slug\": \"web-app\",\n            \"sort_order\": 0,\n            \"icon_media_id\": 1,\n            \"icon\": {\n                \"id\": 1,\n                \"url\": \"http://localhost:8001/storage/media/2026/12/IF2PuNnqOmksYasAwAY4KMdh3dBW1KPZTHMdLqqy.png\",\n                \"alt\": \"Ikon Web App\",\n                \"width\": 256,\n                \"height\": 256\n            },\n            \"project_count\": 3,\n            \"updated_at\": \"2026-12-10T20:32:20+07:00\"\n        }\n    ]\n}"
+            }
+          ]
+        },
+        {
+          "id": "5d92a03c-4a48-5563-9bc9-eadd89dfc3c3",
+          "name": "Buat kategori",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('category_id', body.data.id);",
+                  "pm.test('Slug dibuat dari nama', function () {",
+                  "    pm.expect(body.data.slug).to.eql('kategori-postman');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/categories",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "categories"
+              ]
+            },
+            "description": "Buat kategori. Body: `name` (wajib, unik, maks. 60), `icon_media_id` (opsional; id dari **10 Admin Media → Unggah gambar**), `sort_order` (opsional, bawaan = paling akhir). Slug dibuat otomatis dari nama. Variabel `category_id` diisi otomatis.\n\nGalat: **401** tanpa token, **422** nama kosong/terpakai atau ikon tidak ditemukan.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Kategori Postman\",\n    \"icon_media_id\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "id": "3cf35a60-dfdb-5ef2-9eb9-58bd7fef4ef1",
+              "name": "201 Kategori dibuat",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/categories",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "categories"
+                  ]
+                },
+                "description": "Buat kategori. Body: `name` (wajib, unik, maks. 60), `icon_media_id` (opsional; id dari **10 Admin Media → Unggah gambar**), `sort_order` (opsional, bawaan = paling akhir). Slug dibuat otomatis dari nama. Variabel `category_id` diisi otomatis.\n\nGalat: **401** tanpa token, **422** nama kosong/terpakai atau ikon tidak ditemukan.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"name\": \"Kategori Postman\",\n    \"icon_media_id\": null\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": {\n        \"id\": 5,\n        \"name\": \"Kategori Postman\",\n        \"slug\": \"kategori-postman\",\n        \"sort_order\": 1,\n        \"icon_media_id\": null,\n        \"icon\": null,\n        \"project_count\": 0,\n        \"updated_at\": \"2026-12-10T20:32:21+07:00\"\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "e186e335-fe69-5601-aac4-3b8361a3b838",
+          "name": "Buat kategori (gagal validasi)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test('Galat nama dan ikon', function () {",
+                  "    const errors = pm.response.json().errors;",
+                  "    pm.expect(errors).to.have.property('name');",
+                  "    pm.expect(errors).to.have.property('icon_media_id');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/categories",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "categories"
+              ]
+            },
+            "description": "Nama yang sudah dipakai dan ikon yang tidak ada → **422** dengan pesan per kolom.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Web App\",\n    \"icon_media_id\": 999999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "id": "a2d2e989-c44b-593c-8569-f873419cc64d",
+              "name": "422 Validasi gagal",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/categories",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "categories"
+                  ]
+                },
+                "description": "Nama yang sudah dipakai dan ikon yang tidak ada → **422** dengan pesan per kolom.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"name\": \"Web App\",\n    \"icon_media_id\": 999999\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"message\": \"Nama kategori sudah dipakai. (and 1 more error)\",\n    \"errors\": {\n        \"name\": [\n            \"Nama kategori sudah dipakai.\"\n        ],\n        \"icon_media_id\": [\n            \"Ikon tidak ditemukan.\"\n        ]\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "05df335c-db5c-5a8c-81bf-3a74212d3d88",
+          "name": "Ubah kategori",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Nama berubah, slug tetap', function () {",
+                  "    const data = pm.response.json().data;",
+                  "    pm.expect(data.name).to.eql('Kategori Postman Diubah');",
+                  "    pm.expect(data.slug).to.eql('kategori-postman');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/categories/{{category_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "categories",
+                "{{category_id}}"
+              ]
+            },
+            "description": "Ubah nama, ikon (`icon_media_id`, `null` untuk melepas), atau urutan. Slug tetap (alamat filter Karya tidak berubah).\n\nGalat: **404** `Kategori tidak ditemukan.`, **422** validasi.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Kategori Postman Diubah\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "id": "ffddb7d5-c039-5366-9f53-de3bcb67b89d",
+              "name": "200 Kategori diubah",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/categories/{{category_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "categories",
+                    "{{category_id}}"
+                  ]
+                },
+                "description": "Ubah nama, ikon (`icon_media_id`, `null` untuk melepas), atau urutan. Slug tetap (alamat filter Karya tidak berubah).\n\nGalat: **404** `Kategori tidak ditemukan.`, **422** validasi.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"name\": \"Kategori Postman Diubah\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": {\n        \"id\": 5,\n        \"name\": \"Kategori Postman Diubah\",\n        \"slug\": \"kategori-postman\",\n        \"sort_order\": 1,\n        \"icon_media_id\": null,\n        \"icon\": null,\n        \"project_count\": 0,\n        \"updated_at\": \"2026-12-10T20:32:21+07:00\"\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "1289f1cb-1f61-5a5f-94a1-39412e2b161c",
+          "name": "Ubah kategori yang tidak ada",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test('Pesan galat', function () {",
+                  "    pm.expect(pm.response.json().message).to.eql('Kategori tidak ditemukan.');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/categories/999999",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "categories",
+                "999999"
+              ]
+            },
+            "description": "Kategori yang tidak ada → **404**.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"X\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "id": "e5872c6a-30c3-5b26-8417-cd1b1ea72e5b",
+              "name": "404 Tidak ditemukan",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/categories/999999",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "categories",
+                    "999999"
+                  ]
+                },
+                "description": "Kategori yang tidak ada → **404**.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"name\": \"X\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"message\": \"Kategori tidak ditemukan.\"\n}"
+            }
+          ]
+        },
+        {
+          "id": "0fc791e6-c377-526a-a8f6-de8846df8604",
+          "name": "Hapus kategori",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/categories/{{category_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "categories",
+                "{{category_id}}"
+              ]
+            },
+            "description": "Hapus kategori (membersihkan data uji). Proyek yang memakainya **tidak** ikut terhapus; `category_id`-nya menjadi `null`. CMS menampilkan jumlah proyek terdampak sebelum konfirmasi.\n\nGalat: **404** `Kategori tidak ditemukan.`"
+          },
+          "response": [
+            {
+              "id": "1c51c1a4-4a35-57f8-85e8-ab3809c443ac",
+              "name": "204 Terhapus",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/categories/{{category_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "categories",
+                    "{{category_id}}"
+                  ]
+                },
+                "description": "Hapus kategori (membersihkan data uji). Proyek yang memakainya **tidak** ikut terhapus; `category_id`-nya menjadi `null`. CMS menampilkan jumlah proyek terdampak sebelum konfirmasi.\n\nGalat: **404** `Kategori tidak ditemukan.`"
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "text",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                }
+              ],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "633b772b-b5d0-508b-a60a-4ab190cec3cd",
       "name": "99 Keluar",
       "description": "Jalankan paling akhir: mencabut token yang sedang dipakai.",
@@ -6847,6 +7452,10 @@
     },
     {
       "key": "publish_at",
+      "value": ""
+    },
+    {
+      "key": "category_id",
       "value": ""
     }
   ]

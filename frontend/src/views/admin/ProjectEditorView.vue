@@ -14,6 +14,7 @@ import { useDraft } from '@/composables/useDraft'
 import { useMembers } from '@/composables/useMembers'
 import { useProjects } from '@/composables/useProjects'
 import { useToast } from '@/composables/useToast'
+import { useCategories } from '@/composables/useCategories'
 
 const props = defineProps({
   id: { type: String, default: null },
@@ -133,7 +134,13 @@ function applyDraft() {
   toast('Draf dipulihkan.')
 }
 
+// Kategori dari /admin/categories (E10-07), termasuk yang belum dipakai proyek mana pun.
+// Bila gagal dimuat, jatuh ke kategori yang terlihat di daftar proyek seperti sebelumnya.
+const { categories: managedCategories, load: loadCategories } = useCategories()
 const categories = computed(() => {
+  if (managedCategories.value.length) {
+    return managedCategories.value.map((c) => ({ id: c.id, name: c.name }))
+  }
   const map = new Map()
   for (const p of projects.value) {
     if (p?.category_id && p?.category) {
@@ -231,7 +238,7 @@ function hydrateForm(project) {
 }
 
 async function loadInitial() {
-  await Promise.allSettled([fetchMembers(), fetchAdminProjects()])
+  await Promise.allSettled([fetchMembers(), fetchAdminProjects(), loadCategories()])
   if (!isNew.value) {
     suspend()
     const payload = await fetchAdminProject(props.id)

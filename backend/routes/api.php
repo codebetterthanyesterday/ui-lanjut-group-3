@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\Admin\AuthController;
+use App\Http\Controllers\Api\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Api\Admin\DashboardController;
 use App\Http\Controllers\Api\Admin\MediaController as AdminMediaController;
 use App\Http\Controllers\Api\Admin\MemberController as AdminMemberController;
@@ -75,6 +76,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::patch('/members/reorder', [AdminMemberController::class, 'reorder'])->name('members.reorder');
         Route::apiResource('members', AdminMemberController::class);
+        // Kategori proyek beserta ikon (E10-07).
+        Route::apiResource('categories', AdminCategoryController::class)->except('show')
+            ->where(['category' => '[0-9]+']);
         Route::patch('/projects/reorder', [AdminProjectController::class, 'reorder'])->name('projects.reorder');
         Route::apiResource('projects', AdminProjectController::class);
         Route::apiResource('media', AdminMediaController::class)

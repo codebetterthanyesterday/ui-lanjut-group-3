@@ -46,6 +46,7 @@ describe('ProjectEditorView', () => {
     fetchMock
       .mockResolvedValueOnce(jsonResponse(200, { data: [] }))
       .mockResolvedValueOnce(jsonResponse(200, { data: [], meta: { total: 0 } }))
+      .mockResolvedValueOnce(jsonResponse(200, { data: [] })) // kategori (E10-07)
 
     const { wrapper } = await mountEditor()
 
@@ -70,6 +71,7 @@ describe('ProjectEditorView', () => {
     fetchMock
       .mockResolvedValueOnce(jsonResponse(200, { data: [] }))
       .mockResolvedValueOnce(jsonResponse(200, { data: [], meta: { total: 0 } }))
+      .mockResolvedValueOnce(jsonResponse(200, { data: [] })) // kategori (E10-07)
       .mockResolvedValueOnce(jsonResponse(201, { data: { id: 15, slug: 'proyek-uji', title: 'Proyek Uji' } }))
 
     const { wrapper, router } = await mountEditor()
@@ -92,6 +94,7 @@ describe('ProjectEditorView', () => {
     fetchMock
       .mockResolvedValueOnce(jsonResponse(200, { data: [] }))
       .mockResolvedValueOnce(jsonResponse(200, { data: [], meta: { total: 0 } }))
+      .mockResolvedValueOnce(jsonResponse(200, { data: [] })) // kategori (E10-07)
 
     const { wrapper } = await mountEditor()
     const preview = wrapper.find('.preview-panel')
@@ -106,6 +109,7 @@ describe('ProjectEditorView', () => {
     fetchMock
       .mockResolvedValueOnce(jsonResponse(200, { data: [] }))
       .mockResolvedValueOnce(jsonResponse(200, { data: [], meta: { total: 0 } }))
+      .mockResolvedValueOnce(jsonResponse(200, { data: [] })) // kategori (E10-07)
       .mockResolvedValueOnce(
         jsonResponse(201, { data: { id: 20, slug: 'karya-baru', title: 'Karya Baru', status: 'published' } }),
       )
@@ -128,6 +132,7 @@ describe('ProjectEditorView', () => {
     fetchMock
       .mockResolvedValueOnce(jsonResponse(200, { data: [] }))
       .mockResolvedValueOnce(jsonResponse(200, { data: [], meta: { total: 0 } }))
+      .mockResolvedValueOnce(jsonResponse(200, { data: [] })) // kategori (E10-07)
       .mockResolvedValueOnce(
         jsonResponse(422, {
           message: 'Validasi gagal',
@@ -150,6 +155,7 @@ describe('ProjectEditorView', () => {
     fetchMock
       .mockResolvedValueOnce(jsonResponse(200, { data: [] }))
       .mockResolvedValueOnce(jsonResponse(200, { data: [], meta: { total: 0 } }))
+      .mockResolvedValueOnce(jsonResponse(200, { data: [] })) // kategori (E10-07)
       .mockResolvedValueOnce(jsonResponse(200, { data: [], meta: { total: 0 } }))
 
     const router = createRouter({ history: createMemoryHistory(), routes })
@@ -175,6 +181,7 @@ describe('ProjectEditorView', () => {
     fetchMock
       .mockResolvedValueOnce(jsonResponse(200, { data: [] }))
       .mockResolvedValueOnce(jsonResponse(200, { data: [], meta: { total: 0 } }))
+      .mockResolvedValueOnce(jsonResponse(200, { data: [] })) // kategori (E10-07)
 
     const { wrapper } = await mountEditor()
     expect(wrapper.find('.completeness-head strong').text()).toBe('0%')

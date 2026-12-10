@@ -33,7 +33,7 @@ class ProjectController extends Controller
             'per_page' => ['nullable', 'integer', 'between:1,100'],
         ]);
 
-        $query = Project::query()->with(['category', 'members.photo', 'cover']);
+        $query = Project::query()->with(['category.icon', 'members.photo', 'cover']);
 
         if ($request->filled('search')) {
             $term = '%'.addcslashes((string) $request->query('search'), '%_\\').'%';
@@ -135,7 +135,7 @@ class ProjectController extends Controller
         });
 
         $projects = Project::query()
-            ->with(['category', 'members.photo', 'cover'])
+            ->with(['category.icon', 'members.photo', 'cover'])
             ->whereIn('id', $validated['ids'])
             ->ordered()
             ->get();
@@ -181,6 +181,6 @@ class ProjectController extends Controller
 
     private function detail(Project $project): ProjectResource
     {
-        return new ProjectResource($project->fresh()->load(['category', 'members.photo', 'cover', 'gallery']));
+        return new ProjectResource($project->fresh()->load(['category.icon', 'members.photo', 'cover', 'gallery']));
     }
 }

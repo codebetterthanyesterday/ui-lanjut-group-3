@@ -7,6 +7,7 @@ import EmptyState from '@/components/EmptyState.vue'
 import MemberAvatar from '@/components/MemberAvatar.vue'
 import ProjectGallery from '@/components/public/ProjectGallery.vue'
 import { setRouteImage } from '@/router/title'
+import CategoryIcon from '@/components/CategoryIcon.vue'
 import MediaImage from '@/components/MediaImage.vue'
 import ProjectArt from '@/components/ProjectArt.vue'
 import ProjectCard from '@/components/ProjectCard.vue'
@@ -111,7 +112,15 @@ onBeforeUnmount(resetBreadcrumbLabel)
       <div class="pspec">
         <div>
           <small>Kategori</small>
-          <b>{{ project.category || 'Umum' }}</b>
+          <b class="cat">
+            <CategoryIcon
+              v-if="project.category"
+              :icon="project.category_icon"
+              :name="project.category"
+              :slug="project.category_slug"
+            />
+            {{ project.category || 'Umum' }}
+          </b>
         </div>
         <div>
           <small>Tahun</small>
@@ -301,6 +310,12 @@ onBeforeUnmount(resetBreadcrumbLabel)
 
 .pspec b {
   font-weight: 700;
+}
+
+.cat {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .banner {
