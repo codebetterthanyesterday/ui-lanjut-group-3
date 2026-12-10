@@ -22,7 +22,7 @@ class MemberController extends Controller
     /** GET /api/admin/members */
     public function index(): AnonymousResourceCollection
     {
-        return MemberResource::collection(Member::ordered()->withCount('projects')->get());
+        return MemberResource::collection(Member::ordered()->with('photo')->withCount('projects')->get());
     }
 
     /** POST /api/admin/members */
@@ -81,7 +81,7 @@ class MemberController extends Controller
             }
         });
 
-        return MemberResource::collection(Member::ordered()->withCount('projects')->get());
+        return MemberResource::collection(Member::ordered()->with('photo')->withCount('projects')->get());
     }
 
     /** DELETE /api/admin/members/{member}: soft delete, bisa dipulihkan. */
@@ -105,7 +105,7 @@ class MemberController extends Controller
     private function detail(Member $member): MemberResource
     {
         return new MemberResource(
-            $member->fresh()->load(['experiences', 'projects.category'])->loadCount('projects'),
+            $member->fresh()->load(['photo', 'experiences', 'projects.category'])->loadCount('projects'),
         );
     }
 }

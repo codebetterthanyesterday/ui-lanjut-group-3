@@ -31,6 +31,8 @@ class MemberResource extends JsonResource
             'skills' => $this->skills ?? [],
             'socials' => (object) ($this->socials ?? []),
             'photo_media_id' => $this->photo_media_id,
+            // Foto (E10-02): {id, url, alt, width, height} atau null; frontend memakai avatar inisial.
+            'photo' => $this->photo?->toImage($this->name),
             'project_count' => $this->whenCounted('projects'),
             'experiences' => $this->whenLoaded('experiences', fn () => $this->experiences->map(fn ($exp) => [
                 'id' => $exp->id,
@@ -58,6 +60,7 @@ class MemberResource extends JsonResource
                         'name' => $m->name,
                         'role' => $m->role,
                         'tone' => $m->tone,
+                        'photo' => $m->photo?->toImage($m->name),
                     ]),
                 ] : []),
                 // CMS juga melihat proyek draf/arsip milik anggota ini.
