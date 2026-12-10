@@ -19,7 +19,7 @@ function createItem() {
   return Object.fromEntries(
     Object.entries(props.field.fields).map(([name, sub]) => [
       name,
-      sub.type === 'select' ? sub.options[0].value : (EMPTY[sub.type]?.() ?? ''),
+      sub.type === 'select' ? sub.options[0].value : sub.type in EMPTY ? EMPTY[sub.type]() : '',
     ]),
   )
 }

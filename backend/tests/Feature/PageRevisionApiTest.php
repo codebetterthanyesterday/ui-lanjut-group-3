@@ -120,4 +120,45 @@ class PageRevisionApiTest extends TestCase
         $this->putJson('/api/admin/site-settings', ['hero' => ['lede' => 'Halo']], $this->headers)->assertOk();
         $this->assertSame(1, PageRevision::count());
     }
+
+    public function test_trimming_one_page_keeps_revisions_of_other_pages(): void
+    {
+        $this->publish('home', $this->lede('Beranda tetap.'));
+        foreach (range(1, PageRevision::LIMIT + 1) as $i) {
+            $this->publish('not-found', ['message' => ['title' => "Versi {$i}"]]);
+        }
+
+        $this->getJson('/api/admin/pages/home/revisions', $this->headers)
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.content.hero.lede', 'Beranda tetap.');
+    }
+
+    public function test_restored_revision_goes_live_after_publishing_again(): void
+    {
+        $this->publish('home', $this->lede('Lama.'));
+        $this->publish('home', $this->lede('Baru.'));
+        $old = PageRevision::where('page_key', 'home')->oldest('id')->first();
+
+        $this->postJson("/api/admin/pages/home/revisions/{$old->id}/restore", [], $this->headers)
+            ->assertOk()
+            ->assertJsonPath('data.draft.hero.lede', 'Lama.')
+            ->assertJsonPath('data.published.hero.lede', 'Baru.')
+            ->assertJsonPath('data.has_draft', true)
+            ->assertJsonPath('data.updated_by', 'Fathin');
+        $this->getJson('/api/pages/home')->assertJsonPath('data.content.hero.lede', 'Baru.');
+
+        $this->postJson('/api/admin/pages/home/publish', [], $this->headers)->assertOk();
+        $this->getJson('/api/pages/home')->assertJsonPath('data.content.hero.lede', 'Lama.');
+        $this->assertSame(3, PageRevision::where('page_key', 'home')->count());
+    }
+
+    public function test_revision_of_a_deleted_admin_has_no_publisher_name(): void
+    {
+        $this->publish('home', $this->lede('Versi.'));
+        PageRevision::query()->update(['published_by' => null]);
+
+        $this->getJson('/api/admin/pages/home/revisions', $this->headers)
+            ->assertJsonPath('data.0.published_by', null);
+    }
 }
