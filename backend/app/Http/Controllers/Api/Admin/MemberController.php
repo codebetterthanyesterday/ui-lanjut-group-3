@@ -105,7 +105,7 @@ class MemberController extends Controller
     private function detail(Member $member): MemberResource
     {
         return new MemberResource(
-            $member->fresh()->load(['photo', 'experiences', 'projects.category'])->loadCount('projects'),
+            $member->fresh()->load(['photo', 'experiences.logo', 'projects.category'])->loadCount('projects'),
         );
     }
 }

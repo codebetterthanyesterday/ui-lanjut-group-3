@@ -57,6 +57,7 @@ abstract class MemberRequest extends FormRequest
             'experiences.*.title' => ['required', 'string', 'max:255'],
             'experiences.*.org' => ['required', 'string', 'max:255'],
             'experiences.*.description' => ['nullable', 'string', 'max:2000'],
+            'experiences.*.logo_media_id' => ['nullable', 'integer', 'exists:media,id'],
         ];
     }
 
@@ -79,6 +80,7 @@ abstract class MemberRequest extends FormRequest
             'url' => ':Attribute harus berupa tautan lengkap (https://...).',
             'unique' => ':Attribute sudah dipakai anggota lain.',
             'alpha_dash' => ':Attribute hanya boleh huruf, angka, tanda hubung, dan garis bawah.',
+            'exists' => ':Attribute tidak ditemukan.',
         ];
     }
 
@@ -110,6 +112,7 @@ abstract class MemberRequest extends FormRequest
             'experiences.*.title' => 'jabatan',
             'experiences.*.org' => 'organisasi',
             'experiences.*.description' => 'deskripsi pengalaman',
+            'experiences.*.logo_media_id' => 'logo organisasi',
         ];
     }
 }

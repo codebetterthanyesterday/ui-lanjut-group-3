@@ -145,7 +145,8 @@ export async function mockProjects(page, projects = PROJECTS) {
   await page.route(`${MEDIA}/*`, (route) => {
     const name = new URL(route.request().url()).pathname.split('/').pop()
     if (name === 'hilang.jpg') return route.fulfill({ status: 404, body: '' })
-    return route.fulfill({ path: fixture(name), contentType: 'image/jpeg' })
+    const contentType = name.endsWith('.png') ? 'image/png' : 'image/jpeg'
+    return route.fulfill({ path: fixture(name), contentType })
   })
   await page.route('**/api/projects*', (route) =>
     route.fulfill({ json: { data: projects.map(listItem), meta: { total: projects.length } } }),
