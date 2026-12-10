@@ -33,4 +33,21 @@ class Media extends Model
     {
         return Storage::disk($this->disk)->url($this->path);
     }
+
+    /**
+     * Bentuk gambar untuk API publik (E10): {id, url, alt, width, height}.
+     * Bila alt_text kosong, dipakai $fallbackAlt (mis. judul proyek).
+     *
+     * @return array{id: int, url: string, alt: ?string, width: ?int, height: ?int}
+     */
+    public function toImage(?string $fallbackAlt = null): array
+    {
+        return [
+            'id' => $this->id,
+            'url' => $this->url,
+            'alt' => filled($this->alt_text) ? $this->alt_text : $fallbackAlt,
+            'width' => $this->width,
+            'height' => $this->height,
+        ];
+    }
 }

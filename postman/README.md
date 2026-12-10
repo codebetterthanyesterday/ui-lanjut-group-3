@@ -35,7 +35,7 @@ Urutan folder sudah disusun sebagai satu alur (login, baca data publik, buat →
   npx newman run postman/3s-studio-api.postman_collection.json -e postman/lokal.postman_environment.json
   ```
 
-Hasil yang diharapkan: 70 request dan 103 assertion lulus tanpa galat. Jalankan dengan jeda minimal 1 menit antar-run, karena login dibatasi 10 kali per menit (galat 429). Koleksi bisa dijalankan berulang kali karena data uji yang dibuat juga dihapus lagi, urutan tidak diubah, kata sandi admin dikembalikan, gambar uji yang diunggah dihapus lagi beserta berkasnya, dan konten halaman yang diterbitkan sama dengan bawaan frontend. Riwayat revisi halaman `not-found` bertambah setiap run, tapi dibatasi 20 per halaman dan isinya tetap sama dengan bawaan.
+Hasil yang diharapkan: 70 request dan 105 assertion lulus tanpa galat. Jalankan dengan jeda minimal 1 menit antar-run, karena login dibatasi 10 kali per menit (galat 429). Koleksi bisa dijalankan berulang kali karena data uji yang dibuat juga dihapus lagi, urutan tidak diubah, kata sandi admin dikembalikan, gambar uji yang diunggah dihapus lagi beserta berkasnya, dan konten halaman yang diterbitkan sama dengan bawaan frontend. Riwayat revisi halaman `not-found` bertambah setiap run, tapi dibatasi 20 per halaman dan isinya tetap sama dengan bawaan.
 
 Catatan: **Simpan pengaturan situs** mengganti seluruh pengaturan situs dengan isi contoh di body-nya. Jalankan di database lokal, bukan di data yang sudah diisi lewat CMS.
 

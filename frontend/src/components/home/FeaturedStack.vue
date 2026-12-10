@@ -1,6 +1,7 @@
 <script setup>
 import { RouterLink } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
+import MediaImage from '@/components/MediaImage.vue'
 import ProjectArt from '@/components/ProjectArt.vue'
 
 /** Kartu karya pilihan yang menumpuk saat di-scroll (position: sticky dengan top bertingkat). */
@@ -33,7 +34,11 @@ const TONES = {
           ><i><AppIcon name="arrowR" :size="20" /></i>Lihat studi kasus</span
         >
       </div>
-      <div class="ar"><ProjectArt :project="p" /></div>
+      <div class="ar">
+        <MediaImage :src="p.cover?.url" :alt="p.cover?.alt || p.title" :tone="p.tone">
+          <template #placeholder><ProjectArt :project="p" /></template>
+        </MediaImage>
+      </div>
     </RouterLink>
   </div>
 </template>
@@ -123,7 +128,14 @@ p {
   transition: transform 1s var(--ease-out);
 }
 
-.stack-card:hover .ar :deep(svg) {
+.ar :deep(img) {
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    transform 1s var(--ease-out);
+}
+
+.stack-card:hover .ar :deep(svg),
+.stack-card:hover .ar :deep(img) {
   transform: scale(1.05);
 }
 

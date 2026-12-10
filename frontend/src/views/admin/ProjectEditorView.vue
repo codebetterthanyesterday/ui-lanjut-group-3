@@ -150,7 +150,9 @@ const previewProject = computed(() => {
     year: form.year || new Date().getFullYear(),
     tone: form.tone || 'blue',
     featured: Boolean(form.is_featured),
-    cover_url: form.coverMedia?.url || '',
+    cover: form.coverMedia?.url
+      ? { url: form.coverMedia.url, alt: form.coverMedia.alt_text || form.title }
+      : null,
     stack: form.stack,
     members: form.members,
   }
@@ -193,8 +195,13 @@ function hydrateForm(project) {
   form.status = project.status ?? 'draft'
   form.is_featured = Boolean(project.featured ?? project.is_featured)
   form.tone = project.tone ?? 'blue'
+  // Sampul dari relasi `cover` (E10-01); dulu cover_url tidak pernah dikirim API sehingga kosong.
   form.coverMedia = project.cover_media_id
-    ? { id: project.cover_media_id, url: project.cover_url ?? '', alt_text: project.title ?? '' }
+    ? {
+        id: project.cover_media_id,
+        url: project.cover?.url ?? '',
+        alt_text: project.cover?.alt ?? project.title ?? '',
+      }
     : null
   form.highlights = Array.isArray(project.highlights) ? [...project.highlights] : []
   form.stack = Array.isArray(project.stack) ? [...project.stack] : []
@@ -216,8 +223,9 @@ async function loadInitial() {
   await Promise.allSettled([fetchMembers(), fetchAdminProjects()])
   if (!isNew.value) {
     suspend()
-    const project = await fetchAdminProject(props.id)
-    hydrateForm(project)
+    const payload = await fetchAdminProject(props.id)
+    // API mengembalikan { data: proyek }; dulu seluruh payload yang diisi ke form sehingga kosong.
+    hydrateForm(payload?.data ?? payload)
     resume()
   }
   markClean()

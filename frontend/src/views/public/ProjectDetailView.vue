@@ -5,6 +5,7 @@ import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import MemberAvatar from '@/components/MemberAvatar.vue'
+import MediaImage from '@/components/MediaImage.vue'
 import ProjectArt from '@/components/ProjectArt.vue'
 import ProjectCard from '@/components/ProjectCard.vue'
 import SkeletonBlock from '@/components/SkeletonBlock.vue'
@@ -123,7 +124,14 @@ onBeforeUnmount(resetBreadcrumbLabel)
       </div>
 
       <div class="banner">
-        <ProjectArt :project="project" />
+        <MediaImage
+          :src="project.cover?.url"
+          :alt="project.cover?.alt || project.title"
+          :tone="project.tone"
+          eager
+        >
+          <template #placeholder><ProjectArt :project="project" /></template>
+        </MediaImage>
       </div>
 
       <div class="pd">

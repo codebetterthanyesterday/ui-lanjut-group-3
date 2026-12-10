@@ -184,4 +184,33 @@ describe('ProjectEditorView', () => {
 
     expect(wrapper.find('.completeness-head strong').text()).toBe('25%')
   })
+
+  it('mengubah proyek: form dan sampul diisi dari respons { data } (E10-01)', async () => {
+    const project = {
+      id: 5,
+      slug: 'gatra',
+      title: 'Gatra Tiket',
+      summary: 'Ringkasan',
+      tone: 'sage',
+      status: 'draft',
+      cover_media_id: 11,
+      cover: { id: 11, url: 'http://localhost:8000/storage/media/sampul.jpg', alt: 'Layar Gatra' },
+      members: [],
+      stack: [],
+      highlights: [],
+    }
+    fetchMock.mockImplementation(async (url) =>
+      String(url).includes('/admin/projects/5')
+        ? jsonResponse(200, { data: project })
+        : jsonResponse(200, { data: [], meta: { total: 0 } }),
+    )
+
+    const { wrapper } = await mountEditor('/admin/projects/5', '5')
+    expect(wrapper.find('input[placeholder*="Sistem Informasi"]').element.value).toBe('Gatra Tiket')
+
+    await wrapper.findAll('.tab-btn')[2].trigger('click')
+    expect(wrapper.find('.uploader .preview img').attributes('src')).toBe(project.cover.url)
+    expect(wrapper.find('.uploader input[type="text"]').element.value).toBe('Layar Gatra')
+  })
 })
+

@@ -78,6 +78,12 @@ class Project extends Model
         return $this->belongsTo(Category::class);
     }
 
+    /** Gambar sampul dari pustaka Media (E10-01). Null bila tidak ada atau media sudah dihapus. */
+    public function cover(): BelongsTo
+    {
+        return $this->belongsTo(Media::class, 'cover_media_id');
+    }
+
     public function members(): BelongsToMany
     {
         return $this->belongsToMany(Member::class, 'project_member')
