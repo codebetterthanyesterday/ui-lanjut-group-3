@@ -184,6 +184,157 @@ describe('PageEditorView', () => {
     expect(wrapper.findAll('button').some((b) => b.text() === 'Buang draf')).toBe(false)
   })
 
+  describe('riwayat revisi (E9-15)', () => {
+    const REVISIONS = [
+      {
+        id: 7,
+        content: { hero: { lede: 'Terbit' } },
+        published_at: '2026-12-09T07:00:00Z',
+        published_by: 'Admin',
+      },
+      {
+        id: 3,
+        content: { hero: { lede: 'Versi lama' } },
+        published_at: '2026-12-08T02:00:00Z',
+        published_by: null,
+      },
+    ]
+
+    function routeRevisions({ draft = null } = {}) {
+      let item = record('home', {
+        draft,
+        has_draft: draft !== null,
+        published: { hero: { lede: 'Terbit' } },
+        published_at: '2026-12-09T07:00:00Z',
+      })
+      route((path, method, body) => {
+        if (path.endsWith('/revisions')) return json(200, { data: REVISIONS })
+        if (path.endsWith('/restore')) {
+          const id = Number(path.split('/').at(-2))
+          const rev = REVISIONS.find((r) => r.id === id)
+          item = { ...item, draft: rev.content, has_draft: true }
+        }
+        if (method === 'PUT') item = { ...item, draft: body.content, has_draft: true }
+        if (method === 'DELETE') {
+          item = { ...item, draft: null, has_draft: false }
+          return new Response(null, { status: 204 })
+        }
+        return json(200, { data: item })
+      })
+    }
+
+    const openHistory = async (wrapper) => {
+      await wrapper.find('.open-history').trigger('click')
+      await flushPromises()
+    }
+    const restoreButton = (wrapper, n) =>
+      wrapper.find(`button[aria-label="Pulihkan revisi ${n} ke draf"]`)
+
+    it('menampilkan daftar revisi dengan waktu, penerbit, dan tanda versi terbit', async () => {
+      routeRevisions()
+      const { wrapper } = await mountView(PageEditorView, '/admin/pages/home', { pageKey: 'home' })
+      await openHistory(wrapper)
+
+      const items = wrapper.findAll('.list li')
+      expect(calls.some((c) => c.path === '/admin/pages/home/revisions')).toBe(true)
+      expect(items).toHaveLength(2)
+      expect(items[0].text()).toContain('Revisi 2')
+      expect(items[0].text()).toContain('Sedang terbit')
+      expect(items[0].text()).toContain('oleh Admin')
+      expect(items[1].text()).not.toContain('Sedang terbit')
+      expect(items[1].text()).toContain('admin yang sudah dihapus')
+    })
+
+    it('Pulihkan mengisi draf dari revisi, lalu Urungkan membuang draf bila sebelumnya tidak ada', async () => {
+      routeRevisions()
+      const { wrapper } = await mountView(PageEditorView, '/admin/pages/home', { pageKey: 'home' })
+      const lede = () => wrapper.find('[data-path="hero.lede"] textarea').element.value
+      await openHistory(wrapper)
+      await restoreButton(wrapper, 1).trigger('click')
+      await flushPromises()
+
+      expect(calls.at(-1)).toMatchObject({
+        method: 'POST',
+        path: '/admin/pages/home/revisions/3/restore',
+      })
+      expect(lede()).toBe('Versi lama')
+      expect(wrapper.find('.list').exists()).toBe(false)
+      const toast = useToast().toasts.value.at(-1)
+      expect(toast.text).toContain('dipulihkan ke draf')
+      expect(toast.action.label).toBe('Urungkan')
+
+      await toast.action.onClick()
+      await flushPromises()
+      expect(calls.at(-1)).toMatchObject({ method: 'DELETE', path: '/admin/pages/home/draft' })
+      expect(lede()).toBe('Terbit')
+      expect(useToast().toasts.value.at(-1).text).toContain('Pemulihan diurungkan')
+    })
+
+    it('Urungkan mengembalikan draf yang ada sebelum pemulihan', async () => {
+      routeRevisions({ draft: { hero: { lede: 'Draf saya' } } })
+      const { wrapper } = await mountView(PageEditorView, '/admin/pages/home', { pageKey: 'home' })
+      await openHistory(wrapper)
+      await restoreButton(wrapper, 1).trigger('click')
+      await flushPromises()
+
+      await useToast().toasts.value.at(-1).action.onClick()
+      await flushPromises()
+      expect(calls.at(-1)).toMatchObject({
+        method: 'PUT',
+        path: '/admin/pages/home',
+        body: { content: { hero: { lede: 'Draf saya' } } },
+      })
+      expect(wrapper.find('[data-path="hero.lede"] textarea').element.value).toBe('Draf saya')
+    })
+
+    it('toast Urungkan tampil 6 detik', async () => {
+      vi.useFakeTimers()
+      try {
+        routeRevisions()
+        const { wrapper } = await mountView(PageEditorView, '/admin/pages/home', {
+          pageKey: 'home',
+        })
+        await openHistory(wrapper)
+        await restoreButton(wrapper, 1).trigger('click')
+        await flushPromises()
+        const id = useToast().toasts.value.at(-1).id
+        const visible = () => useToast().toasts.value.some((t) => t.id === id)
+
+        vi.advanceTimersByTime(5900)
+        expect(visible()).toBe(true)
+        vi.advanceTimersByTime(200)
+        expect(visible()).toBe(false)
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+
+    it('meminta konfirmasi bila ada perubahan yang belum disimpan', async () => {
+      routeRevisions()
+      const { wrapper } = await mountView(PageEditorView, '/admin/pages/home', { pageKey: 'home' })
+      await wrapper.find('[data-path="hero.lede"] textarea').setValue('Belum disimpan')
+      await openHistory(wrapper)
+      await restoreButton(wrapper, 1).trigger('click')
+      await flushPromises()
+
+      expect(calls.some((c) => c.path.endsWith('/restore'))).toBe(false)
+      expect(document.body.textContent).toContain('Pulihkan revisi ini?')
+      await document.querySelector('.confirm-restore').click()
+      await flushPromises()
+      expect(calls.at(-1).path).toBe('/admin/pages/home/revisions/3/restore')
+      expect(wrapper.find('[data-path="hero.lede"] textarea').element.value).toBe('Versi lama')
+    })
+
+    it('riwayat kosong menampilkan keadaan kosong', async () => {
+      route((path) =>
+        path.endsWith('/revisions') ? json(200, { data: [] }) : json(200, { data: record('home') }),
+      )
+      const { wrapper } = await mountView(PageEditorView, '/admin/pages/home', { pageKey: 'home' })
+      await openHistory(wrapper)
+      expect(wrapper.text()).toContain('Belum ada revisi')
+    })
+  })
+
   it('pencarian isian memfokuskan isian yang dipilih', async () => {
     route(() => json(200, { data: record('home') }))
     const { wrapper } = await mountView(PageEditorView, '/admin/pages/home', { pageKey: 'home' })

@@ -1,10 +1,11 @@
 <script setup>
 /**
- * Editor satu halaman pengunjung (E9-11 & E9-12, Modul 3, 4, 5).
+ * Editor satu halaman pengunjung (E9-11 s.d. E9-15, Modul 3, 4, 5).
  * Form tidak ditulis tangan: setiap seksi dan isian dibangkitkan dari skema
  * src/content/<halaman>.js lewat CmsField (<component :is>).
  * Alur konten: Simpan draf -> Terbitkan (pengunjung baru melihatnya) atau Buang draf.
  * Meninggalkan editor dengan perubahan belum disimpan memunculkan dialog konfirmasi.
+ * Riwayat revisi: pulihkan versi terbit lama ke draf, lalu toast Urungkan 6 detik.
  */
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { onBeforeRouteLeave } from 'vue-router'
@@ -15,6 +16,7 @@ import UiState from '@/components/UiState.vue'
 import CmsField from '@/components/cms/CmsField.vue'
 import FieldSearch from '@/components/cms/FieldSearch.vue'
 import PagePreview from '@/components/cms/PagePreview.vue'
+import RevisionPanel from '@/components/cms/RevisionPanel.vue'
 import SectionOrder from '@/components/cms/SectionOrder.vue'
 import SeoPreview from '@/components/cms/SeoPreview.vue'
 import { setBreadcrumbLabel } from '@/composables/useBreadcrumb'
@@ -37,6 +39,7 @@ const {
   saving,
   publishing,
   discarding,
+  restoring,
   busy,
   error,
   saveError,
@@ -89,6 +92,40 @@ async function discard() {
   const ok = await editor.discard()
   if (ok) toast('Draf dibuang. Isian kembali ke versi yang sedang terbit.')
   else toast(saveError.value?.message ?? 'Gagal membuang draf.', { bad: true })
+}
+
+// ---- Riwayat revisi (E9-15) ----
+// Pulihkan = isi draf dari revisi lama (bukan langsung terbit). Toast Urungkan 6 detik
+// mengembalikan draf sebelumnya; bila sebelumnya tidak ada draf, draf dibuang lagi.
+const UNDO_DURATION = 6000
+const showHistory = ref(false)
+const pendingRestore = ref(null) // revisi yang menunggu konfirmasi karena ada perubahan belum disimpan
+const DATE = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' })
+
+function askRestore(revision) {
+  if (dirty.value) pendingRestore.value = revision
+  else restoreRevision(revision)
+}
+
+async function restoreRevision(revision) {
+  pendingRestore.value = null
+  showHistory.value = false
+  const { ok, previous } = await editor.restore(revision.id)
+  if (!ok) {
+    toast(saveError.value?.message ?? 'Gagal memulihkan revisi.', { bad: true })
+    return
+  }
+  const when = revision.published_at ? DATE.format(new Date(revision.published_at)) : 'lama'
+  toast(`Revisi ${when} dipulihkan ke draf.`, {
+    duration: UNDO_DURATION,
+    action: { label: 'Urungkan', onClick: () => undoRestore(previous) },
+  })
+}
+
+async function undoRestore(previous) {
+  const ok = await editor.restoreDraft(previous)
+  if (ok) toast('Pemulihan diurungkan. Draf kembali seperti sebelumnya.')
+  else toast(saveError.value?.message ?? 'Gagal mengurungkan pemulihan.', { bad: true })
 }
 
 // ---- Peringatan perubahan belum disimpan (Modul 5: navigation guard) ----
@@ -161,6 +198,16 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', onBeforeUnload)
                 @click="showPreview = true"
               >
                 Pratinjau
+              </AppButton>
+              <AppButton
+                variant="ghost"
+                icon="history"
+                class="open-history"
+                :loading="restoring"
+                :disabled="busy"
+                @click="showHistory = true"
+              >
+                Riwayat
               </AppButton>
               <AppButton
                 v-if="hasDraft"
@@ -254,6 +301,32 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', onBeforeUnload)
       <template #footer>
         <AppButton variant="ghost" @click="confirm = null">Batal</AppButton>
         <AppButton icon="send" class="confirm-publish" @click="publish">Terbitkan</AppButton>
+      </template>
+    </AppModal>
+
+    <RevisionPanel
+      v-if="showHistory"
+      :page-key="page.key"
+      :published="record?.published ?? {}"
+      :busy="busy"
+      @restore="askRestore"
+      @close="showHistory = false"
+    />
+
+    <AppModal
+      :open="Boolean(pendingRestore)"
+      title="Pulihkan revisi ini?"
+      @close="pendingRestore = null"
+    >
+      <p class="sb2">
+        Perubahan yang belum disimpan akan diganti isi revisi ini. Draf yang tersimpan masih bisa
+        dikembalikan lewat tombol Urungkan.
+      </p>
+      <template #footer>
+        <AppButton variant="ghost" @click="pendingRestore = null">Batal</AppButton>
+        <AppButton icon="history" class="confirm-restore" @click="restoreRevision(pendingRestore)">
+          Pulihkan
+        </AppButton>
       </template>
     </AppModal>
 

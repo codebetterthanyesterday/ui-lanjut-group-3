@@ -1,10 +1,13 @@
 // Tiruan API konten halaman (E9) yang menyimpan state: draf, terbit, dan buang draf.
 // Halaman publik (GET /api/pages/:key) hanya melihat versi terbit.
+// Setiap terbit dicatat sebagai revisi (E9-15); pulihkan revisi mengisi draf.
 import { expect } from '@playwright/test'
 import { VALID_TOKEN } from './mock-api'
 
 export async function mockPages(page, { initial = {}, validate } = {}) {
   const store = {}
+  const revisions = {} // key -> [{ id, content, published_at, published_by }], terbaru dulu
+  let nextRevision = 1
   const record = (key) => {
     store[key] ??= { draft: null, published: initial[key] ?? {}, published_at: null }
     const item = store[key]
@@ -26,7 +29,15 @@ export async function mockPages(page, { initial = {}, validate } = {}) {
     const item = store[key]
     const method = request.method()
 
-    if (method === 'PUT') {
+    if (method === 'GET' && action === 'revisions') {
+      return route.fulfill({ json: { data: revisions[key] ?? [] } })
+    }
+    const restore = action.match(/^revisions\/(\d+)\/restore$/)
+    if (method === 'POST' && restore) {
+      const rev = (revisions[key] ?? []).find((r) => r.id === Number(restore[1]))
+      if (!rev) return route.fulfill({ status: 404, json: { message: 'Revisi tidak ditemukan.' } })
+      item.draft = rev.content
+    } else if (method === 'PUT') {
       const { content } = request.postDataJSON()
       const errors = validate?.(key, content)
       if (errors) return route.fulfill({ status: 422, json: { message: 'Periksa isian.', errors } })
@@ -34,7 +45,17 @@ export async function mockPages(page, { initial = {}, validate } = {}) {
     } else if (method === 'POST' && action === 'publish') {
       item.published = item.draft
       item.draft = null
-      item.published_at = '2026-12-09T07:00:00Z'
+      item.published_at = `2026-12-09T0${nextRevision}:00:00Z`
+      revisions[key] = [
+        {
+          id: nextRevision,
+          content: item.published,
+          published_at: item.published_at,
+          published_by: 'Admin',
+        },
+        ...(revisions[key] ?? []),
+      ]
+      nextRevision++
     } else if (method === 'DELETE' && action === 'draft') {
       item.draft = null
       return route.fulfill({ status: 204 })
