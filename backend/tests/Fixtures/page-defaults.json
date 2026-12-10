@@ -99,7 +99,11 @@
       ],
       "since": 2024,
       "primary_cta": "Lihat karya",
-      "secondary_cta": "Ngobrol dulu"
+      "secondary_cta": "Ngobrol dulu",
+      "image": {
+        "url": "",
+        "alt": ""
+      }
     },
     "members": {
       "error_title": "Gagal memuat anggota",

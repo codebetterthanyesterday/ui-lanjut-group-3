@@ -1,13 +1,16 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import AppButton from '@/components/AppButton.vue'
+import MediaImage from '@/components/MediaImage.vue'
 
 /**
  * Hero Beranda (Z-pattern): baris meta -> judul raksasa -> pengantar + CTA di kanan bawah.
+ * Gambar hero opsional (E10-05): foto lebar di bawah pengantar. Kosong atau gagal dimuat ->
+ * hero tetap seperti semula (tanpa gambar).
  * Props: hero (konten seksi hero dari CMS), availableCount, memberCount
  */
 const props = defineProps({
-  /** { title_lead, words, title_thin, title_tail, lede, cities, since, primary_cta, secondary_cta } */
+  /** { title_lead, words, title_thin, title_tail, lede, cities, since, primary_cta, secondary_cta, image } */
   hero: { type: Object, required: true },
   availableCount: { type: Number, default: null },
   memberCount: { type: Number, default: null },
@@ -26,6 +29,14 @@ onUnmounted(() => clearInterval(timer))
 
 // Kata terpanjang dipakai sebagai "hantu" tak terlihat agar lebar stabilo tidak melompat.
 const longest = computed(() => words.value.reduce((a, b) => (b.length > a.length ? b : a), ''))
+
+// Gambar hero: hanya URL http(s) atau jalur situs; gagal dimuat -> disembunyikan.
+const SAFE_URL = /^(https?:\/\/|\/(?!\/))\S+$/i
+const failedUrl = ref('')
+const imageUrl = computed(() => {
+  const url = props.hero.image?.url?.trim() ?? ''
+  return SAFE_URL.test(url) && url !== failedUrl.value ? url : ''
+})
 </script>
 
 <template>
@@ -58,6 +69,18 @@ const longest = computed(() => words.value.reduce((a, b) => (b.length > a.length
         <AppButton :to="{ name: 'contact' }" variant="ghost">{{ hero.secondary_cta }}</AppButton>
       </div>
     </div>
+
+    <!-- data-cms-field: klik-untuk-ubah di pratinjau langsung menuju isian Gambar hero. -->
+    <figure v-if="imageUrl" class="hero-media" data-cms-field="home:hero.image">
+      <MediaImage
+        :src="imageUrl"
+        :alt="hero.image.alt || ''"
+        tone="lime"
+        eager
+        priority
+        @error="failedUrl = imageUrl"
+      />
+    </figure>
   </section>
 </template>
 
@@ -192,6 +215,15 @@ const longest = computed(() => words.value.reduce((a, b) => (b.length > a.length
   max-width: 40ch;
 }
 
+.hero-media {
+  position: relative;
+  aspect-ratio: 2.4 / 1;
+  margin: clamp(28px, 4vw, 48px) 0 0;
+  border-radius: var(--radius-3xl);
+  overflow: hidden;
+  background: var(--color-surface-2);
+}
+
 .ctas {
   display: flex;
   gap: 10px;
@@ -214,6 +246,11 @@ const longest = computed(() => words.value.reduce((a, b) => (b.length > a.length
 
   .ctas :deep(.btn) {
     flex: 1;
+  }
+
+  .hero-media {
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-2xl);
   }
 }
 </style>

@@ -1,4 +1,15 @@
-import { heading, list, members, number, section, seoSection, tags, text, textarea } from './fields'
+import {
+  heading,
+  image,
+  list,
+  members,
+  number,
+  section,
+  seoSection,
+  tags,
+  text,
+  textarea,
+} from './fields'
 
 export default {
   key: 'home',
@@ -18,6 +29,9 @@ export default {
       since: number('Tahun mulai', 1990, 2100),
       primary_cta: text('Tombol utama', 30),
       secondary_cta: text('Tombol kedua', 30),
+      image: image('Gambar hero', {
+        hint: 'Opsional. Tampil sebagai foto lebar di bawah judul. Ideal 2400 x 1000 piksel; kosongkan untuk hero tanpa gambar.',
+      }),
     }),
     members: section('Pita anggota', {
       error_title: text('Judul saat gagal memuat', 80),
@@ -61,6 +75,7 @@ export default {
       since: 2024,
       primary_cta: 'Lihat karya',
       secondary_cta: 'Ngobrol dulu',
+      image: { url: '', alt: '' },
     },
     members: {
       error_title: 'Gagal memuat anggota',
