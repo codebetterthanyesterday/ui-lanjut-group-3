@@ -23,6 +23,6 @@ export default {
       empty_title: 'Belum ada anggota',
       empty_text: 'Tambahkan anggota dari dashboard admin.',
     },
-    seo: { title: '', description: '' },
+    seo: { title: '', description: '', image: { url: '', alt: '' } },
   },
 }

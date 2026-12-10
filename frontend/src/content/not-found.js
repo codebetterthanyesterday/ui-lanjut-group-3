@@ -21,6 +21,6 @@ export default {
       text: 'Alamat {alamat} tidak ada atau sudah dipindahkan.',
       button: 'Ke beranda',
     },
-    seo: { title: '', description: '' },
+    seo: { title: '', description: '', image: { url: '', alt: '' } },
   },
 }

@@ -34,6 +34,6 @@ export default {
       button: 'Kembali ke karya',
       error_title: 'Gagal memuat detail proyek',
     },
-    seo: { title: '', description: '' },
+    seo: { title: '', description: '', image: { url: '', alt: '' } },
   },
 }

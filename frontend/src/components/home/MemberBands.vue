@@ -23,7 +23,7 @@ const open = ref(-1)
 const canHover = typeof window !== 'undefined' && window.matchMedia?.('(hover: hover)').matches
 
 onMounted(() => {
-  if (canHover) open.value = 1
+  if (canHover) open.value = 0
 })
 
 function onTap(event, index) {

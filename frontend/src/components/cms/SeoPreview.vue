@@ -3,11 +3,13 @@
  * Pratinjau hasil pencarian untuk seksi SEO di editor (E9-16).
  * Memakai aturan yang sama dengan judul tab di router (resolveSeo), jadi yang tampil
  * di sini sama dengan yang dipasang di <title> dan <meta name="description">.
+ * Kartu berbagi (E10-04): gambar Open Graph rasio 1.91:1 + judul + deskripsi + domain.
  */
 import { computed } from 'vue'
+import MediaImage from '@/components/MediaImage.vue'
 import { useRouter } from 'vue-router'
 import { usePageContent } from '@/composables/usePageContent'
-import { resolveSeo } from '@/router/title'
+import { DEFAULT_SHARE_IMAGE, resolveSeo } from '@/router/title'
 
 const props = defineProps({
   pageKey: { type: String, required: true },
@@ -50,6 +52,19 @@ const url = computed(() => {
   return [origin, ...path.split('/').filter(Boolean)].join(' › ')
 })
 
+const host = typeof window === 'undefined' ? '' : window.location.host
+const usesDefaultImage = computed(() => seo.value.image.url === DEFAULT_SHARE_IMAGE.url)
+const imageSource = computed(() => {
+  if (props.content?.seo?.image?.url?.trim()) return 'Gambar berbagi halaman ini.'
+  if (usesDefaultImage.value) return 'Belum ada gambar berbagi: memakai gambar merek bawaan.'
+  return 'Memakai gambar berbagi bawaan dari halaman Global.'
+})
+// Halaman detail memakai sampul proyek / foto anggota bila gambar halaman kosong.
+const entityNote = {
+  'project-detail': 'Bila kosong, tiap proyek memakai sampulnya sendiri sebelum gambar bawaan.',
+  'member-detail': 'Bila kosong, tiap anggota memakai fotonya sendiri sebelum gambar bawaan.',
+}[props.pageKey]
+
 const titleLength = computed(() => seo.value.title.length)
 const descLength = computed(() => seo.value.description.length)
 
@@ -84,6 +99,24 @@ const descNote = computed(
     <ul class="notes">
       <li :class="{ warn: titleLength > TITLE_MAX }">{{ titleNote }}</li>
       <li :class="{ warn: descState !== 'ok' }">{{ descNote }}</li>
+    </ul>
+
+    <small class="kicker">Pratinjau saat dibagikan</small>
+    <div class="share" aria-label="Pratinjau saat tautan dibagikan">
+      <MediaImage :src="seo.image.url" :alt="seo.image.alt" ratio="1.91 / 1" class="share-img">
+        <template #placeholder>
+          <img class="fallback" :src="DEFAULT_SHARE_IMAGE.url" :alt="DEFAULT_SHARE_IMAGE.alt" />
+        </template>
+      </MediaImage>
+      <div class="share-body">
+        <span class="share-host">{{ host }}</span>
+        <b class="share-title">{{ seo.title }}</b>
+        <p class="share-desc">{{ seo.description }}</p>
+      </div>
+    </div>
+    <ul class="notes">
+      <li>{{ imageSource }}</li>
+      <li v-if="entityNote">{{ entityNote }}</li>
     </ul>
   </div>
 </template>
@@ -150,5 +183,53 @@ const descNote = computed(
 
 .notes .warn {
   color: var(--color-danger);
+}
+
+/* Kartu berbagi ala WhatsApp / X: gambar 1.91:1 di atas, teks di bawah. */
+.share {
+  max-width: 420px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--color-bg);
+}
+
+.share :deep(.fallback) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.share-body {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--color-line);
+}
+
+.share-host {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.share-title {
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
+  color: var(--color-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.share-desc {
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 </style>

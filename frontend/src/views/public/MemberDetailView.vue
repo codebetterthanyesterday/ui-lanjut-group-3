@@ -12,6 +12,7 @@ import { useMember } from '@/composables/useMembers'
 import { usePageContent } from '@/composables/usePageContent'
 
 import { fillText } from '@/content/text'
+import { setRouteImage } from '@/router/title'
 
 const { content: global } = usePageContent('global')
 const { content } = usePageContent('member-detail')
@@ -139,6 +140,8 @@ async function load(slug) {
 }
 
 watch(() => props.slug, load, { immediate: true })
+// Gambar berbagi (E10-04): foto anggota dipakai bila SEO halaman tidak punya gambar.
+watch(member, (value) => setRouteImage(value?.photo), { immediate: true })
 watch(() => route.query.tab, syncTabFromQuery, { immediate: true })
 watch([tab, member], () => nextTick(updateThumb), { deep: true })
 

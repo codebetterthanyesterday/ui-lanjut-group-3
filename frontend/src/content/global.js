@@ -1,4 +1,4 @@
-import { email, nav, section, text, textarea, url } from './fields'
+import { email, image, nav, section, text, textarea, url } from './fields'
 
 // Nama dashboard admin bukan bagian halaman pengunjung, jadi tidak diatur dari CMS.
 export const ADMIN_NAME = "3's Admin"
@@ -43,6 +43,9 @@ export default {
       description: textarea('Deskripsi meta bawaan', 320, {
         hint: 'Dipakai halaman yang deskripsinya kosong. Idealnya 120 sampai 160 karakter.',
       }),
+      image: image('Gambar berbagi bawaan', {
+        hint: 'Dipakai halaman yang tidak punya gambar berbagi sendiri. Ideal 1200 x 630 piksel. Kosongkan untuk memakai gambar merek bawaan.',
+      }),
     }),
   },
   defaults: {
@@ -81,6 +84,7 @@ export default {
       title: '',
       description:
         'Portofolio tim 3’s Studio: enam mahasiswa yang merancang, membangun, dan menguji produk digital. Lihat karya, kenali anggota, dan cara kami bekerja.',
+      image: { url: '', alt: '' },
     },
   },
 }

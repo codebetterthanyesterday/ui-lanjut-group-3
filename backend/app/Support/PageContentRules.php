@@ -463,9 +463,13 @@ class PageContentRules
     /** SEO per halaman; batas sama dengan seo Pengaturan situs Yudi. */
     private static function seo(): array
     {
-        return self::section('seo', [
-            'title' => ['nullable', 'string', 'max:120'],
-            'description' => ['nullable', 'string', 'max:320'],
-        ]);
+        return [
+            ...self::section('seo', [
+                'title' => ['nullable', 'string', 'max:120'],
+                'description' => ['nullable', 'string', 'max:320'],
+            ]),
+            // Gambar berbagi / Open Graph (E10-04), kontrak {url, alt} seperti gambar lain.
+            ...self::image('seo.image'),
+        ];
     }
 }

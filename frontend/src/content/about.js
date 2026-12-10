@@ -130,6 +130,6 @@ export default {
       ],
     },
     layout: { order: ['values', 'team_photo', 'steps', 'timeline'], hidden: [] },
-    seo: { title: '', description: '' },
+    seo: { title: '', description: '', image: { url: '', alt: '' } },
   },
 }

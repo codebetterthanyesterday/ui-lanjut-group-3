@@ -73,7 +73,11 @@ class SiteSettingsController
     private function put(array $content, string $section, array $validated, string $group): array
     {
         if (array_key_exists($group, $validated)) {
-            $content[$section] = $validated[$group];
+            // Gambar berbagi (E10-04) tidak dikenal Pengaturan situs lama: jangan ikut terhapus.
+            $keep = $group === 'seo' && isset($content[$section]['image'])
+                ? ['image' => $content[$section]['image']]
+                : [];
+            $content[$section] = [...$validated[$group], ...$keep];
         } else {
             unset($content[$section]);
         }

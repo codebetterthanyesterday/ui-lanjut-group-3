@@ -48,10 +48,15 @@ export const heading = () => ({
 
 export const THIN_HINT = 'Apit kata dengan _garis bawah_ untuk huruf tipis.'
 
+/** Gambar berbagi / Open Graph (E10-04): tampil saat tautan dibagikan ke WhatsApp, X, dsb. */
+export const SEO_IMAGE_HINT =
+  'Tampil saat tautan dibagikan. Ideal 1200 x 630 piksel. Kosongkan untuk memakai gambar bawaan.'
+
 export const seoSection = () =>
   section('SEO', {
     title: text('Judul tab', 120, { hint: 'Tampil di tab browser dan hasil pencarian.' }),
     description: textarea('Deskripsi meta', 320, { hint: 'Idealnya 120 sampai 160 karakter.' }),
+    image: image('Gambar berbagi', { hint: SEO_IMAGE_HINT }),
   })
 
 export const notFoundSection = () =>
