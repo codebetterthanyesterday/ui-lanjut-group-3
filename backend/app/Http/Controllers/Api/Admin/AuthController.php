@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\LoginRequest;
 use App\Http\Requests\Admin\UpdatePasswordRequest;
+use App\Http\Requests\Admin\UpdateProfileRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -33,7 +34,7 @@ class AuthController extends Controller
         return response()->json([
             'token' => $token->plainTextToken,
             'expires_at' => $token->accessToken->expires_at?->toIso8601String(),
-            'user' => new UserResource($user),
+            'user' => new UserResource($user->load('avatar')),
         ]);
     }
 
@@ -42,7 +43,19 @@ class AuthController extends Controller
      */
     public function me(Request $request): UserResource
     {
-        return new UserResource($request->user());
+        return new UserResource($request->user()->load('avatar'));
+    }
+
+    /**
+     * PUT /api/admin/profile
+     * Ubah nama dan/atau avatar admin yang sedang masuk (E10-08).
+     */
+    public function updateProfile(UpdateProfileRequest $request): UserResource
+    {
+        $user = $request->user();
+        $user->update($request->validated());
+
+        return new UserResource($user->fresh()->load('avatar'));
     }
 
     /**

@@ -16,6 +16,9 @@ class UserResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'email' => $this->email,
+            // Avatar (E10-08): {id, url, alt, width, height} atau null; frontend memakai inisial nama.
+            'avatar_media_id' => $this->avatar_media_id,
+            'avatar' => $this->avatar?->toImage($this->name),
         ];
     }
 }

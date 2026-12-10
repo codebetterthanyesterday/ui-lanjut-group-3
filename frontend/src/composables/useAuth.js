@@ -101,9 +101,15 @@ async function logout() {
   }
 }
 
+/** Perbarui data admin setelah profil/avatar disimpan (E10-08). */
+function setUser(next) {
+  user.value = next
+}
+
 export function useAuth() {
   return {
     user,
+    setUser,
     isAuthenticated,
     loading,
     error,
