@@ -1,0 +1,430 @@
+{
+  "global": {
+    "identity": {
+      "name": "3's Studio",
+      "wordmark": "3's.",
+      "tagline": "Tugas besar Pengembangan UI Lanjut, dibuat sungguh-sungguh.",
+      "note": "Pengembangan UI Lanjut"
+    },
+    "contact": {
+      "email": "halo@3s-studio.test"
+    },
+    "social": {
+      "github": "",
+      "instagram": "",
+      "linkedin": ""
+    },
+    "nav": {
+      "header": [
+        {
+          "route": "about",
+          "label": "Tentang",
+          "visible": true
+        },
+        {
+          "route": "team",
+          "label": "Tim",
+          "visible": true
+        },
+        {
+          "route": "projects",
+          "label": "Karya",
+          "visible": true
+        },
+        {
+          "route": "contact",
+          "label": "Kontak",
+          "visible": true
+        }
+      ],
+      "dock": [
+        {
+          "route": "home",
+          "label": "Beranda",
+          "visible": true
+        },
+        {
+          "route": "team",
+          "label": "Tim",
+          "visible": true
+        },
+        {
+          "route": "projects",
+          "label": "Karya",
+          "visible": true
+        },
+        {
+          "route": "contact",
+          "label": "Kontak",
+          "visible": true
+        }
+      ],
+      "admin_label": "Masuk admin"
+    },
+    "footer": {
+      "explore_title": "Jelajah",
+      "contact_title": "Hubungi",
+      "team_title": "Tim",
+      "contact_link": "Form kontak",
+      "admin_link": "Masuk admin",
+      "copyright": "© 2026 3's Studio"
+    },
+    "seo": {
+      "title": "",
+      "description": "Portofolio tim 3’s Studio: enam mahasiswa yang merancang, membangun, dan menguji produk digital. Lihat karya, kenali anggota, dan cara kami bekerja."
+    }
+  },
+  "home": {
+    "hero": {
+      "title_lead": "Kami",
+      "words": [
+        "merancang",
+        "membangun",
+        "menguji",
+        "merawat"
+      ],
+      "title_thin": "produk digital",
+      "title_tail": "yang enak dipakai.",
+      "lede": "3's Studio adalah enam mahasiswa dengan peran berbeda. Kami mengerjakan riset, desain, frontend Vue, backend Laravel, sampai pengujian.",
+      "cities": [
+        "Bandung",
+        "Yogyakarta",
+        "Malang",
+        "Surabaya",
+        "Semarang"
+      ],
+      "since": 2024,
+      "primary_cta": "Lihat karya",
+      "secondary_cta": "Ngobrol dulu"
+    },
+    "members": {
+      "error_title": "Gagal memuat anggota",
+      "empty_title": "Belum ada anggota"
+    },
+    "stack": {
+      "items": [
+        "Vue 3",
+        "Laravel",
+        "Figma",
+        "Composable",
+        "REST API",
+        "Sanctum",
+        "Vitest",
+        "Playwright",
+        "GitHub"
+      ]
+    },
+    "featured": {
+      "title": "Karya",
+      "title_thin": "pilihan",
+      "note": "Dipilih tim dari dashboard admin. Scroll, kartunya akan menumpuk.",
+      "cta": "Semua karya"
+    },
+    "services": {
+      "title": "Yang kami",
+      "title_thin": "kerjakan",
+      "subtitle": "Tiga keahlian yang saling menyambung di setiap proyek.",
+      "items": [
+        {
+          "title": "Riset & UI/UX",
+          "text": "User flow, wireframe, prototype, dan design system yang siap diterjemahkan ke kode.",
+          "who": [],
+          "tags": [
+            "Figma",
+            "User flow",
+            "Design token"
+          ]
+        },
+        {
+          "title": "Frontend Vue",
+          "text": "Komponen reusable, routing, state dengan composable, dan transisi yang halus.",
+          "who": [],
+          "tags": [
+            "Vue 3",
+            "Vue Router",
+            "Composable"
+          ]
+        },
+        {
+          "title": "Backend & QA",
+          "text": "REST API Laravel, autentikasi Sanctum, unit test, dan end-to-end test.",
+          "who": [],
+          "tags": [
+            "Laravel",
+            "Sanctum",
+            "Playwright"
+          ]
+        }
+      ]
+    },
+    "contact_cta": {
+      "kicker": "Punya ide yang mau diwujudkan?",
+      "title": "Ayo",
+      "title_thin": "ngobrol.",
+      "text": "Ceritakan kebutuhanmu dalam satu kalimat. Kami balas dalam 1 sampai 2 hari kerja.",
+      "button": "Mulai menulis"
+    },
+    "layout": {
+      "order": [
+        "members",
+        "stack",
+        "featured",
+        "services",
+        "contact_cta"
+      ],
+      "hidden": []
+    },
+    "seo": {
+      "title": "",
+      "description": ""
+    }
+  },
+  "about": {
+    "intro": {
+      "title": "Tentang",
+      "title_thin": "kami.",
+      "manifesto": "Kami percaya produk yang baik dimulai dari _pertanyaan_ yang tepat, lalu dirawat dengan kode yang _rapi._"
+    },
+    "values": {
+      "title": "Nilai",
+      "title_thin": "kami",
+      "items": [
+        {
+          "title": "Mulai dari pengguna",
+          "text": "Setiap fitur berawal dari tujuan pengguna yang jelas.",
+          "shape": "circle",
+          "tone": "sage"
+        },
+        {
+          "title": "Rapi di dalam",
+          "text": "Komponen kecil, nama yang jelas, dan test yang lolos.",
+          "shape": "square",
+          "tone": "blue"
+        },
+        {
+          "title": "Terbuka soal progres",
+          "text": "Status kerja selalu terlihat di GitHub Issues dan Projects.",
+          "shape": "triangle",
+          "tone": "lime"
+        }
+      ]
+    },
+    "team_photo": {
+      "image": {
+        "url": "",
+        "alt": "Foto bersama enam anggota 3's Studio"
+      },
+      "caption": "Tim 3's Studio, 2026"
+    },
+    "steps": {
+      "title": "Cara",
+      "title_thin": "kerja",
+      "note": "Empat tahap yang sama di setiap proyek.",
+      "items": [
+        {
+          "title": "Temukan",
+          "text": "Wawancara singkat dan pemetaan user flow."
+        },
+        {
+          "title": "Rancang",
+          "text": "Wireframe, prototype, dan uji cepat."
+        },
+        {
+          "title": "Bangun",
+          "text": "Vue di depan, Laravel di belakang, satu PR per fitur."
+        },
+        {
+          "title": "Uji & rilis",
+          "text": "Unit test, E2E, lalu rilis."
+        }
+      ]
+    },
+    "timeline": {
+      "title": "Perjalanan",
+      "title_thin": "",
+      "items": [
+        {
+          "year": "2024",
+          "title": "Tim terbentuk",
+          "text": "Proyek pertama: Ruang Kelas untuk sekolah mitra."
+        },
+        {
+          "year": "2025",
+          "title": "Klien pertama",
+          "text": "Sehatku dan Kopi Kala jadi proyek luar kampus pertama."
+        },
+        {
+          "year": "2026",
+          "title": "Portofolio ini",
+          "text": "Vue 3 + Laravel dengan data dinamis dari API."
+        }
+      ]
+    },
+    "layout": {
+      "order": [
+        "values",
+        "team_photo",
+        "steps",
+        "timeline"
+      ],
+      "hidden": []
+    },
+    "seo": {
+      "title": "",
+      "description": ""
+    }
+  },
+  "team": {
+    "intro": {
+      "title": "Tim",
+      "title_thin": "kami.",
+      "lede": "Setiap orang punya peran yang jelas."
+    },
+    "states": {
+      "error_title": "Gagal memuat anggota",
+      "empty_title": "Belum ada anggota",
+      "empty_text": "Tambahkan anggota dari dashboard admin."
+    },
+    "seo": {
+      "title": "",
+      "description": ""
+    }
+  },
+  "member-detail": {
+    "labels": {
+      "about_tab": "Tentang",
+      "projects_tab": "Proyek",
+      "experiences_tab": "Pengalaman",
+      "skills": "Keahlian",
+      "links": "Tautan",
+      "contact_button": "Hubungi {nama}",
+      "unavailable": "Sedang tidak menerima proyek"
+    },
+    "not_found": {
+      "title": "Anggota tidak ditemukan",
+      "text": "Profil “{slug}” tidak ada di tim. Mungkin sudah dihapus atau tautannya salah.",
+      "button": "Kembali ke tim",
+      "error_title": "Gagal memuat profil"
+    },
+    "seo": {
+      "title": "",
+      "description": ""
+    }
+  },
+  "projects": {
+    "intro": {
+      "title": "Karya",
+      "title_thin": "kami.",
+      "lede": ""
+    },
+    "filter": {
+      "search_placeholder": "Cari proyek atau teknologi",
+      "all_label": "Semua",
+      "no_match_title": "Proyek tidak ditemukan",
+      "no_match_text": "Belum ada proyek yang cocok dengan pencarian atau kategori yang dipilih.",
+      "clear_label": "Hapus filter"
+    },
+    "states": {
+      "error_title": "Gagal memuat karya",
+      "empty_title": "Belum ada karya",
+      "empty_text": "Karya yang sudah diterbitkan akan muncul di sini."
+    },
+    "seo": {
+      "title": "",
+      "description": ""
+    }
+  },
+  "project-detail": {
+    "labels": {
+      "tech": "Teknologi",
+      "team": "Dikerjakan oleh",
+      "no_team": "Belum ada anggota terhubung.",
+      "cta": "Mau proyek seperti ini?",
+      "related": "Proyek terkait",
+      "all_projects": "Semua karya"
+    },
+    "not_found": {
+      "title": "Proyek tidak ditemukan",
+      "text": "Proyek “{slug}” tidak ada, masih draf, atau sudah dihapus.",
+      "button": "Kembali ke karya",
+      "error_title": "Gagal memuat detail proyek"
+    },
+    "seo": {
+      "title": "",
+      "description": ""
+    }
+  },
+  "contact": {
+    "intro": {
+      "title": "Halo,",
+      "title_thin": "mari mulai.",
+      "lede": ""
+    },
+    "form": {
+      "greeting": "Halo",
+      "name_lead": "nama saya",
+      "name_placeholder": "nama lengkap",
+      "email_lead": "Kamu bisa membalas ke",
+      "phone_lead": "atau WhatsApp",
+      "need_lead": "Saya butuh bantuan untuk",
+      "body_label": "Ceritanya begini",
+      "body_placeholder": "Masalah yang ingin diselesaikan, target waktu, dan kisaran anggaran.",
+      "send": "Kirim",
+      "sending": "Mengirim",
+      "ring": "KIRIM PESAN · BALASAN 1-2 HARI ·",
+      "cancel": "Batal",
+      "unavailable": "{nama} sedang penuh, jadi pesan diarahkan ke {tim}."
+    },
+    "flow": {
+      "items": [
+        {
+          "title": "Pesan masuk",
+          "text": "Kamu langsung dapat nomor referensi."
+        },
+        {
+          "title": "Tim membaca",
+          "text": "Status berubah jadi Dibaca di Pesan saya."
+        },
+        {
+          "title": "Kami membalas",
+          "text": "Balasan muncul di Pesan saya."
+        }
+      ]
+    },
+    "ticket": {
+      "title": "Terkirim!",
+      "lede": "Simpan nomor referensi ini. Status balasan bisa kamu pantau kapan saja di halaman Pesan saya.",
+      "home_button": "Ke beranda",
+      "again_button": "Kirim pesan lagi",
+      "messages_button": "Lihat pesan saya",
+      "error_title": "Tiket tidak ditemukan",
+      "empty_title": "Tiket tidak tersedia",
+      "empty_text": "Periksa kembali nomor referensi pesanmu."
+    },
+    "messages": {
+      "title": "Pesan",
+      "title_thin": "saya.",
+      "lede": "Tiket pesan yang kamu kirim dari perangkat ini, lengkap dengan statusnya.",
+      "new_button": "Pesan baru",
+      "empty_title": "Belum ada tiket",
+      "empty_text": "Pesan yang kamu kirim lewat form kontak akan muncul di sini sebagai tiket.",
+      "empty_button": "Kirim pesan pertama"
+    },
+    "seo": {
+      "title": "",
+      "description": ""
+    }
+  },
+  "not-found": {
+    "message": {
+      "code": "404",
+      "title": "Halaman tidak ditemukan",
+      "text": "Alamat {alamat} tidak ada atau sudah dipindahkan.",
+      "button": "Ke beranda"
+    },
+    "seo": {
+      "title": "",
+      "description": ""
+    }
+  }
+}
