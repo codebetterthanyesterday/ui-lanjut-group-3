@@ -230,3 +230,44 @@ test('susunan seksi Beranda: sembunyikan & urutkan, publik berubah setelah terbi
     .evaluate((el) => el.offsetTop)
   expect(ctaTop).toBeLessThan(marqueeTop)
 })
+
+test('riwayat revisi: pulihkan versi lama ke draf lalu Urungkan', async ({ page }) => {
+  await mockApi(page)
+  await seedSession(page, VALID_TOKEN)
+  await page.route('**/api/members', (route) => route.fulfill({ json: { data: [] } }))
+  await page.route('**/api/projects*', (route) =>
+    route.fulfill({ json: { data: [], meta: { total: 0 } } }),
+  )
+  await mockPages(page)
+
+  await page.goto('/admin/pages/home')
+  const lede = page.getByLabel('Kalimat pembuka')
+  const dialog = page.getByRole('dialog')
+  const publish = async (text) => {
+    await lede.fill(text)
+    await page.getByRole('button', { name: 'Terbitkan' }).click()
+    await dialog.getByRole('button', { name: 'Terbitkan' }).click()
+    await expect(page.getByText('Beranda diterbitkan.').last()).toBeVisible()
+    await expect(dialog).toHaveCount(0)
+  }
+  await publish('Versi pertama.')
+  await publish('Versi kedua.')
+
+  await page.getByRole('button', { name: 'Riwayat' }).click()
+  const panel = page.getByRole('dialog', { name: 'Riwayat revisi' })
+  await expect(panel.locator('li')).toHaveCount(2)
+  await expect(panel.locator('li').first()).toContainText('Sedang terbit')
+  await panel.getByRole('button', { name: 'Pulihkan revisi 1 ke draf' }).click()
+
+  await expect(panel).toHaveCount(0)
+  await expect(lede).toHaveValue('Versi pertama.')
+  await expect(page.locator('.ahead').getByText('Ada draf belum terbit')).toBeVisible()
+  await page.getByRole('button', { name: 'Urungkan' }).click()
+  await expect(page.getByText('Pemulihan diurungkan.')).toBeVisible()
+  await expect(lede).toHaveValue('Versi kedua.')
+  await expect(page.locator('.ahead').getByText('Terbit', { exact: true })).toBeVisible()
+
+  // Pengunjung tetap melihat versi terbit terakhir.
+  await page.goto('/')
+  await expect(page.getByText('Versi kedua.')).toBeVisible()
+})

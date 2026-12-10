@@ -11,6 +11,8 @@ import { clone, diffContent, isEqual } from '@/content/diff'
  * - Galat 422 disimpan per jalur bertitik ("hero.lede") untuk ditampilkan di bawah isiannya.
  * - `publish()` menerbitkan draf (E9-12); perubahan yang belum disimpan ikut disimpan dulu.
  * - `discard()` membuang draf, form kembali ke versi terbit.
+ * - `restore(id)` mengisi draf dari revisi lama (E9-15) dan mengembalikan draf sebelumnya,
+ *   supaya `restoreDraft(previous)` bisa mengurungkannya.
  */
 export function usePageEditor(key) {
   const page = getPage(key)
@@ -23,13 +25,16 @@ export function usePageEditor(key) {
   const saving = ref(false)
   const publishing = ref(false)
   const discarding = ref(false)
+  const restoring = ref(false)
   const error = ref(null)
   const saveError = ref(null)
   const fieldErrors = ref({})
 
   const dirty = computed(() => !isEqual(form.value, saved.value))
   const hasDraft = computed(() => Boolean(record.value?.has_draft))
-  const busy = computed(() => saving.value || publishing.value || discarding.value)
+  const busy = computed(
+    () => saving.value || publishing.value || discarding.value || restoring.value,
+  )
 
   function fill(data) {
     record.value = data
@@ -102,6 +107,50 @@ export function usePageEditor(key) {
     }
   }
 
+  /** Pulihkan revisi ke draf. Hasil: { ok, previous } (previous = draf sebelum dipulihkan). */
+  async function restore(revisionId) {
+    restoring.value = true
+    saveError.value = null
+    fieldErrors.value = {}
+    const previous = record.value?.draft ? clone(record.value.draft) : null
+    try {
+      const payload = await apiFetch(`/admin/pages/${key}/revisions/${revisionId}/restore`, {
+        method: 'POST',
+      })
+      fill(payload?.data)
+      return { ok: true, previous }
+    } catch (err) {
+      saveError.value = err
+      return { ok: false, previous }
+    } finally {
+      restoring.value = false
+    }
+  }
+
+  /** Urungkan pemulihan: kembalikan draf sebelumnya, atau buang draf bila dulu belum ada. */
+  async function restoreDraft(previous) {
+    restoring.value = true
+    saveError.value = null
+    try {
+      if (previous === null) {
+        await apiFetch(`/admin/pages/${key}/draft`, { method: 'DELETE' })
+        fill({ ...record.value, draft: null, has_draft: false })
+      } else {
+        const payload = await apiFetch(`/admin/pages/${key}`, {
+          method: 'PUT',
+          body: { content: previous },
+        })
+        fill(payload?.data)
+      }
+      return true
+    } catch (err) {
+      saveError.value = err
+      return false
+    } finally {
+      restoring.value = false
+    }
+  }
+
   return {
     page,
     defaults,
@@ -111,6 +160,7 @@ export function usePageEditor(key) {
     saving,
     publishing,
     discarding,
+    restoring,
     busy,
     error,
     saveError,
@@ -121,5 +171,7 @@ export function usePageEditor(key) {
     save,
     publish,
     discard,
+    restore,
+    restoreDraft,
   }
 }
