@@ -109,6 +109,8 @@ class PageContentRules
             ]),
             ...self::strings('hero.words', 8, 24),
             ...self::strings('hero.cities', 8, 40),
+            // Gambar hero opsional (E10-05).
+            ...self::image('hero.image'),
             ...self::section('members', [
                 'error_title' => self::text(80),
                 'empty_title' => self::text(80),

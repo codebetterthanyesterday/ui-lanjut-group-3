@@ -273,6 +273,21 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  min-width: 0;
+  container-type: inline-size;
+}
+
+/* Panel pratinjau sempit (mis. layar 1280 dengan sidebar): label HP/Desktop disembunyikan
+   secara visual (tetap terbaca pembaca layar) supaya semua tombol muat dalam satu baris. */
+@container (max-width: 380px) {
+  .seg span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
 }
 
 .tools b {

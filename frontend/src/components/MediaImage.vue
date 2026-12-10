@@ -9,7 +9,8 @@
  * - Placeholder tampil bila `src` kosong ATAU gambar gagal dimuat, jadi tidak pernah ada
  *   ikon gambar rusak. Slot `placeholder` untuk ilustrasi khusus (mis. ProjectArt).
  *
- * Props: src, alt, ratio, tone (blue | sage | lime), fit (cover | contain), eager
+ * Props: src, alt, ratio, tone (blue | sage | lime), fit (cover | contain), eager, priority
+ * Emit : load, error
  */
 import { computed, ref, watch } from 'vue'
 import AppIcon from '@/components/AppIcon.vue'
@@ -22,7 +23,10 @@ const props = defineProps({
   fit: { type: String, default: 'cover' },
   /** Untuk gambar di atas lipatan (mis. hero detail): dimuat langsung, bukan lazy. */
   eager: { type: Boolean, default: false },
+  /** Gambar utama halaman (LCP): fetchpriority="high". */
+  priority: { type: Boolean, default: false },
 })
+const emit = defineEmits(['load', 'error'])
 
 const loaded = ref(false)
 const failed = ref(false)
@@ -34,6 +38,16 @@ watch(
     failed.value = false
   },
 )
+
+function onLoad() {
+  loaded.value = true
+  emit('load')
+}
+
+function onError() {
+  failed.value = true
+  emit('error')
+}
 
 const hasImage = computed(() => Boolean(props.src) && !failed.value)
 const showPlaceholder = computed(() => !hasImage.value || !loaded.value)
@@ -69,8 +83,9 @@ const style = computed(() => (props.ratio ? { aspectRatio: String(props.ratio) }
       :loading="eager ? 'eager' : 'lazy'"
       decoding="async"
       :style="{ objectFit: fit }"
-      @load="loaded = true"
-      @error="failed = true"
+      :fetchpriority="priority ? 'high' : undefined"
+      @load="onLoad"
+      @error="onError"
     />
   </div>
 </template>
