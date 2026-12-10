@@ -45,7 +45,8 @@ describe('AdminLayout', () => {
   it('menampilkan nama dan inisial admin yang masuk', async () => {
     const { wrapper } = await mountAt('/admin')
     expect(wrapper.find('.me .who b').text()).toBe('Fathin')
-    expect(wrapper.find('.me .avatar').text()).toBe('F')
+    // Avatar admin (E10-08): tanpa foto -> inisial nama.
+    expect(wrapper.find('.me .admin-avatar .initials').attributes('data-initials')).toBe('F')
   })
 
   it('app bar HP menampilkan judul halaman dari meta rute', async () => {

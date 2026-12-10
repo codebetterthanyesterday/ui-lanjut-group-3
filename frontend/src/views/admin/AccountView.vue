@@ -1,12 +1,36 @@
 <script setup>
 import AppButton from '@/components/AppButton.vue'
 import FormField from '@/components/FormField.vue'
+import AdminAvatar from '@/components/admin/AdminAvatar.vue'
+import LogoField from '@/components/admin/LogoField.vue'
+import { apiFetch } from '@/composables/useApi'
 import { useToast } from '@/composables/useToast'
 import { reactive, ref } from 'vue'
 import { useApi } from '@/composables/useApi'
 import { useAuth } from '@/composables/useAuth'
 
-const { user } = useAuth()
+const { user, setUser } = useAuth()
+
+// ---- Avatar (E10-08): unggah atau lepas langsung tersimpan lewat PUT /admin/profile ----
+const avatarSaving = ref(false)
+const avatarError = ref('')
+
+async function saveAvatar(next) {
+  avatarSaving.value = true
+  avatarError.value = ''
+  try {
+    const payload = await apiFetch('/admin/profile', {
+      method: 'PUT',
+      body: { avatar_media_id: next?.id ?? null },
+    })
+    setUser(payload.data)
+    toast(next ? 'Foto profil disimpan.' : 'Foto profil dilepas. Inisial nama yang dipakai.')
+  } catch (err) {
+    avatarError.value = err?.fieldErrors?.avatar_media_id ?? err?.message ?? 'Gagal menyimpan foto.'
+  } finally {
+    avatarSaving.value = false
+  }
+}
 const { put, loading, error, fieldErrors } = useApi()
 
 const FIELDS = ['current_password', 'password', 'password_confirmation']
@@ -48,6 +72,26 @@ async function submit() {
 <template>
   <section class="page account">
     <h1>Akun</h1>
+
+    <section v-if="user" class="avatar-panel" aria-labelledby="avatar-title">
+      <h2 id="avatar-title">Foto profil</h2>
+      <LogoField
+        :model-value="
+          user.avatar ? { id: user.avatar_media_id ?? user.avatar.id, ...user.avatar } : null
+        "
+        :org="user.name"
+        label="Foto"
+        noun="foto"
+        round
+        :error="avatarError"
+        @update:model-value="saveAvatar"
+      >
+        <template #preview>
+          <AdminAvatar :user="user" :size="72" />
+        </template>
+      </LogoField>
+      <p class="hint">Tampil di menu admin. Tanpa foto, inisial nama yang dipakai.</p>
+    </section>
 
     <dl v-if="user" class="profile">
       <div>
@@ -180,5 +224,15 @@ async function submit() {
 .notice {
   margin: 0 0 0.75rem;
   font-weight: 600;
+}
+
+.avatar-panel {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-6) 0;
+}
+
+.avatar-panel h2 {
+  margin: 0;
 }
 </style>

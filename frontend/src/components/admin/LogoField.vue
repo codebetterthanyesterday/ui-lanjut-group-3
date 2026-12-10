@@ -22,6 +22,8 @@ const props = defineProps({
   /** Dipakai ulang untuk ikon kategori (E10-07). */
   label: { type: String, default: 'Logo organisasi' },
   noun: { type: String, default: 'logo' },
+  /** Pratinjau bulat (avatar, E10-08). */
+  round: { type: Boolean, default: false },
 })
 const model = defineModel({ type: Object, default: null })
 
@@ -57,8 +59,10 @@ async function onFile(event) {
 </script>
 
 <template>
-  <div class="logo-field">
-    <OrgLogo :logo="model" :org="org" :tone="tone" />
+  <div class="logo-field" :class="{ round }">
+    <slot name="preview">
+      <OrgLogo :logo="model" :org="org" :tone="tone" />
+    </slot>
     <div class="side">
       <span class="label">{{ label }} <small>opsional</small></span>
       <div class="acts">

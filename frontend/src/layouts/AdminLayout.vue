@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
@@ -12,6 +12,7 @@ import { useBreadcrumb, resetBreadcrumbLabel } from '@/composables/useBreadcrumb
 import { useMessages } from '@/composables/useMessages'
 import { useToast } from '@/composables/useToast'
 import { pageLeft } from '@/router/transition'
+import AdminAvatar from '@/components/admin/AdminAvatar.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -34,8 +35,6 @@ const tabs = [
 function isActive(name) {
   return route.name === name || route.meta.parent === name
 }
-
-const initial = computed(() => (user.value?.name ?? 'A').trim().charAt(0).toUpperCase())
 
 // Label dinamis breadcrumb milik halaman sebelumnya tidak boleh terbawa.
 watch(() => route.fullPath, resetBreadcrumbLabel)
@@ -107,7 +106,7 @@ async function handleLogout() {
       </nav>
 
       <div class="me">
-        <span class="avatar" aria-hidden="true">{{ initial }}</span>
+        <AdminAvatar :user="user" :size="40" />
         <div class="who">
           <b>{{ user?.name ?? 'Admin' }}</b>
           <small v-if="user?.email">{{ user.email }}</small>
@@ -134,8 +133,9 @@ async function handleLogout() {
       <RouterLink :to="{ name: 'admin-pages' }" class="icon-btn" aria-label="Tampilan situs">
         <AppIcon name="layout" />
       </RouterLink>
-      <RouterLink :to="{ name: 'admin-account' }" class="icon-btn" aria-label="Akun">
-        <AppIcon name="user" />
+      <!-- Avatar admin (E10-08) menggantikan ikon Akun di app bar HP. -->
+      <RouterLink :to="{ name: 'admin-account' }" class="icon-btn account-btn" aria-label="Akun">
+        <AdminAvatar :user="user" :size="34" />
       </RouterLink>
       <button type="button" class="icon-btn logout" aria-label="Keluar" @click="askLogout = true">
         <AppIcon name="logout" />
@@ -272,18 +272,6 @@ async function handleLogout() {
   background: var(--color-rail-hover);
 }
 
-.avatar {
-  flex: none;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--color-accent-lime);
-  color: var(--color-on-accent);
-  font-weight: var(--weight-black);
-}
-
 .who {
   flex: 1;
   min-width: 0;
@@ -313,6 +301,11 @@ async function handleLogout() {
   background: transparent;
   color: inherit;
   cursor: pointer;
+}
+
+.account-btn {
+  padding: 0;
+  overflow: hidden;
 }
 
 .icon-btn:hover {

@@ -56,6 +56,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/me', [AuthController::class, 'me'])->name('me');
         Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
         Route::put('/password', [AuthController::class, 'updatePassword'])->name('password');
+        Route::put('/profile', [AuthController::class, 'updateProfile'])->name('profile');
 
         Route::put('/site-settings', [SiteSettingsController::class, 'update'])->name('site-settings.update');
 

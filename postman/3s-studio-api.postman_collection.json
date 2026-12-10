@@ -388,7 +388,7 @@
             "auth": {
               "type": "noauth"
             },
-            "description": "Tukar email + kata sandi dengan token Bearer. Akun admin berasal dari `AdminSeeder` (env `ADMIN_EMAIL`, `ADMIN_PASSWORD`).\n\nScript *Tests* menyimpan `token` ke environment, jadi cukup jalankan request ini sekali sebelum request admin lain."
+            "description": "Tukar email + kata sandi dengan token Bearer. Akun admin berasal dari `AdminSeeder` (env `ADMIN_EMAIL`, `ADMIN_PASSWORD`).\n\nScript *Tests* menyimpan `token` ke environment, jadi cukup jalankan request ini sekali sebelum request admin lain.\n\n`user` memuat `avatar` (foto profil, `{id, url, alt, width, height}`) atau `null` bila admin belum memasang foto."
           },
           "response": [
             {
@@ -441,7 +441,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"token\": \"1|contohTokenSanctumYangPanjangDariLogin\",\n    \"expires_at\": null,\n    \"user\": {\n        \"id\": 1,\n        \"name\": \"Admin Portofolio\",\n        \"email\": \"admin@portofolio.test\"\n    }\n}"
+              "body": "{\n    \"token\": \"1|contohTokenSanctumYangPanjangDariLogin\",\n    \"expires_at\": null,\n    \"user\": {\n        \"id\": 1,\n        \"name\": \"Admin Portofolio\",\n        \"email\": \"admin@portofolio.test\",\n        \"avatar_media_id\": 1,\n        \"avatar\": {\n            \"id\": 1,\n            \"url\": \"http://localhost:8001/storage/media/2026/12/BxYGKKfJcEswYcjXL51Y5kHvt5rMt7L9vYjTqLok.jpg\",\n            \"alt\": \"Foto Admin Portofolio\",\n            \"width\": 600,\n            \"height\": 720\n        }\n    }\n}"
             }
           ]
         },
@@ -456,6 +456,11 @@
                 "exec": [
                   "pm.test('Respons berisi data', function () {",
                   "    pm.expect(pm.response.json()).to.have.property('data');",
+                  "});",
+                  "pm.test('Ada kolom avatar', function () {",
+                  "    const data = pm.response.json().data;",
+                  "    pm.expect(data).to.have.property('avatar');",
+                  "    pm.collectionVariables.set('admin_avatar_media_id', JSON.stringify(data.avatar_media_id ?? null));",
                   "});"
                 ]
               }
@@ -479,7 +484,7 @@
                 "me"
               ]
             },
-            "description": "Data admin yang sedang login. Dipakai `useAuth` untuk memulihkan sesi setelah refresh."
+            "description": "Data admin yang sedang login. Dipakai `useAuth` untuk memulihkan sesi setelah refresh.\n\n`avatar` berisi foto profil admin atau `null`; frontend menampilkan inisial nama sebagai gantinya."
           },
           "response": [
             {
@@ -519,7 +524,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"data\": {\n        \"id\": 1,\n        \"name\": \"Admin Portofolio\",\n        \"email\": \"admin@portofolio.test\"\n    }\n}"
+              "body": "{\n    \"data\": {\n        \"id\": 1,\n        \"name\": \"Admin Portofolio\",\n        \"email\": \"admin@portofolio.test\",\n        \"avatar_media_id\": 1,\n        \"avatar\": {\n            \"id\": 1,\n            \"url\": \"http://localhost:8001/storage/media/2026/12/BxYGKKfJcEswYcjXL51Y5kHvt5rMt7L9vYjTqLok.jpg\",\n            \"alt\": \"Foto Admin Portofolio\",\n            \"width\": 600,\n            \"height\": 720\n        }\n    }\n}"
             }
           ]
         },
@@ -604,6 +609,276 @@
               ],
               "cookie": [],
               "body": "{\n    \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "id": "d388723f-5bd6-5653-baa8-1000eba040f1",
+          "name": "Ubah profil (gagal validasi)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test('Galat per kolom', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.errors).to.have.property('name');",
+                  "    pm.expect(body.errors).to.have.property('avatar_media_id');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/profile",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "profile"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"\",\n    \"avatar_media_id\": 999999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Validasi `UpdateProfileRequest`: `name` tidak boleh kosong bila dikirim (maks. 100 karakter), `avatar_media_id` harus id media yang ada di pustaka media."
+          },
+          "response": [
+            {
+              "id": "7bcec8d9-26ae-518e-a464-b672ac8aded0",
+              "name": "422 Validasi gagal",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/profile",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "profile"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"name\": \"\",\n    \"avatar_media_id\": 999999\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Validasi `UpdateProfileRequest`: `name` tidak boleh kosong bila dikirim (maks. 100 karakter), `avatar_media_id` harus id media yang ada di pustaka media."
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"message\": \"Nama wajib diisi. (and 1 more error)\",\n    \"errors\": {\n        \"name\": [\n            \"Nama wajib diisi.\"\n        ],\n        \"avatar_media_id\": [\n            \"Avatar tidak ditemukan.\"\n        ]\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "e43d4cde-5d0a-5a97-8fac-ebb198018b6c",
+          "name": "Ubah profil (avatar)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Profil berisi avatar', function () {",
+                  "    const data = pm.response.json().data;",
+                  "    pm.expect(data).to.have.property('avatar');",
+                  "    pm.expect(data.avatar_media_id).to.eql(JSON.parse(pm.collectionVariables.get('admin_avatar_media_id')));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/profile",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "profile"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"avatar_media_id\": {{admin_avatar_media_id}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Ubah profil admin yang sedang login: `name` (opsional) dan `avatar_media_id` (id media dari `POST /admin/media`, atau `null` untuk melepas foto dan kembali ke inisial nama). Respons berisi profil terbaru beserta `avatar`.\n\nRequest ini mengirim ulang `avatar_media_id` yang disimpan *Profil admin (me)*, jadi foto profil yang sudah ada tidak berubah saat koleksi dijalankan."
+          },
+          "response": [
+            {
+              "id": "bb8fbaff-2e7f-5115-87cc-b8d6e00261b4",
+              "name": "200 Avatar dipasang",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/profile",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "profile"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"avatar_media_id\": 1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Ubah profil admin yang sedang login: `name` (opsional) dan `avatar_media_id` (id media dari `POST /admin/media`, atau `null` untuk melepas foto dan kembali ke inisial nama). Respons berisi profil terbaru beserta `avatar`.\n\nRequest ini mengirim ulang `avatar_media_id` yang disimpan *Profil admin (me)*, jadi foto profil yang sudah ada tidak berubah saat koleksi dijalankan."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": {\n        \"id\": 1,\n        \"name\": \"Admin Portofolio\",\n        \"email\": \"admin@portofolio.test\",\n        \"avatar_media_id\": 1,\n        \"avatar\": {\n            \"id\": 1,\n            \"url\": \"http://localhost:8001/storage/media/2026/12/BxYGKKfJcEswYcjXL51Y5kHvt5rMt7L9vYjTqLok.jpg\",\n            \"alt\": \"Foto Admin Portofolio\",\n            \"width\": 600,\n            \"height\": 720\n        }\n    }\n}"
+            },
+            {
+              "id": "4d935019-99ff-5ca5-a427-871e201b8feb",
+              "name": "200 Avatar dilepas",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/profile",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "profile"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"avatar_media_id\": null\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Ubah profil admin yang sedang login: `name` (opsional) dan `avatar_media_id` (id media dari `POST /admin/media`, atau `null` untuk melepas foto dan kembali ke inisial nama). Respons berisi profil terbaru beserta `avatar`.\n\nRequest ini mengirim ulang `avatar_media_id` yang disimpan *Profil admin (me)*, jadi foto profil yang sudah ada tidak berubah saat koleksi dijalankan."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": {\n        \"id\": 1,\n        \"name\": \"Admin Portofolio\",\n        \"email\": \"admin@portofolio.test\",\n        \"avatar_media_id\": null,\n        \"avatar\": null\n    }\n}"
             }
           ]
         },
@@ -7457,6 +7732,11 @@
     {
       "key": "category_id",
       "value": ""
+    },
+    {
+      "key": "admin_avatar_media_id",
+      "value": "null",
+      "type": "string"
     }
   ]
 }

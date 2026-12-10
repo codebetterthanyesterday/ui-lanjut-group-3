@@ -94,4 +94,68 @@ describe('AccountView', () => {
 
     expect(wrapper.find('[role="alert"]').text()).toContain('kesalahan pada server')
   })
+
+  describe('foto profil (E10-08)', () => {
+    const pick = async (wrapper) => {
+      const input = wrapper.find('.avatar-panel input[type="file"]')
+      const file = new File(['jpg'], 'saya.jpg', { type: 'image/jpeg' })
+      Object.defineProperty(input.element, 'files', { value: [file], configurable: true })
+      await input.trigger('change')
+      await flushPromises()
+    }
+
+    it('unggah foto lalu langsung disimpan lewat PUT /admin/profile; useAuth ikut diperbarui', async () => {
+      const avatar = { id: 5, url: '/m/saya.jpg', alt: 'Foto Fathin', width: 300, height: 300 }
+      fetchMock
+        .mockResolvedValueOnce(
+          jsonResponse(201, { data: { id: 5, url: '/m/saya.jpg', alt_text: 'Foto Fathin' } }),
+        )
+        .mockResolvedValueOnce(
+          jsonResponse(200, {
+            data: {
+              id: 1,
+              name: 'Fathin',
+              email: 'admin@portofolio.test',
+              avatar_media_id: 5,
+              avatar,
+            },
+          }),
+        )
+      const wrapper = mount(AccountView)
+      expect(wrapper.find('.avatar-panel .initials').attributes('data-initials')).toBe('F')
+
+      await pick(wrapper)
+      expect(String(fetchMock.mock.calls[0][0])).toMatch(/\/admin\/media$/)
+      expect(String(fetchMock.mock.calls[1][0])).toMatch(/\/admin\/profile$/)
+      expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({ avatar_media_id: 5 })
+      expect(useAuth().user.value.avatar.url).toBe('/m/saya.jpg')
+      expect(wrapper.find('.avatar-panel img').attributes('src')).toBe('/m/saya.jpg')
+    })
+
+    it('Lepas mengirim avatar_media_id null dan kembali ke inisial', async () => {
+      useAuth().user.value = {
+        id: 1,
+        name: 'Fathin',
+        email: 'admin@portofolio.test',
+        avatar_media_id: 5,
+        avatar: { id: 5, url: '/m/saya.jpg', alt: '' },
+      }
+      fetchMock.mockResolvedValueOnce(
+        jsonResponse(200, {
+          data: {
+            id: 1,
+            name: 'Fathin',
+            email: 'admin@portofolio.test',
+            avatar_media_id: null,
+            avatar: null,
+          },
+        }),
+      )
+      const wrapper = mount(AccountView)
+      await wrapper.find('[aria-label="Lepas foto Fathin"]').trigger('click')
+      await flushPromises()
+      expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ avatar_media_id: null })
+      expect(wrapper.find('.avatar-panel .initials').attributes('data-initials')).toBe('F')
+    })
+  })
 })
