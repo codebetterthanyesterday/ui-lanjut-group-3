@@ -15,8 +15,10 @@ import UiState from '@/components/UiState.vue'
 import CmsField from '@/components/cms/CmsField.vue'
 import FieldSearch from '@/components/cms/FieldSearch.vue'
 import PagePreview from '@/components/cms/PagePreview.vue'
+import SectionOrder from '@/components/cms/SectionOrder.vue'
 import SeoPreview from '@/components/cms/SeoPreview.vue'
 import { setBreadcrumbLabel } from '@/composables/useBreadcrumb'
+import { normalizeLayout } from '@/content/layout'
 import { usePageEditor } from '@/composables/usePageEditor'
 import { useToast } from '@/composables/useToast'
 
@@ -49,6 +51,11 @@ const status = computed(() => {
   if (record.value?.published_at) return 'published'
   return 'default'
 })
+
+// Seksi yang disembunyikan lewat Susunan seksi (E9-14) ditandai di judul fieldset-nya.
+const hiddenSections = computed(() =>
+  page.layout ? normalizeLayout(page.layout, form.value.layout).hidden : [],
+)
 
 const errorCount = computed(() => Object.keys(fieldErrors.value).length)
 const canPublish = computed(() => hasDraft.value || dirty.value)
@@ -185,13 +192,25 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', onBeforeUnload)
             </div>
           </div>
 
+          <fieldset v-if="page.layout" class="section layout" :disabled="busy">
+            <legend>Susunan seksi</legend>
+            <p class="hint">
+              Geser atau pakai tombol panah untuk mengurutkan. Seksi yang disembunyikan tetap
+              tersimpan dan bisa ditampilkan lagi.
+            </p>
+            <SectionOrder v-model="form.layout" :ids="page.layout" :sections="page.sections" />
+          </fieldset>
+
           <fieldset
             v-for="(section, name) in page.sections"
             :key="name"
             class="section"
             :disabled="busy"
           >
-            <legend>{{ section.label }}</legend>
+            <legend>
+              {{ section.label }}
+              <small v-if="hiddenSections.includes(name)" class="off">disembunyikan</small>
+            </legend>
             <p v-if="section.hint" class="hint">{{ section.hint }}</p>
             <CmsField
               v-for="(field, fieldName) in section.fields"
@@ -381,6 +400,13 @@ form {
   border: 1.5px solid var(--color-line-strong);
   border-radius: var(--radius-2xl);
   background: var(--color-surface);
+}
+
+legend .off {
+  margin-left: var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-muted);
 }
 
 legend {

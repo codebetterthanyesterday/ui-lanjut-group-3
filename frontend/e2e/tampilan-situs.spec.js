@@ -195,3 +195,38 @@ test('SEO halaman: pratinjau hasil pencarian lalu judul tab berubah setelah terb
     'Enam mahasiswa, satu studio.',
   )
 })
+
+test('susunan seksi Beranda: sembunyikan & urutkan, publik berubah setelah terbit', async ({
+  page,
+}) => {
+  await mockApi(page)
+  await seedSession(page, VALID_TOKEN)
+  await page.route('**/api/members', (route) => route.fulfill({ json: { data: [] } }))
+  await page.route('**/api/projects*', (route) =>
+    route.fulfill({ json: { data: [], meta: { total: 0 } } }),
+  )
+  await mockPages(page)
+
+  await page.goto('/admin/pages/home')
+  const order = page.locator('.section-order')
+  await order.locator('.row', { hasText: 'Pita anggota' }).getByLabel('Tampil').uncheck()
+  for (let i = 0; i < 4; i++) {
+    await order.getByRole('button', { name: /Naikkan .*kontak/i }).click()
+  }
+  await expect(order.locator('.row .name').first()).toContainText(/kontak/i)
+  await expect(page.locator('legend', { hasText: 'Pita anggota' })).toContainText('disembunyikan')
+
+  await page.getByRole('button', { name: 'Terbitkan' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Terbitkan' }).click()
+  await expect(page.getByText('Beranda diterbitkan.')).toBeVisible()
+
+  await page.goto('/')
+  await expect(page.locator('.cta-wrap')).toBeVisible()
+  await expect(page.locator('.bands-wrap')).toHaveCount(0)
+  const ctaTop = await page.locator('.cta-wrap').evaluate((el) => el.offsetTop)
+  const marqueeTop = await page
+    .locator('.wrap.sec')
+    .first()
+    .evaluate((el) => el.offsetTop)
+  expect(ctaTop).toBeLessThan(marqueeTop)
+})

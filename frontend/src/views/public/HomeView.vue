@@ -12,8 +12,12 @@ import ContactCta from '@/components/home/ContactCta.vue'
 import { useMembers } from '@/composables/useMembers'
 import { useProjectCount, useProjects } from '@/composables/useProjects'
 import { usePageContent } from '@/composables/usePageContent'
+import { getPage } from '@/content'
+import { visibleSections } from '@/content/layout'
 
 const { content: home } = usePageContent('home')
+// Urutan dan visibilitas seksi dari CMS (E9-14). Hero selalu paling atas.
+const sections = computed(() => visibleSections(getPage('home').layout, home.value.layout))
 const team = useMembers()
 const featured = useProjects()
 const { projectCount, loadProjectCount } = useProjectCount()
@@ -44,70 +48,72 @@ onMounted(() => {
       :member-count="team.members.value.length || null"
     />
 
-    <section class="bands-wrap" :class="{ wrap: !bandsReady }">
-      <UiState
-        :loading="team.loading.value || (!team.loaded.value && !team.error.value)"
-        :error="team.error.value"
-        :empty="team.members.value.length === 0"
-        :rows="3"
-        :error-title="home.members.error_title"
-        :empty-title="home.members.empty_title"
-        empty-icon="users"
-        @retry="team.fetchMembers"
+    <template v-for="(id, index) in sections" :key="id">
+      <section class="bands-wrap" :class="{ wrap: !bandsReady }" v-if="id === 'members'">
+        <UiState
+          :loading="team.loading.value || (!team.loaded.value && !team.error.value)"
+          :error="team.error.value"
+          :empty="team.members.value.length === 0"
+          :rows="3"
+          :error-title="home.members.error_title"
+          :empty-title="home.members.empty_title"
+          empty-icon="users"
+          @retry="team.fetchMembers"
+        >
+          <template #loading>
+            <div class="sk-bands" aria-hidden="true"></div>
+          </template>
+          <MemberBands :members="team.members.value" />
+        </UiState>
+      </section>
+      <TechMarquee v-else-if="id === 'stack'" :items="home.stack.items" />
+      <section class="wrap sec" v-else-if="id === 'featured'">
+        <div class="sec-t">
+          <h2 class="h2">
+            {{ home.featured.title }}<br /><span class="thin">{{ home.featured.title_thin }}</span>
+          </h2>
+          <p v-if="home.featured.note" class="note">{{ home.featured.note }}</p>
+        </div>
+
+        <UiState
+          :loading="featured.loading.value || (!featured.loaded.value && !featured.error.value)"
+          :error="featured.error.value"
+          :empty="featured.projects.value.length === 0"
+          skeleton="works"
+          error-title="Gagal memuat karya"
+          empty-title="Belum ada karya pilihan"
+          empty-text="Tandai proyek sebagai unggulan dari dashboard admin."
+          empty-icon="grid"
+          @retry="loadFeatured"
+        >
+          <FeaturedStack :projects="featured.projects.value" />
+        </UiState>
+
+        <div class="all">
+          <RouterLink :to="{ name: 'projects' }" class="biglink">
+            <span class="t"
+              >{{ home.featured.cta
+              }}<template v-if="projectCount"> ({{ projectCount }})</template></span
+            >
+            <span class="circ"><AppIcon name="arrowR" :size="22" /></span>
+          </RouterLink>
+        </div>
+      </section>
+      <section
+        v-else-if="id === 'services'"
+        class="wrap sec"
+        :class="{ 'no-top': sections[index - 1] === 'featured' }"
       >
-        <template #loading>
-          <div class="sk-bands" aria-hidden="true"></div>
-        </template>
-        <MemberBands :members="team.members.value" />
-      </UiState>
-    </section>
-
-    <TechMarquee :items="home.stack.items" />
-
-    <section class="wrap sec">
-      <div class="sec-t">
-        <h2 class="h2">
-          {{ home.featured.title }}<br /><span class="thin">{{ home.featured.title_thin }}</span>
-        </h2>
-        <p v-if="home.featured.note" class="note">{{ home.featured.note }}</p>
-      </div>
-
-      <UiState
-        :loading="featured.loading.value || (!featured.loaded.value && !featured.error.value)"
-        :error="featured.error.value"
-        :empty="featured.projects.value.length === 0"
-        skeleton="works"
-        error-title="Gagal memuat karya"
-        empty-title="Belum ada karya pilihan"
-        empty-text="Tandai proyek sebagai unggulan dari dashboard admin."
-        empty-icon="grid"
-        @retry="loadFeatured"
-      >
-        <FeaturedStack :projects="featured.projects.value" />
-      </UiState>
-
-      <div class="all">
-        <RouterLink :to="{ name: 'projects' }" class="biglink">
-          <span class="t"
-            >{{ home.featured.cta
-            }}<template v-if="projectCount"> ({{ projectCount }})</template></span
-          >
-          <span class="circ"><AppIcon name="arrowR" :size="22" /></span>
-        </RouterLink>
-      </div>
-    </section>
-
-    <section class="wrap sec no-top">
-      <ServiceList
-        :heading="home.services"
-        :services="home.services.items"
-        :members="team.members.value"
-      />
-    </section>
-
-    <section class="wrap cta-wrap">
-      <ContactCta :cta="home.contact_cta" />
-    </section>
+        <ServiceList
+          :heading="home.services"
+          :services="home.services.items"
+          :members="team.members.value"
+        />
+      </section>
+      <section class="wrap cta-wrap" v-else-if="id === 'contact_cta'">
+        <ContactCta :cta="home.contact_cta" />
+      </section>
+    </template>
   </div>
 </template>
 
