@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
 
 class Member extends Model
 {
@@ -41,11 +42,21 @@ class Member extends Model
     protected function casts(): array
     {
         return [
-            'is_available' => 'boolean',
+            'draft' => 'array', 'is_available' => 'boolean',
             'sort_order' => 'integer',
             'skills' => 'array',
             'socials' => 'array',
         ];
+    }
+
+    public function account(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function record(string $action): void
+    {
+        DB::table('member_activity')->insert(['member_id' => $this->id, 'user_id' => auth()->id(), 'action' => $action]);
     }
 
     protected function slugSource(): string
@@ -66,7 +77,7 @@ class Member extends Model
 
     public function projects(): BelongsToMany
     {
-        return $this->belongsToMany(Project::class, 'project_member')->withPivot(['contribution', 'sort_order']);
+        return $this->belongsToMany(Project::class, 'project_member')->withPivot(['contribution', 'sort_order', 'visible', 'personal_order', 'personal_featured']);
     }
 
     /** Urutan tampil di halaman Tim. */

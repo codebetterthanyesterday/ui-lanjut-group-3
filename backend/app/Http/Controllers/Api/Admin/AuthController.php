@@ -23,13 +23,14 @@ class AuthController extends Controller
     {
         $user = User::where('email', $request->validated('email'))->first();
 
-        if (! $user || ! Hash::check($request->validated('password'), $user->password)) {
+        if (! $user || ! $user->active || ($request->is('api/admin/*') && $user->role !== 'admin') || ($user->role === 'member' && (! $user->member || ! $user->email_verified_at)) || ! Hash::check($request->validated('password'), $user->password)) {
             return response()->json([
                 'message' => 'Email atau kata sandi salah.',
             ], Response::HTTP_UNAUTHORIZED);
         }
 
-        $token = $user->createToken('cms');
+        $user->forceFill(['last_login_at' => now()])->save();
+        $token = $user->createToken('portal');
 
         return response()->json([
             'token' => $token->plainTextToken,

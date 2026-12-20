@@ -13,7 +13,7 @@ class UserResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id' => $this->id,
+            'id' => $this->id, 'role' => $this->role, 'member_id' => $this->member?->id,
             'name' => $this->name,
             'email' => $this->email,
             // Avatar (E10-08): {id, url, alt, width, height} atau null; frontend memakai inisial nama.

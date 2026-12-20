@@ -17,7 +17,7 @@ class MemberController extends Controller
     {
         $members = Member::ordered()
             ->with('photo')
-            ->withCount(['projects' => fn ($query) => $query->published()])
+            ->withCount(['projects' => fn ($query) => $query->published()->where('project_member.visible', true)])
             ->get();
 
         return MemberResource::collection($members);
@@ -33,7 +33,7 @@ class MemberController extends Controller
             ->with([
                 'photo',
                 'experiences.logo',
-                'projects' => fn ($query) => $query->published()->with(['category.icon', 'members.photo', 'cover'])->ordered(),
+                'projects' => fn ($query) => $query->published()->where('project_member.visible', true)->orderByDesc('project_member.personal_featured')->orderBy('project_member.personal_order')->with(['category.icon', 'members.photo', 'cover'])->ordered(),
             ])
             ->first();
 
