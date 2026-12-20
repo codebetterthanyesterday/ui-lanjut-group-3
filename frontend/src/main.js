@@ -11,7 +11,10 @@ import { startPreviewListener } from './composables/usePageContent'
 onUnauthorized(() => {
   const current = router.currentRoute.value
   if (current.meta.requiresAuth) {
-    router.push({ name: 'admin-login', query: { redirect: current.fullPath } })
+    router.push({
+      name: current.meta.portal ? 'login' : 'admin-login',
+      query: { redirect: current.fullPath },
+    })
   }
 })
 

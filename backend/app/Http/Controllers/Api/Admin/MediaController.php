@@ -19,7 +19,7 @@ class MediaController extends Controller
     /** GET /api/admin/media */
     public function index(): AnonymousResourceCollection
     {
-        return MediaResource::collection(Media::query()->latest()->get());
+        return MediaResource::collection(Media::query()->whereNull('user_id')->latest()->get());
     }
 
     /** POST /api/admin/media */
@@ -27,7 +27,7 @@ class MediaController extends Controller
     {
         $file = $request->file('file');
         $disk = 'public';
-        $path = $file->store('media/' . now()->format('Y/m'), $disk);
+        $path = $file->store('media/'.now()->format('Y/m'), $disk);
         $dimensions = @getimagesize($file->getRealPath());
 
         $media = Media::create([
@@ -49,6 +49,7 @@ class MediaController extends Controller
     /** DELETE /api/admin/media/{media} */
     public function destroy(Media $media): Response
     {
+        abort_if($media->user_id, 403);
         if (Storage::disk($media->disk)->exists($media->path)) {
             Storage::disk($media->disk)->delete($media->path);
         }

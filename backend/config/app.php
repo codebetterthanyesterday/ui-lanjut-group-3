@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'frontend_url' => trim(explode(',', env('FRONTEND_URL', 'http://localhost:5173'))[0]),
 
     /*
     |--------------------------------------------------------------------------

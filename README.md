@@ -45,7 +45,9 @@ npm run dev                             # http://localhost:5173
 
 Masuk ke dashboard di `http://localhost:5173/admin/login` dengan `admin@portofolio.test` / `password` (diatur lewat `ADMIN_EMAIL` dan `ADMIN_PASSWORD` di `backend/.env`).
 
-Setiap kali menarik `main` yang berisi migrasi atau seeder baru, jalankan ulang `php artisan migrate:fresh --seed`. Perintah ini menghapus isi database lokal lalu mengisinya lagi dari seeder.
+**Portal anggota** tersedia di `/login`. Lihat [panduan aktivasi dan penggunaan](docs/portal-anggota.md).
+
+Untuk memperbarui instalasi yang sudah berisi data, cadangkan database lalu jalankan `php artisan migrate` dari backend. Gunakan `migrate:fresh --seed` hanya jika seluruh data lokal memang boleh dihapus dan diganti dengan data contoh.
 
 Masalah yang sering muncul:
 

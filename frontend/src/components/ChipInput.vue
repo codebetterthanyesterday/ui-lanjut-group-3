@@ -8,6 +8,7 @@ import AppIcon from '@/components/AppIcon.vue'
  */
 const props = defineProps({
   modelValue: { type: Array, default: () => [] },
+  editable: { type: Boolean, default: false },
   withLevel: { type: Boolean, default: true },
   placeholder: { type: String, default: 'Contoh: Vue.js' },
   maxItems: { type: Number, default: 20 },
@@ -55,6 +56,29 @@ function addChip() {
   draftLevel.value = 80
 }
 
+function move(index, delta) {
+  const next = [...props.modelValue]
+  const [entry] = next.splice(index, 1)
+  next.splice(index + delta, 0, entry)
+  emit('update:modelValue', next)
+}
+function rename(index, event) {
+  const name = event.target.value.trim()
+  localNotice.value = ''
+  if (
+    !name ||
+    props.modelValue.some(
+      (item, i) => i !== index && itemName(item).toLowerCase() === name.toLowerCase(),
+    )
+  ) {
+    localNotice.value = 'Nama skill harus diisi dan tidak boleh duplikat.'
+    event.target.value = itemName(props.modelValue[index])
+    return
+  }
+  const next = [...props.modelValue]
+  next[index] = { ...next[index], name }
+  emit('update:modelValue', next)
+}
 function removeChip(index) {
   localNotice.value = ''
   const next = [...props.modelValue]
@@ -81,8 +105,40 @@ function errorFor(index) {
 <template>
   <div class="chip-input">
     <div v-if="modelValue.length" class="chip-list">
-      <div v-for="(item, index) in modelValue" :key="`${itemName(item)}-${index}`" class="chip-item">
-        <span class="chip-name">{{ itemName(item) }}</span>
+      <div
+        v-for="(item, index) in modelValue"
+        :key="`${itemName(item)}-${index}`"
+        class="chip-item"
+      >
+        <template v-if="editable">
+          <button
+            type="button"
+            class="rm"
+            :disabled="index === 0"
+            :aria-label="'Naikkan ' + itemName(item)"
+            @click="move(index, -1)"
+          >
+            ↑
+          </button>
+          <button
+            type="button"
+            class="rm"
+            :disabled="index === modelValue.length - 1"
+            :aria-label="'Turunkan ' + itemName(item)"
+            @click="move(index, 1)"
+          >
+            ↓
+          </button>
+          <input
+            class="skill-name"
+            maxlength="50"
+            :aria-label="'Nama skill ' + (index + 1)"
+            :value="itemName(item)"
+            @change="rename(index, $event)"
+            @keydown.enter.prevent="$event.target.blur()"
+          />
+        </template>
+        <span v-else class="chip-name">{{ itemName(item) }}</span>
         <label v-if="withLevel" class="level-wrap">
           <span class="sr-only">Level {{ itemName(item) }}</span>
           <input
@@ -144,6 +200,23 @@ function errorFor(index) {
   gap: var(--space-3);
 }
 
+.skill-name {
+  min-width: 0;
+  width: 7rem;
+  background: transparent;
+  border: none;
+  color: inherit;
+  font: inherit;
+}
+.chip-item:has(.skill-name) {
+  max-width: 100%;
+}
+.chip-item .rm {
+  flex-shrink: 0;
+}
+.rm:disabled {
+  opacity: 0.4;
+}
 .chip-list {
   display: flex;
   flex-wrap: wrap;

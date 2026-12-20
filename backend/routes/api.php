@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\MessageController;
 use App\Http\Controllers\Api\PageContentController;
 use App\Http\Controllers\Api\ProjectController;
 use App\Http\Controllers\Api\SiteSettingsController;
+use App\Http\Middleware\PortalAccess;
 use App\Models\PageContent;
 use Illuminate\Support\Facades\Route;
 
@@ -52,7 +53,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         ->middleware('throttle:10,1')
         ->name('login');
 
-    Route::middleware('auth:sanctum')->group(function () {
+    Route::middleware(['auth:sanctum', PortalAccess::class.':admin'])->group(function () {
         Route::get('/me', [AuthController::class, 'me'])->name('me');
         Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
         Route::put('/password', [AuthController::class, 'updatePassword'])->name('password');
@@ -113,3 +114,5 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->name('trash.destroy');
     });
 });
+
+require __DIR__.'/portal.php';

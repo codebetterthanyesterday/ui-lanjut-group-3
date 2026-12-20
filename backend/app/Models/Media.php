@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 
 class Media extends Model
 {
@@ -31,6 +32,10 @@ class Media extends Model
 
     public function getUrlAttribute(): string
     {
+        if ($this->user_id) {
+            return request()->is('api/member/*', 'api/admin/*') ? URL::temporarySignedRoute('portfolio.file', now()->addHour(), ['media' => $this->id]) : route('portfolio.file', $this->id);
+        }
+
         return Storage::disk($this->disk)->url($this->path);
     }
 

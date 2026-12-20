@@ -18,6 +18,8 @@ class MemberResource extends JsonResource
         return [
             'id' => $this->id,
             'slug' => $this->slug,
+            'cv_url' => $this->cv_media_id ? url('/api/members/'.$this->slug.'/cv') : null,
+            ...($request->is('api/admin/*') ? ['version' => $this->version, 'draft_version' => $this->draft_version] : []),
             'name' => $this->name,
             'role' => $this->role,
             'role_key' => $this->role_key,
@@ -54,7 +56,7 @@ class MemberResource extends JsonResource
                 'category_icon' => $project->category?->icon?->toImage($project->category->name),
                 'year' => $project->year,
                 'tone' => $project->tone,
-                'featured' => $project->is_featured,
+                'featured' => $project->pivot->personal_featured || $project->is_featured,
                 'cover' => $project->cover?->toImage($project->title),
                 'stack' => $project->stack ?? [],
                 'contribution' => $project->pivot->contribution,

@@ -55,7 +55,17 @@ Catatan: **Simpan pengaturan situs** mengganti seluruh pengaturan situs dengan i
 | 09 Pesan & Dashboard | `POST /messages`, `GET /messages/{reference}`, `GET /admin/dashboard`, `GET /admin/messages`, `GET/DELETE /admin/messages/{id}`, `PATCH /admin/messages/{id}/status`, `POST /admin/messages/{id}/reply`, `GET /admin/trash`, `POST /admin/trash/{type}/{id}/restore`, `DELETE /admin/trash/{type}/{id}` |
 | 10 Admin Media | `GET/POST /admin/media` (unggah via form-data, contoh berkas di `fixtures/contoh-media.png`), `DELETE /admin/media/{id}` |
 | 11 Admin Kategori | `GET/POST /admin/categories`, `PATCH/DELETE /admin/categories/{id}` (ikon dari Media, E10-07) |
+| 12 Portal anggota (manual) | Autentikasi bersama, pengelolaan akun, draf, riwayat, proyek pribadi, media, unduhan dan pengajuan |
 | 99 Keluar | `POST /admin/logout` |
+
+## Mencoba portal anggota
+
+Folder 12 memuat 29 permintaan beserta contoh respons. Runner standar melewatinya agar tidak mengirim undangan, mengubah sandi, atau menerbitkan profil. Gunakan database sementara, setel variabel environment lokal `portal_manual` ke `yes`, lalu kirim satu per satu. Hapus variabel ini setelah selesai. Jangan simpan token atau kata sandi dalam ekspor bersama.
+
+1. Login admin melalui folder 01. Isi `portal_member` dengan ID profil tanpa akun, lalu isi `portal_email`, `portal_password` dan `portal_password_new`. Kirim undangan. Salin token dari tautan aktivasi ke `portal_invite`. Gunakan `portal_reset` untuk token pemulihan.
+2. Aktivasi lalu masuk melalui folder 12. Login menyimpan `portal_token` terpisah dari token admin. Gunakan `portal_session` untuk ID sesi kedua jika menguji pencabutan sesi.
+3. **Baca profil dan versi** mengisi `portal_version` dan `portal_draft`. Ulangi setelah terbit, buang atau pulihkan. Unggah gambar untuk `portal_media` dan PDF untuk `portal_cv`. Jika tanpa berkas, gunakan nilai JSON null pada kedua kolom media. Uji hapus hanya dengan berkas bebas.
+4. Gunakan `portal_slug`, `portal_revision`, `portal_project` dan `portal_proposal` dari respons terkait. Pulihkan sebagai draf dan periksa profil terbit sebelum menerbitkan ulang. Buang database dan berkas uji setelah selesai.
 
 ## Aturan: setiap endpoint baru wajib masuk Postman
 

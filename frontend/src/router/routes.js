@@ -4,7 +4,53 @@ import { PAGE_KEYS } from '@/content'
 const PublicLayout = () => import('@/layouts/PublicLayout.vue')
 const AdminLayout = () => import('@/layouts/AdminLayout.vue')
 
+const portal = () => import('@/views/member/PortalView.vue')
 export const routes = [
+  {
+    path: '/member/preview/frame',
+    name: 'my-frame',
+    component: portal,
+    meta: { requiresAuth: true, portal: true, title: 'Pratinjau profil' },
+  },
+  {
+    path: '/login',
+    name: 'login',
+    component: () => import('@/views/admin/LoginView.vue'),
+    meta: { title: 'Masuk' },
+  },
+  ...['activate/:token', 'forgot-password', 'reset-password/:token'].map((path) => ({
+    path: '/' + path,
+    name: path.split('/')[0],
+    component: () => import('@/views/member/AccessView.vue'),
+    meta: { title: 'Akses akun' },
+  })),
+  {
+    path: '/member',
+    component: () => import('@/layouts/MemberLayout.vue'),
+    meta: { requiresAuth: true, portal: true },
+    children: [
+      {
+        path: 'profile',
+        name: 'my-profile',
+        component: () => import('@/views/admin/MemberEditorView.vue'),
+        props: { personal: true, id: 'me' },
+        meta: { title: 'Profil saya' },
+      },
+      ...Object.entries({
+        '': 'Ikhtisar',
+        projects: 'Proyek saya',
+        media: 'Media saya',
+        history: 'Riwayat',
+        account: 'Akun',
+        preview: 'Pratinjau',
+      }).map(([path, title]) => ({
+        path,
+        name: 'my-' + (path || 'dashboard'),
+        component: portal,
+        meta: { title },
+      })),
+    ],
+  },
   {
     path: '/',
     component: PublicLayout,
@@ -52,7 +98,12 @@ export const routes = [
         name: 'contact-ticket',
         component: () => import('@/views/public/ContactTicketView.vue'),
         props: true,
-        meta: { title: 'Tiket Pesan', parent: 'contact', depth: 2, wipe: { tone: 'lime', title: 'Terkirim!' } },
+        meta: {
+          title: 'Tiket Pesan',
+          parent: 'contact',
+          depth: 2,
+          wipe: { tone: 'lime', title: 'Terkirim!' },
+        },
       },
       {
         path: 'contact/:slug?',

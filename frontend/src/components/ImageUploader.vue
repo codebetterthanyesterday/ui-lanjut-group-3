@@ -9,6 +9,7 @@ const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 const MAX_BYTES = 2 * 1024 * 1024
 
 const props = defineProps({
+  endpoint: { type: String, default: '/admin/media' },
   modelValue: { type: Object, default: null },
   label: { type: String, default: 'Gambar sampul' },
   hint: { type: String, default: 'JPG, PNG, atau WebP maksimal 2 MB' },
@@ -93,7 +94,7 @@ async function handleFile(file) {
     if (progress.value < 85) progress.value += 15
   }, 120)
 
-  const response = await post('/admin/media', body)
+  const response = await post(props.endpoint, body)
   clearInterval(timer)
 
   if (!response) {
@@ -141,7 +142,7 @@ function onAltInput() {
 
 async function removeImage() {
   const currentId = props.modelValue?.id
-  if (currentId) {
+  if (currentId && props.endpoint === '/admin/media') {
     await del(`/admin/media/${currentId}`)
   }
   localPreviewUrl.value = ''
@@ -208,7 +209,14 @@ async function removeImage() {
         <span class="drop-hint">{{ hint }}</span>
       </button>
 
-      <div v-if="loading || (progress > 0 && progress < 100)" class="progress-wrap" role="progressbar" :aria-valuenow="progress" aria-valuemin="0" aria-valuemax="100">
+      <div
+        v-if="loading || (progress > 0 && progress < 100)"
+        class="progress-wrap"
+        role="progressbar"
+        :aria-valuenow="progress"
+        aria-valuemin="0"
+        aria-valuemax="100"
+      >
         <div class="progress-bar" :style="{ width: `${progress}%` }" />
       </div>
     </div>

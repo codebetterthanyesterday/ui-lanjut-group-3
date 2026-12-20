@@ -99,7 +99,7 @@ function upsertMember(list, item) {
  * State anggota tim, computed tersedia/terurut/terfilter, pengambilan data publik & admin,
  * serta operasi CRUD anggota lewat useApi().
  */
-export function useMembers() {
+export function useMembers(personal = false) {
   const listApi = useApi()
   const detailApi = useApi()
   const mutationApi = useApi()
@@ -125,7 +125,9 @@ export function useMembers() {
   const availability = ref('all')
   const sortBy = ref('order')
 
-  const availableMembers = computed(() => items.value.filter((member) => Boolean(member?.available)))
+  const availableMembers = computed(() =>
+    items.value.filter((member) => Boolean(member?.available)),
+  )
   const availableCount = computed(() => availableMembers.value.length)
 
   const roles = computed(() => {
@@ -183,6 +185,7 @@ export function useMembers() {
   }
 
   function fetchAdminMember(id) {
+    if (personal) return detailApi.get('/member/profile')
     return detailApi.get(`/admin/members/${encodeURIComponent(id)}`).then(remember)
   }
 

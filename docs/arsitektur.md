@@ -202,3 +202,7 @@ Proyek (`ProjectResource`):
 3. `router/guards.js` menolak rute `requiresAuth` bila belum login atau token kedaluwarsa, lalu mengarahkan ke `/admin/login?redirect=<tujuan>`.
 4. Respons 401 dari server di mana pun menghapus token dan kembali ke halaman login.
 5. Token berlaku `SANCTUM_EXPIRATION` menit (bawaan 1 hari).
+
+## Portal anggota E11
+
+[Alur akun, akses, media dan versi profil](portal-anggota.md) melengkapi autentikasi admin di atas. Rute portal diimpor dari `backend/routes/portal.php`. Editor memakai `MemberEditorView` dalam mode personal. Laravel memisahkan peran akun dari profesi yang tampil di profil.

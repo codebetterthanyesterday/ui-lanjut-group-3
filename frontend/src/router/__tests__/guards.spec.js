@@ -79,6 +79,24 @@ describe('authGuard', () => {
   })
 })
 
+describe('portal anggota', () => {
+  it('anggota hanya masuk portal sendiri', async () => {
+    const router = makeRouter()
+    setAuthToken('anggota')
+    fetchMock.mockResolvedValue(jsonResponse(200, { data: { role: 'member', member_id: 5 } }))
+    await router.push('/admin/members')
+    expect(router.currentRoute.value.path).toBe('/member')
+    await router.push('/member/profile')
+    expect(router.currentRoute.value.name).toBe('my-profile')
+  })
+  it('admin tanpa profil kembali ke ikhtisar admin', async () => {
+    const router = makeRouter()
+    setAuthToken('admin')
+    fetchMock.mockResolvedValue(jsonResponse(200, { data: { role: 'admin', member_id: null } }))
+    await router.push('/member')
+    expect(router.currentRoute.value.name).toBe('admin-dashboard')
+  })
+})
 describe('safeRedirect', () => {
   it.each([
     ['/admin/projects', '/admin/projects'],

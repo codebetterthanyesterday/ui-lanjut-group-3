@@ -85,3 +85,11 @@ Test memakai database di memori, jadi tidak mengubah `database.sqlite`. Contoh p
 cd frontend && npm run lint && npx vitest run && npm run test:e2e
 cd backend && php artisan test           # bila ada perubahan backend
 ```
+
+## Playwright di GitHub Actions
+
+Workflow Playwright berjalan pada setiap push dan pull request ke `main`. Run push menguji commit branch. Run pull request menguji hasil penggabungan sementara dengan `main`. Keduanya memakai Node 24, Chromium, dua worker dan API tiruan. Tes Laravel tetap dijalankan terpisah.
+
+Buka tab **Checks** pada PR, pilih **Chromium desktop dan ponsel**, lalu buka ringkasan run. Unduh artefak `playwright-report` dalam tujuh hari. Ekstrak folder dan buka `index.html` untuk melihat hasil desktop dan ponsel, tangkapan layar tes yang gagal serta trace percobaan ulang pertama.
+
+Untuk mengulang satu skenario dari folder `frontend`, jalankan `npm run test:e2e -- portal.spec.js --project=mobile`. Ganti `mobile` dengan `desktop` untuk layar besar.

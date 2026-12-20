@@ -8,7 +8,7 @@ import { safeRedirect } from '@/router/guards'
 
 const route = useRoute()
 const router = useRouter()
-const { login, loading, error, fieldErrors } = useAuth()
+const { user, login, loading, error, fieldErrors } = useAuth()
 
 const form = reactive({ email: '', password: '' })
 const localErrors = reactive({ email: '', password: '' })
@@ -25,15 +25,25 @@ function errorFor(field) {
 
 async function submit() {
   if (!validate()) return
-  const ok = await login({ email: form.email.trim(), password: form.password })
-  if (ok) router.replace(safeRedirect(route.query.redirect))
+  const ok = await login(
+    { email: form.email.trim(), password: form.password },
+    route.name === 'login',
+  )
+  if (ok) {
+    const dest = route.query.redirect
+    const personal =
+      typeof dest === 'string' && /^\/member(?:\/|$)/.test(dest) && user?.value?.member_id
+    router.replace(
+      personal ? dest : user?.value?.role === 'member' ? '/member' : safeRedirect(dest),
+    )
+  }
 }
 </script>
 
 <template>
   <main class="login">
     <form class="login-card" novalidate @submit.prevent="submit">
-      <h1>Masuk Admin</h1>
+      <h1>{{ route.name === 'login' ? 'Masuk ke Studio' : 'Masuk Admin' }}</h1>
       <p class="hint">Masuk untuk mengelola konten portofolio.</p>
 
       <p v-if="error && error.status !== 422" class="alert" role="alert">{{ error.message }}</p>
@@ -78,6 +88,8 @@ async function submit() {
 
       <AppButton type="submit" block :loading="loading" icon-right="arrowR">Masuk</AppButton>
       <RouterLink :to="{ name: 'home' }" class="back">Kembali ke situs</RouterLink>
+      <RouterLink to="/forgot-password">Lupa kata sandi?</RouterLink>
+      <RouterLink v-if="route.name === 'admin-login'" to="/login">Masuk sebagai anggota</RouterLink>
     </form>
   </main>
 </template>

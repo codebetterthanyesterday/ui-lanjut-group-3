@@ -86,7 +86,8 @@ async function handleLogout() {
           <AppIcon name="tag" />
           Kategori
         </RouterLink>
-        <RouterLink :to="{ name: 'admin-account' }" :class="{ active: isActive('admin-account') }">
+        <RouterLink v-if="user?.member_id" to="/member">Portal saya</RouterLink
+        ><RouterLink :to="{ name: 'admin-account' }" :class="{ active: isActive('admin-account') }">
           <AppIcon name="user" />
           Akun
         </RouterLink>

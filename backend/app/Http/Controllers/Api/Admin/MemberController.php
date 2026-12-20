@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\StoreMemberRequest;
 use App\Http\Requests\Admin\UpdateMemberRequest;
 use App\Http\Resources\MemberResource;
 use App\Models\Member;
+use App\Support\MemberProfiles;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -51,11 +52,11 @@ class MemberController extends Controller
     public function update(UpdateMemberRequest $request, Member $member): MemberResource
     {
         DB::transaction(function () use ($request, $member) {
-            $member->update($request->safe()->except('experiences'));
-
-            if ($request->has('experiences')) {
-                $this->syncExperiences($member, $request->validated('experiences'));
+            $locked = Member::lockForUpdate()->findOrFail($member->id);
+            if ($request->has('version') && $locked->version !== $request->integer('version')) {
+                abort(409, 'Profil sudah berubah. Muat ulang.');
             }
+            MemberProfiles::apply($locked, $request->validated());
         });
 
         return $this->detail($member);
@@ -87,7 +88,13 @@ class MemberController extends Controller
     /** DELETE /api/admin/members/{member}: soft delete, bisa dipulihkan. */
     public function destroy(Member $member): Response
     {
-        $member->delete();
+        DB::transaction(function () use ($member) {
+            if ($member->account?->role === 'member') {
+                $member->account->tokens()->delete();
+            }
+            DB::table('member_invitations')->where('member_id', $member->id)->delete();
+            $member->delete();
+        });
 
         return response()->noContent();
     }

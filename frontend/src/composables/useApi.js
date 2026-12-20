@@ -10,6 +10,7 @@ const STATUS_MESSAGES = {
   401: 'Sesi berakhir. Silakan masuk kembali.',
   403: 'Anda tidak punya akses ke data ini.',
   404: 'Data tidak ditemukan.',
+  409: 'Data sudah berubah. Muat ulang dan periksa versi terbaru.',
   422: 'Periksa kembali isian yang ditandai.',
   500: 'Terjadi kesalahan pada server. Coba beberapa saat lagi.',
 }
