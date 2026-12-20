@@ -38,7 +38,7 @@ jobs:
         run: npm run test:e2e -- --workers=2
       - name: Simpan laporan dan tangkapan layar kegagalan
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report
           path: frontend/playwright-report/
