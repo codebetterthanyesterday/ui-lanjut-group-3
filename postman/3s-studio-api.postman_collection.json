@@ -7521,6 +7521,2840 @@
       ]
     },
     {
+      "name": "12 Portal anggota (manual)",
+      "description": "Jalankan per permintaan pada database sementara. Lihat panduan E11.",
+      "item": [
+        {
+          "name": "Undang anggota",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/admin/members/{{portal_member}}/invite",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Email login wajib. Tautan berlaku 24 jam. 409 bila sudah terhubung. Akses dengan token admin. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{portal_email}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204))"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "204 No Content",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/admin/members/{{portal_member}}/invite",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Email login wajib. Tautan berlaku 24 jam. 409 bila sudah terhubung. Akses dengan token admin. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{portal_email}}\"\n}"
+                }
+              },
+              "code": 204,
+              "status": "No Content",
+              "header": [],
+              "body": ""
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/admin/members/{{portal_member}}/invite",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Email login wajib. Tautan berlaku 24 jam. 409 bila sudah terhubung. Akses dengan token admin. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{portal_email}}\"\n}"
+                }
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Aktivasi dan verifikasi",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/activate",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Token sekali pakai, sandi minimal 8 karakter, konfirmasi harus sama. 410 bila kedaluwarsa. Akses publik. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{portal_invite}}\",\n  \"password\": \"{{portal_password}}\",\n  \"password_confirmation\": \"{{portal_password}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204))"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "204 No Content",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/auth/activate",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Token sekali pakai, sandi minimal 8 karakter, konfirmasi harus sama. 410 bila kedaluwarsa. Akses publik. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"token\": \"{{portal_invite}}\",\n  \"password\": \"{{portal_password}}\",\n  \"password_confirmation\": \"{{portal_password}}\"\n}"
+                }
+              },
+              "code": 204,
+              "status": "No Content",
+              "header": [],
+              "body": ""
+            },
+            {
+              "name": "422 Unprocessable Content",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/auth/activate",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Token sekali pakai, sandi minimal 8 karakter, konfirmasi harus sama. 410 bila kedaluwarsa. Akses publik. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"token\": \"{{portal_invite}}\",\n  \"password\": \"{{portal_password}}\",\n  \"password_confirmation\": \"{{portal_password}}\"\n}"
+                }
+              },
+              "code": 422,
+              "status": "Unprocessable Content",
+              "header": [],
+              "body": "{\n  \"message\": \"The token field is required. (and 1 more error)\",\n  \"errors\": {\n    \"token\": [\n      \"The token field is required.\"\n    ],\n    \"password\": [\n      \"The password field is required.\"\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Masuk ke portal",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/login",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Masukkan email dan kata sandi. 401 bila salah. Akses publik. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{portal_email}}\",\n  \"password\": \"{{portal_password}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200))",
+                  "if(pm.response.code === 200) pm.collectionVariables.set('portal_token',pm.response.json().token)"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/auth/login",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Masukkan email dan kata sandi. 401 bila salah. Akses publik. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{portal_email}}\",\n  \"password\": \"{{portal_password}}\"\n}"
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "header": [],
+              "body": "{\n  \"token\": \"{{portal_token}}\",\n  \"expires_at\": null,\n  \"user\": {\n    \"id\": 2,\n    \"role\": \"member\",\n    \"member_id\": 1,\n    \"name\": \"Fathin Abrar Athaullah\",\n    \"email\": \"portal@example.test\",\n    \"avatar_media_id\": null,\n    \"avatar\": null\n  }\n}"
+            },
+            {
+              "name": "422 Unprocessable Content",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/auth/login",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Masukkan email dan kata sandi. 401 bila salah. Akses publik. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{portal_email}}\",\n  \"password\": \"{{portal_password}}\"\n}"
+                }
+              },
+              "code": 422,
+              "status": "Unprocessable Content",
+              "header": [],
+              "body": "{\n  \"message\": \"Email wajib diisi. (and 1 more error)\",\n  \"errors\": {\n    \"email\": [\n      \"Email wajib diisi.\"\n    ],\n    \"password\": [\n      \"Kata sandi wajib diisi.\"\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Identitas akun",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/auth/me",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": " Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{portal_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200))"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "url": "{{base_url}}/auth/me",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "description": " Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "header": [],
+              "body": "{\n  \"data\": {\n    \"id\": 2,\n    \"role\": \"member\",\n    \"member_id\": 1,\n    \"name\": \"Fathin Abrar Athaullah\",\n    \"email\": \"portal@example.test\",\n    \"avatar_media_id\": null,\n    \"avatar\": null\n  }\n}"
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "GET",
+                "url": "{{base_url}}/auth/me",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "description": " Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Ikhtisar pribadi",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/member/dashboard",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": " Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{portal_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200))"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "url": "{{base_url}}/member/dashboard",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "description": " Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "header": [],
+              "body": "{\n  \"profile\": {\n    \"id\": 1,\n    \"slug\": \"fathin\",\n    \"cv_url\": null,\n    \"name\": \"Fathin Abrar Athaullah\",\n    \"role\": \"Fullstack Developer\",\n    \"role_key\": \"fullstack\",\n    \"bio\": \"Menyambungkan Vue dan Laravel, dari autentikasi sampai sistem desain.\",\n    \"about\": \"Fathin memegang fondasi aplikasi: router, autentikasi admin, dan sistem desain. Ia juga menjaga alur kerja tim di GitHub.\",\n    \"city\": \"Bandung\",\n    \"email\": null,\n    \"tone\": \"lime\",\n    \"available\": true,\n    \"sort_order\": 0,\n    \"skills\": [\n      {\n        \"name\": \"Vue.js\",\n        \"level\": 88\n      },\n      {\n        \"name\": \"Laravel\",\n        \"level\": 82\n      },\n      {\n        \"name\": \"Design System\",\n        \"level\": 80\n      },\n      {\n        \"name\": \"Git\",\n        \"level\": 86\n      }\n    ],\n    \"socials\": {\n      \"github\": \"codebetterthanyesterday\"\n    },\n    \"photo_media_id\": null,\n    \"photo\": null,\n    \"project_count\": 2\n  },\n  \"experience_count\": 1,\n  \"completion\": 80,\n  \"draft\": false,\n  \"updated_at\": \"2026-12-20T04:04:55.000000Z\"\n}"
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "GET",
+                "url": "{{base_url}}/member/dashboard",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "description": " Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Sesi perangkat",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/auth/sessions",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": " Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{portal_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200))"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "url": "{{base_url}}/auth/sessions",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "description": " Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "header": [],
+              "body": "{\n  \"current\": 2,\n  \"sessions\": [\n    {\n      \"id\": 2,\n      \"created_at\": \"2026-12-20T04:04:55.000000Z\",\n      \"last_used_at\": \"2026-12-20T04:04:56.000000Z\",\n      \"name\": \"curl/8.7.1\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "GET",
+                "url": "{{base_url}}/auth/sessions",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "description": " Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Cabut sesi lain",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/auth/sessions/{{portal_session}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Pilih ID sesi lain milik akun sendiri. Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{portal_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204))"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "204 No Content",
+              "originalRequest": {
+                "method": "DELETE",
+                "url": "{{base_url}}/auth/sessions/{{portal_session}}",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Pilih ID sesi lain milik akun sendiri. Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "code": 204,
+              "status": "No Content",
+              "header": [],
+              "body": ""
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "DELETE",
+                "url": "{{base_url}}/auth/sessions/{{portal_session}}",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Pilih ID sesi lain milik akun sendiri. Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Unggah media",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/member/media",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Pilih JPG, PNG, WebP atau PDF maksimal 2 MB. Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{portal_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "postman/fixtures/contoh-media.png"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201))",
+                  "if(pm.response.code === 201) pm.collectionVariables.set('portal_media',pm.response.json().data.id)"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/member/media",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Pilih JPG, PNG, WebP atau PDF maksimal 2 MB. Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "file",
+                      "type": "file",
+                      "src": "postman/fixtures/contoh-media.png"
+                    }
+                  ]
+                }
+              },
+              "code": 201,
+              "status": "Created",
+              "header": [],
+              "body": "{\n  \"data\": {\n    \"id\": 1,\n    \"url\": \"{{base_url}}/portfolio/files/1\",\n    \"path\": \"portfolio/l553knsGRN4bEVYbeX5c48uanaDXSTucluQJ1npk.png\",\n    \"original_name\": \"contoh-media.png\",\n    \"mime_type\": \"image/png\",\n    \"size\": 74,\n    \"alt_text\": null,\n    \"width\": 8,\n    \"height\": 8,\n    \"created_at\": \"2026-12-20T11:04:56+07:00\"\n  }\n}"
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/member/media",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Pilih JPG, PNG, WebP atau PDF maksimal 2 MB. Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "file",
+                      "type": "file",
+                      "src": "postman/fixtures/contoh-media.png"
+                    }
+                  ]
+                }
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Pustaka pribadi",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/member/media",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": " Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{portal_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200))"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "url": "{{base_url}}/member/media",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "description": " Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "header": [],
+              "body": "{\n  \"data\": [\n    {\n      \"id\": 1,\n      \"url\": \"{{base_url}}/portfolio/files/1\",\n      \"path\": \"portfolio/l553knsGRN4bEVYbeX5c48uanaDXSTucluQJ1npk.png\",\n      \"original_name\": \"contoh-media.png\",\n      \"mime_type\": \"image/png\",\n      \"size\": 74,\n      \"alt_text\": null,\n      \"width\": 8,\n      \"height\": 8,\n      \"created_at\": \"2026-12-20T11:04:56+07:00\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "GET",
+                "url": "{{base_url}}/member/media",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "description": " Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Hapus berkas bebas",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/member/media/{{portal_media}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "409 bila masih digunakan. Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{portal_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204))"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "204 No Content",
+              "originalRequest": {
+                "method": "DELETE",
+                "url": "{{base_url}}/member/media/{{portal_media}}",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "409 bila masih digunakan. Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "code": 204,
+              "status": "No Content",
+              "header": [],
+              "body": ""
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "DELETE",
+                "url": "{{base_url}}/member/media/{{portal_media}}",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "409 bila masih digunakan. Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Baca profil dan versi",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/member/profile",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Draf jika ada, atau profil terbit. Baca ulang setelah publikasi dan pemulihan. Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{portal_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200))",
+                  "if(pm.response.code === 200) pm.collectionVariables.set('portal_version',pm.response.json().data.version)",
+                  "if(pm.response.code === 200) pm.collectionVariables.set('portal_draft',pm.response.json().data.draft_version)"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "url": "{{base_url}}/member/profile",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Draf jika ada, atau profil terbit. Baca ulang setelah publikasi dan pemulihan. Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "header": [],
+              "body": "{\n  \"data\": {\n    \"slug\": \"fathin\",\n    \"name\": \"Fathin Abrar Athaullah\",\n    \"role\": \"Fullstack Developer\",\n    \"role_key\": \"fullstack\",\n    \"bio\": \"Menyambungkan Vue dan Laravel, dari autentikasi sampai sistem desain.\",\n    \"about\": \"Fathin memegang fondasi aplikasi: router, autentikasi admin, dan sistem desain. Ia juga menjaga alur kerja tim di GitHub.\",\n    \"city\": \"Bandung\",\n    \"email\": null,\n    \"photo_media_id\": null,\n    \"tone\": \"lime\",\n    \"is_available\": true,\n    \"skills\": [\n      {\n        \"name\": \"Vue.js\",\n        \"level\": 88\n      },\n      {\n        \"name\": \"Laravel\",\n        \"level\": 82\n      },\n      {\n        \"name\": \"Design System\",\n        \"level\": 80\n      },\n      {\n        \"name\": \"Git\",\n        \"level\": 86\n      }\n    ],\n    \"socials\": {\n      \"github\": \"codebetterthanyesterday\"\n    },\n    \"cv_media_id\": null,\n    \"experiences\": [\n      {\n        \"period\": \"2026\",\n        \"title\": \"Fullstack Developer\",\n        \"org\": \"3's Studio\",\n        \"description\": \"Membangun fondasi web portofolio tim: router, autentikasi, dan token desain.\",\n        \"logo_media_id\": null,\n        \"logo\": null\n      }\n    ],\n    \"available\": true,\n    \"photo\": null,\n    \"version\": 1,\n    \"draft_version\": 0,\n    \"conflict\": false,\n    \"has_draft\": false\n  }\n}"
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "GET",
+                "url": "{{base_url}}/member/profile",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Draf jika ada, atau profil terbit. Baca ulang setelah publikasi dan pemulihan. Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Simpan draf",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/member/profile",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Versi dan objek profile wajib. 409 bila versi berubah. Gunakan ID berkas sendiri atau null. Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{portal_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": \"{{portal_version}}\",\n  \"draft_version\": \"{{portal_draft}}\",\n  \"profile\": {\n    \"city\": \"Solo\",\n    \"photo_media_id\": \"{{portal_media}}\",\n    \"cv_media_id\": \"{{portal_cv}}\"\n  }\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200))",
+                  "if(pm.response.code === 200) pm.collectionVariables.set('portal_draft',pm.response.json().draft_version)"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "PUT",
+                "url": "{{base_url}}/member/profile",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Versi dan objek profile wajib. 409 bila versi berubah. Gunakan ID berkas sendiri atau null. Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"version\": \"{{portal_version}}\",\n  \"draft_version\": \"{{portal_draft}}\",\n  \"profile\": {\n    \"city\": \"Solo\",\n    \"photo_media_id\": \"{{portal_media}}\",\n    \"cv_media_id\": \"{{portal_cv}}\"\n  }\n}"
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "header": [],
+              "body": "{\n  \"draft_version\": 1\n}"
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "PUT",
+                "url": "{{base_url}}/member/profile",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Versi dan objek profile wajib. 409 bila versi berubah. Gunakan ID berkas sendiri atau null. Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"version\": \"{{portal_version}}\",\n  \"draft_version\": \"{{portal_draft}}\",\n  \"profile\": {\n    \"city\": \"Solo\",\n    \"photo_media_id\": \"{{portal_media}}\",\n    \"cv_media_id\": \"{{portal_cv}}\"\n  }\n}"
+                }
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Terbitkan draf",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/member/profile/publish",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Kirim kedua versi terbaru. 409 jika draf usang. Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{portal_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": \"{{portal_version}}\",\n  \"draft_version\": \"{{portal_draft}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200))",
+                  "if(pm.response.code === 200) pm.collectionVariables.set('portal_slug',pm.response.json().slug)"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/member/profile/publish",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Kirim kedua versi terbaru. 409 jika draf usang. Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"version\": \"{{portal_version}}\",\n  \"draft_version\": \"{{portal_draft}}\"\n}"
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "header": [],
+              "body": "{\n  \"slug\": \"fathin\"\n}"
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/member/profile/publish",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Kirim kedua versi terbaru. 409 jika draf usang. Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"version\": \"{{portal_version}}\",\n  \"draft_version\": \"{{portal_draft}}\"\n}"
+                }
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Unduh CV terbit",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/members/{{portal_slug}}/cv",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Respons berupa PDF profil terbit. Akses publik. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200))"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "url": "{{base_url}}/members/{{portal_slug}}/cv",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Respons berupa PDF profil terbit. Akses publik. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "header": [],
+              "body": ""
+            },
+            {
+              "name": "404 Not Found",
+              "originalRequest": {
+                "method": "GET",
+                "url": "{{base_url}}/members/{{portal_slug}}/cv",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Respons berupa PDF profil terbit. Akses publik. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "code": 404,
+              "status": "Not Found",
+              "header": [],
+              "body": "{\n  \"message\": \"No query results for model [App\\\\Models\\\\Member] absent\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Buka gambar terbit",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/portfolio/files/{{portal_media}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Gambar yang dipakai profil terbit. Pratinjau privat memakai URL bertanda tangan. Akses publik. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200))"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "url": "{{base_url}}/portfolio/files/{{portal_media}}",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Gambar yang dipakai profil terbit. Pratinjau privat memakai URL bertanda tangan. Akses publik. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "header": [],
+              "body": ""
+            },
+            {
+              "name": "404 Not Found",
+              "originalRequest": {
+                "method": "GET",
+                "url": "{{base_url}}/portfolio/files/{{portal_media}}",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Gambar yang dipakai profil terbit. Pratinjau privat memakai URL bertanda tangan. Akses publik. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "code": 404,
+              "status": "Not Found",
+              "header": [],
+              "body": "{\n  \"message\": \"No query results for model [App\\\\Models\\\\Media] 99999\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Riwayat revisi",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/member/profile/revisions",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Pilih ID revisi milik sendiri. Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{portal_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200))"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "url": "{{base_url}}/member/profile/revisions",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Pilih ID revisi milik sendiri. Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "header": [],
+              "body": "[\n  {\n    \"id\": 1,\n    \"created_at\": \"2026-12-20 04:04:56\"\n  }\n]"
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "GET",
+                "url": "{{base_url}}/member/profile/revisions",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Pilih ID revisi milik sendiri. Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Pulihkan revisi ke draf",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/member/profile/revisions/{{portal_revision}}/restore",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Kirim kedua versi terbaru. 409 bila versi berubah. Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{portal_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": \"{{portal_version}}\",\n  \"draft_version\": \"{{portal_draft}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204))"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "204 No Content",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/member/profile/revisions/{{portal_revision}}/restore",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Kirim kedua versi terbaru. 409 bila versi berubah. Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"version\": \"{{portal_version}}\",\n  \"draft_version\": \"{{portal_draft}}\"\n}"
+                }
+              },
+              "code": 204,
+              "status": "No Content",
+              "header": [],
+              "body": ""
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/member/profile/revisions/{{portal_revision}}/restore",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Kirim kedua versi terbaru. 409 bila versi berubah. Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"version\": \"{{portal_version}}\",\n  \"draft_version\": \"{{portal_draft}}\"\n}"
+                }
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Buang draf",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/member/profile",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Kirim kedua versi terbaru. 409 bila versi berubah. Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{portal_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": \"{{portal_version}}\",\n  \"draft_version\": \"{{portal_draft}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204))"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "204 No Content",
+              "originalRequest": {
+                "method": "DELETE",
+                "url": "{{base_url}}/member/profile",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Kirim kedua versi terbaru. 409 bila versi berubah. Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"version\": \"{{portal_version}}\",\n  \"draft_version\": \"{{portal_draft}}\"\n}"
+                }
+              },
+              "code": 204,
+              "status": "No Content",
+              "header": [],
+              "body": ""
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "DELETE",
+                "url": "{{base_url}}/member/profile",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Kirim kedua versi terbaru. 409 bila versi berubah. Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"version\": \"{{portal_version}}\",\n  \"draft_version\": \"{{portal_draft}}\"\n}"
+                }
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Admin memulihkan draf",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/admin/members/{{portal_member}}/revisions/{{portal_revision}}/restore",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Kirim versi dari detail anggota. 409 bila versi berubah. Akses dengan token admin. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": \"{{portal_version}}\",\n  \"draft_version\": \"{{portal_draft}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204))"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "204 No Content",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/admin/members/{{portal_member}}/revisions/{{portal_revision}}/restore",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Kirim versi dari detail anggota. 409 bila versi berubah. Akses dengan token admin. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"version\": \"{{portal_version}}\",\n  \"draft_version\": \"{{portal_draft}}\"\n}"
+                }
+              },
+              "code": 204,
+              "status": "No Content",
+              "header": [],
+              "body": ""
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/admin/members/{{portal_member}}/revisions/{{portal_revision}}/restore",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Kirim versi dari detail anggota. 409 bila versi berubah. Akses dengan token admin. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"version\": \"{{portal_version}}\",\n  \"draft_version\": \"{{portal_draft}}\"\n}"
+                }
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Daftar proyek dan usulan",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/member/projects",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Hanya proyek terbit yang diikuti. Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{portal_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200))"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "url": "{{base_url}}/member/projects",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Hanya proyek terbit yang diikuti. Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "header": [],
+              "body": "{\n  \"projects\": [\n    {\n      \"id\": 1,\n      \"title\": \"Gatra Tiket\",\n      \"contribution\": \"Frontend & router\",\n      \"visible\": true,\n      \"personal_featured\": false,\n      \"personal_order\": 0\n    },\n    {\n      \"id\": 3,\n      \"title\": \"Sehatku Design System\",\n      \"contribution\": \"Token desain\",\n      \"visible\": true,\n      \"personal_featured\": false,\n      \"personal_order\": 0\n    }\n  ],\n  \"proposals\": []\n}"
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "GET",
+                "url": "{{base_url}}/member/projects",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Hanya proyek terbit yang diikuti. Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Atur kontribusi pribadi",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/member/projects/{{portal_project}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Urutan 0–9999. Hanya mengubah relasi pribadi. Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{portal_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contribution\": \"UI\",\n  \"visible\": true,\n  \"personal_order\": 1,\n  \"personal_featured\": true\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204))"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "204 No Content",
+              "originalRequest": {
+                "method": "PATCH",
+                "url": "{{base_url}}/member/projects/{{portal_project}}",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Urutan 0–9999. Hanya mengubah relasi pribadi. Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"contribution\": \"UI\",\n  \"visible\": true,\n  \"personal_order\": 1,\n  \"personal_featured\": true\n}"
+                }
+              },
+              "code": 204,
+              "status": "No Content",
+              "header": [],
+              "body": ""
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "PATCH",
+                "url": "{{base_url}}/member/projects/{{portal_project}}",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Urutan 0–9999. Hanya mengubah relasi pribadi. Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"contribution\": \"UI\",\n  \"visible\": true,\n  \"personal_order\": 1,\n  \"personal_featured\": true\n}"
+                }
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Ajukan proyek",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/member/proposals",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Judul dan ringkasan wajib. Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{portal_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Galeri\",\n  \"summary\": \"Galeri tim\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204))"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "204 No Content",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/member/proposals",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Judul dan ringkasan wajib. Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Galeri\",\n  \"summary\": \"Galeri tim\"\n}"
+                }
+              },
+              "code": 204,
+              "status": "No Content",
+              "header": [],
+              "body": ""
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/member/proposals",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Judul dan ringkasan wajib. Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Galeri\",\n  \"summary\": \"Galeri tim\"\n}"
+                }
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Akun, aktivitas dan usulan",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/admin/members/{{portal_member}}/account",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Pilih anggota dari CMS. Akses dengan token admin. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200))"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "url": "{{base_url}}/admin/members/{{portal_member}}/account",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Pilih anggota dari CMS. Akses dengan token admin. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid."
+              },
+              "code": 200,
+              "status": "OK",
+              "header": [],
+              "body": "{\n  \"account\": {\n    \"email\": \"portal@example.test\",\n    \"active\": true,\n    \"role\": \"member\",\n    \"last_login_at\": \"2026-12-20 11:04:56\"\n  },\n  \"invitation\": null,\n  \"activity\": [\n    {\n      \"id\": 7,\n      \"member_id\": 1,\n      \"user_id\": 2,\n      \"created_at\": \"2026-12-20 04:04:57\",\n      \"action\": \"Proyek diajukan\"\n    },\n    {\n      \"id\": 6,\n      \"member_id\": 1,\n      \"user_id\": 2,\n      \"created_at\": \"2026-12-20 04:04:57\",\n      \"action\": \"Kontribusi proyek 1 diperbarui\"\n    },\n    {\n      \"id\": 5,\n      \"member_id\": 1,\n      \"user_id\": 1,\n      \"created_at\": \"2026-12-20 04:04:57\",\n      \"action\": \"Revisi 1 dipulihkan sebagai draf\"\n    },\n    {\n      \"id\": 4,\n      \"member_id\": 1,\n      \"user_id\": 2,\n      \"created_at\": \"2026-12-20 04:04:56\",\n      \"action\": \"Revisi 1 dipulihkan sebagai draf\"\n    },\n    {\n      \"id\": 3,\n      \"member_id\": 1,\n      \"user_id\": 2,\n      \"created_at\": \"2026-12-20 04:04:56\",\n      \"action\": \"Profil diterbitkan\"\n    },\n    {\n      \"id\": 2,\n      \"member_id\": 1,\n      \"user_id\": null,\n      \"created_at\": \"2026-12-20 04:04:55\",\n      \"action\": \"Akun diaktifkan\"\n    },\n    {\n      \"id\": 1,\n      \"member_id\": 1,\n      \"user_id\": 1,\n      \"created_at\": \"2026-12-20 04:04:55\",\n      \"action\": \"Undangan dikirim\"\n    }\n  ],\n  \"proposals\": [\n    {\n      \"id\": 1,\n      \"member_id\": 1,\n      \"user_id\": 2,\n      \"created_at\": \"2026-12-20 04:04:57\",\n      \"title\": \"Galeri\",\n      \"summary\": \"Galeri tim\",\n      \"status\": \"pending\"\n    }\n  ],\n  \"history\": [\n    {\n      \"id\": 1,\n      \"created_at\": \"2026-12-20 04:04:56\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "GET",
+                "url": "{{base_url}}/admin/members/{{portal_member}}/account",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Pilih anggota dari CMS. Akses dengan token admin. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid."
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Tinjau usulan",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/admin/members/{{portal_member}}/proposals/{{portal_proposal}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Status accepted atau rejected untuk usulan tertunda. Akses dengan token admin. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"accepted\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204))"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "204 No Content",
+              "originalRequest": {
+                "method": "PATCH",
+                "url": "{{base_url}}/admin/members/{{portal_member}}/proposals/{{portal_proposal}}",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Status accepted atau rejected untuk usulan tertunda. Akses dengan token admin. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"accepted\"\n}"
+                }
+              },
+              "code": 204,
+              "status": "No Content",
+              "header": [],
+              "body": ""
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "PATCH",
+                "url": "{{base_url}}/admin/members/{{portal_member}}/proposals/{{portal_proposal}}",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Status accepted atau rejected untuk usulan tertunda. Akses dengan token admin. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"accepted\"\n}"
+                }
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Ubah kata sandi",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/auth/password",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Masukkan sandi lama, sandi baru dan konfirmasi. Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{portal_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_password\": \"{{portal_password}}\",\n  \"password\": \"{{portal_password_new}}\",\n  \"password_confirmation\": \"{{portal_password_new}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200))"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "PUT",
+                "url": "{{base_url}}/auth/password",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Masukkan sandi lama, sandi baru dan konfirmasi. Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"current_password\": \"{{portal_password}}\",\n  \"password\": \"{{portal_password_new}}\",\n  \"password_confirmation\": \"{{portal_password_new}}\"\n}"
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "header": [],
+              "body": "{\n  \"message\": \"Kata sandi berhasil diganti.\"\n}"
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "PUT",
+                "url": "{{base_url}}/auth/password",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Masukkan sandi lama, sandi baru dan konfirmasi. Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"current_password\": \"{{portal_password}}\",\n  \"password\": \"{{portal_password_new}}\",\n  \"password_confirmation\": \"{{portal_password_new}}\"\n}"
+                }
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Keluar dari portal",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/logout",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": " Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{portal_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204))"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "204 No Content",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/auth/logout",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "description": " Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "code": 204,
+              "status": "No Content",
+              "header": [],
+              "body": ""
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/auth/logout",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "description": " Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Kelola akun anggota",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/admin/members/{{portal_member}}/account",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Pilih enable, disable, reset atau revoke. Akses dengan token admin. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"revoke\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204))"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "204 No Content",
+              "originalRequest": {
+                "method": "PATCH",
+                "url": "{{base_url}}/admin/members/{{portal_member}}/account",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Pilih enable, disable, reset atau revoke. Akses dengan token admin. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"action\": \"revoke\"\n}"
+                }
+              },
+              "code": 204,
+              "status": "No Content",
+              "header": [],
+              "body": ""
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "PATCH",
+                "url": "{{base_url}}/admin/members/{{portal_member}}/account",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Pilih enable, disable, reset atau revoke. Akses dengan token admin. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"action\": \"revoke\"\n}"
+                }
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Minta tautan pemulihan",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/forgot-password",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Masukkan email login. Akses publik. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{portal_email}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204))"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "204 No Content",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/auth/forgot-password",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Masukkan email login. Akses publik. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{portal_email}}\"\n}"
+                }
+              },
+              "code": 204,
+              "status": "No Content",
+              "header": [],
+              "body": ""
+            },
+            {
+              "name": "422 Unprocessable Content",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/auth/forgot-password",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Masukkan email login. Akses publik. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{portal_email}}\"\n}"
+                }
+              },
+              "code": 422,
+              "status": "Unprocessable Content",
+              "header": [],
+              "body": "{\n  \"message\": \"The email field is required.\",\n  \"errors\": {\n    \"email\": [\n      \"The email field is required.\"\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Atur ulang kata sandi",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/reset-password",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Email, token, sandi dan konfirmasi wajib. Tautan berlaku 60 menit. Akses publik. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{portal_email}}\",\n  \"password\": \"{{portal_password}}\",\n  \"token\": \"{{portal_reset}}\",\n  \"password_confirmation\": \"{{portal_password}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204))"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "204 No Content",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/auth/reset-password",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Email, token, sandi dan konfirmasi wajib. Tautan berlaku 60 menit. Akses publik. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{portal_email}}\",\n  \"password\": \"{{portal_password}}\",\n  \"token\": \"{{portal_reset}}\",\n  \"password_confirmation\": \"{{portal_password}}\"\n}"
+                }
+              },
+              "code": 204,
+              "status": "No Content",
+              "header": [],
+              "body": ""
+            },
+            {
+              "name": "422 Unprocessable Content",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/auth/reset-password",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Email, token, sandi dan konfirmasi wajib. Tautan berlaku 60 menit. Akses publik. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{portal_email}}\",\n  \"password\": \"{{portal_password}}\",\n  \"token\": \"{{portal_reset}}\",\n  \"password_confirmation\": \"{{portal_password}}\"\n}"
+                }
+              },
+              "code": 422,
+              "status": "Unprocessable Content",
+              "header": [],
+              "body": "{\n  \"message\": \"The email field is required. (and 2 more errors)\",\n  \"errors\": {\n    \"email\": [\n      \"The email field is required.\"\n    ],\n    \"token\": [\n      \"The token field is required.\"\n    ],\n    \"password\": [\n      \"The password field is required.\"\n    ]\n  }\n}"
+            }
+          ]
+        }
+      ],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.environment.get('portal_manual') !== 'yes') pm.execution.skipRequest()"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "id": "633b772b-b5d0-508b-a60a-4ab190cec3cd",
       "name": "99 Keluar",
       "description": "Jalankan paling akhir: mencabut token yang sedang dipakai.",

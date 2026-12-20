@@ -1,0 +1,32 @@
+# Portal anggota 3’s Studio
+
+## Menyiapkan instalasi yang sudah berisi data
+
+1. Cadangkan SQLite dan folder media. Pastikan akun lama di tabel `users` memang pengelola CMS. Migrasi memberi akun lama peran admin karena versi sebelumnya hanya mendukung admin. Akun baru mendapat peran anggota secara default.
+2. Di `backend/`, jalankan `php artisan migrate`. Profil lama tetap ada dan belum terhubung ke akun. Hindari `migrate:fresh` dan menjalankan ulang seeder anggota pada data yang sudah diedit.
+3. Atur `APP_URL` ke asal backend dan `VITE_API_URL` ke URL API, termasuk akhiran `/api`. Alamat pertama dalam `FRONTEND_URL` menjadi tujuan tautan aktivasi dan reset. Semua alamat dalam daftar tetap digunakan untuk CORS.
+4. Jalankan Laravel dan Vite seperti di README. Dengan `MAIL_MAILER=log`, buka tautan terbaru di log Laravel secara lokal. Jangan membagikan isi log karena tautan memberikan akses akun. Untuk pengiriman nyata, konfigurasikan transport email di server dan gunakan HTTPS.
+
+## Menghubungkan akun
+
+Buka **Admin → Anggota → Ubah → Kelola akses anggota**. Periksa email login yang dituju sebelum menekan **Undang anggota**. Email kontak publik boleh berbeda. Tautan berlaku 24 jam dan hanya dapat digunakan sekali. Mengirim ulang mengganti tautan lama. Setelah penerima membuat kata sandi, akun terverifikasi dan dapat masuk lewat `/login`.
+
+Admin yang juga anggota dapat memasukkan email login admin sendiri pada profilnya dan memilih **Hubungkan akun admin saya**. Satu akun hanya dapat terhubung dengan satu profil. Gunakan **Portal saya** untuk berpindah dari CMS ke portal. Akses admin tetap tersedia melalui `/admin/login`.
+
+Di panel yang sama, admin dapat menonaktifkan atau mengaktifkan kembali akun anggota, mencabut sesi, mengirim tautan pemulihan, meninjau pengajuan proyek dan melihat aktivitas. Menonaktifkan akun membatalkan sesi dan mempertahankan profil publik. Menghapus profil dari CMS menghilangkannya dari situs dan mencabut sesi anggota. Akun admin yang memiliki profil tetap dapat mengelola CMS.
+
+## Mengelola portofolio
+
+- **Profil saya** memuat draf terakhir atau data terbit. Perubahan valid tersimpan setelah jeda 1,2 detik. Periksa indikator penyimpanan sebelum meninggalkan editor. Gunakan tombol panah untuk mengurutkan keahlian dan pengalaman. Perubahan slug mengganti alamat publik.
+- **Media** menerima JPG, PNG, WebP dan PDF hingga 2 MB per berkas. Pilih foto, logo dan CV dari editor. Pastikan CV layak dibagikan sebelum menerbitkan. Menghapus pilihan CV menghentikan unduhan publik setelah publikasi. Berkas yang dipakai profil, draf atau revisi tetap disimpan.
+- **Pratinjau** memperlihatkan versi yang tersimpan dengan pilihan layar penuh atau bingkai ponsel. **Terbitkan** memperbarui profil publik dan menyimpan versi sebelumnya ke **Riwayat**. Pemulihan mengganti draf. Tinjau dan terbitkan lagi jika sudah sesuai.
+- **Proyek** langsung menyimpan kontribusi, visibilitas di profil, unggulan pribadi dan urutan. Keanggotaan pada proyek bersama tetap ada. Admin dapat menerima atau menolak usulan. Setelah diterima, admin membuat entri proyek lewat editor proyek dan memilih kontributornya.
+- **Akun** menyediakan penggantian sandi dan pencabutan sesi lain. Gunakan **Lupa kata sandi** pada halaman login jika diperlukan. Tautan reset bawaan berlaku 60 menit.
+
+## Kontrak dan pengujian
+
+Rute ada di `backend/routes/portal.php`. Sanctum memeriksa token. Middleware `PortalAccess` memeriksa status akun, peran dan hubungan profil. Endpoint `/api/member/*` menentukan anggota dari akun aktif. Kebijakan penghapusan media memeriksa pemilik. Berkas baru disimpan pada disk lokal privat. URL pratinjau bertanda tangan berlaku satu jam. Gambar terbit dan unduhan CV tersedia lewat rute publik.
+
+Baca `GET /api/member/profile` untuk memperoleh `version` dan `draft_version`. Kirim kedua nilai pada simpan, terbit, buang dan pulihkan. Simpan draf memakai objek `profile` dan mengembalikan `draft_version` berikutnya. Pada HTTP 409, muat ulang dan bandingkan dengan profil publik. Persetujuan memakai kembali draf yang lebih lama mengirim `rebase` setelah pengguna mengonfirmasi. Perubahan admin melalui editor juga mengirim versi profil. Klien admin lama yang tidak mengirim versi tidak mendapat pemeriksaan ini.
+
+Jalankan `php vendor/bin/phpunit --filter PortalTest` dari backend. Dari frontend jalankan `npm run test:unit -- --run` dan `npm run test:e2e -- portal.spec.js`. Untuk uji integrasi, gunakan database sementara dan dua akun, lalu coba membuka CMS dari sesi anggota dan coba menerbitkan draf setelah admin mengedit profil yang sama. Lihat [panduan Postman](../postman/README.md) untuk contoh permintaan.
