@@ -125,7 +125,61 @@ class PortalTest extends TestCase
             $token = $matches[1];
         });
         $this->postJson('/api/auth/forgot-password', compact('email'))->assertNoContent();
-        $this->postJson('/api/auth/reset-password', compact('token','email') + ['password' => 'password123', 'password_confirmation' => 'password123'])->assertNoContent();
-        $this->assertDatabaseCount('personal_access_tokens',0);
+        $this->postJson('/api/auth/reset-password', compact('token', 'email') + ['password' => 'password123', 'password_confirmation' => 'password123'])->assertNoContent();
+        $this->assertDatabaseCount('personal_access_tokens', 0);
+    }
+
+    public function test_undangan_lama_dan_kedaluwarsa_ditolak(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $member = Member::factory()->create();
+        $tokens = [];
+        Mail::shouldReceive('raw')->twice()->andReturnUsing(function ($body) use (&$tokens) {
+            preg_match('~/activate/(\w+)~', $body, $match);
+            $tokens[] = $match[1];
+        });
+        for ($i = 0; $i < 2; $i++) {
+            $this->postJson("/api/admin/members/$member->id/invite", ['email' => 'baru@example.test'])->assertNoContent();
+        }
+        $payload = ['password' => 'contoh-123', 'password_confirmation' => 'contoh-123'];
+        $this->postJson('/api/auth/activate', $payload + ['token' => $tokens[0]])->assertStatus(410);
+        $this->travel(25)->hours();
+        $this->postJson('/api/auth/activate', $payload + ['token' => $tokens[1]])->assertStatus(410);
+        $this->assertNull($member->fresh()->user_id);
+    }
+
+    public function test_admin_dapat_menghubungkan_satu_profil_saja(): void
+    {
+        $admin = User::factory()->create();
+        Sanctum::actingAs($admin);
+        $m = Member::factory()->create();
+        $other = Member::factory()->create();
+        $this->postJson("/api/admin/members/$m->id/invite", ['email' => $admin->email])->assertNoContent();
+        $this->postJson("/api/admin/members/$other->id/invite", ['email' => $admin->email])->assertConflict();
+        $this->getJson('/api/member/dashboard')->assertJsonPath('profile.id', $m->id);
+        $this->getJson('/api/admin/dashboard')->assertOk();
+    }
+
+    public function test_draf_foto_hanya_terlihat_setelah_terbit(): void
+    {
+        Storage::fake('local');
+        $this->login();
+        $upload = UploadedFile::fake()->createWithContent('foto.png', file_get_contents(base_path('../postman/fixtures/contoh-media.png')));
+        $file = $this->postJson('/api/member/media', ['file' => $upload])->assertCreated()->json('data');
+        $this->get($file['url'])->assertOk();
+        $path = '/api/portfolio/files/'.$file['id'];
+        $this->get($path)->assertNotFound();
+        $this->putJson('/api/member/profile', ['version' => 1, 'draft_version' => 0, 'profile' => ['photo_media_id' => $file['id']]])->assertOk();
+        $this->get($path)->assertNotFound();
+        $this->postJson('/api/member/profile/publish', ['version' => 1, 'draft_version' => 1])->assertOk();
+        $this->get($path)->assertOk();
+    }
+
+    public function test_anggota_tidak_dapat_mencabut_sesi_orang_lain(): void
+    {
+        $this->login();
+        $other = User::factory()->create()->createToken('lain')->accessToken;
+        $this->deleteJson('/api/auth/sessions/'.$other->id)->assertNotFound();
+        $this->assertDatabaseHas('personal_access_tokens', ['id' => $other->id]);
     }
 }

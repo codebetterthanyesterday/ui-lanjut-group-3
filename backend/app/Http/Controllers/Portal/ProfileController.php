@@ -51,7 +51,9 @@ class ProfileController
         $rules['cv_media_id'] = ['nullable', 'integer', 'min:1'];
         $rules['socials.website'] = ['nullable', 'url:http,https', 'max:255'];
         $rules['skills.*'] = 'array:name,level';
+        $rules['skills.*.name'] = ['required', 'string', 'max:50', 'distinct:ignore_case'];
         $rules['experiences.*'] = 'array:period,title,org,description,logo_media_id';
+        $rules['experiences.*.logo_media_id'] = ['nullable', 'integer', 'min:1'];
         foreach (['user_id', 'sort_order', 'version', 'draft', 'active'] as $key) {
             $rules[$key] = 'missing';
         }

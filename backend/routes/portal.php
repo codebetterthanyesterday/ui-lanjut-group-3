@@ -10,23 +10,21 @@ use Illuminate\Support\Facades\Route;
 Route::get('members/{member:slug}/cv', [PortfolioController::class, 'cv']);
 Route::get('portfolio/files/{media}', [PortfolioController::class, 'file'])->name('portfolio.file');
 Route::prefix('auth')->group(function () {
-    Route::post('login', [AuthController::class, 'login'])->middleware('throttle:10,1');
-    Route::middleware('throttle:5,1')->group(function () {
-        Route::post('activate', [AccountController::class, 'activate']);
-        Route::post('forgot-password', [AccountController::class, 'forgot']);
-        Route::post('reset-password', [AccountController::class, 'reset']);
-    });
+    Route::post('login', [AuthController::class, 'login'])->middleware('throttle:10,1,portal-login:');
+    Route::post('activate', [AccountController::class, 'activate'])->middleware('throttle:5,1,portal-activate:');
+    Route::post('forgot-password', [AccountController::class, 'forgot'])->middleware('throttle:5,1,portal-forgot:');
+    Route::post('reset-password', [AccountController::class, 'reset'])->middleware('throttle:5,1,portal-reset:');
     Route::middleware(['auth:sanctum', PortalAccess::class])->group(function () {
         Route::get('me', [AuthController::class, 'me']);
         Route::post('logout', [AuthController::class, 'logout']);
-        Route::put('password', [AuthController::class, 'updatePassword'])->middleware('throttle:10,1');
+        Route::put('password', [AuthController::class, 'updatePassword'])->middleware('throttle:10,1,portal-password:');
         Route::get('sessions', [AccountController::class, 'sessions']);
         Route::delete('sessions/{id}', [AccountController::class, 'revoke'])->whereNumber('id');
     });
 });
 Route::prefix('admin/members/{member}')->middleware(['auth:sanctum', PortalAccess::class.':admin'])->group(function () {
     Route::get('account', [AccountController::class, 'show']);
-    Route::post('invite', [AccountController::class, 'invite'])->middleware('throttle:20,1');
+    Route::post('invite', [AccountController::class, 'invite'])->middleware('throttle:20,1,portal-invite:');
     Route::patch('account', [AccountController::class, 'manage']);
     Route::post('revisions/{id}/restore', [ProfileController::class, 'restore']);
     Route::patch('proposals/{id}', [PortfolioController::class, 'review']);
@@ -41,8 +39,8 @@ Route::prefix('member')->middleware(['auth:sanctum', PortalAccess::class.':membe
     Route::post('profile/revisions/{id}/restore', [ProfileController::class, 'restoreMine']);
     Route::get('projects', [PortfolioController::class, 'projects']);
     Route::patch('projects/{id}', [PortfolioController::class, 'update']);
-    Route::post('proposals', [PortfolioController::class, 'propose'])->middleware('throttle:10,1');
+    Route::post('proposals', [PortfolioController::class, 'propose'])->middleware('throttle:10,1,portal-propose:');
     Route::get('media', [PortfolioController::class, 'index']);
-    Route::post('media', [PortfolioController::class, 'upload'])->middleware('throttle:30,1');
-    Route::delete('media/{media}',[PortfolioController::class, 'destroy']);
+    Route::post('media', [PortfolioController::class, 'upload'])->middleware('throttle:30,1,portal-upload:');
+    Route::delete('media/{media}', [PortfolioController::class, 'destroy']);
 });

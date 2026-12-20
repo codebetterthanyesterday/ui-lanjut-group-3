@@ -97,7 +97,7 @@ class AccountController
 
     public function forgot(Request $request)
     {
-        return $this->sendReset($request->validate(['email' => 'required|email'])['email']);
+        return $this->sendReset(strtolower($request->validate(['email' => 'required|email'])['email']));
     }
 
     private function sendReset(string $email)
@@ -127,7 +127,10 @@ class AccountController
 
     public function sessions(Request $request)
     {
-        return ['current' => $request->user()->currentAccessToken()->id, 'sessions' => $request->user()->tokens()->latest()->get(['id', 'created_at', 'last_used_at', 'name'])];
+        return ['current' => $request->user()->currentAccessToken()->id, 'sessions' => $request->user()->tokens()
+            ->when(config('sanctum.expiration'), fn ($q, $minutes) => $q->where('created_at', '>', now()->subMinutes($minutes)))
+            ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
+            ->latest()->get(['id', 'created_at', 'last_used_at', 'name'])];
     }
 
     public function revoke(Request $request, int $id)

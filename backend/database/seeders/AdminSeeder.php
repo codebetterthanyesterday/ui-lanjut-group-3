@@ -18,13 +18,13 @@ class AdminSeeder extends Seeder
         if (User::whereEmail($email)->where('role', '!=', 'admin')->exists()) {
             throw new \LogicException('Email admin sudah digunakan anggota.');
         }
-        User::updateOrCreate(
+        User::unguarded(fn () => User::updateOrCreate(
             ['email' => env('ADMIN_EMAIL', 'admin@portofolio.test')],
             [
                 'role' => 'admin', 'name' => env('ADMIN_NAME', 'Admin Portofolio'),
                 'password' => Hash::make(env('ADMIN_PASSWORD', 'password')),
                 'email_verified_at' => now(),
             ],
-        );
+        ));
     }
 }

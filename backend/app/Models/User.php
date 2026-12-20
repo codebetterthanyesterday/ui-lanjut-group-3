@@ -22,7 +22,7 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $fillable = [
-        'role', 'active', 'name',
+        'name',
         'email',
         'password',
         'avatar_media_id',
@@ -51,12 +51,12 @@ class User extends Authenticatable
         ];
     }
 
-    /** Avatar akun admin dari pustaka Media (E10-08). */
     public function member(): HasOne
     {
         return $this->hasOne(Member::class);
     }
 
+    /** Avatar akun admin dari pustaka Media (E10-08). */
     public function avatar(): BelongsTo
     {
         return $this->belongsTo(Media::class, 'avatar_media_id');

@@ -21,7 +21,7 @@ class AuthController extends Controller
      */
     public function login(LoginRequest $request): JsonResponse
     {
-        $user = User::where('email', $request->validated('email'))->first();
+        $user = User::whereRaw('lower(email) = ?', [strtolower($request->validated('email'))])->first();
 
         if (! $user || ! $user->active || ($request->is('api/admin/*') && $user->role !== 'admin') || ($user->role === 'member' && (! $user->member || ! $user->email_verified_at)) || ! Hash::check($request->validated('password'), $user->password)) {
             return response()->json([
@@ -30,7 +30,7 @@ class AuthController extends Controller
         }
 
         $user->forceFill(['last_login_at' => now()])->save();
-        $token = $user->createToken('portal');
+        $token = $user->createToken(substr($request->userAgent() ?: 'Portal', 0, 200));
 
         return response()->json([
             'token' => $token->plainTextToken,
