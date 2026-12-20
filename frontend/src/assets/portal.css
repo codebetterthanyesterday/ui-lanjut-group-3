@@ -1,0 +1,172 @@
+.portal :is(nav a, .brand, a.surface) {
+  text-decoration: none;
+}
+.portal .tiles a.surface:hover {
+  background: var(--color-surface-2);
+}
+.portal .surface progress {
+  width: 100%;
+  accent-color: var(--color-primary);
+}
+.portal.shell {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  gap: var(--space-6);
+  max-width: 90rem;
+  padding: var(--space-5);
+  margin: auto;
+}
+.portal.shell > aside,
+.portal .surface,
+.portal.surface {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  background: var(--color-surface);
+  padding: var(--space-5);
+  border-radius: var(--radius-2xl);
+  border: 1px solid var(--color-line);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.portal.shell > aside {
+  align-self: start;
+  position: sticky;
+  top: var(--space-5);
+}
+.portal.shell > main,
+.portal .stack,
+.portal nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.portal .brand {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+.portal nav {
+  gap: var(--space-1);
+}
+.portal nav a {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+}
+.portal nav a:hover {
+  background: var(--color-surface-2);
+}
+.portal nav a.router-link-exact-active,
+.portal .surface.hero {
+  background: var(--color-accent-lime);
+  color: var(--color-on-accent);
+}
+.portal .actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.portal .surface label {
+  display: grid;
+  gap: var(--space-2);
+  font-weight: 600;
+}
+.portal .surface :is(input:not([type='checkbox']), textarea, select) {
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+}
+.portal .surface [role='alert'] {
+  color: var(--color-danger);
+}
+.portal.narrow {
+  max-width: 32rem;
+  padding: var(--space-4);
+  margin: 10vh auto;
+}
+.portal .tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  gap: var(--space-4);
+}
+.portal .tiles strong {
+  font-size: 2rem;
+}
+.portal .tiles img {
+  width: 100%;
+  aspect-ratio: 4/3;
+  object-fit: contain;
+}
+.portal .hero h1 {
+  font-size: clamp(2rem, 4vw, 4rem);
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+}
+@media (max-width: 900px) {
+  .portal.shell {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-3);
+  }
+  .portal.shell > aside {
+    position: static;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding: var(--space-3);
+  }
+  .portal nav {
+    grid-column: 1/-1;
+    grid-row: 2;
+    flex-direction: row;
+    overflow: auto;
+    white-space: nowrap;
+  }
+  .portal .surface {
+    padding: var(--space-4);
+  }
+}
+
+.portal .surface [type='checkbox'] + label {
+  display: inline;
+  margin-left: var(--space-2);
+}
+.portal.shell > main > .page {
+  min-width: 0;
+}
+@media (max-width: 700px) {
+  .portal .form :is(.rep-list, .rep-row, .rep-body, .field, .chip-input, .side) {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+  .portal .form :is(.rep-foot, .logo-field, .rep-head, .acts) {
+    flex-wrap: wrap;
+  }
+  .portal .form :is(input:not([type='checkbox']), textarea, select) {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .portal .form .chip-item {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .portal .form .rep-row {
+    padding: var(--space-3);
+  }
+  .portal .form .rep-body .f2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .portal .form .rep-body select {
+    width: 100%;
+  }
+}

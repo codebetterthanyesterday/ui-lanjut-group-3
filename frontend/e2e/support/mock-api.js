@@ -64,7 +64,7 @@ export async function mockApi(page) {
 
     if (!authorized) return json(route, 401, { message: 'Unauthenticated.' })
 
-    if (method === 'GET' && path === '/admin/me') {
+    if (method === 'GET' && ['/admin/me', '/auth/me'].includes(path)) {
       return json(route, 200, { data: { id: ADMIN.id, name: ADMIN.name, email: ADMIN.email } })
     }
     if (method === 'POST' && path === '/admin/logout') return route.fulfill({ status: 204 })

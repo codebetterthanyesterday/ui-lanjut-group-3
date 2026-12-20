@@ -40,6 +40,7 @@ afterEach(() => {
 
 async function mountPreview(props) {
   const router = createRouter({ history: createMemoryHistory(), routes })
+  await router.push('/')
   const wrapper = mount(PagePreview, {
     props: { pageKey: 'home', route: 'home', content: { hero: { lede: 'A' } }, ...props },
     global: { plugins: [router] },

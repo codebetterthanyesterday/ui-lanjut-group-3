@@ -53,12 +53,15 @@ function clearSession() {
   writeExpiry(null)
 }
 
-async function login(credentials) {
+async function login(credentials, shared = false) {
   loading.value = true
   error.value = null
   fieldErrors.value = {}
   try {
-    const result = await apiFetch('/admin/login', { method: 'POST', body: credentials })
+    const result = await apiFetch(shared ? '/auth/login' : '/admin/login', {
+      method: 'POST',
+      body: credentials,
+    })
     setAuthToken(result.token)
     expiresAt.value = result.expires_at ?? null
     writeExpiry(expiresAt.value)
@@ -82,7 +85,12 @@ async function fetchMe() {
     return false
   }
   try {
-    const result = await apiFetch('/admin/me')
+    const result = await (location.pathname.startsWith('/admin')
+      ? apiFetch('/admin/me').catch((err) => {
+          if (err.status === 403) return apiFetch('/auth/me')
+          throw err
+        })
+      : apiFetch('/auth/me'))
     user.value = result.data
     return true
   } catch {
@@ -93,7 +101,10 @@ async function fetchMe() {
 
 async function logout() {
   try {
-    if (authToken.value) await apiFetch('/admin/logout', { method: 'POST' })
+    if (authToken.value)
+      await apiFetch(user.value?.role === 'member' ? '/auth/logout' : '/admin/logout', {
+        method: 'POST',
+      })
   } catch {
     // Token mungkin sudah tidak berlaku; sesi lokal tetap dibersihkan.
   } finally {

@@ -1,6 +1,8 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import MemberAccess from '@/components/admin/MemberAccess.vue'
+import { apiFetch } from '@/composables/useApi'
 import AppButton from '@/components/AppButton.vue'
 import AppModal from '@/components/AppModal.vue'
 import ChipInput from '@/components/ChipInput.vue'
@@ -16,6 +18,7 @@ import { MEMBER_ROLES, MEMBER_TONES, useMembers } from '@/composables/useMembers
 import { useToast } from '@/composables/useToast'
 
 const props = defineProps({
+  personal: { type: Boolean, default: false },
   id: { type: String, default: null },
 })
 
@@ -32,7 +35,7 @@ const {
   fetchAdminMember,
   createMember,
   updateMember,
-} = useMembers()
+} = useMembers(props.personal)
 
 const isNew = computed(() => !props.id)
 
@@ -59,6 +62,7 @@ const form = reactive({
   experiences: [],
   // Foto dari pustaka Media (E10-02): { id, url, alt_text } seperti ImageUploader, atau null.
   photo: null,
+  cv_media_id: null,
 })
 
 const localErrors = ref({})
@@ -81,6 +85,7 @@ function serializeForm() {
     is_available: form.is_available,
     skills: form.skills,
     socials: form.socials,
+    cv_media_id: form.cv_media_id,
     photo: form.photo?.id ?? null,
     experiences: form.experiences.map(({ period, title, org, description, logo }) => ({
       period,
@@ -92,9 +97,12 @@ function serializeForm() {
   })
 }
 
-const isDirty = computed(() => initialSnapshot.value !== '' && serializeForm() !== initialSnapshot.value)
+const isDirty = computed(
+  () => initialSnapshot.value !== '' && serializeForm() !== initialSnapshot.value,
+)
 
 function hydrateForm(data) {
+  form.cv_media_id = data?.cv_media_id ?? null
   form.name = data?.name ?? ''
   form.slug = data?.slug ?? ''
   form.role_key = data?.role_key ?? 'frontend'
@@ -149,6 +157,13 @@ async function load() {
   }
 
   const payload = await fetchAdminMember(props.id)
+  if (props.personal && payload?.data) {
+    const d = payload.data
+    versions.value = { version: d.version, draft_version: d.draft_version }
+    conflict.value = d.conflict
+    status.value = d.has_draft ? 'Draf tersimpan' : 'Profil terbit'
+    void refreshMedia()
+  }
   if (payload?.data) {
     hydrateForm(payload.data)
     setBreadcrumbLabel(payload.data.name)
@@ -227,7 +242,89 @@ function buildPayload() {
   }
 }
 
+const versions = ref({}),
+  conflict = ref(false),
+  status = ref(''),
+  busy = ref(false),
+  library = ref([])
+const images = computed(() => library.value.filter((f) => f.mime_type.startsWith('image/')))
+const pdfs = computed(() => library.value.filter((f) => f.mime_type === 'application/pdf'))
+const endpoint = props.personal ? '/member/media' : '/admin/media'
+async function refreshMedia() {
+  if (!props.personal) return
+  try {
+    library.value = (await apiFetch('/member/media')).data
+  } catch {
+    toast('Pustaka media gagal dimuat', { bad: true })
+  }
+}
+let timer
+function schedule() {
+  clearTimeout(timer)
+  if (props.personal && isDirty.value && !conflict.value && !busy.value)
+    timer = setTimeout(() => saveDraft('auto'), 1200)
+}
+watch(serializeForm, schedule)
+onBeforeUnmount(() => clearTimeout(timer))
+async function saveDraft(action) {
+  if (busy.value) return
+  clearTimeout(timer)
+  if (action === 'discard' && !window.confirm('Buang draf ini dan muat profil terbit?')) return
+  if (action !== 'discard' && !validateLocal()) {
+    status.value = 'Lengkapi isian untuk menyimpan draf'
+    return
+  }
+  if (
+    conflict.value &&
+    action !== 'discard' &&
+    !window.confirm(
+      'Profil terbit sudah berubah. Gunakan isi draf ini untuk menggantikan versi terbaru saat diterbitkan?',
+    )
+  )
+    return
+  const snapshot = serializeForm()
+  busy.value = true
+  try {
+    if (action === 'discard') {
+      await apiFetch('/member/profile', { method: 'DELETE', body: versions.value })
+      await load()
+      return
+    }
+    const result = await apiFetch('/member/profile', {
+      method: 'PUT',
+      body: {
+        ...versions.value,
+        profile: { ...buildPayload(), cv_media_id: form.cv_media_id },
+        rebase: conflict.value,
+      },
+    })
+    versions.value.draft_version = result.draft_version
+    conflict.value = false
+    initialSnapshot.value = snapshot
+    status.value = 'Draf tersimpan'
+    if (isDirty.value) return
+    if (action === 'publish') {
+      const published = await apiFetch('/member/profile/publish', {
+        method: 'POST',
+        body: versions.value,
+      })
+      toast('Profil diterbitkan')
+      if (isDirty.value) {
+        status.value = 'Profil terbit. Salin perubahan terakhir sebelum memuat ulang.'
+        conflict.value = true
+      } else await router.push('/team/' + published.slug)
+    } else if (action === 'preview') await router.push('/member/preview')
+  } catch (e) {
+    status.value = e.payload?.message || e.message
+    localErrors.value = e.fieldErrors || {}
+    if (e.status === 409) conflict.value = true
+  } finally {
+    busy.value = false
+    if (snapshot !== serializeForm()) schedule()
+  }
+}
 async function submit() {
+  if (props.personal) return saveDraft('manual')
   localErrors.value = {}
   if (!validateLocal()) {
     toast('Periksa kembali isian yang ditandai.', { bad: true })
@@ -235,9 +332,8 @@ async function submit() {
   }
 
   const payload = buildPayload()
-  const saved = isNew.value
-    ? await createMember(payload)
-    : await updateMember(props.id, payload)
+  if (currentMember.value?.version) payload.version = currentMember.value.version
+  const saved = isNew.value ? await createMember(payload) : await updateMember(props.id, payload)
 
   if (!saved) {
     toast(saveError.value?.message || 'Gagal menyimpan profil anggota.', { bad: true })
@@ -295,12 +391,16 @@ onBeforeUnmount(() => {
   <section class="page">
     <header class="ahead">
       <div>
-        <small>{{ isNew ? 'Anggota baru' : 'Edit anggota' }}</small>
+        <small>{{ personal ? 'Profil saya' : isNew ? 'Anggota baru' : 'Edit anggota' }}</small>
         <h1>{{ isNew ? 'Tambah Anggota' : form.name || 'Ubah Anggota' }}</h1>
         <p>Atur profil, warna pita, skill, tautan sosial, dan riwayat pengalaman.</p>
       </div>
-      <AppButton :to="{ name: 'admin-members' }" variant="ghost" icon="arrowL">
-        Kembali ke daftar
+      <AppButton
+        :to="personal ? '/member' : { name: 'admin-members' }"
+        variant="ghost"
+        icon="arrowL"
+      >
+        {{ personal ? 'Ikhtisar' : 'Kembali ke daftar' }}
       </AppButton>
     </header>
 
@@ -314,6 +414,12 @@ onBeforeUnmount(() => {
     />
 
     <div v-else class="editor-grid">
+      <div class="stacked">
+        <MemberAccess
+          v-if="!personal && currentMember"
+          :key="currentMember.id"
+          :member="currentMember"
+        />
         <form class="form" novalidate @submit.prevent="submit">
           <div v-if="saveError && saveError.status !== 422" class="banner-err" role="alert">
             {{ saveError.message }}
@@ -336,7 +442,12 @@ onBeforeUnmount(() => {
                 </template>
               </FormField>
 
-              <FormField label="Slug URL" optional hint="otomatis dari nama" :error="errorFor('slug')">
+              <FormField
+                label="Slug URL"
+                optional
+                hint="otomatis dari nama"
+                :error="errorFor('slug')"
+              >
                 <template #default="{ id: fid, invalid, describedBy }">
                   <input
                     :id="fid"
@@ -450,7 +561,12 @@ onBeforeUnmount(() => {
               </div>
             </div>
 
-            <FormField label="Bio singkat" optional hint="maks. 255 karakter" :error="errorFor('bio')">
+            <FormField
+              label="Bio singkat"
+              optional
+              hint="maks. 255 karakter"
+              :error="errorFor('bio')"
+            >
               <template #default="{ id: fid, invalid, describedBy }">
                 <input
                   :id="fid"
@@ -482,19 +598,43 @@ onBeforeUnmount(() => {
           <section class="panel">
             <h2>Foto</h2>
             <p class="panel-note">
-              Tampil di halaman Tim dan profil. Tanpa foto, avatar inisial berwarna pita yang dipakai.
+              Tampil di halaman Tim dan profil. Tanpa foto, avatar inisial berwarna pita yang
+              dipakai.
             </p>
             <ImageUploader
+              :endpoint="endpoint"
+              @uploaded="refreshMedia"
               v-model="form.photo"
               label="Foto anggota"
               :error="errorFor('photo_media_id')"
             />
+            <template v-if="personal">
+              <label v-if="images.length"
+                >Foto dari pustaka<select
+                  @change="
+                    form.photo = images.find((f) => f.id === Number($event.target.value)) || null
+                  "
+                >
+                  <option value="">Pilih foto</option>
+                  <option v-for="f in images" :key="f.id" :value="f.id">
+                    {{ f.original_name }}
+                  </option>
+                </select></label
+              >
+              <label
+                >CV publik<select v-model="form.cv_media_id">
+                  <option :value="null">Tanpa CV</option>
+                  <option v-for="f in pdfs" :key="f.id" :value="f.id">{{ f.original_name }}</option>
+                </select></label
+              >
+              <RouterLink to="/member/media">Unggah PDF atau gambar ke Media →</RouterLink>
+            </template>
           </section>
 
           <section class="panel">
             <h2>Keahlian (Skill)</h2>
             <p class="panel-note">Tambahkan skill dan atur tingkat penguasaan (0–100).</p>
-            <ChipInput v-model="form.skills" :errors="mergedErrors()" />
+            <ChipInput :editable="personal" v-model="form.skills" :errors="mergedErrors()" />
             <span v-if="errorFor('skills')" class="err" role="alert">{{ errorFor('skills') }}</span>
           </section>
 
@@ -611,7 +751,22 @@ onBeforeUnmount(() => {
                   </FormField>
                 </div>
 
+                <select
+                  v-if="personal && images.length"
+                  aria-label="Logo dari pustaka"
+                  @change="
+                    update({
+                      logo: images.find((f) => f.id === Number($event.target.value)) || null,
+                    })
+                  "
+                >
+                  <option value="">Pilih logo dari pustaka</option>
+                  <option v-for="f in images" :key="f.id" :value="f.id">
+                    {{ f.original_name }}
+                  </option>
+                </select>
                 <LogoField
+                  :endpoint="endpoint"
                   :model-value="item.logo"
                   :org="item.org"
                   :tone="form.tone"
@@ -660,26 +815,45 @@ onBeforeUnmount(() => {
             </RepeaterField>
           </section>
 
-          <div class="form-acts">
-            <AppButton :to="{ name: 'admin-members' }" variant="ghost">Batal</AppButton>
+          <div v-if="personal" class="panel">
+            <p role="status">{{ busy ? 'Menyimpan…' : status }}</p>
+            <p v-if="conflict" role="alert">
+              Profil telah berubah. Muat ulang dan tinjau versi terbaru sebelum menerbitkan.
+            </p>
+            <div class="form-acts">
+              <AppButton :disabled="busy" variant="ghost" @click="saveDraft('discard')"
+                >Buang draf</AppButton
+              >
+              <AppButton :disabled="busy" variant="soft" type="submit">Simpan draf</AppButton>
+              <AppButton :disabled="busy" variant="soft" @click="saveDraft('preview')"
+                >Pratinjau</AppButton
+              >
+              <AppButton :disabled="busy" @click="saveDraft('publish')">Terbitkan</AppButton>
+            </div>
+          </div>
+          <div v-else class="form-acts">
+            <AppButton :to="personal ? '/member' : { name: 'admin-members' }" variant="ghost"
+              >Batal</AppButton
+            >
             <AppButton type="submit" icon="check" :loading="saving">
               {{ isNew ? 'Simpan anggota' : 'Simpan perubahan' }}
             </AppButton>
           </div>
         </form>
-
-        <aside class="preview-col" aria-label="Pratinjau kartu anggota">
-          <div class="preview-card">
-            <MemberAvatar :member="previewMember" class="prev-av" />
-            <div class="prev-body">
-              <StatusBadge kind="member" :status="form.is_available" />
-              <h3>{{ previewMember.name }}</h3>
-              <p class="prev-role">{{ previewMember.role }}</p>
-              <p v-if="form.bio" class="prev-bio">“{{ form.bio }}”</p>
-            </div>
-          </div>
-        </aside>
       </div>
+
+      <aside class="preview-col" aria-label="Pratinjau kartu anggota">
+        <div class="preview-card">
+          <MemberAvatar :member="previewMember" class="prev-av" />
+          <div class="prev-body">
+            <StatusBadge kind="member" :status="form.is_available" />
+            <h3>{{ previewMember.name }}</h3>
+            <p class="prev-role">{{ previewMember.role }}</p>
+            <p v-if="form.bio" class="prev-bio">“{{ form.bio }}”</p>
+          </div>
+        </div>
+      </aside>
+    </div>
 
     <AppModal :open="leaveModalOpen" title="Tinggalkan editor?" @close="leaveModalOpen = false">
       <p class="sb2">Perubahan profil anggota yang belum disimpan akan hilang.</p>
@@ -692,6 +866,20 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+.stacked,
+.form,
+.panel {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.stacked {
+  display: grid;
+  gap: var(--space-4);
+}
+.form-acts {
+  flex-wrap: wrap;
+}
+
 .ahead {
   display: flex;
   justify-content: space-between;
@@ -926,7 +1114,7 @@ onBeforeUnmount(() => {
 
 @media (max-width: 960px) {
   .editor-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .preview-col {
@@ -936,8 +1124,16 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 700px) {
+  .panel {
+    padding: var(--space-3);
+  }
+  .panel :is(input, select, textarea) {
+    min-width: 0;
+    max-width: 100%;
+  }
+
   .f2 {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 </style>

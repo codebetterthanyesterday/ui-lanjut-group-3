@@ -16,6 +16,7 @@ const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml']
 const MAX_BYTES = 2 * 1024 * 1024
 
 const props = defineProps({
+  endpoint: { type: String, default: '/admin/media' },
   org: { type: String, default: '' },
   tone: { type: String, default: 'blue' },
   error: { type: String, default: '' },
@@ -48,7 +49,7 @@ async function onFile(event) {
   body.append('file', file)
   const noun = props.noun.charAt(0).toUpperCase() + props.noun.slice(1)
   body.append('alt_text', props.org.trim() ? `${noun} ${props.org.trim()}` : props.label)
-  const response = await post('/admin/media', body)
+  const response = await post(props.endpoint, body)
   const media = response?.data
   if (!media?.id) {
     localError.value = `Gagal mengunggah ${props.noun}. Coba lagi.`

@@ -21,14 +21,16 @@ const page = computed(() => content.value)
 
 const props = defineProps({
   slug: { type: String, required: true },
+  preview: { type: Object, default: null },
 })
 
 const TAB_KEYS = ['about', 'projects', 'experiences']
 
 const route = useRoute()
 const router = useRouter()
-const { member, loading, loaded, error, fetchMember } = useMember()
+const { member: published, loading, loaded, error, fetchMember } = useMember()
 
+const member = computed(() => props.preview ?? published.value)
 const activeSlug = ref('')
 const tab = ref(0)
 const tabsEl = ref(null)
@@ -129,6 +131,7 @@ function updateThumb() {
 }
 
 async function load(slug) {
+  if (props.preview) return
   activeSlug.value = slug
   resetBreadcrumbLabel()
 
@@ -161,7 +164,7 @@ onBeforeUnmount(() => {
   <section class="page wrap">
     <!-- Loading -->
     <div
-      v-if="loading || (!loaded && !error)"
+      v-if="!preview && (loading || (!loaded && !error))"
       class="prof"
       aria-busy="true"
       aria-label="Memuat profil anggota"
@@ -196,7 +199,7 @@ onBeforeUnmount(() => {
 
     <!-- Data -->
     <template v-else-if="member">
-      <PageBreadcrumb />
+      <PageBreadcrumb v-if="!preview" />
 
       <div class="prof">
         <div>
@@ -393,7 +396,8 @@ onBeforeUnmount(() => {
             >
               {{ contactLabel }}
             </AppButton>
-            <AppButton :to="{ name: 'team' }" variant="ghost" block icon="arrowL">
+            <AppButton v-if="member.cv_url" :href="member.cv_url" block>Unduh CV</AppButton
+            ><AppButton :to="{ name: 'team' }" variant="ghost" block icon="arrowL">
               Kembali ke tim
             </AppButton>
           </div>
