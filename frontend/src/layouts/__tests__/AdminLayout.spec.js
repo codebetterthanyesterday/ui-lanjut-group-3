@@ -92,6 +92,7 @@ describe('breadcrumb dinamis', () => {
 
 describe('MemberLayout menggunakan shell dashboard yang sama', () => {
   it('memiliki lima menu pribadi, judul, breadcrumb dan tidak memanggil API admin', async () => {
+    await flushPromises()
     useAuth().user.value = { id: 9, name: 'Dina', role: 'member', member_id: 5 }
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(
       async () =>

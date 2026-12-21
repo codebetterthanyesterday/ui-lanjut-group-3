@@ -1,5 +1,5 @@
-import { computed, ref, shallowRef, watch } from 'vue'
-import { useApi } from './useApi'
+import { computed, effectScope, getCurrentInstance, ref, shallowRef, watch } from 'vue'
+import { authToken, useApi } from './useApi'
 import { rememberMembers } from '@/router/transition'
 
 export const MEMBER_ROLES = [
@@ -95,28 +95,85 @@ function upsertMember(list, item) {
   return next
 }
 
-/**
- * State anggota tim, computed tersedia/terurut/terfilter, pengambilan data publik & admin,
- * serta operasi CRUD anggota lewat useApi().
- */
-export function useMembers(personal = false) {
-  const listApi = useApi()
-  const detailApi = useApi()
-  const mutationApi = useApi()
-
+function createListStore() {
+  const api = useApi()
   const items = shallowRef([])
   watch(
-    listApi.data,
+    api.data,
     (payload) => {
       items.value = Array.isArray(payload?.data) ? payload.data : []
     },
     { flush: 'sync' },
   )
+  return { api, items, pending: null, pendingKey: null }
+}
+
+function loadList(store, path, filters) {
+  const key = JSON.stringify(filters)
+  if (store.pending && store.pendingKey === key) return store.pending
+
+  const result = store.api.get(path, filters).then(remember).finally(() => {
+    if (store.pending === result) {
+      store.pending = null
+      store.pendingKey = null
+    }
+  })
+  store.pendingKey = key
+  store.pending = result
+  return result
+}
+
+// Satu pasang daftar per aplikasi Vue; komponen di aplikasi lain (termasuk test)
+// tidak saling berbagi data. Respons admin tidak pernah masuk ke daftar publik.
+const appStores = new WeakMap()
+
+function listStoresForCurrentApp() {
+  const app = getCurrentInstance()?.appContext.app
+  if (!app) return { publicList: createListStore(), adminList: createListStore() }
+
+  let stores = appStores.get(app)
+  if (!stores) {
+    const detached = effectScope(true)
+    stores = detached.run(() => {
+      const publicList = createListStore()
+      const adminList = createListStore()
+      watch(
+        authToken,
+        () => {
+          adminList.api.abort()
+          adminList.api.data.value = null
+          adminList.items.value = []
+        },
+        { flush: 'sync' },
+      )
+      return { publicList, adminList }
+    })
+    app.onUnmount?.(() => detached.stop())
+    appStores.set(app, stores)
+  }
+  return stores
+}
+
+/**
+ * State anggota tim, computed tersedia/terurut/terfilter, pengambilan data publik & admin,
+ * serta operasi CRUD anggota lewat useApi().
+ */
+export function useMembers(personal = false) {
+  const { publicList, adminList } = listStoresForCurrentApp()
+  const detailApi = useApi()
+  const mutationApi = useApi()
+  const scope = ref('public')
+  const listStore = computed(() => (scope.value === 'admin' ? adminList : publicList))
+  const items = computed({
+    get: () => listStore.value.items.value,
+    set: (value) => { listStore.value.items.value = value },
+  })
 
   const members = computed(() => items.value)
-  const meta = computed(() => listApi.data.value?.meta ?? null)
-  const loaded = computed(() => listApi.data.value !== null)
+  const meta = computed(() => listStore.value.api.data.value?.meta ?? null)
+  const loaded = computed(() => listStore.value.api.data.value !== null)
   const currentMember = computed(() => detailApi.data.value?.data ?? null)
+  const loadedDetail = computed(() => detailApi.data.value !== null)
 
   // State filter & urutan reaktif untuk halaman Tim publik maupun CMS admin.
   const search = ref('')
@@ -177,21 +234,29 @@ export function useMembers(personal = false) {
   // ---------- Pengambilan data ----------
 
   function fetchMembers(filters = {}) {
-    return listApi.get('/members', filters).then(remember)
+    scope.value = 'public'
+    return loadList(publicList, '/members', filters)
   }
 
   function fetchAdminMembers(filters = {}) {
-    return listApi.get('/admin/members', filters).then(remember)
+    scope.value = 'admin'
+    return loadList(adminList, '/admin/members', filters)
   }
 
   function fetchAdminMember(id) {
+    scope.value = 'admin'
     if (personal) return detailApi.get('/member/profile')
     return detailApi.get(`/admin/members/${encodeURIComponent(id)}`).then(remember)
+  }
+
+  function fetchMember(slug) {
+    return detailApi.get(`/members/${encodeURIComponent(slug)}`).then(remember)
   }
 
   // ---------- Operasi CRUD admin (E5-03 / E5-06 / E5-08) ----------
 
   async function createMember(payload) {
+    scope.value = 'admin'
     const result = await mutationApi.post('/admin/members', payload)
     if (!result?.data) return null
     items.value = upsertMember(items.value, result.data)
@@ -200,6 +265,7 @@ export function useMembers(personal = false) {
   }
 
   async function updateMember(id, payload) {
+    scope.value = 'admin'
     const result = await mutationApi.put(`/admin/members/${encodeURIComponent(id)}`, payload)
     if (!result?.data) return null
     items.value = upsertMember(items.value, result.data)
@@ -208,6 +274,7 @@ export function useMembers(personal = false) {
   }
 
   async function patchMember(id, payload) {
+    scope.value = 'admin'
     const result = await mutationApi.patch(`/admin/members/${encodeURIComponent(id)}`, payload)
     if (!result?.data) return null
     items.value = upsertMember(items.value, result.data)
@@ -216,12 +283,13 @@ export function useMembers(personal = false) {
   }
 
   function toggleAvailability(id, nextAvailable) {
-    const current = items.value.find((member) => member.id === id)
+    const current = adminList.items.value.find((member) => member.id === id)
     const value = nextAvailable ?? !current?.available
     return patchMember(id, { is_available: Boolean(value) })
   }
 
   async function deleteMember(id) {
+    scope.value = 'admin'
     await mutationApi.del(`/admin/members/${encodeURIComponent(id)}`)
     if (mutationApi.error.value) return false
     items.value = items.value.filter((member) => member.id !== id)
@@ -229,6 +297,7 @@ export function useMembers(personal = false) {
   }
 
   function removeLocalMember(id) {
+    scope.value = 'admin'
     const index = items.value.findIndex((member) => member.id === id)
     if (index === -1) return null
     const removed = items.value[index]
@@ -237,6 +306,7 @@ export function useMembers(personal = false) {
   }
 
   function restoreLocalMember(member, index = 0) {
+    scope.value = 'admin'
     if (!member || items.value.some((item) => sameMember(item, member))) return
     const next = [...items.value]
     const safeIndex = Math.max(0, Math.min(index, next.length))
@@ -245,6 +315,7 @@ export function useMembers(personal = false) {
   }
 
   function setLocalOrder(orderedMembers) {
+    scope.value = 'admin'
     items.value = orderedMembers.map((member, index) => ({
       ...member,
       sort_order: index,
@@ -252,6 +323,7 @@ export function useMembers(personal = false) {
   }
 
   async function reorderMembers(orderedIds) {
+    scope.value = 'admin'
     const result = await mutationApi.patch('/admin/members/reorder', { ids: orderedIds })
     if (!result?.data) return null
     items.value = result.data
@@ -266,11 +338,12 @@ export function useMembers(personal = false) {
     currentMember,
 
     // State loading & error
-    loading: listApi.loading,
+    loading: computed(() => listStore.value.api.loading.value),
     /** false sampai respons pertama berhasil diterima */
     loaded,
-    error: listApi.error,
+    error: computed(() => listStore.value.api.error.value),
     loadingDetail: detailApi.loading,
+    loadedDetail,
     detailError: detailApi.error,
     saving: mutationApi.loading,
     saveError: mutationApi.error,
@@ -293,6 +366,7 @@ export function useMembers(personal = false) {
     fetchMembers,
     fetchAdminMembers,
     fetchAdminMember,
+    fetchMember,
 
     // CRUD admin
     createMember,
@@ -308,15 +382,14 @@ export function useMembers(personal = false) {
 }
 
 export function useMember() {
-  const api = useApi()
-  const member = computed(() => api.data.value?.data ?? null)
-  const loaded = computed(() => api.data.value !== null)
-
-  function fetchMember(slug) {
-    return api.get(`/members/${encodeURIComponent(slug)}`).then(remember)
+  const store = useMembers()
+  return {
+    member: store.currentMember,
+    loading: store.loadingDetail,
+    loaded: store.loadedDetail,
+    error: store.detailError,
+    fetchMember: store.fetchMember,
   }
-
-  return { member, loading: api.loading, loaded, error: api.error, fetchMember }
 }
 
 // Catat nama & warna pita untuk tirai perpindahan halaman.
