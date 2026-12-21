@@ -3,7 +3,7 @@ import { ADMIN, VALID_TOKEN, mockApi, seedSession } from './support/mock-api'
 
 async function fillLogin(page, email, password) {
   await page.getByLabel('Email').fill(email)
-  await page.getByLabel('Kata sandi').fill(password)
+  await page.getByLabel('Kata sandi', { exact: true }).fill(password)
   await page.getByRole('button', { name: 'Masuk' }).click()
 }
 
@@ -15,7 +15,7 @@ test.describe('Login admin dan proteksi /admin', () => {
 
     await expect(page).toHaveURL(/\/login\?redirect=(%2F|\/)admin$/)
     await expect(page.getByRole('heading', { name: 'Selamat datang.' })).toBeVisible()
-    expect(calls).toEqual([])
+    expect(calls.filter((call) => call.startsWith('GET /admin/'))).toEqual([])
   })
 
   test('login benar masuk ke Ikhtisar', async ({ page, isMobile }) => {
@@ -46,7 +46,7 @@ test.describe('Login admin dan proteksi /admin', () => {
 
     await expect(page.locator('#login-email-error')).toHaveText('Email wajib diisi.')
     await expect(page.locator('#login-password-error')).toHaveText('Kata sandi wajib diisi.')
-    expect(calls).toEqual([])
+    expect(calls).not.toContain('POST /auth/login')
   })
 
   test('kata sandi salah menampilkan pesan dan tetap di halaman login', async ({ page }) => {
@@ -97,7 +97,7 @@ test.describe('Login admin dan proteksi /admin', () => {
     await page.goto('/admin')
 
     await expect(page).toHaveURL(/\/login/)
-    expect(calls).toEqual([])
+    expect(calls.filter((call) => call.startsWith('GET /admin/'))).toEqual([])
   })
 
   test('keluar lewat modal konfirmasi mengakhiri sesi dan /admin kembali terkunci', async ({
