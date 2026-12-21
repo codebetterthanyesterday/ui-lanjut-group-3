@@ -45,13 +45,22 @@ Jika komposable menyimpan state singleton (mis. `useToast`), kosongkan state di 
 
 ## Functional test (Playwright)
 
+Langkah awal untuk setiap anggota tim setelah clone atau pull repository:
+
 ```sh
 cd frontend
+npm ci                             # instal versi dari package-lock.json
 npx playwright install chromium   # sekali saja
-npm run test:e2e                  # Vite dinyalakan otomatis di port 4173
-npx playwright test e2e/admin-login.spec.js --project=desktop   # satu file, satu ukuran layar
+npm run test:e2e -- admin-login.spec.js --project=desktop  # tes contoh
+npm run test:e2e                  # seluruh tes; Vite otomatis di port 4173
 npx playwright show-report        # laporan HTML hasil terakhir
 ```
+
+Tes contoh dijalankan melalui skrip npm yang sama dengan suite penuh. Jika Chromium
+gagal diluncurkan karena izin MachPort pada sandbox macOS, jalankan perintah di
+Terminal biasa; workflow GitHub Actions pada setiap PR juga menjalankan tes yang
+sama di desktop dan mobile. Catat hasil tes contoh per anggota pada rekap Scrum
+sebelum menandai verifikasi tim selesai.
 
 Setiap test berjalan dua kali: `desktop` (1280×800) dan `mobile` (Pixel 7). Gunakan `isMobile` dari argumen test bila alurnya berbeda di HP (mis. navigasi lewat dock).
 

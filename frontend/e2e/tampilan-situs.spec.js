@@ -31,6 +31,15 @@ test('admin membuka Tampilan situs, mengubah Beranda, dan menyimpan draf', async
     if (request.method() === 'PUT') {
       const { content } = request.postDataJSON()
       sent.push(content)
+      if (content.hero?.title_lead === '') {
+        return route.fulfill({
+          status: 422,
+          json: {
+            message: 'Periksa isian.',
+            errors: { 'hero.title_lead': ['Judul awal wajib diisi.'] },
+          },
+        })
+      }
       if (content.hero?.title_lead?.length > 24) {
         return route.fulfill({
           status: 422,
@@ -54,6 +63,10 @@ test('admin membuka Tampilan situs, mengubah Beranda, dan menyimpan draf', async
   await page.getByRole('link', { name: /Beranda/ }).click()
   await expect(page).toHaveURL('/admin/pages/home')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Beranda')
+
+  await page.getByLabel('Judul awal').fill('')
+  await page.getByRole('button', { name: 'Simpan draf' }).click()
+  await expect(page.getByText('Judul awal wajib diisi.')).toBeVisible()
 
   // Galat 422 tampil di bawah isiannya.
   await page.getByLabel('Judul awal').fill('Judul yang jauh terlalu panjang')
