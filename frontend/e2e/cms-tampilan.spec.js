@@ -40,9 +40,9 @@ test('CMS: draf tidak terlihat publik, terbit terlihat, revisi lama bisa dipulih
 
   await test.step('login admin lalu buka editor Beranda', async () => {
     await page.goto('/admin/pages/home')
-    await expect(page).toHaveURL(/\/admin\/login\?redirect=/)
+    await expect(page).toHaveURL(/\/login\?redirect=/)
     await page.getByLabel('Email').fill(ADMIN.email)
-    await page.getByLabel('Kata sandi').fill(ADMIN.password)
+    await page.getByLabel('Kata sandi', { exact: true }).fill(ADMIN.password)
     await page.getByRole('button', { name: 'Masuk' }).click()
     await expect(page).toHaveURL('/admin/pages/home')
     await expect(lede).toHaveValue(DEFAULT_LEDE)

@@ -74,6 +74,16 @@
   --color-dock-muted: #b8b8bf;
   --color-dock-edge: rgb(255 255 255 / 0.08);
 
+  /* Glassmorphism dashboard — palet asli, lapisan translucent sesuai tema. */
+  --glass-surface: light-dark(rgb(255 255 255 / 0.76), rgb(41 43 46 / 0.77));
+  --glass-nav: light-dark(rgb(250 251 255 / 0.88), rgb(30 32 35 / 0.89));
+  --glass-edge: light-dark(rgb(255 255 255 / 0.94), rgb(255 255 255 / 0.13));
+  --glass-shadow: 0 12px 36px -18px light-dark(rgb(48 60 80 / 0.32), rgb(0 0 0 / 0.75));
+  --glass-blue: light-dark(rgb(170 190 225 / 0.42), rgb(59 83 122 / 0.28));
+  --glass-sage: light-dark(rgb(179 212 183 / 0.4), rgb(53 97 75 / 0.24));
+  --glass-lime: light-dark(rgb(239 240 163 / 0.32), rgb(116 116 50 / 0.14));
+  --glass-blur: 20px;
+
   /* ---------- 3. Spacing ----------
    * Skala kelipatan 4px untuk jarak antarbagian. Jarak kecil yang khas prototype
    * (mis. 6px, 10px, 14px) boleh ditulis langsung di komponen agar tampilan sama persis

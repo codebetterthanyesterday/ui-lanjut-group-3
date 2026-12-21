@@ -1,10 +1,12 @@
-import { describe, it, expect, beforeEach } from 'vitest'
-import { mount, flushPromises } from '@vue/test-utils'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { mount, flushPromises, enableAutoUnmount } from '@vue/test-utils'
 import { createRouter, createMemoryHistory } from 'vue-router'
 import { routes } from '@/router/routes'
 import { setBreadcrumbLabel } from '@/composables/useBreadcrumb'
 import { useAuth } from '@/composables/useAuth'
 import App from '@/App.vue'
+
+enableAutoUnmount(afterEach)
 
 async function mountAt(path) {
   const router = createRouter({ history: createMemoryHistory(), routes })
@@ -85,5 +87,56 @@ describe('breadcrumb dinamis', () => {
     await flushPromises()
 
     expect(crumbs(wrapper)).toEqual(['Admin', 'Anggota', 'Ubah Anggota'])
+  })
+})
+
+describe('MemberLayout menggunakan shell dashboard yang sama', () => {
+  it('memiliki lima menu pribadi, judul, breadcrumb dan tidak memanggil API admin', async () => {
+    useAuth().user.value = { id: 9, name: 'Dina', role: 'member', member_id: 5 }
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(
+      async () =>
+        new Response(
+          JSON.stringify({
+            profile: { name: 'Dina', project_count: 2, slug: 'dina' },
+            completion: 50,
+            experience_count: 1,
+          }),
+          {
+            headers: { 'Content-Type': 'application/json' },
+          },
+        ),
+    )
+    try {
+      const { wrapper, router } = await mountAt('/member')
+      const rail = wrapper.findAll('.admin-rail .rail-nav:not(.secondary) a').map((a) => a.text())
+      expect(rail).toEqual(['Ikhtisar', 'Proyek', 'Profil saya', 'Pratinjau', 'Media'])
+      expect(wrapper.findAll('.admin-dock a').map((a) => a.attributes('aria-label'))).toEqual(rail)
+      expect(crumbs(wrapper)).toEqual(['Anggota', 'Ikhtisar'])
+      expect(wrapper.find('.me .who b').text()).toBe('Dina')
+      expect(wrapper.find('.appbar-title').text()).toBe('Ikhtisar')
+      await vi.waitFor(() => expect(wrapper.find('.num').text()).toContain('50%'))
+      expect(wrapper.findAll('a[href^="/admin"]')).toHaveLength(0)
+      expect(wrapper.find('.admin-appbar a[aria-label="Riwayat"]').attributes('href')).toBe(
+        '/member/history',
+      )
+      expect(wrapper.find('.admin-appbar a[aria-label="Akun"]').attributes('href')).toBe(
+        '/member/account',
+      )
+      await router.push('/member/preview')
+      await flushPromises()
+      expect(wrapper.find('.admin-dock a.active').attributes('href')).toBe('/member/preview')
+      expect(crumbs(wrapper)).toEqual(['Anggota', 'Pratinjau'])
+      expect(fetchMock.mock.calls.filter(([url]) => String(url).includes('/admin/'))).toEqual([])
+      wrapper.unmount()
+    } finally {
+      fetchMock.mockRestore()
+    }
+  })
+
+  it('menampilkan tautan kembali ke admin hanya pada akun admin tertaut', async () => {
+    useAuth().user.value = { id: 1, name: 'Fathin', role: 'admin', member_id: 5 }
+    const { wrapper } = await mountAt('/member/preview')
+    expect(wrapper.find('.rail-nav.secondary a[href="/admin"]').exists()).toBe(true)
+    wrapper.unmount()
   })
 })

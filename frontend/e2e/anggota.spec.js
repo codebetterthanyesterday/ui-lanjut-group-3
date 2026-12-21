@@ -67,6 +67,7 @@ const MEMBERS = [
 
 async function mockTeamApi(page) {
   let state = structuredClone(MEMBERS)
+  const deletedIds = []
 
   await page.route('**/api/**', async (route) => {
     const req = route.request()
@@ -101,6 +102,12 @@ async function mockTeamApi(page) {
     if (method === 'GET' && path === '/admin/members') {
       return fulfill(200, { data: state })
     }
+    if (method === 'DELETE' && path.startsWith('/admin/members/')) {
+      const id = Number(path.replace('/admin/members/', ''))
+      deletedIds.push(id)
+      state = state.filter((member) => member.id !== id)
+      return route.fulfill({ status: 204 })
+    }
     if (method === 'PATCH' && path === '/admin/members/reorder') {
       const { ids } = req.postDataJSON()
       state = ids.map((id, i) => ({ ...state.find((m) => m.id === id), sort_order: i }))
@@ -127,6 +134,8 @@ async function mockTeamApi(page) {
 
     return fulfill(404, { message: 'Not Found' })
   })
+
+  return { deletedIds }
 }
 
 test.describe('Epic E5: Profil Anggota Tim', () => {
@@ -185,5 +194,27 @@ test.describe('Epic E5: Profil Anggota Tim', () => {
     await page.getByRole('button', { name: 'Simpan anggota' }).click()
     await expect(page).toHaveURL(/\/admin\/members$/)
     await expect(page.locator('tbody tr')).toHaveCount(3)
+  })
+
+  test('hapus anggota lewat modal lalu Urungkan sebelum DELETE dikirim', async ({ page }) => {
+    await seedSession(page, VALID_TOKEN)
+    const { deletedIds } = await mockTeamApi(page)
+    await page.goto('/admin/members')
+
+    await expect(page.locator('tbody tr')).toHaveCount(2)
+    await page.getByRole('button', { name: 'Hapus Yudi Pratama' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Hapus anggota ini?' })
+    await expect(dialog).toBeVisible()
+    await dialog.getByRole('button', { name: 'Hapus', exact: true }).click()
+
+    await expect(page.locator('tbody tr')).toHaveCount(1)
+    await page.getByRole('status').filter({ hasText: 'Yudi Pratama' }).getByRole('button', { name: 'Urungkan' }).click()
+    await expect(page.locator('tbody tr')).toHaveCount(2)
+    await expect(page.locator('tbody tr').nth(1)).toContainText('Yudi Pratama')
+
+    await page.waitForTimeout(6200)
+    expect(deletedIds).toEqual([])
+    await page.reload()
+    await expect(page.locator('tbody tr')).toHaveCount(2)
   })
 })

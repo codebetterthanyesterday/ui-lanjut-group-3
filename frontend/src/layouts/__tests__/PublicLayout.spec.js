@@ -175,9 +175,7 @@ describe('PublicLayout', () => {
       // Tentang disembunyikan; label kosong kembali ke bawaan "Kontak".
       expect(links).toEqual(['Portofolio', 'Orang2', 'Kontak'])
       expect(wrapper.find('.logo').text()).toContain('Studio Baru')
-      expect(wrapper.find('a[href="/admin/login"].iconbtn').attributes('aria-label')).toBe(
-        'Pintu admin',
-      )
+      expect(wrapper.find('a[href="/login"].iconbtn').attributes('aria-label')).toBe('Pintu admin')
     })
 
     it('dock HP mengikuti urutan dan tab yang dipilih', async () => {

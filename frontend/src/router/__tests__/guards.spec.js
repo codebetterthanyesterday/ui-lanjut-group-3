@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { createRouter, createMemoryHistory } from 'vue-router'
 import { routes } from '../routes'
-import { authGuard, safeRedirect } from '../guards'
+import { authGuard, safeRedirect, roleRedirect } from '../guards'
 import { setAuthToken } from '@/composables/useApi'
 import { useAuth } from '@/composables/useAuth'
 
@@ -35,7 +35,7 @@ describe('authGuard', () => {
     const router = makeRouter()
     await router.push('/admin/projects?status=draft')
 
-    expect(router.currentRoute.value.name).toBe('admin-login')
+    expect(router.currentRoute.value.name).toBe('login')
     expect(router.currentRoute.value.query.redirect).toBe('/admin/projects?status=draft')
     expect(fetchMock).not.toHaveBeenCalled()
   })
@@ -64,7 +64,7 @@ describe('authGuard', () => {
 
     await router.push('/admin')
 
-    expect(router.currentRoute.value.name).toBe('admin-login')
+    expect(router.currentRoute.value.name).toBe('login')
     expect(useAuth().isAuthenticated.value).toBe(false)
   })
 
@@ -100,11 +100,25 @@ describe('portal anggota', () => {
 describe('safeRedirect', () => {
   it.each([
     ['/admin/projects', '/admin/projects'],
+    ['/admin/login', '/admin'],
     ['https://contoh.jahat', '/admin'],
     ['//contoh.jahat', '/admin'],
     ['/projects', '/admin'],
     [undefined, '/admin'],
   ])('%s -> %s', (input, expected) => {
     expect(safeRedirect(input)).toBe(expected)
+  })
+})
+
+describe('roleRedirect', () => {
+  it.each([
+    ['/member/profile', { role: 'member' }, '/member/profile'],
+    ['/admin/messages', { role: 'member' }, '/member'],
+    ['/admin/messages', { role: 'admin' }, '/admin/messages'],
+    ['/member/profile', { role: 'admin', member_id: 5 }, '/admin'],
+    ['//evil.test', { role: 'admin' }, '/admin'],
+    ['/admin/login', { role: 'admin' }, '/admin'],
+  ])('%s -> %s', (value, user, expected) => {
+    expect(roleRedirect(value, user)).toBe(expected)
   })
 })

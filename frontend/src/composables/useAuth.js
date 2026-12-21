@@ -53,12 +53,12 @@ function clearSession() {
   writeExpiry(null)
 }
 
-async function login(credentials, shared = false) {
+async function login(credentials) {
   loading.value = true
   error.value = null
   fieldErrors.value = {}
   try {
-    const result = await apiFetch(shared ? '/auth/login' : '/admin/login', {
+    const result = await apiFetch('/auth/login', {
       method: 'POST',
       body: credentials,
     })

@@ -45,7 +45,7 @@ export async function mockApi(page) {
     calls.push(`${method} ${path}`)
     const authorized = request.headers()['authorization'] === `Bearer ${VALID_TOKEN}`
 
-    if (method === 'POST' && path === '/admin/login') {
+    if (method === 'POST' && path === '/auth/login') {
       const body = request.postDataJSON() ?? {}
       const errors = {}
       if (!body.email) errors.email = ['Email wajib diisi.']
@@ -58,7 +58,7 @@ export async function mockApi(page) {
       return json(route, 200, {
         token: VALID_TOKEN,
         expires_at: new Date(Date.now() + 24 * 3600 * 1000).toISOString(),
-        user: { id: ADMIN.id, name: ADMIN.name, email: ADMIN.email },
+        user: { id: ADMIN.id, name: ADMIN.name, email: ADMIN.email, role: 'admin' },
       })
     }
 

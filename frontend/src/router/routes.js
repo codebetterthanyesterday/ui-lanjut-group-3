@@ -36,10 +36,15 @@ export const routes = [
         props: { personal: true, id: 'me' },
         meta: { title: 'Profil saya' },
       },
+      {
+        path: 'media',
+        name: 'my-media',
+        component: () => import('@/views/member/MemberMediaView.vue'),
+        meta: { title: 'Media saya' },
+      },
       ...Object.entries({
         '': 'Ikhtisar',
         projects: 'Proyek saya',
-        media: 'Media saya',
         history: 'Riwayat',
         account: 'Akun',
         preview: 'Pratinjau',
@@ -123,8 +128,7 @@ export const routes = [
   {
     path: '/admin/login',
     name: 'admin-login',
-    component: () => import('@/views/admin/LoginView.vue'),
-    meta: { title: 'Masuk Admin', depth: 1, wipe: { tone: 'lime', title: 'Masuk' } },
+    redirect: (to) => ({ name: 'login', query: to.query }),
   },
   {
     path: '/admin',
