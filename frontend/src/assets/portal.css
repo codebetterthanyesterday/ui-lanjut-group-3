@@ -1,4 +1,4 @@
-.portal :is(nav a, .brand, a.surface) {
+.portal a.surface {
   text-decoration: none;
 }
 .portal .tiles a.surface:hover {
@@ -8,15 +8,6 @@
   width: 100%;
   accent-color: var(--color-primary);
 }
-.portal.shell {
-  display: grid;
-  grid-template-columns: 14rem minmax(0, 1fr);
-  gap: var(--space-6);
-  max-width: 90rem;
-  padding: var(--space-5);
-  margin: auto;
-}
-.portal.shell > aside,
 .portal .surface,
 .portal.surface {
   display: flex;
@@ -29,39 +20,12 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.portal.shell > aside {
-  align-self: start;
-  position: sticky;
-  top: var(--space-5);
-}
-.portal.shell > main,
 .portal .stack,
-.portal nav {
+.portal .member-content {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
   min-width: 0;
-}
-.portal .brand {
-  font-size: 1.5rem;
-  font-weight: 800;
-  letter-spacing: -0.04em;
-}
-.portal nav {
-  gap: var(--space-1);
-}
-.portal nav a {
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-pill);
-  font-weight: 600;
-}
-.portal nav a:hover {
-  background: var(--color-surface-2);
-}
-.portal nav a.router-link-exact-active,
-.portal .surface.hero {
-  background: var(--color-accent-lime);
-  color: var(--color-on-accent);
 }
 .portal .actions {
   display: flex;
@@ -105,33 +69,7 @@
   aspect-ratio: 4/3;
   object-fit: contain;
 }
-.portal .hero h1 {
-  font-size: clamp(2rem, 4vw, 4rem);
-  line-height: 1.05;
-  letter-spacing: -0.045em;
-}
 @media (max-width: 900px) {
-  .portal.shell {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    padding: var(--space-3);
-  }
-  .portal.shell > aside {
-    position: static;
-    width: 100%;
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    padding: var(--space-3);
-  }
-  .portal nav {
-    grid-column: 1/-1;
-    grid-row: 2;
-    flex-direction: row;
-    overflow: auto;
-    white-space: nowrap;
-  }
   .portal .surface {
     padding: var(--space-4);
   }
@@ -141,7 +79,7 @@
   display: inline;
   margin-left: var(--space-2);
 }
-.portal.shell > main > .page {
+.portal > .page {
   min-width: 0;
 }
 @media (max-width: 700px) {
@@ -169,4 +107,10 @@
   .portal .form .rep-body select {
     width: 100%;
   }
+}
+
+/* Kartu konten pribadi mengikuti panel editor CMS. */
+.admin-pane.portal .surface h2 {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
 }

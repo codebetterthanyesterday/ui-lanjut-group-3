@@ -57,7 +57,7 @@ Setiap test berjalan dua kali: `desktop` (1280×800) dan `mobile` (Pixel 7). Gun
 
 **Backend tidak perlu dijalankan.** API ditiru dengan `page.route`, sehingga test cepat dan hasilnya selalu sama. Ada dua contoh:
 
-- `e2e/support/mock-api.js` meniru login admin (`POST /admin/login`, `GET /admin/me`, `POST /admin/logout`) dan memeriksa token. Fungsi `mockApi(page)` mengembalikan daftar panggilan API untuk diperiksa, dan `seedSession(page, token)` menyimulasikan admin yang sudah login.
+- `e2e/support/mock-api.js` meniru login bersama (`POST /auth/login`), pengambilan sesi (`GET /admin/me` atau `GET /auth/me`), dan logout sesuai peran; fixture memeriksa token. Fungsi `mockApi(page)` mengembalikan daftar panggilan API untuk diperiksa, dan `seedSession(page, token)` menyimulasikan admin yang sudah login.
 - `e2e/transisi.spec.js` meniru API publik (`/members`, `/projects`) langsung di dalam file test.
 
 Untuk fitur baru, tambahkan endpoint tiruan yang kamu butuhkan. Jika endpoint itu juga berguna untuk anggota lain (mis. data anggota dan proyek publik), tambahkan di `e2e/support/` agar bisa dipakai bersama. Ikuti bentuk JSON di [arsitektur.md](arsitektur.md).
@@ -93,3 +93,25 @@ Workflow Playwright berjalan pada setiap push dan pull request ke `main`. Run pu
 Buka tab **Checks** pada PR, pilih **Chromium desktop dan ponsel**, lalu buka ringkasan run. Unduh artefak `playwright-report` dalam tujuh hari. Ekstrak folder dan buka `index.html` untuk melihat hasil desktop dan ponsel, tangkapan layar tes yang gagal serta trace percobaan ulang pertama.
 
 Untuk mengulang satu skenario dari folder `frontend`, jalankan `npm run test:e2e -- portal.spec.js --project=mobile`. Ganti `mobile` dengan `desktop` untuk layar besar.
+
+## Visual acceptance review (Admin dan Anggota)
+
+Jalankan dari Terminal pada folder `frontend/`:
+
+```sh
+npm run test:visual
+```
+
+Jika Chromium belum tersedia, jalankan `npx playwright install chromium`.
+Konfigurasi terpisah menggunakan port 4174 dan fixture API lokal (tidak mengubah
+basis data Laravel). Screenshot disimpan di `frontend/test-results/visual-review/`,
+yang diabaikan Git. Cakupan: desktop dan mobile, light dan dark mode, ikhtisar
+kedua peran, daftar anggota dan editor profil, akun admin (keselarasan kartu
+dan validasi kata sandi), pengelolaan akses anggota (akun aktif, undangan,
+rincian dan konfirmasi tindakan), serta drop zone, antrean,
+loading/error/empty/success dan konfirmasi hapus media anggota. Screenshot
+merupakan bahan inspeksi manual, bukan assertion regresi pixel-perfect. Tes
+functional reguler tetap dijalankan melalui `npm run test:e2e`.
+
+Untuk memeriksa halaman Akun admin saja: `npm run test:visual -- -g "akun admin"`.
+Untuk memeriksa fitur Kelola Akses Anggota saja: `npm run test:visual -- -g "kelola akses anggota"`.

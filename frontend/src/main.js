@@ -7,12 +7,12 @@ import router from './router'
 import { onUnauthorized } from './composables/useApi'
 import { startPreviewListener } from './composables/usePageContent'
 
-// Token tidak berlaku lagi: kembali ke halaman login admin sambil mengingat tujuan.
+// Token tidak berlaku lagi: kembali ke halaman login sambil mengingat tujuan.
 onUnauthorized(() => {
   const current = router.currentRoute.value
   if (current.meta.requiresAuth) {
     router.push({
-      name: current.meta.portal ? 'login' : 'admin-login',
+      name: 'login',
       query: { redirect: current.fullPath },
     })
   }

@@ -43,8 +43,7 @@ const socialLinks = computed(() =>
         </div>
         <div>
           <h4>{{ global.footer.team_title }}</h4>
-          <RouterLink :to="{ name: 'admin-login' }">{{ global.footer.admin_link }}</RouterLink
-          ><RouterLink to="/login">Portal anggota</RouterLink>
+          <RouterLink :to="{ name: 'login' }">Masuk ke Studio</RouterLink>
         </div>
       </div>
 

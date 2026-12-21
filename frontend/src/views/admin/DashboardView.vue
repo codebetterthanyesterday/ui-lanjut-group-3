@@ -144,7 +144,10 @@ onMounted(loadDashboard)
           <RouterLink class="num" :to="{ name: 'admin-projects' }">
             <small><AppIcon name="grid" :size="16" />Proyek aktif</small>
             <b>{{ dashboard.projects.published }}</b>
-            <span>{{ dashboard.projects.draft }} draf · {{ dashboard.projects.archived }} diarsipkan</span>
+            <span
+              >{{ dashboard.projects.draft }} draf ·
+              {{ dashboard.projects.archived }} diarsipkan</span
+            >
           </RouterLink>
 
           <RouterLink class="num" :to="{ name: 'admin-projects' }">
@@ -287,120 +290,9 @@ onMounted(loadDashboard)
   </section>
 </template>
 
+<style scoped src="@/assets/dashboard.css"></style>
+
 <style scoped>
-.ahead {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: var(--space-4);
-  flex-wrap: wrap;
-  padding-bottom: var(--space-4);
-  border-bottom: 1.5px solid var(--color-ink);
-  margin-bottom: var(--space-5);
-}
-
-.ahead small {
-  font-weight: 700;
-  color: var(--color-muted);
-}
-
-.ahead h1 {
-  font-size: clamp(40px, 5.4vw, 76px);
-  font-weight: var(--weight-black);
-  letter-spacing: -0.05em;
-  line-height: 0.9;
-  margin-top: 6px;
-}
-
-.ahead p {
-  color: var(--color-muted);
-  margin-top: var(--space-2);
-  font-weight: var(--weight-semibold);
-}
-
-/* Grid kartu metrik auto-fill */
-.nums {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
-  gap: var(--space-4);
-}
-
-.num {
-  padding: 16px 20px;
-  border-radius: var(--radius-xl);
-  border: 1px solid var(--color-line-strong);
-  background: var(--color-surface);
-  display: block;
-  text-decoration: none;
-  transition:
-    transform var(--duration-base) var(--ease-spring),
-    border-color var(--duration-fast);
-}
-
-.num:hover {
-  transform: translateY(-3px);
-  border-color: var(--color-ink);
-}
-
-.num small {
-  font-weight: 700;
-  color: var(--color-muted);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.num b {
-  display: block;
-  font-size: clamp(48px, 6vw, 84px);
-  font-weight: var(--weight-black);
-  letter-spacing: -0.06em;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  margin-top: 8px;
-}
-
-.num span {
-  display: block;
-  font-weight: var(--weight-semibold);
-  font-size: 14.5px;
-  color: var(--color-muted);
-  margin-top: 6px;
-}
-
-.num.hl b {
-  background: linear-gradient(transparent 62%, var(--color-accent-lime) 62% 92%, transparent 92%);
-  width: fit-content;
-}
-
-.two {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(24px, 4vw, 48px);
-  margin-top: 40px;
-}
-
-.panel h2 {
-  font-size: var(--text-xl);
-  font-weight: var(--weight-bold);
-  margin-bottom: var(--space-4);
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px;
-}
-
-.panel h2 a {
-  font-size: 14.5px;
-  font-weight: 700;
-  color: var(--color-muted);
-  text-decoration: none;
-}
-
-.panel h2 a:hover {
-  color: var(--color-ink);
-}
-
 .mix {
   display: flex;
   height: 52px;
@@ -640,11 +532,5 @@ a.rw:hover {
 
 .muted {
   color: var(--color-muted);
-}
-
-@media (max-width: 1080px) {
-  .two {
-    grid-template-columns: 1fr;
-  }
 }
 </style>

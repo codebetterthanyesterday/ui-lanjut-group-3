@@ -17,6 +17,7 @@ test('anggota menyimpan draf, menerbitkan profil dan tidak dapat membuka CMS', a
     experiences: [],
   }
   let draft
+  const adminRequests = []
   await page.route('**/api/**', (route) => {
     const req = route.request()
     const url = new URL(req.url()).pathname
@@ -39,15 +40,22 @@ test('anggota menyimpan draf, menerbitkan profil dan tidak dapat membuka CMS', a
         },
       })
     if (url === '/api/auth/login') return reply({ user, token: 'test-portal' })
-    if (url.startsWith('/api/admin/'))
+    if (url.startsWith('/api/admin/')) {
+      adminRequests.push(url)
       return route.fulfill({
         status: 403,
         json: { message: 'Akses ditolak' },
         headers: { 'Access-Control-Allow-Origin': '*' },
       })
+    }
     if (url === '/api/auth/me') return reply({ data: user })
     if (url === '/api/member/dashboard')
-      return reply({ profile, completion: 50, updated_at: new Date().toISOString() })
+      return reply({
+        profile: { ...profile, project_count: 2 },
+        experience_count: 0,
+        completion: 50,
+        updated_at: new Date().toISOString(),
+      })
     if (url === '/api/member/profile' && req.method() === 'PUT') {
       draft = req.postDataJSON().profile
       return reply({ draft_version: ++profile.draft_version })
@@ -65,9 +73,21 @@ test('anggota menyimpan draf, menerbitkan profil dan tidak dapat membuka CMS', a
   await page.getByLabel('Kata sandi', { exact: true }).fill('password')
   await page.getByRole('button', { name: 'Masuk' }).click()
   await expect(page).toHaveURL('/member')
+  await expect(page.getByRole('heading', { name: 'Ikhtisar' })).toBeVisible()
+  await expect(page.locator('.num').first()).toContainText('50%')
+  const mobile = (page.viewportSize()?.width ?? 1280) <= 900
+  const nav = page.locator(mobile ? '.admin-dock' : '.admin-rail .rail-nav:not(.secondary)')
+  await expect(nav).toBeVisible()
+  await expect(nav.locator('a')).toHaveCount(5)
+  await expect(nav.locator('a.active')).toHaveText('Ikhtisar')
+  await expect(nav.locator('a[href="/member/profile"]')).toBeVisible()
+  await expect(page.locator('.admin-layout a[href^="/admin"]')).toHaveCount(0)
+  expect(adminRequests).toEqual([])
+  // Akses langsung ke area admin harus dialihkan oleh guard.
   await page.goto('/admin/members')
   await expect(page).toHaveURL('/member')
   await page.getByText('Edit profil').click()
+  await expect(nav.locator('a.active')).toHaveAttribute('href', '/member/profile')
   await page.getByRole('textbox', { name: /Kota/ }).fill('Surabaya')
   await expect(page.getByText('Draf tersimpan')).toBeVisible()
   expect(profile.city).toBe('Semarang')

@@ -29,7 +29,7 @@ class ProjectSchemaTest extends TestCase
 
     public function test_slug_is_generated_from_title(): void
     {
-        $project = Project::factory()->create(['title' => 'Kasir Kopi Kala']);
+        $project = Project::factory()->create(['title' => 'KaSiR KoPi KALA']);
 
         $this->assertSame('kasir-kopi-kala', $project->slug);
     }

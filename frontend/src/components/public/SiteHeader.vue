@@ -125,7 +125,7 @@ const memberCount = computed(() => props.members.length || null)
         <span v-if="repliedCount" class="msg-dot" aria-hidden="true"></span>
       </RouterLink>
       <RouterLink
-        :to="{ name: 'admin-login' }"
+        :to="{ name: 'login' }"
         class="iconbtn"
         :aria-label="global.nav.admin_label"
         title="Dashboard admin"

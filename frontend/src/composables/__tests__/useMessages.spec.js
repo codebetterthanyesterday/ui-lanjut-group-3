@@ -53,6 +53,21 @@ describe('validateContactForm', () => {
 
     expect(errors).toEqual({})
   })
+
+  it('menerapkan batas panjang pesan 20–500 karakter', () => {
+    const form = {
+      name: 'Laras Wijaya',
+      email: 'laras@example.com',
+      phone: '081234567890',
+      need: 'Website',
+      body: 'a'.repeat(19),
+    }
+
+    expect(validateContactForm(form).body).toContain('kurang 1 lagi')
+    expect(validateContactForm({ ...form, body: 'a'.repeat(20) })).toEqual({})
+    expect(validateContactForm({ ...form, body: 'a'.repeat(500) })).toEqual({})
+    expect(validateContactForm({ ...form, body: 'a'.repeat(501) }).body).toBe('Maksimal 500 karakter')
+  })
 })
 
 describe('useMessages', () => {
@@ -77,6 +92,19 @@ describe('useMessages', () => {
     expect(myRefs.value).toEqual(['MSG-26-0001'])
     expect(JSON.parse(localStorage.getItem(MESSAGES_STORAGE_KEY))).toEqual(['MSG-26-0001'])
     expect(myMessages.value).toHaveLength(1)
+  })
+
+  it('menormalkan nomor referensi dari respons sebelum menyimpan dan tidak menggandakan tiket', async () => {
+    const created = { id: 2, reference: ' msg-26-0042 ', status: 'sent' }
+    fetch.mockResolvedValue(json(201, { data: created }))
+
+    const store = useMessages()
+    await store.sendMessage({ name: 'Laras Wijaya' })
+    await store.sendMessage({ name: 'Laras Wijaya' })
+
+    expect(store.myRefs.value).toEqual(['MSG-26-0042'])
+    expect(JSON.parse(localStorage.getItem(MESSAGES_STORAGE_KEY))).toEqual(['MSG-26-0042'])
+    expect(store.myMessages.value).toHaveLength(1)
   })
 
   it('fetchMyMessages memuat tiket dari referensi tersimpan dan membuang yang 404', async () => {

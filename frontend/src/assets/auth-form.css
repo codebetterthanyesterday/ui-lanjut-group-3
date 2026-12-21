@@ -1,0 +1,56 @@
+/* Permukaan input datar khusus alur akses; FormField di halaman lain tetap utuh. */
+.auth-form :deep(.field) {
+  gap: var(--space-2);
+}
+.auth-form :deep(.field label) {
+  color: var(--color-muted);
+  transition: color var(--duration-fast);
+}
+.auth-form :deep(.field:focus-within label) {
+  color: var(--color-ink);
+}
+.auth-form :deep(.field .inp) {
+  min-height: 56px;
+  padding: 12px 2px;
+  border: 0;
+  border-bottom: 1.5px solid var(--color-line-strong);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+  transition:
+    border-color var(--duration-fast),
+    box-shadow var(--duration-fast),
+    background var(--duration-fast);
+}
+.auth-form :deep(.field .inp::placeholder) {
+  color: var(--color-muted);
+  opacity: 0.72;
+}
+.auth-form :deep(.field .inp:focus) {
+  border-color: var(--color-ink);
+  box-shadow: 0 3px 0 var(--color-accent-lime);
+  background: color-mix(in srgb, var(--color-accent-lime) 7%, transparent);
+}
+.auth-form :deep(.field.bad .inp),
+.auth-form :deep(.field.bad .inp:focus) {
+  border-color: var(--color-danger);
+  box-shadow: 0 2px 0 var(--color-danger);
+  background: transparent;
+}
+.auth-form :deep(.field.bad label) {
+  color: var(--color-danger);
+}
+.auth-form .password-wrap .inp {
+  padding-right: 58px;
+}
+.auth-form .reveal-toggle,
+.auth-form .reveal {
+  right: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-form :deep(.field .inp),
+  .auth-form :deep(.field label) {
+    transition: none;
+  }
+}

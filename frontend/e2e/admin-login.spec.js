@@ -13,8 +13,8 @@ test.describe('Login admin dan proteksi /admin', () => {
 
     await page.goto('/admin')
 
-    await expect(page).toHaveURL(/\/admin\/login\?redirect=(%2F|\/)admin$/)
-    await expect(page.getByRole('heading', { name: 'Masuk Admin' })).toBeVisible()
+    await expect(page).toHaveURL(/\/login\?redirect=(%2F|\/)admin$/)
+    await expect(page.getByRole('heading', { name: 'Selamat datang.' })).toBeVisible()
     expect(calls).toEqual([])
   })
 
@@ -34,7 +34,7 @@ test.describe('Login admin dan proteksi /admin', () => {
     } else {
       await expect(page.locator('.rail-nav a[aria-current="page"]')).toHaveText('Ikhtisar')
     }
-    expect(calls).toContain('POST /admin/login')
+    expect(calls).toContain('POST /auth/login')
     expect(await page.evaluate(() => localStorage.getItem('portofolio.token'))).toBe(VALID_TOKEN)
   })
 
@@ -56,7 +56,7 @@ test.describe('Login admin dan proteksi /admin', () => {
     await fillLogin(page, ADMIN.email, 'salah-sandi')
 
     await expect(page.getByRole('alert')).toHaveText('Email atau kata sandi salah.')
-    await expect(page).toHaveURL(/\/admin\/login/)
+    await expect(page).toHaveURL(/\/login/)
     expect(await page.evaluate(() => localStorage.getItem('portofolio.token'))).toBeNull()
   })
 
@@ -87,7 +87,7 @@ test.describe('Login admin dan proteksi /admin', () => {
 
     await page.goto('/admin/media')
 
-    await expect(page).toHaveURL(/\/admin\/login\?redirect=/)
+    await expect(page).toHaveURL(/\/login\?redirect=/)
   })
 
   test('token yang lewat masa berlaku kembali ke login tanpa memanggil API', async ({ page }) => {
@@ -96,7 +96,7 @@ test.describe('Login admin dan proteksi /admin', () => {
 
     await page.goto('/admin')
 
-    await expect(page).toHaveURL(/\/admin\/login/)
+    await expect(page).toHaveURL(/\/login/)
     expect(calls).toEqual([])
   })
 
@@ -116,10 +116,10 @@ test.describe('Login admin dan proteksi /admin', () => {
     await dialog.getByRole('button', { name: 'Keluar' }).click()
     await expect(page.getByText('Kamu sudah keluar')).toBeVisible()
 
-    await expect(page).toHaveURL(/\/admin\/login$/)
+    await expect(page).toHaveURL(/\/login$/)
     expect(calls).toContain('POST /admin/logout')
 
     await page.goto('/admin')
-    await expect(page).toHaveURL(/\/admin\/login\?redirect=/)
+    await expect(page).toHaveURL(/\/login\?redirect=/)
   })
 })
