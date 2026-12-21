@@ -29,7 +29,7 @@ SP mengikuti kolom **Story Point** dan status **Done** pada board. Ini menunjukk
 
 ## Catatan ritual yang perlu dilengkapi tim
 
-Tidak ditemukan notula planning, review, atau retrospektif yang dapat diatribusikan ke tiap sprint di dokumentasi repository atau komentar #85 pada saat snapshot. Isi tabel berikut dari catatan rapat yang nyata sebelum memakai materi ini sebagai laporan final.
+Tim mengonfirmasi bahwa notula planning, review, dan retrospektif Sprint 1–2 belum pernah dicatat. Isi tabel berikut dari catatan rapat susulan yang benar-benar dilakukan sebelum memakai materi ini sebagai laporan ritual final. Jangan memberi tanggal lampau atau menyebutnya ritual yang sudah berlangsung bila hanya berupa rekonstruksi dari board.
 
 | Sprint | Planning: tujuan, kapasitas, keputusan | Review: demo, hasil, penerimaan | Retro: hambatan, aksi perbaikan, PIC | Bukti (tautan/notula) |
 | --- | --- | --- | --- | --- |
