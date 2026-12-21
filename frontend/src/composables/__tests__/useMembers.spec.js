@@ -1,4 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { mount } from '@vue/test-utils'
+import { defineComponent, h } from 'vue'
 import { useMembers, useMember } from '../useMembers'
 import { setAuthToken } from '../useApi'
 import { forgetPageHints } from '@/router/transition'
@@ -73,6 +75,54 @@ afterEach(() => {
 })
 
 describe('useMembers: state awal & pengambilan data', () => {
+  it('berbagi daftar dalam satu aplikasi tanpa berbagi filter antar halaman', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(200, { data: SAMPLE_MEMBERS }))
+    let layout
+    let team
+    const wrapper = mount(defineComponent({
+      setup() {
+        layout = useMembers()
+        team = useMembers()
+        return () => h('div')
+      },
+    }))
+
+    await Promise.all([layout.fetchMembers(), team.fetchMembers()])
+    expect(team.members.value).toHaveLength(3)
+    expect(team.loaded.value).toBe(true)
+    team.search.value = 'Fathin'
+    expect(team.filteredMembers.value).toHaveLength(1)
+    expect(layout.filteredMembers.value).toHaveLength(3)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    wrapper.unmount()
+  })
+
+  it('memisahkan daftar admin dari publik dan mengosongkan admin saat sesi berubah', async () => {
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(200, { data: [SAMPLE_MEMBERS[0]] }))
+      .mockResolvedValueOnce(jsonResponse(200, { data: SAMPLE_MEMBERS }))
+    let publicPage
+    let adminPage
+    const wrapper = mount(defineComponent({
+      setup() {
+        publicPage = useMembers()
+        adminPage = useMembers()
+        return () => h('div')
+      },
+    }))
+
+    await publicPage.fetchMembers()
+    await adminPage.fetchAdminMembers()
+    expect(publicPage.members.value).toHaveLength(1)
+    expect(adminPage.members.value).toHaveLength(3)
+
+    setAuthToken('token-admin-lain')
+    expect(adminPage.members.value).toEqual([])
+    expect(adminPage.loaded.value).toBe(false)
+    expect(publicPage.members.value).toHaveLength(1)
+    wrapper.unmount()
+  })
+
   it('state awal kosong, belum loaded, tanpa error', () => {
     const store = useMembers()
 
