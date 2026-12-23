@@ -157,6 +157,16 @@ const isActive = (tab) =>
   }
 }
 
+@media (max-width: 340px) {
+  .dock {
+    padding: 5px;
+  }
+
+  .dock a.active {
+    padding: 0 10px 0 9px;
+  }
+}
+
 /* HP mendatar: dock lebih tipis agar isi halaman tetap terlihat. */
 @media (max-width: 900px) and (max-height: 480px) {
   .dock {

@@ -325,7 +325,7 @@ onMounted(fetchMyMessages)
   transform: translateX(-16px);
 }
 
-@media (max-width: 900px) {
+@media (max-width: 900px), (pointer: coarse) {
   /* 16px: di bawah itu Safari iOS memperbesar halaman saat kolom disentuh. */
   .lookup input {
     height: 40px;
