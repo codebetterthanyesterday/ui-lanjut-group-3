@@ -3,6 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { routes } from '@/router/routes'
 import {
+  PREVIEW_ESCAPE,
   PREVIEW_FOCUS,
   PREVIEW_MESSAGE,
   PREVIEW_READY,
@@ -183,6 +184,61 @@ describe('PagePreview', () => {
       await desktop.trigger('click')
       expect(wrapper.find('iframe').attributes('style')).toContain('width: 1280px')
       expect(wrapper.find('.preview').classes()).toContain('fullscreen')
+    })
+
+    it('Esc yang ditekan di dalam iframe juga keluar dari layar penuh', async () => {
+      const { wrapper, frame } = await mountPreview()
+      await toggle(wrapper).trigger('click')
+      await flushPromises()
+      const send = (source) =>
+        window.dispatchEvent(
+          new MessageEvent('message', { origin, source, data: { type: PREVIEW_ESCAPE } }),
+        )
+      send(window)
+      await flushPromises()
+      expect(wrapper.find('.preview').classes()).toContain('fullscreen')
+
+      send(frame.contentWindow)
+      await flushPromises()
+      expect(wrapper.find('.preview').classes()).not.toContain('fullscreen')
+      expect(document.activeElement).toBe(toggle(wrapper).element)
+    })
+
+    it('layar lebar: langsung Desktop selebar layar, lalu kembali ke ukuran semula', async () => {
+      vi.stubGlobal('matchMedia', () => ({ matches: true }))
+      let resize
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          constructor(callback) {
+            resize = (width) => callback([{ contentRect: { width, height: 900 } }])
+          }
+          observe() {}
+          disconnect() {}
+        },
+      )
+      const { wrapper } = await mountPreview()
+      const style = () => wrapper.find('iframe').attributes('style')
+      resize(400)
+      await flushPromises()
+      expect(style()).toContain('width: 390px')
+
+      await toggle(wrapper).trigger('click')
+      resize(1888)
+      await flushPromises()
+      expect(style()).toContain('width: 1888px')
+      expect(style()).toContain('scale(1)')
+
+      // Layar yang lebih sempit dari 1280px tetap diperkecil agar muat.
+      resize(640)
+      await flushPromises()
+      expect(style()).toContain('width: 1280px')
+      expect(style()).toContain('scale(0.5)')
+
+      esc()
+      resize(400)
+      await flushPromises()
+      expect(style()).toContain('width: 390px')
     })
 
     it('klik-untuk-ubah dari layar penuh keluar dulu, lalu meneruskan focus-field', async () => {
