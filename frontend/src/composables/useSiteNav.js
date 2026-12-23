@@ -8,7 +8,7 @@ import { getDefaults } from '@/content'
 
 const ROUTES = {
   home: { icon: 'home', match: ['home', 'about', 'not-found'] },
-  about: { icon: null, match: ['about'] },
+  about: { icon: 'info', match: ['about'] },
   team: { icon: 'users', match: ['team', 'member-detail'] },
   projects: { icon: 'grid', match: ['projects', 'project-detail'] },
   contact: { icon: 'send', match: ['contact'] },
