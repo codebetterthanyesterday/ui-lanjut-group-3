@@ -198,6 +198,18 @@ tbody tr.is-drag-over {
   text-align: right;
 }
 
+/* Tablet: judul panjang dipotong elipsis, bukan mendorong tombol aksi keluar kartu. */
+@media (max-width: 1120px) {
+  td {
+    white-space: nowrap;
+  }
+
+  td:first-child {
+    width: 100%;
+    max-width: 0;
+  }
+}
+
 @media (max-width: 860px) {
   .admin-table,
   tbody {
@@ -211,9 +223,15 @@ tbody tr.is-drag-over {
     padding: 12px 8px 12px 16px;
   }
 
+  /* Latar sorot baris terakhir mengikuti sudut kartu. */
+  tbody tr:last-child {
+    border-radius: 0 0 19px 19px;
+  }
+
   td,
   td:first-child,
   td:last-child {
+    max-width: none;
     display: none;
     height: auto;
     padding: 0;

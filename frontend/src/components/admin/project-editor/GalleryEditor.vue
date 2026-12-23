@@ -346,6 +346,17 @@ header p,
   width: 32px;
 }
 
+@media (pointer: coarse) {
+  .icon,
+  .remove {
+    height: 44px;
+  }
+
+  .icon {
+    width: 44px;
+  }
+}
+
 /* Panah kiri/kanan = naik/turun dalam urutan grid. */
 .remove {
   margin-left: auto;
