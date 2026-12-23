@@ -106,6 +106,10 @@ const isActive = (tab) => tab.match.includes(route.name)
     margin-left: 8px;
   }
 
+  .dock a:not(.active) {
+    min-width: 47px;
+  }
+
   .dock a:active {
     transform: scale(0.92);
   }
@@ -123,6 +127,38 @@ const isActive = (tab) => tab.match.includes(route.name)
     font-size: 10px;
     display: grid;
     place-items: center;
+  }
+}
+
+/* HP terkecil: jarak dirapatkan agar tab berlabel terpanjang tetap di dalam dock. */
+@media (max-width: 340px) {
+  .dock {
+    gap: 2px;
+  }
+
+  .dock a:not(.active) {
+    min-width: 44px;
+    padding-inline: 11px;
+  }
+
+  .dock a.active {
+    padding: 0 12px 0 11px;
+  }
+
+  .dock a.active .lb {
+    margin-left: 6px;
+  }
+}
+
+/* HP mendatar: dock lebih tipis agar isi halaman tetap terlihat. */
+@media (max-width: 900px) and (max-height: 480px) {
+  .dock {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 6px);
+    padding: 4px;
+  }
+
+  .dock a {
+    height: 44px;
   }
 }
 </style>

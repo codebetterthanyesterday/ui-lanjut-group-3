@@ -150,5 +150,10 @@ a:hover {
   .cols > div:first-child {
     grid-column: 1 / -1;
   }
+
+  a {
+    min-width: 44px;
+    padding-block: 8px;
+  }
 }
 </style>

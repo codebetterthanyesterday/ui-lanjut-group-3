@@ -1,9 +1,10 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
 import LogoMark from '@/components/LogoMark.vue'
 import MemberAvatar from '@/components/MemberAvatar.vue'
+import SiteMenu from '@/components/public/SiteMenu.vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 import { useClock } from '@/composables/useClock'
 import { useMessages } from '@/composables/useMessages'
@@ -26,6 +27,11 @@ const route = useRoute()
 const { time } = useClock()
 const { scrolled } = useScrolled()
 const teamOpen = ref(false)
+const menuOpen = ref(false)
+watch(
+  () => route.fullPath,
+  () => (menuOpen.value = false),
+)
 
 /** Rute induk (meta.parent) -> tombol Kembali di HP. */
 const parent = computed(() => route.meta.parent ?? null)
@@ -126,13 +132,33 @@ const memberCount = computed(() => props.members.length || null)
       </RouterLink>
       <RouterLink
         :to="{ name: 'login' }"
-        class="iconbtn"
+        class="iconbtn d-only"
         :aria-label="global.nav.admin_label"
         title="Dashboard admin"
       >
         <AppIcon name="user" />
       </RouterLink>
+      <button
+        type="button"
+        class="iconbtn m-only"
+        aria-label="Menu"
+        aria-haspopup="dialog"
+        :aria-expanded="menuOpen"
+        @click="menuOpen = true"
+      >
+        <AppIcon name="menu" />
+      </button>
     </div>
+
+    <SiteMenu
+      :open="menuOpen"
+      :items="header"
+      :members="members"
+      :project-count="projectCount"
+      :message-count="myMessageCount"
+      :admin-label="global.nav.admin_label"
+      @close="menuOpen = false"
+    />
   </header>
 </template>
 
@@ -367,8 +393,11 @@ a {
     gap: 6px;
   }
 
+  /* block, bukan flex: elipsis judul panjang hanya jalan di kotak blok. */
   .ttl {
+    display: block;
     flex: 1;
+    min-width: 0;
     font-weight: var(--weight-bold);
     font-size: 18px;
     letter-spacing: -0.02em;
@@ -380,6 +409,24 @@ a {
 
   .iconbtn.m-only {
     display: grid;
+  }
+
+  .iconbtn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .logo {
+    min-width: 44px;
+    min-height: 44px;
+    margin-right: -10px;
+  }
+}
+
+/* HP mendatar: layar hanya setinggi ±390px, jadi bilahnya ikut bergulir. */
+@media (max-width: 900px) and (max-height: 480px) {
+  .hdr {
+    position: relative;
   }
 }
 </style>
