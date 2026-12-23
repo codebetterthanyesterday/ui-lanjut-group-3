@@ -9,6 +9,10 @@ import MediaImage from '@/components/MediaImage.vue'
 import { apiFetch } from '@/composables/useApi'
 import { useToast } from '@/composables/useToast'
 
+const props = defineProps({
+  /** Langsung buka pengajuan proyek ini, mis. dari tautan di editor. */
+  projectId: { type: Number, default: null },
+})
 const emit = defineEmits(['decided'])
 const { toast } = useToast()
 
@@ -49,7 +53,11 @@ async function load() {
     failed.value = true
   }
 }
-onMounted(load)
+onMounted(async () => {
+  await load()
+  const linked = reviews.value.find((review) => review.project.id === props.projectId)
+  if (linked) show(linked)
+})
 
 function show(review) {
   current.value = review
@@ -148,7 +156,7 @@ async function decide(action) {
           Versi terbit sudah diubah sejak perubahan ini dibuat. Menyetujui akan menimpanya.
         </p>
         <dl v-if="rows.length" class="content">
-          <div v-for="row in rows" :key="row.label">
+          <div v-for="row in rows" :key="row.label" :class="{ compare: row.before }">
             <dt>{{ row.label }}</dt>
             <dd
               v-for="(side, key) in { before: row.before, after: row.after }"
@@ -231,6 +239,19 @@ dd small {
   display: block;
   color: var(--color-muted);
   font-size: var(--text-sm);
+}
+
+/* Layar lebar: isi lama dan baru bersebelahan. */
+@media (min-width: 700px) {
+  .compare {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-5);
+  }
+
+  .compare > dt {
+    grid-column: 1 / -1;
+  }
 }
 
 dd.before {

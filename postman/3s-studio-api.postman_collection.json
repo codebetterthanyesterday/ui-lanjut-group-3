@@ -5682,7 +5682,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"data\": {\n        \"members\": {\n            \"total\": 6,\n            \"available\": 5,\n            \"busy\": 1,\n            \"items\": []\n        },\n        \"projects\": {\n            \"total\": 7,\n            \"published\": 7,\n            \"draft\": 0,\n            \"archived\": 0,\n            \"featured\": 3,\n            \"by_category\": []\n        },\n        \"messages\": {\n            \"total\": 1,\n            \"unread\": 1,\n            \"read\": 0,\n            \"replied\": 0,\n            \"recent\": []\n        },\n        \"attention\": {\n            \"unread_messages\": 1,\n            \"unreplied_messages\": 1,\n            \"draft_projects\": 0,\n            \"busy_members\": 1\n        },\n        \"activity\": []\n    }\n}"
+              "body": "{\n    \"data\": {\n        \"members\": {\n            \"total\": 6,\n            \"available\": 5,\n            \"busy\": 1,\n            \"items\": []\n        },\n        \"projects\": {\n            \"total\": 7,\n            \"published\": 7,\n            \"draft\": 0,\n            \"archived\": 0,\n            \"featured\": 3,\n            \"by_category\": []\n        },\n        \"messages\": {\n            \"total\": 1,\n            \"unread\": 1,\n            \"read\": 0,\n            \"replied\": 0,\n            \"recent\": []\n        },\n        \"attention\": {\n            \"unread_messages\": 1,\n            \"unreplied_messages\": 1,\n            \"draft_projects\": 0,\n            \"pending_reviews\": 0,\n            \"busy_members\": 1\n        },\n        \"activity\": []\n    }\n}"
             }
           ]
         },

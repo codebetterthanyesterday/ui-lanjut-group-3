@@ -52,6 +52,7 @@ const DASHBOARD_DATA = {
       unread_messages: 2,
       unreplied_messages: 3,
       draft_projects: 1,
+      pending_reviews: 2,
       busy_members: 1,
     },
     activity: [
@@ -96,6 +97,7 @@ describe('Admin DashboardView', () => {
     expect(wrapper.text()).toContain('Menunggu balasan')
     expect(wrapper.text()).toContain('Pesan dari Laras Wijaya')
     expect(wrapper.text()).toContain('Ketersediaan tim')
+    expect(wrapper.text()).toContain('2 proyek menunggu tinjauan')
     expect(useMessages().unreadCount.value).toBe(2)
   })
 

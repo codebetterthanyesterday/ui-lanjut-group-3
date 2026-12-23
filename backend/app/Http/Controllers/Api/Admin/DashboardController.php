@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\Member;
 use App\Models\Message;
 use App\Models\Project;
+use App\Models\ProjectReview;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -116,6 +117,7 @@ class DashboardController extends Controller
                     'unread_messages' => $unreadMessages,
                     'unreplied_messages' => $unreadMessages + $readMessages,
                     'draft_projects' => $draftProjects,
+                    'pending_reviews' => ProjectReview::where('status', ProjectReview::STATUS_PENDING)->whereHas('project')->count(),
                     'busy_members' => $members->count() - $availableMembers,
                 ],
                 'activity' => $activity,

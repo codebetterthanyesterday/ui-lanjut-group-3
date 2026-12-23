@@ -95,7 +95,13 @@ const dashboard = {
       },
     ],
   },
-  attention: { unread_messages: 2, unreplied_messages: 3, draft_projects: 1, busy_members: 1 },
+  attention: {
+    unread_messages: 2,
+    unreplied_messages: 3,
+    draft_projects: 1,
+    pending_reviews: 2,
+    busy_members: 1,
+  },
   activity: [
     {
       id: 'message-1',

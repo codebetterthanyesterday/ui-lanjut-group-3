@@ -293,4 +293,106 @@ describe('ProjectEditorView', () => {
       highlights: ['Beli tiket dalam 3 langkah'],
     })
   })
+
+  describe('proyek yang punya ketua', () => {
+    const dina = { id: 1, slug: 'dina', name: 'Dina', role: 'UI', tone: 'lime' }
+    const eko = { id: 2, slug: 'eko', name: 'Eko', role: 'API', tone: 'blue' }
+    const project = {
+      id: 8,
+      slug: 'pantau',
+      title: 'Pantau',
+      tone: 'blue',
+      status: 'published',
+      version: 3,
+      lead: dina,
+      members: [{ ...dina, contribution: 'Antarmuka', status: 'accepted' }],
+      stack: [],
+      highlights: [],
+      gallery: [],
+    }
+
+    /** `saves` berisi jawaban PUT berurutan; `current` adalah isi proyek di server. */
+    async function open(current = project, saves = []) {
+      const state = { current, puts: [] }
+      fetchMock.mockImplementation(async (url, options = {}) => {
+        if (String(url).includes('/admin/projects/8')) {
+          if (options.method === 'PUT') {
+            state.puts.push(JSON.parse(options.body))
+            return saves.shift() ?? jsonResponse(200, { data: state.current })
+          }
+          return jsonResponse(200, { data: state.current })
+        }
+        if (/\/members/.test(String(url))) return jsonResponse(200, { data: [dina, eko] })
+        return jsonResponse(200, { data: [], meta: { total: 0 } })
+      })
+      const { wrapper } = await mountEditor('/admin/projects/8', '8')
+      return { wrapper, state }
+    }
+    const save = async (wrapper) => {
+      await wrapper.find('form').trigger('submit')
+      await flushPromises()
+    }
+    const press = async (wrapper, text) => {
+      await wrapper
+        .findAll('button')
+        .find((b) => b.text() === text)
+        .trigger('click')
+      await flushPromises()
+    }
+
+    it('mengirim versi, tetapi tidak mengirim tim yang tidak diubah', async () => {
+      const { wrapper, state } = await open()
+      await save(wrapper)
+      expect(state.puts[0].version).toBe(3)
+      expect(state.puts[0]).not.toHaveProperty('members')
+      expect(state.puts[0]).not.toHaveProperty('lead_member_id')
+    })
+
+    it('ketua baru otomatis masuk tim dan tidak bisa dikeluarkan', async () => {
+      const { wrapper, state } = await open()
+      const select = wrapper.findAll('select').find((s) => s.text().includes('Tanpa ketua'))
+      expect(select.element.value).toBe('1')
+      await select.setValue('2')
+      const chip = wrapper.findAll('.member-chip').find((c) => c.text().includes('Eko'))
+      expect(chip.attributes('disabled')).toBeDefined()
+      await save(wrapper)
+      expect(state.puts[0]).toMatchObject({
+        lead_member_id: 2,
+        members: [
+          { id: 1, contribution: 'Antarmuka' },
+          { id: 2, contribution: null },
+        ],
+      })
+    })
+
+    it('bentrok: isian bertahan, lalu bisa menimpa dengan versi terbaru', async () => {
+      const { wrapper, state } = await open(project, [jsonResponse(409, { message: 'Berubah' })])
+      await wrapper.find('input[placeholder*="Sistem Informasi"]').setValue('Dari admin')
+      await save(wrapper)
+      expect(wrapper.text()).toContain('diubah orang lain')
+      state.current = { ...project, title: 'Dari ketua', version: 4 }
+      await press(wrapper, 'Timpa dengan isianku')
+      expect(state.puts[1]).toMatchObject({ title: 'Dari admin', version: 4 })
+    })
+
+    it('bentrok: bisa memakai versi terbaru', async () => {
+      const { wrapper, state } = await open(project, [jsonResponse(409, { message: 'Berubah' })])
+      await wrapper.find('input[placeholder*="Sistem Informasi"]').setValue('Dari admin')
+      await save(wrapper)
+      state.current = { ...project, title: 'Dari ketua', version: 4 }
+      await press(wrapper, 'Pakai versi terbaru')
+      expect(wrapper.find('input[placeholder*="Sistem Informasi"]').element.value).toBe(
+        'Dari ketua',
+      )
+      expect(wrapper.text()).not.toContain('diubah orang lain')
+      await save(wrapper)
+      expect(state.puts[1].version).toBe(4)
+    })
+
+    it('memberi tahu perubahan ketua yang menunggu dan menautkan ke tinjauannya', async () => {
+      const { wrapper } = await open({ ...project, has_changes: true, pending_review: 'publish' })
+      expect(wrapper.text()).toContain('Ketua punya perubahan yang belum disetujui')
+      expect(wrapper.find('a[href="/admin/projects?review=8"]').exists()).toBe(true)
+    })
+  })
 })

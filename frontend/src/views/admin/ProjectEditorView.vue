@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
-import { onBeforeRouteLeave, useRouter } from 'vue-router'
+import { RouterLink, onBeforeRouteLeave, useRouter } from 'vue-router'
 import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import AppModal from '@/components/AppModal.vue'
@@ -14,6 +14,7 @@ import ProjectTabInfo from '@/components/admin/project-editor/ProjectTabInfo.vue
 import ProjectTabSeo from '@/components/admin/project-editor/ProjectTabSeo.vue'
 import ProjectTabStory from '@/components/admin/project-editor/ProjectTabStory.vue'
 import ProjectTabTeam from '@/components/admin/project-editor/ProjectTabTeam.vue'
+import { apiFetch } from '@/composables/useApi'
 import { useDraft } from '@/composables/useDraft'
 import { useMembers } from '@/composables/useMembers'
 import { useProjects } from '@/composables/useProjects'
@@ -48,6 +49,7 @@ const FIELD_SECTION = {
   cover_media_id: 'gallery',
   gallery: 'gallery',
   members: 'team',
+  lead_member_id: 'team',
   seo_title: 'seo',
   seo_description: 'seo',
 }
@@ -91,6 +93,9 @@ const form = reactive({
   highlights: [],
   stack: [],
   members: [],
+  lead_member_id: null,
+  /** Versi yang sedang diubah; ikut di draf lokal supaya draf basi tidak menimpa isi baru. */
+  version: null,
   seo_title: '',
   seo_description: '',
 })
@@ -200,6 +205,9 @@ function errorFor(field) {
   return localErrors[field] || fieldErrors.value[field] || ''
 }
 
+const server = ref(null)
+const savedTeam = ref('')
+
 function hydrateForm(project) {
   if (!project) return
   form.title = project.title ?? ''
@@ -238,8 +246,13 @@ function hydrateForm(project) {
         role: m.role,
         tone: m.tone,
         contribution: m.contribution ?? '',
+        status: m.status,
       }))
     : []
+  form.lead_member_id = project.lead?.id ?? null
+  form.version = project.version ?? null
+  server.value = project
+  savedTeam.value = JSON.stringify(teamPayload())
   form.seo_title = project.seo_title ?? ''
   form.seo_description = project.seo_description ?? ''
 }
@@ -265,8 +278,22 @@ onBeforeUnmount(() => {
   window.removeEventListener('beforeunload', handleBeforeUnload)
 })
 
-function buildPayload() {
+/** Tim dan ketua hanya dikirim bila diubah, supaya perubahan dari anggota tidak tertimpa. */
+function teamPayload() {
   return {
+    lead_member_id: form.lead_member_id,
+    members: form.members.map((m) => ({
+      id: m.id,
+      contribution: m.contribution?.trim() || null,
+    })),
+  }
+}
+
+function buildPayload() {
+  const team = teamPayload()
+  return {
+    ...(isNew.value || JSON.stringify(team) !== savedTeam.value ? team : {}),
+    ...(form.version ? { version: form.version } : {}),
     title: form.title.trim(),
     slug: form.slug.trim() || null,
     summary: form.summary.trim() || null,
@@ -284,10 +311,6 @@ function buildPayload() {
     })),
     highlights: form.highlights,
     stack: form.stack,
-    members: form.members.map((m) => ({
-      id: m.id,
-      contribution: m.contribution?.trim() || null,
-    })),
     seo_title: form.seo_title.trim() || null,
     seo_description: form.seo_description.trim() || null,
   }
@@ -313,6 +336,41 @@ const summaries = computed(() => ({
 }))
 
 const showChecks = ref(false)
+
+/** Hal dari ketua yang perlu diketahui admin sebelum mengubah isi di sini. */
+const leadNotice = computed(() => {
+  const project = server.value
+  if (!project) return ''
+  if (project.pending_review === 'archive') return 'Ketua meminta proyek ini ditarik dari situs.'
+  if (project.has_changes)
+    return 'Ketua punya perubahan yang belum disetujui. Jika kamu mengubah isinya di sini, hanya salah satu versi yang bisa dipakai.'
+  if (project.pending_review)
+    return 'Proyek ini menunggu tinjauan. Menerbitkannya dari sini sekaligus menyetujui pengajuannya.'
+  return ''
+})
+
+// ---- Bentrok: proyek berubah di server sejak dibuka di sini ----
+const stale = computed(() => !isNew.value && saveError.value?.status === 409)
+const resolving = ref(false)
+
+async function reloadServer() {
+  clearDraft()
+  saveError.value = null
+  await loadInitial()
+}
+
+async function overwrite() {
+  resolving.value = true
+  try {
+    const { data } = await apiFetch(`/admin/projects/${encodeURIComponent(props.id)}`)
+    form.version = data.version
+    await submit()
+  } catch (err) {
+    toast(err.message, { bad: true })
+  } finally {
+    resolving.value = false
+  }
+}
 
 async function submit(targetStatus = null) {
   localErrors.title = form.title.trim() ? '' : 'Judul proyek wajib diisi.'
@@ -370,7 +428,32 @@ async function submit(targetStatus = null) {
           <AppButton size="sm" variant="primary" @click="applyDraft">Pulihkan draf</AppButton>
         </span>
       </div>
-      <p v-if="saveError && saveError.status !== 422" class="notice danger" role="alert">
+      <div v-if="stale" class="notice danger" role="alert">
+        <span>Proyek ini diubah orang lain setelah kamu membukanya.</span>
+        <span>
+          <AppButton
+            size="sm"
+            variant="ghost"
+            :disabled="saving || resolving"
+            @click="reloadServer"
+          >
+            Pakai versi terbaru
+          </AppButton>
+          <AppButton size="sm" variant="soft" :loading="saving || resolving" @click="overwrite">
+            Timpa dengan isianku
+          </AppButton>
+        </span>
+      </div>
+      <div v-if="leadNotice" class="notice" role="status">
+        <span>{{ leadNotice }}</span>
+        <RouterLink
+          v-if="server.pending_review"
+          :to="{ name: 'admin-projects', query: { review: server.id } }"
+        >
+          Buka tinjauan
+        </RouterLink>
+      </div>
+      <p v-if="saveError && !stale && saveError.status !== 422" class="notice danger" role="alert">
         {{ saveError.message }}
       </p>
 

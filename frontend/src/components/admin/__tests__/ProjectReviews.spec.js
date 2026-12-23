@@ -41,6 +41,16 @@ describe('ProjectReviews', () => {
     expect((await render({ data: [] })).find('section').exists()).toBe(false)
   })
 
+  it('tautan dari editor langsung membuka pengajuannya', async () => {
+    apiFetch.mockReset().mockResolvedValueOnce({ data: [review] })
+    const wrapper = mount(ProjectReviews, {
+      props: { projectId: 7 },
+      global: { stubs: { teleport: true } },
+    })
+    await flushPromises()
+    expect(wrapper.find('.before').exists()).toBe(true)
+  })
+
   it('membandingkan perubahan lalu menyetujui walau versi terbit bergeser', async () => {
     const wrapper = await render({ data: [review] }, null, { data: [] })
     await wrapper.find('button.line').trigger('click')

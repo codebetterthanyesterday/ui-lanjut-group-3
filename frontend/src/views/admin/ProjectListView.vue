@@ -309,7 +309,7 @@ onMounted(load)
       <AppButton :to="{ name: 'admin-project-new' }" icon="plus">Tambah proyek</AppButton>
     </header>
 
-    <ProjectReviews @decided="load" />
+    <ProjectReviews :project-id="Number(route.query.review) || null" @decided="load" />
 
     <div class="leaf">
       <FilterBar
@@ -371,9 +371,13 @@ onMounted(load)
               <span class="thumb" aria-hidden="true"><ProjectArt :project="row" /></span>
               <span class="line-text">
                 <b>{{ row.title }}</b>
-                <small v-if="row.client || row.members?.length">
+                <small v-if="row.client || row.lead || row.members?.length">
                   {{
-                    [row.client, row.members?.length ? `${row.members.length} anggota` : '']
+                    [
+                      row.client,
+                      row.lead && `Ketua ${row.lead.name}`,
+                      row.members?.length ? `${row.members.length} anggota` : '',
+                    ]
                       .filter(Boolean)
                       .join(' · ')
                   }}
