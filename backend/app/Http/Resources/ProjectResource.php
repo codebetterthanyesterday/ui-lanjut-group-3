@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Project;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -44,6 +45,11 @@ class ProjectResource extends JsonResource
             $this->mergeWhen($isAdmin, fn () => [
                 'category_id' => $this->category_id,
                 'status' => $this->status,
+                'version' => $this->version,
+                'draft_version' => $this->draft_version,
+                'has_changes' => $this->draft !== null,
+                'lead' => $this->whenLoaded('lead', fn () => $this->lead?->only(['id', 'slug', 'name'])),
+                'pending_review' => $this->whenLoaded('pendingReview', fn () => $this->pendingReview?->kind),
                 'sort_order' => $this->sort_order,
                 'cover_media_id' => $this->cover_media_id,
                 'seo_title' => $this->seo_title,
@@ -51,7 +57,7 @@ class ProjectResource extends JsonResource
                 'created_at' => $this->created_at?->toIso8601String(),
                 'updated_at' => $this->updated_at?->toIso8601String(),
             ]),
-            'members' => $this->whenLoaded('members', fn () => $this->members->map(fn ($member) => [
+            'members' => $this->whenLoaded('members', fn () => $this->members->reject(fn ($member) => $member->pivot->status === Project::MEMBER_DECLINED)->map(fn ($member) => [
                 ...($isAdmin ? ['id' => $member->id] : []),
                 'slug' => $member->slug,
                 'name' => $member->name,
@@ -59,7 +65,8 @@ class ProjectResource extends JsonResource
                 'tone' => $member->tone,
                 'photo' => $member->photo?->toImage($member->name),
                 'contribution' => $member->pivot->contribution,
-            ])),
+                ...($isAdmin ? ['status' => $member->pivot->status] : []),
+            ])->values()),
         ];
     }
 }

@@ -23,6 +23,24 @@ Di panel yang sama, admin dapat menonaktifkan atau mengaktifkan kembali akun ang
 - **Proyek** langsung menyimpan kontribusi, visibilitas di profil, unggulan pribadi dan urutan. Keanggotaan pada proyek bersama tetap ada. Admin dapat menerima atau menolak usulan. Setelah diterima, admin membuat entri proyek lewat editor proyek dan memilih kontributornya.
 - **Akun** menyediakan penggantian sandi dan pencabutan sesi lain. Gunakan **Lupa kata sandi** pada halaman login jika diperlukan. Tautan reset bawaan berlaku 60 menit.
 
+## Proses bisnis proyek
+
+Setiap proyek baru punya satu ketua. Proyek lama tetap dikelola admin sampai admin menunjuk ketuanya lewat `lead_member_id`. Aturan di bawah baru tersedia di API; panel masih memakai formulir usulan sampai tampilannya diganti.
+
+| Peran | Boleh |
+| --- | --- |
+| Ketua | Mengubah isi, gambar, dan tim; mengajukan, menarik pengajuan, meminta pengarsipan; menghapus draf yang belum pernah terbit; menawarkan jabatan ketua |
+| Kontributor | Membaca draf, menjawab undangan, mengatur kontribusi dan tampilannya di profil sendiri, keluar dari proyek |
+| Admin | Semua tindakan lewat `/api/admin/projects` tanpa tinjauan, termasuk mengganti ketua |
+
+- Draf diubah langsung. Perubahan ketua atas proyek terbit disimpan di `projects.draft` dan baru menggantikan versi terbit setelah disetujui.
+- Isi terkunci bagi ketua selama pengajuan menunggu. Admin menyetujui atau mengembalikan dengan catatan. Admin yang langsung menerbitkan atau mengarsipkan proyek sekaligus menyelesaikan pengajuannya.
+- Setiap perubahan isi menaikkan `version`. Versi terbit sebelumnya disimpan di `project_revisions`. Ketua wajib mengirim `version` dan `draft_version`; admin boleh mengirim `version`.
+- Undangan ketua berstatus `invited`. Nama tampil publik hanya setelah `accepted`. Kontributor yang ditambahkan admin lewat editor langsung `accepted` sampai halaman konfirmasi tersedia.
+- Perubahan tim, kontribusi, dan tampilan di profil berlaku langsung tanpa tinjauan.
+
+Aturan akses ada di `ProjectPolicy`, sedangkan penerbitan dan riwayat ada di `ProjectWorkflow`. Uji dengan `php vendor/bin/phpunit --filter TeamProjectTest`.
+
 ## Kontrak dan pengujian
 
 Rute ada di `backend/routes/portal.php`. Sanctum memeriksa token. Middleware `PortalAccess` memeriksa status akun, peran dan hubungan profil. Endpoint `/api/member/*` menentukan anggota dari akun aktif. Kebijakan penghapusan media memeriksa pemilik. Berkas baru disimpan pada disk lokal privat. URL pratinjau bertanda tangan berlaku satu jam. Gambar terbit dan unduhan CV tersedia lewat rute publik.

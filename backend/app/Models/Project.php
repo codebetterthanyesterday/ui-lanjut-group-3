@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Project extends Model
@@ -23,6 +25,12 @@ class Project extends Model
     public const STATUS_ARCHIVED = 'archived';
 
     public const STATUSES = [self::STATUS_DRAFT, self::STATUS_PUBLISHED, self::STATUS_ARCHIVED];
+
+    public const MEMBER_INVITED = 'invited';
+
+    public const MEMBER_ACCEPTED = 'accepted';
+
+    public const MEMBER_DECLINED = 'declined';
 
     public const TONES = ['blue', 'sage', 'lime'];
 
@@ -49,12 +57,20 @@ class Project extends Model
     protected function casts(): array
     {
         return [
+            'category_id' => 'integer',
+            'cover_media_id' => 'integer',
             'year' => 'integer',
             'is_featured' => 'boolean',
             'sort_order' => 'integer',
             'highlights' => 'array',
             'stack' => 'array',
             'published_at' => 'datetime',
+            'lead_member_id' => 'integer',
+            'next_lead_member_id' => 'integer',
+            'version' => 'integer',
+            'draft' => 'array',
+            'draft_version' => 'integer',
+            'draft_base' => 'integer',
         ];
     }
 
@@ -96,14 +112,46 @@ class Project extends Model
     public function members(): BelongsToMany
     {
         return $this->belongsToMany(Member::class, 'project_member')
-            ->withPivot(['contribution', 'sort_order'])
+            ->withPivot(['contribution', 'sort_order', 'status'])
             ->orderByPivot('sort_order');
+    }
+
+    /** Ketua: satu anggota yang mengelola proyek. Null berarti masih dikelola admin. */
+    public function lead(): BelongsTo
+    {
+        return $this->belongsTo(Member::class, 'lead_member_id');
+    }
+
+    public function nextLead(): BelongsTo
+    {
+        return $this->belongsTo(Member::class, 'next_lead_member_id');
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(ProjectReview::class);
+    }
+
+    public function latestReview(): HasOne
+    {
+        return $this->hasOne(ProjectReview::class)->latestOfMany();
+    }
+
+    public function pendingReview(): HasOne
+    {
+        return $this->hasOne(ProjectReview::class)->where('status', ProjectReview::STATUS_PENDING);
+    }
+
+    /** Muat hanya kontributor yang sudah menerima, untuk halaman publik. */
+    public function scopeWithContributors(Builder $query): Builder
+    {
+        return $query->with(['members' => fn ($members) => $members->wherePivot('status', self::MEMBER_ACCEPTED)->with('photo')]);
     }
 
     /** Hanya proyek yang boleh dilihat pengunjung. */
     public function scopePublished(Builder $query): Builder
     {
-        return $query->where('status', self::STATUS_PUBLISHED);
+        return $query->where($query->qualifyColumn('status'), self::STATUS_PUBLISHED);
     }
 
     /** Unggulan dulu, lalu urutan manual, lalu tahun terbaru. */

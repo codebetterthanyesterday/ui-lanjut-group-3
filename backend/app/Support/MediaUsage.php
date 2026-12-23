@@ -72,6 +72,19 @@ class MediaUsage
         foreach (DB::table('projects')->whereNotNull('cover_media_id')->get(['id', 'title', 'deleted_at', 'cover_media_id']) as $row) {
             $add($row->cover_media_id, 'project', $row->id, "Sampul proyek \"{$row->title}\"".self::trashed($row));
         }
+        foreach (DB::table('projects')->whereNotNull('draft')->get(['id', 'title', 'deleted_at', 'draft']) as $row) {
+            foreach (self::projectMedia($row->draft) as $id) {
+                $add($id, 'project', $row->id, "Perubahan proyek \"{$row->title}\"".self::trashed($row));
+            }
+        }
+        $revisions = DB::table('project_revisions')
+            ->join('projects', 'projects.id', '=', 'project_revisions.project_id')
+            ->get(['projects.id', 'projects.title', 'project_revisions.content']);
+        foreach ($revisions as $row) {
+            foreach (self::projectMedia($row->content) as $id) {
+                $add($id, 'project', $row->id, "Riwayat proyek \"{$row->title}\"", self::HISTORY);
+            }
+        }
         $gallery = DB::table('project_media')
             ->join('projects', 'projects.id', '=', 'project_media.project_id')
             ->get(['projects.id', 'projects.title', 'projects.deleted_at', 'project_media.media_id']);
@@ -154,6 +167,14 @@ class MediaUsage
             $data['cv_media_id'] ?? null,
             ...array_column($data['experiences'] ?? [], 'logo_media_id'),
         ]));
+    }
+
+    /** @return list<int> */
+    private static function projectMedia(?string $json): array
+    {
+        $data = json_decode($json ?? '', true) ?? [];
+
+        return array_values(array_filter([$data['cover_media_id'] ?? null, ...array_column($data['gallery'] ?? [], 'media_id')]));
     }
 
     private static function trashed(object $row): string

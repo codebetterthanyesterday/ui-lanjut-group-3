@@ -1,0 +1,294 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Category;
+use App\Models\Media;
+use App\Models\Member;
+use App\Models\Project;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Laravel\Sanctum\Sanctum;
+use Tests\TestCase;
+
+/** Proses bisnis proyek: ketua mengelola, admin meninjau, kontributor mengonfirmasi. */
+class TeamProjectTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const URL = '/api/member/team-projects';
+
+    private function member(): Member
+    {
+        $user = User::factory()->create(['role' => 'member']);
+
+        return Member::factory()->create(['user_id' => $user->id]);
+    }
+
+    private function as(Member $member): self
+    {
+        Sanctum::actingAs($member->account->fresh());
+
+        return $this;
+    }
+
+    private function asAdmin(): self
+    {
+        Sanctum::actingAs(User::factory()->create(['role' => 'admin']));
+
+        return $this;
+    }
+
+    private function content(array $extra = []): array
+    {
+        return $extra + ['title' => 'Pantau Kebun', 'summary' => 'Ringkas', 'body' => 'Cerita', 'year' => 2026,
+            'category_id' => Category::firstOrCreate(['name' => 'Web App'])->id, 'contribution' => 'Frontend'];
+    }
+
+    private function versions(int $id): array
+    {
+        return Project::find($id)->only(['version', 'draft_version']);
+    }
+
+    private function draft(Member $lead, array $extra = []): int
+    {
+        return $this->as($lead)->postJson(self::URL, $this->content($extra))->assertCreated()->json('data.id');
+    }
+
+    private function published(Member $lead): int
+    {
+        $id = $this->draft($lead);
+        $this->postJson(self::URL."/$id/submission", $this->versions($id))->assertOk();
+        $this->asAdmin()->postJson("/api/admin/projects/$id/review", ['action' => 'approve'] + $this->versions($id))->assertNoContent();
+
+        return $id;
+    }
+
+    private function join(int $id, Member $lead, Member $other): void
+    {
+        $this->as($lead)->postJson(self::URL."/$id/members", ['member_id' => $other->id, 'contribution' => 'API'])->assertOk();
+        $this->as($other)->postJson(self::URL."/$id/membership", ['accept' => true])->assertNoContent();
+    }
+
+    public function test_creator_becomes_lead_and_draft_stays_private(): void
+    {
+        $lead = $this->member();
+        $id = $this->draft($lead);
+        $this->getJson(self::URL."/$id")->assertOk()->assertJsonPath('data.is_lead', true)
+            ->assertJsonPath('data.status', 'draft')->assertJsonPath('data.members.0.status', 'accepted');
+        $this->getJson('/api/projects/pantau-kebun')->assertNotFound();
+
+        $this->as($this->member());
+        $this->getJson(self::URL)->assertJsonCount(0, 'data');
+        $this->getJson(self::URL."/$id")->assertNotFound();
+        $this->putJson(self::URL."/$id", ['title' => 'X'] + $this->versions($id))->assertNotFound();
+    }
+
+    public function test_admin_only_fields_are_rejected(): void
+    {
+        $this->as($this->member());
+        foreach (['status' => 'published', 'is_featured' => true, 'slug' => 'x', 'seo_title' => 'x', 'sort_order' => 0, 'lead_member_id' => 1] as $key => $value) {
+            $this->postJson(self::URL, $this->content([$key => $value]))->assertJsonValidationErrors($key);
+        }
+        $this->assertDatabaseCount('projects', 0);
+    }
+
+    public function test_contributor_reads_but_does_not_manage(): void
+    {
+        [$lead, $other] = [$this->member(), $this->member()];
+        $id = $this->draft($lead);
+        $this->join($id, $lead, $other);
+        $this->getJson(self::URL."/$id")->assertOk()->assertJsonPath('data.is_lead', false);
+        $this->putJson(self::URL."/$id", ['title' => 'X'] + $this->versions($id))->assertForbidden();
+        $this->postJson(self::URL."/$id/submission", $this->versions($id))->assertForbidden();
+        $this->postJson(self::URL."/$id/members", ['member_id' => $this->member()->id])->assertForbidden();
+        $this->putJson(self::URL."/$id/transfer", ['member_id' => $other->id])->assertForbidden();
+        $this->deleteJson(self::URL."/$id")->assertForbidden();
+        $this->patchJson("/api/member/projects/$id", ['contribution' => 'Backend'])->assertNoContent();
+        $this->assertSame('Backend', Project::find($id)->members()->find($other->id)->pivot->contribution);
+        $this->getJson('/api/admin/project-reviews')->assertForbidden();
+        $this->postJson("/api/admin/projects/$id/review", ['action' => 'approve'])->assertForbidden();
+    }
+
+    public function test_submission_requires_complete_content_and_locks_the_draft(): void
+    {
+        $lead = $this->member();
+        $id = $this->draft($lead, ['summary' => null, 'contribution' => null]);
+        $this->postJson(self::URL."/$id/submission", $this->versions($id))->assertJsonValidationErrors(['summary', 'contribution']);
+        $this->patchJson("/api/member/projects/$id", ['contribution' => 'Frontend']);
+        $this->putJson(self::URL."/$id", ['summary' => 'Ada'] + $this->versions($id))->assertOk();
+        $this->postJson(self::URL."/$id/submission", $this->versions($id))->assertOk()->assertJsonPath('data.review.status', 'pending');
+        $this->postJson(self::URL."/$id/submission", $this->versions($id))->assertConflict();
+        $this->putJson(self::URL."/$id", ['title' => 'X'] + $this->versions($id))->assertConflict();
+        $this->deleteJson(self::URL."/$id")->assertConflict();
+        $this->deleteJson(self::URL."/$id/submission")->assertOk()->assertJsonPath('data.review.status', 'cancelled');
+        $this->putJson(self::URL."/$id", ['title' => 'Baru'] + $this->versions($id))->assertOk();
+        $this->deleteJson(self::URL."/$id")->assertNoContent();
+        $this->assertSoftDeleted('projects', ['id' => $id]);
+    }
+
+    public function test_admin_returns_with_note_then_approves(): void
+    {
+        $lead = $this->member();
+        $id = $this->draft($lead);
+        $this->postJson(self::URL."/$id/submission", $this->versions($id))->assertOk();
+        $this->asAdmin()->getJson('/api/admin/project-reviews')->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.lead.id', $lead->id);
+        $this->postJson("/api/admin/projects/$id/review", ['action' => 'return'] + $this->versions($id))->assertJsonValidationErrors('note');
+        $this->postJson("/api/admin/projects/$id/review", ['action' => 'return', 'note' => 'Tambah gambar'] + $this->versions($id))->assertNoContent();
+        $this->getJson('/api/projects/pantau-kebun')->assertNotFound();
+        $this->as($lead)->getJson(self::URL."/$id")->assertJsonPath('data.review.note', 'Tambah gambar')->assertJsonPath('data.status', 'draft');
+        $this->postJson(self::URL."/$id/submission", $this->versions($id))->assertOk();
+        $this->asAdmin()->postJson("/api/admin/projects/$id/review", ['action' => 'approve'] + $this->versions($id))->assertNoContent();
+        $this->getJson('/api/projects/pantau-kebun')->assertOk();
+        $this->postJson("/api/admin/projects/$id/review", ['action' => 'approve'] + $this->versions($id))->assertConflict();
+    }
+
+    public function test_published_version_stays_until_change_is_approved(): void
+    {
+        $lead = $this->member();
+        $id = $this->published($lead);
+        $this->as($lead)->postJson(self::URL."/$id/submission", $this->versions($id))->assertConflict();
+        $this->putJson(self::URL."/$id", ['title' => 'Judul Baru'] + $this->versions($id))->assertOk()
+            ->assertJsonPath('data.title', 'Judul Baru')->assertJsonPath('data.has_changes', true);
+        $this->getJson('/api/projects/pantau-kebun')->assertJsonPath('data.title', 'Pantau Kebun');
+        $this->postJson(self::URL."/$id/submission", $this->versions($id))->assertOk();
+        $this->asAdmin()->getJson('/api/admin/project-reviews')
+            ->assertJsonPath('data.0.changes', ['title' => 'Judul Baru'])->assertJsonPath('data.0.before', ['title' => 'Pantau Kebun']);
+        $this->postJson("/api/admin/projects/$id/review", ['action' => 'approve'] + $this->versions($id))->assertNoContent();
+        $this->getJson('/api/projects/pantau-kebun')->assertJsonPath('data.title', 'Judul Baru');
+        $this->assertSame('Pantau Kebun', json_decode(DB::table('project_revisions')->value('content'), true)['title']);
+        $this->as($lead)->deleteJson(self::URL."/$id")->assertConflict();
+    }
+
+    public function test_conflicts_are_detected_when_admin_edits_meanwhile(): void
+    {
+        $lead = $this->member();
+        $id = $this->published($lead);
+        $old = $this->versions($id);
+        $this->as($lead)->putJson(self::URL."/$id", ['title' => 'Dari ketua'] + $old)->assertOk();
+        $this->putJson(self::URL."/$id", ['title' => 'Basi'] + $old)->assertConflict();
+        $this->postJson(self::URL."/$id/submission", $this->versions($id))->assertOk();
+        $this->asAdmin()->patchJson("/api/admin/projects/$id", ['summary' => 'Dari admin', 'version' => 99])->assertConflict();
+        $this->patchJson("/api/admin/projects/$id", ['summary' => 'Dari admin'])->assertOk();
+        $this->postJson("/api/admin/projects/$id/review", ['action' => 'approve'] + $this->versions($id))->assertConflict();
+        $this->postJson("/api/admin/projects/$id/review", ['action' => 'approve', 'rebase' => true] + $this->versions($id))->assertNoContent();
+        $this->assertSame('Dari ketua', Project::find($id)->title);
+        $this->assertDatabaseCount('project_revisions', 2);
+    }
+
+    public function test_archive_request_and_republish(): void
+    {
+        $lead = $this->member();
+        $id = $this->published($lead);
+        $this->as($lead)->postJson(self::URL."/$id/submission", ['kind' => 'archive'] + $this->versions($id))->assertOk();
+        $this->getJson('/api/projects/pantau-kebun')->assertOk();
+        $this->asAdmin()->postJson("/api/admin/projects/$id/review", ['action' => 'approve'] + $this->versions($id))->assertNoContent();
+        $this->getJson('/api/projects/pantau-kebun')->assertNotFound();
+        $this->as($lead)->postJson(self::URL."/$id/submission", $this->versions($id))->assertOk();
+        // Admin menerbitkan langsung dari editor: pengajuan ikut selesai.
+        $this->asAdmin()->patchJson("/api/admin/projects/$id", ['status' => 'published'])->assertOk()->assertJsonPath('data.pending_review', null);
+        $this->assertDatabaseMissing('project_reviews', ['status' => 'pending']);
+    }
+
+    public function test_contributor_is_public_only_after_accepting(): void
+    {
+        [$lead, $other] = [$this->member(), $this->member()];
+        $id = $this->published($lead);
+        $this->as($lead)->postJson(self::URL."/$id/members", ['member_id' => $other->id, 'contribution' => 'API'])->assertOk();
+        $this->postJson(self::URL."/$id/members", ['member_id' => $other->id])->assertConflict();
+        $this->getJson('/api/projects/pantau-kebun')->assertJsonCount(1, 'data.members');
+        $this->getJson('/api/projects')->assertJsonCount(1, 'data.0.members');
+        $this->getJson("/api/members/$other->slug")->assertJsonCount(0, 'data.projects');
+        $this->getJson("/api/members/$lead->slug")->assertJsonCount(1, 'data.projects.0.members');
+
+        $this->as($other)->getJson(self::URL)->assertJsonPath('data.0.my_status', 'invited');
+        $this->getJson('/api/member/projects')->assertJsonCount(0, 'projects');
+        $this->patchJson("/api/member/projects/$id", ['contribution' => 'X'])->assertNotFound();
+        $this->postJson(self::URL."/$id/membership", ['accept' => true, 'contribution' => 'Backend'])->assertNoContent();
+        $this->postJson(self::URL."/$id/membership", ['accept' => true])->assertConflict();
+        $this->getJson('/api/projects/pantau-kebun')->assertJsonPath('data.members.1.contribution', 'Backend');
+        $this->getJson("/api/members/$other->slug")->assertJsonCount(1, 'data.projects');
+
+        $this->deleteJson(self::URL."/$id/membership")->assertNoContent();
+        $this->getJson('/api/projects/pantau-kebun')->assertJsonCount(1, 'data.members');
+    }
+
+    public function test_declined_member_loses_access_and_can_be_invited_again(): void
+    {
+        [$lead, $other] = [$this->member(), $this->member()];
+        $id = $this->draft($lead);
+        $this->postJson(self::URL."/$id/members", ['member_id' => $other->id])->assertOk();
+        $this->as($other)->postJson(self::URL."/$id/membership", ['accept' => false])->assertNoContent();
+        $this->getJson(self::URL."/$id")->assertNotFound();
+        $this->asAdmin()->getJson("/api/admin/projects/$id")->assertJsonCount(1, 'data.members');
+        $this->as($lead)->getJson(self::URL."/$id")->assertJsonPath('data.members.1.status', 'declined');
+        $this->postJson(self::URL."/$id/members", ['member_id' => $other->id])->assertOk();
+        $this->deleteJson(self::URL."/$id/members/$other->id")->assertOk()->assertJsonCount(1, 'data.members');
+    }
+
+    public function test_leadership_transfer_needs_consent(): void
+    {
+        [$lead, $other] = [$this->member(), $this->member()];
+        $id = $this->draft($lead);
+        $this->deleteJson(self::URL."/$id/membership")->assertConflict();
+        $this->putJson(self::URL."/$id/transfer", ['member_id' => $other->id])->assertJsonValidationErrors('member_id');
+        $this->join($id, $lead, $other);
+        $this->postJson(self::URL."/$id/transfer", ['accept' => true])->assertConflict();
+        $this->as($lead)->putJson(self::URL."/$id/transfer", ['member_id' => $other->id])->assertOk()->assertJsonPath('data.is_lead', true);
+        $this->as($other)->postJson(self::URL."/$id/transfer", ['accept' => true])->assertNoContent();
+        $this->getJson(self::URL."/$id")->assertJsonPath('data.is_lead', true)->assertJsonPath('data.next_lead', null);
+        $this->as($lead)->deleteJson(self::URL."/$id/membership")->assertNoContent();
+        $this->getJson(self::URL."/$id")->assertNotFound();
+    }
+
+    public function test_admin_appoints_lead_and_lead_stays_in_team(): void
+    {
+        [$first, $second] = [$this->member(), $this->member()];
+        $project = Project::factory()->create();
+        $this->asAdmin()->patchJson("/api/admin/projects/$project->id", ['lead_member_id' => $first->id])->assertOk()
+            ->assertJsonPath('data.lead.id', $first->id)->assertJsonPath('data.members.0.id', $first->id);
+        $this->patchJson("/api/admin/projects/$project->id", ['members' => []])->assertJsonValidationErrors('members');
+        $this->patchJson("/api/admin/projects/$project->id", ['lead_member_id' => $second->id, 'members' => [['id' => $second->id]]])
+            ->assertOk()->assertJsonPath('data.lead.id', $second->id)->assertJsonCount(1, 'data.members');
+        $this->postJson('/api/admin/projects', ['title' => 'Baru', 'tone' => 'blue', 'lead_member_id' => $first->id])
+            ->assertCreated()->assertJsonPath('data.lead.id', $first->id);
+    }
+
+    public function test_lead_uses_own_images_and_they_open_after_publishing(): void
+    {
+        Storage::fake('local');
+        [$lead, $other] = [$this->member(), $this->member()];
+        $image = function (Member $owner): Media {
+            $media = new Media(['disk' => 'local', 'path' => "portfolio/$owner->id.png", 'original_name' => 'a.png', 'mime_type' => 'image/png', 'size' => 1]);
+            $media->user_id = $owner->user_id;
+            $media->save();
+            Storage::disk('local')->put($media->path, 'x');
+
+            return $media;
+        };
+        [$mine, $foreign] = [$image($lead), $image($other)];
+        $this->as($lead)->postJson(self::URL, $this->content(['cover_media_id' => $foreign->id]))->assertJsonValidationErrors('cover_media_id');
+        $id = $this->draft($lead, ['cover_media_id' => $mine->id, 'gallery' => [['media_id' => $mine->id, 'caption' => 'Layar']]]);
+        $this->get("/api/portfolio/files/$mine->id")->assertNotFound();
+        $this->postJson(self::URL."/$id/submission", $this->versions($id))->assertOk();
+        $this->asAdmin()->postJson("/api/admin/projects/$id/review", ['action' => 'approve'] + $this->versions($id))->assertNoContent();
+        $this->get("/api/portfolio/files/$mine->id")->assertOk();
+        // Dilepas di perubahan yang belum disetujui: masih dipakai versi terbit.
+        $this->as($lead)->putJson(self::URL."/$id", ['cover_media_id' => null, 'gallery' => []] + $this->versions($id))->assertOk();
+        $this->deleteJson("/api/member/media/$mine->id")->assertConflict();
+    }
+
+    public function test_deleted_category_does_not_block_approval(): void
+    {
+        $lead = $this->member();
+        $id = $this->published($lead);
+        $category = Category::create(['name' => 'Sementara']);
+        $this->as($lead)->putJson(self::URL."/$id", ['category_id' => $category->id] + $this->versions($id))->assertOk();
+        $this->postJson(self::URL."/$id/submission", $this->versions($id))->assertOk();
+        $category->delete();
+        $this->asAdmin()->postJson("/api/admin/projects/$id/review", ['action' => 'approve'] + $this->versions($id))->assertNoContent();
+        $this->assertNull(Project::find($id)->category_id);
+    }
+}

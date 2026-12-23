@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\StoreProjectRequest;
 use App\Http\Requests\Admin\UpdateProjectRequest;
 use App\Http\Resources\ProjectResource;
 use App\Models\Project;
+use App\Support\ProjectWorkflow;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -14,6 +15,7 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 /**
  * CRUD proyek untuk CMS (di balik auth:sanctum).
@@ -21,6 +23,8 @@ use Illuminate\Validation\Rule;
  */
 class ProjectController extends Controller
 {
+    private const RELATIONS = ['category.icon', 'members.photo', 'cover', 'lead', 'pendingReview'];
+
     /** GET /api/admin/projects */
     public function index(Request $request): AnonymousResourceCollection
     {
@@ -33,7 +37,7 @@ class ProjectController extends Controller
             'per_page' => ['nullable', 'integer', 'between:1,100'],
         ]);
 
-        $query = Project::query()->with(['category.icon', 'members.photo', 'cover']);
+        $query = Project::query()->with(self::RELATIONS);
 
         if ($request->filled('search')) {
             $term = '%'.addcslashes((string) $request->query('search'), '%_\\').'%';
@@ -77,13 +81,16 @@ class ProjectController extends Controller
     public function store(StoreProjectRequest $request): JsonResponse
     {
         $project = DB::transaction(function () use ($request) {
-            $data = $request->safe()->except(['members', 'gallery']);
+            $data = $request->safe()->except(['members', 'gallery', 'lead_member_id', 'version']);
             $data['status'] ??= Project::STATUS_DRAFT;
             $data['sort_order'] ??= (int) Project::max('sort_order') + 1;
 
             $project = Project::create($data);
             $this->syncMembers($project, $request->validated('members'));
-            $this->syncGallery($project, $request->validated('gallery'));
+            ProjectWorkflow::syncGallery($project, $request->validated('gallery'));
+            if ($lead = $request->validated('lead_member_id')) {
+                ProjectWorkflow::appoint($project, $lead);
+            }
 
             return $project;
         });
@@ -101,14 +108,24 @@ class ProjectController extends Controller
     public function update(UpdateProjectRequest $request, Project $project): ProjectResource
     {
         DB::transaction(function () use ($request, $project) {
-            $project->update($request->safe()->except(['members', 'gallery']));
+            $project = ProjectWorkflow::find($project->id);
+            // Klien lama yang tidak mengirim versi tidak mendapat pemeriksaan bentrok.
+            abort_if($request->filled('version') && $request->integer('version') !== $project->version, 409, 'Proyek berubah. Muat ulang sebelum menyimpan.');
 
+            ProjectWorkflow::change($project, function () use ($request, $project) {
+                $project->update($request->safe()->except(['members', 'gallery', 'lead_member_id', 'version']));
+                if ($request->has('gallery')) {
+                    ProjectWorkflow::syncGallery($project, $request->validated('gallery'));
+                }
+            });
+            $lead = $request->filled('lead_member_id') ? $request->integer('lead_member_id') : null;
+            if ($request->has('lead_member_id') && $project->lead_member_id !== $lead) {
+                ProjectWorkflow::appoint($project, $lead);
+            }
             if ($request->has('members')) {
                 $this->syncMembers($project, $request->validated('members'));
             }
-            if ($request->has('gallery')) {
-                $this->syncGallery($project, $request->validated('gallery'));
-            }
+            ProjectWorkflow::settle($project);
         });
 
         return $this->detail($project);
@@ -135,7 +152,7 @@ class ProjectController extends Controller
         });
 
         $projects = Project::query()
-            ->with(['category.icon', 'members.photo', 'cover'])
+            ->with(self::RELATIONS)
             ->whereIn('id', $validated['ids'])
             ->ordered()
             ->get();
@@ -162,25 +179,19 @@ class ProjectController extends Controller
             ];
         }
 
-        $project->members()->sync($pivot);
-    }
-
-    /** Sinkronkan galeri lewat pivot project_media: urutan mengikuti array, dengan keterangan. */
-    private function syncGallery(Project $project, ?array $gallery): void
-    {
-        $pivot = [];
-        foreach ($gallery ?? [] as $i => $item) {
-            $pivot[$item['media_id']] = [
-                'caption' => filled($item['caption'] ?? null) ? $item['caption'] : null,
-                'sort_order' => $i,
-            ];
+        if ($project->lead_member_id && $project->lead && ! isset($pivot[$project->lead_member_id])) {
+            throw ValidationException::withMessages(['members' => 'Ketua proyek harus tetap ada di tim. Ganti ketuanya lebih dulu.']);
         }
 
-        $project->gallery()->sync($pivot);
+        $project->members()->sync($pivot);
+        if ($project->next_lead_member_id && ! isset($pivot[$project->next_lead_member_id])) {
+            $project->next_lead_member_id = null;
+            $project->save();
+        }
     }
 
     private function detail(Project $project): ProjectResource
     {
-        return new ProjectResource($project->fresh()->load(['category.icon', 'members.photo', 'cover', 'gallery']));
+        return new ProjectResource($project->fresh()->load([...self::RELATIONS, 'gallery']));
     }
 }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Portal;
 
 use App\Models\Media;
 use App\Models\Member;
+use App\Models\Project;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -14,15 +15,15 @@ class PortfolioController
     {
         $member = $request->user()->member;
 
-        return ['projects' => $member->projects()->published()->get()->map(fn ($p) => ['id' => $p->id, 'title' => $p->title, 'contribution' => $p->pivot->contribution, 'visible' => (bool) $p->pivot->visible, 'personal_featured' => (bool) $p->pivot->personal_featured, 'personal_order' => $p->pivot->personal_order]),
+        return ['projects' => $member->acceptedProjects()->published()->get()->map(fn ($p) => ['id' => $p->id, 'title' => $p->title, 'contribution' => $p->pivot->contribution, 'visible' => (bool) $p->pivot->visible, 'personal_featured' => (bool) $p->pivot->personal_featured, 'personal_order' => $p->pivot->personal_order]),
             'proposals' => DB::table('project_proposals')->where('member_id', $member->id)->latest('id')->get()];
     }
 
     public function update(Request $request, int $id)
     {
         $member = $request->user()->member;
-        $project = $member->projects()->published()->findOrFail($id);
-        $changes = $request->validate(['contribution' => 'nullable|string|max:255', 'visible' => 'boolean', 'personal_featured' => 'boolean', 'personal_order' => 'integer|min:0|max:9999']);
+        $project = $member->acceptedProjects()->findOrFail($id);
+        $changes = $request->validate(['contribution' => 'nullable|string|max:100', 'visible' => 'boolean', 'personal_featured' => 'boolean', 'personal_order' => 'integer|min:0|max:9999']);
         $member->projects()->updateExistingPivot($project->id, $changes);
         $member->record("Kontribusi proyek $id diperbarui");
 
@@ -59,7 +60,8 @@ class PortfolioController
         abort_unless($media->user_id, 404);
         if (! $request->hasValidSignature()) {
             abort_if($media->mime_type === 'application/pdf', 404);
-            abort_unless(Member::where('photo_media_id', $media->id)->orWhereHas('experiences', fn ($q) => $q->where('logo_media_id', $media->id))->exists(), 404);
+            abort_unless(Member::where('photo_media_id', $media->id)->orWhereHas('experiences', fn ($q) => $q->where('logo_media_id', $media->id))->exists()
+                || Project::published()->where(fn ($q) => $q->where('cover_media_id', $media->id)->orWhereHas('gallery', fn ($g) => $g->whereKey($media->id)))->exists(), 404);
         }
 
         return Storage::disk($media->disk)->response($media->path, null, ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);

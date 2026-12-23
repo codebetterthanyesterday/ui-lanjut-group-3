@@ -27,7 +27,7 @@ class ProjectController extends Controller
         ]);
 
         $projects = Project::published()
-            ->with(['category.icon', 'members.photo', 'cover'])
+            ->with(['category.icon', 'cover'])->withContributors()
             ->when($request->filled('category'), fn ($query) => $query->whereHas(
                 'category',
                 fn ($category) => $category->where('slug', Str::slug($request->query('category'))),
@@ -48,7 +48,7 @@ class ProjectController extends Controller
     public function show(string $slug): ProjectResource
     {
         $project = Project::published()
-            ->with(['category.icon', 'members.photo', 'cover', 'gallery'])
+            ->with(['category.icon', 'cover', 'gallery'])->withContributors()
             ->where('slug', $slug)
             ->first();
 

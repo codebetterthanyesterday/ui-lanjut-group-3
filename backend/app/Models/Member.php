@@ -77,7 +77,13 @@ class Member extends Model
 
     public function projects(): BelongsToMany
     {
-        return $this->belongsToMany(Project::class, 'project_member')->withPivot(['contribution', 'sort_order', 'visible', 'personal_order', 'personal_featured']);
+        return $this->belongsToMany(Project::class, 'project_member')->withPivot(['contribution', 'sort_order', 'visible', 'personal_order', 'personal_featured', 'status']);
+    }
+
+    /** Proyek yang keanggotaannya sudah diterima anggota ini. */
+    public function acceptedProjects(): BelongsToMany
+    {
+        return $this->projects()->wherePivot('status', Project::MEMBER_ACCEPTED);
     }
 
     /** Urutan tampil di halaman Tim. */

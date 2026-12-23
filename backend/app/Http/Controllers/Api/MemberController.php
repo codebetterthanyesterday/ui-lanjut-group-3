@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\MemberResource;
 use App\Models\Member;
+use App\Models\Project;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 /**
@@ -17,7 +18,7 @@ class MemberController extends Controller
     {
         $members = Member::ordered()
             ->with('photo')
-            ->withCount(['projects' => fn ($query) => $query->published()->where('project_member.visible', true)])
+            ->withCount(['acceptedProjects as projects_count' => fn ($query) => $query->published()->where('project_member.visible', true)])
             ->get();
 
         return MemberResource::collection($members);
@@ -33,7 +34,7 @@ class MemberController extends Controller
             ->with([
                 'photo',
                 'experiences.logo',
-                'projects' => fn ($query) => $query->published()->where('project_member.visible', true)->orderByDesc('project_member.personal_featured')->orderBy('project_member.personal_order')->with(['category.icon', 'members.photo', 'cover'])->ordered(),
+                'projects' => fn ($query) => $query->published()->wherePivot('status', Project::MEMBER_ACCEPTED)->where('project_member.visible', true)->orderByDesc('project_member.personal_featured')->orderBy('project_member.personal_order')->with(['category.icon', 'cover'])->withContributors()->ordered(),
             ])
             ->first();
 

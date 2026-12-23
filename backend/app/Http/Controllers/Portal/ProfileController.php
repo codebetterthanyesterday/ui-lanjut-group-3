@@ -25,7 +25,7 @@ class ProfileController
         $fields = ['name', 'role', 'photo_media_id', 'city', 'bio', 'about', 'skills', 'socials', 'email'];
         $completed = count(array_filter($m->only($fields))) + (int) $m->experiences()->exists();
 
-        return ['profile' => new MemberResource($m->load('photo')->loadCount(['experiences', 'projects' => fn ($q) => $q->published()])),
+        return ['profile' => new MemberResource($m->load('photo')->loadCount(['experiences', 'acceptedProjects as projects_count' => fn ($q) => $q->published()])),
             'experience_count' => $m->experiences_count, 'completion' => $completed * 10, 'draft' => $m->draft !== null, 'updated_at' => $m->updated_at];
     }
 
