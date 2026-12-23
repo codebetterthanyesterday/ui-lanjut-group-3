@@ -110,7 +110,7 @@ const rows = computed(() =>
 }
 
 @media (max-width: 860px) {
-  .card {
+  .line.card.card {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 4px 14px;

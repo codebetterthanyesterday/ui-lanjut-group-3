@@ -154,6 +154,7 @@ function headingFor(item, index) {
 <style scoped>
 .repeater {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   min-width: 0;
 }
@@ -260,5 +261,17 @@ function headingFor(item, index) {
   color: var(--color-muted);
   font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
+}
+
+/* Urut dan hapus bersebelahan: cukup besar untuk jari, tetap menyisakan ruang judul. */
+@media (pointer: coarse) {
+  .rep-head {
+    padding-left: 12px;
+  }
+
+  .rep-acts .iconbtn {
+    width: 40px;
+    height: 44px;
+  }
 }
 </style>

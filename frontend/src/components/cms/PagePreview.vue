@@ -20,6 +20,7 @@ import {
 } from '@/composables/usePageContent'
 import { PAGE_KEYS } from '@/content'
 import { useTheme } from '@/composables/useTheme'
+import { useTouch } from '@/composables/useTouch'
 import { clone } from '@/content/diff'
 
 const props = defineProps({
@@ -36,6 +37,7 @@ const DEVICES = {
 }
 
 const router = useRouter()
+const touch = useTouch()
 const { resolvedTheme } = useTheme()
 const device = ref('mobile')
 const theme = ref(resolvedTheme.value)
@@ -238,9 +240,9 @@ onBeforeUnmount(() => {
       ></iframe>
     </div>
     <p class="note">
-      <template v-if="fullscreen">Tekan Esc untuk kembali ke editor. </template>
-      Klik teks di pratinjau untuk langsung ke isiannya. Perubahan belum disimpan dan belum dilihat
-      pengunjung.
+      <template v-if="fullscreen && !touch">Tekan Esc untuk kembali ke editor. </template>
+      {{ touch ? 'Ketuk' : 'Klik' }} teks di pratinjau untuk langsung ke isiannya. Perubahan belum
+      disimpan dan belum dilihat pengunjung.
     </p>
   </div>
 </template>
@@ -259,7 +261,10 @@ onBeforeUnmount(() => {
   inset: 0;
   z-index: var(--z-modal);
   height: auto;
-  padding: var(--space-3) var(--space-4) var(--space-4);
+  padding: calc(var(--space-3) + env(safe-area-inset-top, 0px))
+    calc(var(--space-4) + env(safe-area-inset-right, 0px))
+    calc(var(--space-4) + env(safe-area-inset-bottom, 0px))
+    calc(var(--space-4) + env(safe-area-inset-left, 0px));
   background: var(--color-bg);
 }
 
@@ -326,6 +331,19 @@ onBeforeUnmount(() => {
 .icon {
   padding: 8px;
   border: 1px solid var(--color-line-strong);
+}
+
+@media (pointer: coarse) {
+  .seg button {
+    min-height: 36px;
+    padding-inline: 13px;
+  }
+
+  .icon {
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+  }
 }
 
 .stage {

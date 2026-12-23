@@ -74,6 +74,7 @@ function onEnter() {
   flex: 1;
   align-items: center;
   gap: 8px;
+  min-width: 0;
   max-width: 320px;
   height: 40px;
   padding: 0 12px;
@@ -83,6 +84,16 @@ function onEnter() {
 
 .field-search:focus-within {
   box-shadow: 0 0 0 2px var(--color-ink);
+}
+
+@media (pointer: coarse) {
+  .field-search {
+    height: 44px;
+  }
+
+  .field-search input {
+    height: 100%;
+  }
 }
 
 .field-search input {
