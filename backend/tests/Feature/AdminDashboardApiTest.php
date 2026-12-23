@@ -41,6 +41,11 @@ class AdminDashboardApiTest extends TestCase
         Project::factory()->draft()->create(['category_id' => $catWeb->id]);
         Project::factory()->archived()->create(['category_id' => $catMobile->id]);
 
+        Project::first()->reviews()->create(['kind' => 'publish']);
+        $trashed = Project::factory()->draft()->create();
+        $trashed->reviews()->create(['kind' => 'publish']);
+        $trashed->delete();
+
         Message::factory()->count(2)->create(['status' => Message::STATUS_SENT]);
         Message::factory()->replied()->create();
 
@@ -64,6 +69,7 @@ class AdminDashboardApiTest extends TestCase
             ->assertJsonPath('data.attention.unread_messages', 2)
             ->assertJsonPath('data.attention.unreplied_messages', 2)
             ->assertJsonPath('data.attention.draft_projects', 1)
+            ->assertJsonPath('data.attention.pending_reviews', 1)
             ->assertJsonPath('data.attention.busy_members', 1);
     }
 }
