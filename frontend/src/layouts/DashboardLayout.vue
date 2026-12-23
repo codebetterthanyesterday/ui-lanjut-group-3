@@ -252,7 +252,7 @@ async function handleLogout() {
       <AdminBreadcrumb v-if="route.meta.parent" :items="breadcrumb" class="pane-crumbs" />
       <RouterView v-slot="{ Component, route: page }">
         <Transition name="fade" mode="out-in" @after-leave="pageLeft">
-          <component :is="Component" :key="page.path" />
+          <component :is="Component" :key="page.meta.viewKey ?? page.path" />
         </Transition>
       </RouterView>
     </main>

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\Admin\AuthController;
+use App\Http\Controllers\Api\Admin\CategoryController;
 use App\Http\Controllers\Portal\AccountController;
 use App\Http\Controllers\Portal\MediaController;
 use App\Http\Controllers\Portal\PortfolioController;
@@ -29,7 +30,6 @@ Route::prefix('admin/members/{member}')->middleware(['auth:sanctum', PortalAcces
     Route::post('invite', [AccountController::class, 'invite'])->middleware('throttle:20,1,portal-invite:');
     Route::patch('account', [AccountController::class, 'manage']);
     Route::post('revisions/{id}/restore', [ProfileController::class, 'restore']);
-    Route::patch('proposals/{id}', [PortfolioController::class, 'review']);
 });
 Route::prefix('member')->middleware(['auth:sanctum', PortalAccess::class.':member'])->group(function () {
     Route::get('dashboard', [ProfileController::class, 'dashboard']);
@@ -41,7 +41,7 @@ Route::prefix('member')->middleware(['auth:sanctum', PortalAccess::class.':membe
     Route::post('profile/revisions/{id}/restore', [ProfileController::class, 'restoreMine']);
     Route::get('projects', [PortfolioController::class, 'projects']);
     Route::patch('projects/{id}', [PortfolioController::class, 'update']);
-    Route::post('proposals', [PortfolioController::class, 'propose'])->middleware('throttle:10,1,portal-propose:');
+    Route::get('categories', [CategoryController::class, 'index']);
     Route::prefix('team-projects')->controller(TeamProjectController::class)->group(function () {
         Route::get('/', 'index');
         Route::post('/', 'store')->middleware('throttle:20,1,portal-project:');

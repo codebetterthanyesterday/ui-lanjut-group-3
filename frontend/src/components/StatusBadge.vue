@@ -18,6 +18,11 @@ const STATUS = {
     published: ['Terbit', 'sage'],
     draft: ['Draf', 'line'],
     archived: ['Arsip', 'blue'],
+    // Panel anggota: gabungan status terbit dan tinjauan admin.
+    review: ['Ditinjau', 'blue'],
+    returned: ['Perlu diperbaiki', 'lime'],
+    changed: ['Terbit, ada perubahan', 'lime'],
+    invited: ['Undangan', 'lime'],
   },
   member: {
     true: ['Tersedia', 'sage'],

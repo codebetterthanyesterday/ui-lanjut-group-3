@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Category;
 use App\Models\Media;
 use App\Models\Project;
 use App\Support\ProjectWorkflow;
@@ -21,16 +22,21 @@ class TeamProjectResource extends JsonResource
         $gallery = $content['gallery'] ?? [];
         $images = Media::findMany(array_filter([$content['cover_media_id'] ?? null, ...array_column($gallery, 'media_id')]))->keyBy('id');
         $review = $this->latestReview;
+        $category = Category::with('icon')->find($content['category_id'] ?? null);
 
         return [
             'id' => $this->id,
             'slug' => $this->slug,
             'status' => $this->status,
             ...$content,
+            'category' => $category?->name,
+            'category_slug' => $category?->slug,
+            'category_icon' => $category?->icon?->toImage($category->name),
             'cover' => $images->get($content['cover_media_id'] ?? null)?->toImage($content['title']),
             'gallery' => array_values(array_filter(array_map(fn ($item) => ($image = $images->get($item['media_id']))
                 ? [...$image->toImage($content['title']), 'media_id' => $image->id, 'caption' => $item['caption'] ?? null]
                 : null, $gallery))),
+            'published' => $this->published_at !== null,
             'version' => $this->version,
             'draft_version' => $this->draft_version,
             'has_changes' => $this->draft !== null,

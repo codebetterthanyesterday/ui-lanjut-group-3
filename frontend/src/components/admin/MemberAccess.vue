@@ -28,7 +28,6 @@ const invitation = computed(() => state.value?.invitation)
 const proposals = computed(() => state.value?.proposals ?? [])
 const activity = computed(() => state.value?.activity ?? [])
 const history = computed(() => state.value?.history ?? [])
-const pending = computed(() => proposals.value.filter((p) => p.status === 'pending').length)
 const isOwnEmail = computed(
   () => Boolean(user.value?.email) && email.value.toLowerCase() === user.value.email.toLowerCase(),
 )
@@ -174,17 +173,9 @@ async function confirmAction() {
   await send(action.path, action.body, action.method, action.message)
 }
 
-function reviewProposal(proposal, status) {
-  send(
-    '/proposals/' + proposal.id,
-    { status },
-    'PATCH',
-    status === 'accepted' ? 'Usulan disetujui.' : 'Usulan ditolak.',
-  )
-}
-
 const proposalStatus = {
   pending: { label: 'Menunggu tinjauan', tone: 'pending' },
+  converted: { label: 'Menjadi proyek', tone: 'good' },
   accepted: { label: 'Disetujui', tone: 'good' },
   rejected: { label: 'Ditolak', tone: 'neutral' },
 }
@@ -310,9 +301,8 @@ const proposalStatus = {
             <details class="access-disclosure">
               <summary>
                 <AppIcon name="grid" :size="19" />
-                <span>Usulan proyek</span>
-                <small v-if="pending" class="pending-count">{{ pending }} menunggu</small>
-                <small v-else>{{ proposals.length }}</small>
+                <span>Usulan lama</span>
+                <small>{{ proposals.length }}</small>
                 <AppIcon name="chevD" class="access-chevron" :size="18" />
               </summary>
               <div class="disclosure-body">
@@ -328,24 +318,8 @@ const proposalStatus = {
                     >
                   </div>
                   <p class="muted">{{ p.summary }}</p>
-                  <div v-if="p.status === 'pending'" class="row-actions">
-                    <AppButton
-                      size="sm"
-                      icon="check"
-                      :disabled="busy || loading"
-                      @click="reviewProposal(p, 'accepted')"
-                      >Setujui</AppButton
-                    >
-                    <AppButton
-                      size="sm"
-                      variant="ghost"
-                      :disabled="busy || loading"
-                      @click="reviewProposal(p, 'rejected')"
-                      >Tolak</AppButton
-                    >
-                  </div>
                   <AppButton
-                    v-else-if="p.status === 'accepted'"
+                    v-if="p.status === 'accepted'"
                     size="sm"
                     variant="soft"
                     icon="plus"
@@ -492,8 +466,7 @@ details[open] > summary > .access-chevron {
   background: var(--color-danger-bg);
   color: var(--color-danger);
 }
-.status-pill.pending,
-.pending-count {
+.status-pill.pending {
   background: color-mix(in srgb, var(--color-accent-lime) 27%, var(--color-surface-2));
   color: var(--color-ink);
 }
@@ -570,11 +543,6 @@ details[open] > summary > .access-chevron {
 .access-disclosure > summary small {
   color: var(--color-muted);
   font-size: var(--text-xs);
-}
-.access-disclosure > summary .pending-count {
-  color: var(--color-ink);
-  padding: 3px 7px;
-  border-radius: var(--radius-pill);
 }
 .disclosure-body {
   padding: 0 var(--space-1) var(--space-3);

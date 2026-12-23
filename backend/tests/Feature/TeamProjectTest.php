@@ -291,4 +291,44 @@ class TeamProjectTest extends TestCase
         $this->asAdmin()->postJson("/api/admin/projects/$id/review", ['action' => 'approve'] + $this->versions($id))->assertNoContent();
         $this->assertNull(Project::find($id)->category_id);
     }
+
+    public function test_pending_proposals_become_projects_under_review(): void
+    {
+        $lead = $this->member();
+        $migration = require database_path('migrations/2026_12_24_000002_convert_project_proposals.php');
+        $migration->down();
+        Project::factory()->create(['title' => 'Galeri', 'slug' => 'galeri']);
+        $row = ['member_id' => $lead->id, 'user_id' => $lead->user_id, 'summary' => 'Galeri foto tim'];
+        DB::table('project_proposals')->insert([$row + ['title' => 'Galeri', 'status' => 'pending'], $row + ['title' => 'Lama', 'status' => 'rejected']]);
+        $migration->up();
+
+        $project = Project::where('lead_member_id', $lead->id)->sole();
+        $this->as($lead)->getJson(self::URL."/$project->id")->assertOk()->assertJsonPath('data.is_lead', true)
+            ->assertJsonPath('data.slug', 'galeri-2')->assertJsonPath('data.body', 'Galeri foto tim')->assertJsonPath('data.review.status', 'pending');
+        $this->getJson('/api/member/projects')->assertJsonCount(1, 'proposals')->assertJsonPath('proposals.0.title', 'Lama');
+        // Usulan lama belum lengkap, jadi tidak bisa langsung diterbitkan.
+        $this->asAdmin()->postJson("/api/admin/projects/$project->id/review", ['action' => 'approve'] + $this->versions($project->id))
+            ->assertUnprocessable()->assertJsonValidationErrors(['summary', 'category_id']);
+
+        $migration->down();
+        $this->assertModelMissing($project);
+        $this->assertDatabaseHas('project_proposals', ['title' => 'Galeri', 'status' => 'pending']);
+        $migration->up();
+    }
+
+    public function test_review_queue_carries_readable_content(): void
+    {
+        $lead = $this->member();
+        $id = $this->draft($lead);
+        $this->postJson(self::URL."/$id/submission", $this->versions($id))->assertOk();
+        $category = Project::find($id)->category_id;
+        $this->asAdmin()->getJson('/api/admin/project-reviews')->assertOk()
+            ->assertJsonPath('data.0.content.body', 'Cerita')->assertJsonPath("data.0.categories.$category", 'Web App');
+    }
+
+    public function test_member_reads_categories_for_the_editor(): void
+    {
+        Category::firstOrCreate(['name' => 'Web App']);
+        $this->as($this->member())->getJson('/api/member/categories')->assertOk()->assertJsonPath('data.0.name', 'Web App');
+    }
 }

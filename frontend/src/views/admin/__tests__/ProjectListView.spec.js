@@ -46,7 +46,9 @@ async function mountList(path = '/admin/projects') {
   const router = createRouter({ history: createMemoryHistory(), routes })
   router.push(path)
   await router.isReady()
-  const wrapper = mount(ProjectListView, { global: { plugins: [router] } })
+  const wrapper = mount(ProjectListView, {
+    global: { plugins: [router], stubs: { ProjectReviews: true } },
+  })
   await flushPromises()
   return { wrapper, router }
 }

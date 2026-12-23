@@ -11,6 +11,7 @@ import UiState from '@/components/UiState.vue'
 import ActionMenu from '@/components/admin/ActionMenu.vue'
 import AdminTable from '@/components/admin/AdminTable.vue'
 import FilterBar from '@/components/admin/FilterBar.vue'
+import ProjectReviews from '@/components/admin/ProjectReviews.vue'
 import { useProjects } from '@/composables/useProjects'
 import { useToast } from '@/composables/useToast'
 import { useTouch } from '@/composables/useTouch'
@@ -307,6 +308,8 @@ onMounted(load)
       <h1>Proyek</h1>
       <AppButton :to="{ name: 'admin-project-new' }" icon="plus">Tambah proyek</AppButton>
     </header>
+
+    <ProjectReviews @decided="load" />
 
     <div class="leaf">
       <FilterBar

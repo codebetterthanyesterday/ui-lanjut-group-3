@@ -13,6 +13,13 @@ export const routes = [
     meta: { requiresAuth: true, portal: true, title: 'Pratinjau profil' },
   },
   {
+    path: '/member/projects/:id(\\d+)/frame',
+    name: 'my-project-frame',
+    component: () => import('@/views/member/MemberProjectFrame.vue'),
+    props: true,
+    meta: { requiresAuth: true, portal: true, title: 'Pratinjau proyek' },
+  },
+  {
     path: '/login',
     name: 'login',
     component: () => import('@/views/admin/LoginView.vue'),
@@ -42,9 +49,22 @@ export const routes = [
         component: () => import('@/views/member/MemberMediaView.vue'),
         meta: { title: 'Media saya' },
       },
+      {
+        path: 'projects',
+        name: 'my-projects',
+        component: () => import('@/views/member/MemberProjectsView.vue'),
+        meta: { title: 'Proyek saya' },
+      },
+      {
+        path: 'projects/:id(new|\\d+)',
+        name: 'my-project',
+        component: () => import('@/views/member/MemberProjectView.vue'),
+        props: true,
+        // Kunci tetap: menyimpan draf baru mengganti alamat tanpa memuat ulang editornya.
+        meta: { parent: 'my-projects', title: 'Proyek', viewKey: 'my-project' },
+      },
       ...Object.entries({
         '': 'Ikhtisar',
-        projects: 'Proyek saya',
         history: 'Riwayat',
         account: 'Akun',
         preview: 'Pratinjau',

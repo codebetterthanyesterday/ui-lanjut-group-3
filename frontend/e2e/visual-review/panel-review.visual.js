@@ -55,7 +55,7 @@ const accessFixture = {
       id: 7,
       title: 'Portofolio interaktif',
       summary: 'Eksplorasi antarmuka portofolio tim.',
-      status: 'pending',
+      status: 'converted',
     },
   ],
   activity: [
@@ -251,7 +251,7 @@ for (const theme of ['light', 'dark']) {
       path: testInfo.outputPath('02-akses-aktif.png'),
       animations: 'disabled',
     })
-    for (const name of ['Usulan proyek', 'Aktivitas terbaru', 'Riwayat profil']) {
+    for (const name of ['Usulan lama', 'Aktivitas terbaru', 'Riwayat profil']) {
       await panel.locator('.access-disclosure > summary').filter({ hasText: name }).click()
     }
     await expect(panel.getByText('Portofolio interaktif', { exact: true })).toBeVisible()

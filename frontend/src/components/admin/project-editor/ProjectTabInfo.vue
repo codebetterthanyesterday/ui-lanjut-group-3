@@ -5,6 +5,8 @@ const props = defineProps({
   modelValue: { type: Object, required: true },
   categories: { type: Array, default: () => [] },
   errorFor: { type: Function, required: true },
+  /** Panel anggota: slug, status, dan unggulan hanya diatur admin. */
+  personal: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['update:modelValue'])
@@ -35,6 +37,7 @@ function patch(key, value) {
     </FormField>
 
     <FormField
+      v-if="!personal"
       v-slot="{ id, invalid, describedBy }"
       label="Slug URL"
       optional
@@ -74,7 +77,7 @@ function patch(key, value) {
       <FormField
         v-slot="{ id, invalid, describedBy }"
         label="Kategori"
-        optional
+        :optional="!personal"
         :error="errorFor('category_id')"
       >
         <select
@@ -95,7 +98,7 @@ function patch(key, value) {
       <FormField
         v-slot="{ id, invalid, describedBy }"
         label="Tahun"
-        optional
+        :optional="!personal"
         :error="errorFor('year')"
       >
         <input
@@ -153,7 +156,7 @@ function patch(key, value) {
       </FormField>
     </div>
 
-    <div class="row-2">
+    <div v-if="!personal" class="row-2">
       <FormField
         v-slot="{ id, invalid, describedBy }"
         label="Status publikasi"

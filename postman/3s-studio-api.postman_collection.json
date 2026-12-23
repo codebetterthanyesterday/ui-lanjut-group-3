@@ -10910,123 +10910,6 @@
           ]
         },
         {
-          "name": "Ajukan proyek",
-          "request": {
-            "method": "POST",
-            "url": "{{base_url}}/member/proposals",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "description": "Judul dan ringkasan wajib. Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{portal_token}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"Galeri\",\n  \"summary\": \"Galeri tim\"\n}"
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 204', () => pm.response.to.have.status(204))"
-                ]
-              }
-            }
-          ],
-          "response": [
-            {
-              "name": "204 No Content",
-              "originalRequest": {
-                "method": "POST",
-                "url": "{{base_url}}/member/proposals",
-                "header": [
-                  {
-                    "key": "Accept",
-                    "value": "application/json"
-                  },
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "description": "Judul dan ringkasan wajib. Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{portal_token}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"title\": \"Galeri\",\n  \"summary\": \"Galeri tim\"\n}"
-                }
-              },
-              "code": 204,
-              "status": "No Content",
-              "header": [],
-              "body": ""
-            },
-            {
-              "name": "401 Unauthorized",
-              "originalRequest": {
-                "method": "POST",
-                "url": "{{base_url}}/member/proposals",
-                "header": [
-                  {
-                    "key": "Accept",
-                    "value": "application/json"
-                  },
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "description": "Judul dan ringkasan wajib. Akses dengan token member. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [
-                    {
-                      "key": "token",
-                      "value": "{{portal_token}}",
-                      "type": "string"
-                    }
-                  ]
-                },
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"title\": \"Galeri\",\n  \"summary\": \"Galeri tim\"\n}"
-                }
-              },
-              "code": 401,
-              "status": "Unauthorized",
-              "header": [],
-              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
-            }
-          ]
-        },
-        {
           "name": "Akun, aktivitas dan usulan",
           "request": {
             "method": "GET",
@@ -11081,93 +10964,6 @@
                   }
                 ],
                 "description": "Pilih anggota dari CMS. Akses dengan token admin. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid."
-              },
-              "code": 401,
-              "status": "Unauthorized",
-              "header": [],
-              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
-            }
-          ]
-        },
-        {
-          "name": "Tinjau usulan",
-          "request": {
-            "method": "PATCH",
-            "url": "{{base_url}}/admin/members/{{portal_member}}/proposals/{{portal_proposal}}",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "description": "Status accepted atau rejected untuk usulan tertunda. Akses dengan token admin. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"status\": \"accepted\"\n}"
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status 204', () => pm.response.to.have.status(204))"
-                ]
-              }
-            }
-          ],
-          "response": [
-            {
-              "name": "204 No Content",
-              "originalRequest": {
-                "method": "PATCH",
-                "url": "{{base_url}}/admin/members/{{portal_member}}/proposals/{{portal_proposal}}",
-                "header": [
-                  {
-                    "key": "Accept",
-                    "value": "application/json"
-                  },
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "description": "Status accepted atau rejected untuk usulan tertunda. Akses dengan token admin. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"status\": \"accepted\"\n}"
-                }
-              },
-              "code": 204,
-              "status": "No Content",
-              "header": [],
-              "body": ""
-            },
-            {
-              "name": "401 Unauthorized",
-              "originalRequest": {
-                "method": "PATCH",
-                "url": "{{base_url}}/admin/members/{{portal_member}}/proposals/{{portal_proposal}}",
-                "header": [
-                  {
-                    "key": "Accept",
-                    "value": "application/json"
-                  },
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "description": "Status accepted atau rejected untuk usulan tertunda. Akses dengan token admin. 401 jika sesi berakhir, 403 jika akses ditolak. 404 jika sumber tidak ditemukan. 422 jika isian tidak valid.",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"status\": \"accepted\"\n}"
-                }
               },
               "code": 401,
               "status": "Unauthorized",
@@ -11694,6 +11490,111 @@
       ],
       "item": [
         {
+          "name": "Kategori untuk editor",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/member/categories",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Pilihan `category_id` untuk editor proyek anggota. Akses dengan token ketua. 401 jika sesi berakhir.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{portal_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200))"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "url": "{{base_url}}/member/categories",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Pilihan `category_id` untuk editor proyek anggota. Akses dengan token ketua. 401 jika sesi berakhir.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "header": [],
+              "body": "{\n  \"data\": [\n    {\n      \"id\": 4,\n      \"name\": \"API\",\n      \"slug\": \"api\",\n      \"sort_order\": 0,\n      \"icon_media_id\": null,\n      \"icon\": null,\n      \"project_count\": 1,\n      \"updated_at\": \"2026-12-24T01:01:30+07:00\"\n    },\n    {\n      \"id\": 3,\n      \"name\": \"Mobile\",\n      \"slug\": \"mobile\",\n      \"sort_order\": 0,\n      \"icon_media_id\": null,\n      \"icon\": null,\n      \"project_count\": 2,\n      \"updated_at\": \"2026-12-24T01:01:30+07:00\"\n    },\n    {\n      \"id\": 2,\n      \"name\": \"UI/UX\",\n      \"slug\": \"uiux\",\n      \"sort_order\": 0,\n      \"icon_media_id\": null,\n      \"icon\": null,\n      \"project_count\": 1,\n      \"updated_at\": \"2026-12-24T01:01:30+07:00\"\n    },\n    {\n      \"id\": 1,\n      \"name\": \"Web App\",\n      \"slug\": \"web-app\",\n      \"sort_order\": 0,\n      \"icon_media_id\": null,\n      \"icon\": null,\n      \"project_count\": 3,\n      \"updated_at\": \"2026-12-24T01:01:30+07:00\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "GET",
+                "url": "{{base_url}}/member/categories",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Pilihan `category_id` untuk editor proyek anggota. Akses dengan token ketua. 401 jika sesi berakhir.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
           "name": "Buat draf proyek",
           "request": {
             "method": "POST",
@@ -11774,7 +11675,7 @@
               "code": 201,
               "status": "Created",
               "header": [],
-              "body": "{\n  \"data\": {\n    \"id\": 8,\n    \"slug\": \"pantau-kebun\",\n    \"status\": \"draft\",\n    \"title\": \"Pantau Kebun\",\n    \"summary\": \"Catatan panen untuk kebun komunitas.\",\n    \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n    \"category_id\": 4,\n    \"year\": 2026,\n    \"client\": null,\n    \"tone\": \"blue\",\n    \"cover_media_id\": null,\n    \"highlights\": null,\n    \"stack\": [\n      \"Vue 3\",\n      \"Laravel\"\n    ],\n    \"gallery\": [],\n    \"cover\": null,\n    \"version\": 1,\n    \"draft_version\": 0,\n    \"has_changes\": false,\n    \"conflict\": false,\n    \"is_lead\": true,\n    \"my_status\": \"accepted\",\n    \"lead\": {\n      \"id\": 1,\n      \"slug\": \"fathin\",\n      \"name\": \"Fathin Abrar Athaullah\"\n    },\n    \"next_lead\": null,\n    \"review\": null,\n    \"members\": [\n      {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\",\n        \"role\": \"Fullstack Developer\",\n        \"tone\": \"lime\",\n        \"photo\": null,\n        \"contribution\": \"Frontend\",\n        \"status\": \"accepted\"\n      }\n    ],\n    \"updated_at\": \"2026-12-24T00:40:43+07:00\"\n  }\n}"
+              "body": "{\n  \"data\": {\n    \"id\": 8,\n    \"slug\": \"pantau-kebun\",\n    \"status\": \"draft\",\n    \"title\": \"Pantau Kebun\",\n    \"summary\": \"Catatan panen untuk kebun komunitas.\",\n    \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n    \"category_id\": 4,\n    \"year\": 2026,\n    \"client\": null,\n    \"tone\": \"blue\",\n    \"cover_media_id\": null,\n    \"highlights\": null,\n    \"stack\": [\n      \"Vue 3\",\n      \"Laravel\"\n    ],\n    \"gallery\": [],\n    \"category\": \"API\",\n    \"category_slug\": \"api\",\n    \"category_icon\": null,\n    \"cover\": null,\n    \"published\": false,\n    \"version\": 1,\n    \"draft_version\": 0,\n    \"has_changes\": false,\n    \"conflict\": false,\n    \"is_lead\": true,\n    \"my_status\": \"accepted\",\n    \"lead\": {\n      \"id\": 1,\n      \"slug\": \"fathin\",\n      \"name\": \"Fathin Abrar Athaullah\"\n    },\n    \"next_lead\": null,\n    \"review\": null,\n    \"members\": [\n      {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\",\n        \"role\": \"Fullstack Developer\",\n        \"tone\": \"lime\",\n        \"photo\": null,\n        \"contribution\": \"Frontend\",\n        \"status\": \"accepted\"\n      }\n    ],\n    \"updated_at\": \"2026-12-24T01:01:32+07:00\"\n  }\n}"
             },
             {
               "name": "401 Unauthorized",
@@ -12000,7 +11901,7 @@
               "code": 200,
               "status": "OK",
               "header": [],
-              "body": "{\n  \"data\": [\n    {\n      \"id\": 8,\n      \"slug\": \"pantau-kebun\",\n      \"status\": \"draft\",\n      \"title\": \"Pantau Kebun\",\n      \"summary\": \"Catatan panen untuk kebun komunitas.\",\n      \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n      \"category_id\": 4,\n      \"year\": 2026,\n      \"client\": null,\n      \"tone\": \"blue\",\n      \"cover_media_id\": null,\n      \"highlights\": null,\n      \"stack\": [\n        \"Vue 3\",\n        \"Laravel\"\n      ],\n      \"gallery\": [],\n      \"cover\": null,\n      \"version\": 1,\n      \"draft_version\": 0,\n      \"has_changes\": false,\n      \"conflict\": false,\n      \"is_lead\": true,\n      \"my_status\": \"accepted\",\n      \"lead\": {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\"\n      },\n      \"next_lead\": null,\n      \"review\": null,\n      \"members\": [\n        {\n          \"id\": 1,\n          \"slug\": \"fathin\",\n          \"name\": \"Fathin Abrar Athaullah\",\n          \"role\": \"Fullstack Developer\",\n          \"tone\": \"lime\",\n          \"photo\": null,\n          \"contribution\": \"Frontend\",\n          \"status\": \"accepted\"\n        }\n      ],\n      \"updated_at\": \"2026-12-24T00:40:43+07:00\"\n    },\n    {\n      \"id\": 7,\n      \"slug\": \"jelajah-museum\",\n      \"status\": \"archived\",\n      \"title\": \"Jelajah Museum\",\n      \"summary\": \"Panduan tur museum dengan audio dan peta ruang.\",\n      \"body\": \"Prototype panduan museum dengan audio per koleksi dan peta ruang interaktif. Diarsipkan setelah uji coba pertama.\",\n      \"category_id\": 3,\n      \"year\": 2024,\n      \"client\": \"Museum Kota (konsep)\",\n      \"tone\": \"blue\",\n      \"cover_media_id\": null,\n      \"highlights\": [\n        \"Audio guide per koleksi\",\n        \"Peta ruang interaktif\"\n      ],\n      \"stack\": [\n        \"Vue 3\",\n        \"PWA\"\n      ],\n      \"gallery\": [],\n      \"cover\": null,\n      \"version\": 1,\n      \"draft_version\": 0,\n      \"has_changes\": false,\n      \"conflict\": false,\n      \"is_lead\": false,\n      \"my_status\": \"accepted\",\n      \"lead\": null,\n      \"next_lead\": null,\n      \"review\": null,\n      \"members\": [\n        {\n          \"id\": 2,\n          \"slug\": \"yudi\",\n          \"name\": \"Yudi\",\n          \"role\": \"UI/UX Designer\",\n          \"tone\": \"blue\",\n          \"photo\": null,\n          \"contribution\": \"Desain\",\n          \"status\": \"accepted\"\n        },\n        {\n          \"id\": 1,\n          \"slug\": \"fathin\",\n          \"name\": \"Fathin Abrar Athaullah\",\n          \"role\": \"Fullstack Developer\",\n          \"tone\": \"lime\",\n          \"photo\": null,\n          \"contribution\": \"Frontend\",\n          \"status\": \"accepted\"\n        }\n      ],\n      \"updated_at\": \"2026-12-24T00:40:40+07:00\"\n    },\n    {\n      \"id\": 3,\n      \"slug\": \"sehatku-design-system\",\n      \"status\": \"published\",\n      \"title\": \"Sehatku Design System\",\n      \"summary\": \"Design system dan alur booking dokter yang lebih singkat.\",\n      \"body\": \"Kami merancang ulang alur booking dari tujuh layar menjadi empat, lalu menyusun design system berisi token warna, tipografi, dan 40 komponen yang siap dipakai developer.\",\n      \"category_id\": 2,\n      \"year\": 2025,\n      \"client\": \"Klinik Sehatku\",\n      \"tone\": \"lime\",\n      \"cover_media_id\": null,\n      \"highlights\": [\n        \"Riset pengguna dengan 12 pasien\",\n        \"Token desain dan 40 komponen terdokumentasi\",\n        \"Waktu booking turun 38%\"\n      ],\n      \"stack\": [\n        \"Figma\",\n        \"Design Tokens\",\n        \"Storybook\"\n      ],\n      \"gallery\": [],\n      \"cover\": null,\n      \"version\": 1,\n      \"draft_version\": 0,\n      \"has_changes\": false,\n      \"conflict\": false,\n      \"is_lead\": false,\n      \"my_status\": \"accepted\",\n      \"lead\": null,\n      \"next_lead\": null,\n      \"review\": null,\n      \"members\": [\n        {\n          \"id\": 2,\n          \"slug\": \"yudi\",\n          \"name\": \"Yudi\",\n          \"role\": \"UI/UX Designer\",\n          \"tone\": \"blue\",\n          \"photo\": null,\n          \"contribution\": \"Riset & desain\",\n          \"status\": \"accepted\"\n        },\n        {\n          \"id\": 1,\n          \"slug\": \"fathin\",\n          \"name\": \"Fathin Abrar Athaullah\",\n          \"role\": \"Fullstack Developer\",\n          \"tone\": \"lime\",\n          \"photo\": null,\n          \"contribution\": \"Token desain\",\n          \"status\": \"accepted\"\n        }\n      ],\n      \"updated_at\": \"2026-12-24T00:40:40+07:00\"\n    },\n    {\n      \"id\": 1,\n      \"slug\": \"gatra-tiket\",\n      \"status\": \"published\",\n      \"title\": \"Gatra Tiket\",\n      \"summary\": \"Platform tiket acara komunitas dengan kuota real-time.\",\n      \"body\": \"Gatra membantu komunitas menjual tiket tanpa ribet. Panitia membuat acara, mengatur kuota, lalu memantau penjualan dari dashboard. Pengunjung membeli tiket dalam tiga langkah dan menerima QR langsung di HP.\",\n      \"category_id\": 1,\n      \"year\": 2026,\n      \"client\": \"Komunitas Musik Bandung\",\n      \"tone\": \"blue\",\n      \"cover_media_id\": null,\n      \"highlights\": [\n        \"Alur beli tiket 3 langkah dengan validasi per kolom\",\n        \"Dashboard panitia dengan metrik penjualan\",\n        \"REST API Laravel + autentikasi Sanctum\"\n      ],\n      \"stack\": [\n        \"Vue 3\",\n        \"Laravel\",\n        \"MySQL\",\n        \"Vitest\"\n      ],\n      \"gallery\": [],\n      \"cover\": null,\n      \"version\": 1,\n      \"draft_version\": 0,\n      \"has_changes\": false,\n      \"conflict\": false,\n      \"is_lead\": false,\n      \"my_status\": \"accepted\",\n      \"lead\": null,\n      \"next_lead\": null,\n      \"review\": null,\n      \"members\": [\n        {\n          \"id\": 1,\n          \"slug\": \"fathin\",\n          \"name\": \"Fathin Abrar Athaullah\",\n          \"role\": \"Fullstack Developer\",\n          \"tone\": \"lime\",\n          \"photo\": null,\n          \"contribution\": \"Frontend & router\",\n          \"status\": \"accepted\"\n        },\n        {\n          \"id\": 5,\n          \"slug\": \"junhaikal\",\n          \"name\": \"Junhaikal\",\n          \"role\": \"Backend Developer\",\n          \"tone\": \"blue\",\n          \"photo\": null,\n          \"contribution\": \"API & autentikasi\",\n          \"status\": \"accepted\"\n        },\n        {\n          \"id\": 2,\n          \"slug\": \"yudi\",\n          \"name\": \"Yudi\",\n          \"role\": \"UI/UX Designer\",\n          \"tone\": \"blue\",\n          \"photo\": null,\n          \"contribution\": \"Desain antarmuka\",\n          \"status\": \"accepted\"\n        }\n      ],\n      \"updated_at\": \"2026-12-24T00:40:40+07:00\"\n    }\n  ]\n}"
+              "body": "{\n  \"data\": [\n    {\n      \"id\": 8,\n      \"slug\": \"pantau-kebun\",\n      \"status\": \"draft\",\n      \"title\": \"Pantau Kebun\",\n      \"summary\": \"Catatan panen untuk kebun komunitas.\",\n      \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n      \"category_id\": 4,\n      \"year\": 2026,\n      \"client\": null,\n      \"tone\": \"blue\",\n      \"cover_media_id\": null,\n      \"highlights\": null,\n      \"stack\": [\n        \"Vue 3\",\n        \"Laravel\"\n      ],\n      \"gallery\": [],\n      \"category\": \"API\",\n      \"category_slug\": \"api\",\n      \"category_icon\": null,\n      \"cover\": null,\n      \"published\": false,\n      \"version\": 1,\n      \"draft_version\": 0,\n      \"has_changes\": false,\n      \"conflict\": false,\n      \"is_lead\": true,\n      \"my_status\": \"accepted\",\n      \"lead\": {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\"\n      },\n      \"next_lead\": null,\n      \"review\": null,\n      \"members\": [\n        {\n          \"id\": 1,\n          \"slug\": \"fathin\",\n          \"name\": \"Fathin Abrar Athaullah\",\n          \"role\": \"Fullstack Developer\",\n          \"tone\": \"lime\",\n          \"photo\": null,\n          \"contribution\": \"Frontend\",\n          \"status\": \"accepted\"\n        }\n      ],\n      \"updated_at\": \"2026-12-24T01:01:32+07:00\"\n    },\n    {\n      \"id\": 7,\n      \"slug\": \"jelajah-museum\",\n      \"status\": \"archived\",\n      \"title\": \"Jelajah Museum\",\n      \"summary\": \"Panduan tur museum dengan audio dan peta ruang.\",\n      \"body\": \"Prototype panduan museum dengan audio per koleksi dan peta ruang interaktif. Diarsipkan setelah uji coba pertama.\",\n      \"category_id\": 3,\n      \"year\": 2024,\n      \"client\": \"Museum Kota (konsep)\",\n      \"tone\": \"blue\",\n      \"cover_media_id\": null,\n      \"highlights\": [\n        \"Audio guide per koleksi\",\n        \"Peta ruang interaktif\"\n      ],\n      \"stack\": [\n        \"Vue 3\",\n        \"PWA\"\n      ],\n      \"gallery\": [],\n      \"category\": \"Mobile\",\n      \"category_slug\": \"mobile\",\n      \"category_icon\": null,\n      \"cover\": null,\n      \"published\": false,\n      \"version\": 1,\n      \"draft_version\": 0,\n      \"has_changes\": false,\n      \"conflict\": false,\n      \"is_lead\": false,\n      \"my_status\": \"accepted\",\n      \"lead\": null,\n      \"next_lead\": null,\n      \"review\": null,\n      \"members\": [\n        {\n          \"id\": 2,\n          \"slug\": \"yudi\",\n          \"name\": \"Yudi\",\n          \"role\": \"UI/UX Designer\",\n          \"tone\": \"blue\",\n          \"photo\": null,\n          \"contribution\": \"Desain\",\n          \"status\": \"accepted\"\n        },\n        {\n          \"id\": 1,\n          \"slug\": \"fathin\",\n          \"name\": \"Fathin Abrar Athaullah\",\n          \"role\": \"Fullstack Developer\",\n          \"tone\": \"lime\",\n          \"photo\": null,\n          \"contribution\": \"Frontend\",\n          \"status\": \"accepted\"\n        }\n      ],\n      \"updated_at\": \"2026-12-24T01:01:30+07:00\"\n    },\n    {\n      \"id\": 3,\n      \"slug\": \"sehatku-design-system\",\n      \"status\": \"published\",\n      \"title\": \"Sehatku Design System\",\n      \"summary\": \"Design system dan alur booking dokter yang lebih singkat.\",\n      \"body\": \"Kami merancang ulang alur booking dari tujuh layar menjadi empat, lalu menyusun design system berisi token warna, tipografi, dan 40 komponen yang siap dipakai developer.\",\n      \"category_id\": 2,\n      \"year\": 2025,\n      \"client\": \"Klinik Sehatku\",\n      \"tone\": \"lime\",\n      \"cover_media_id\": null,\n      \"highlights\": [\n        \"Riset pengguna dengan 12 pasien\",\n        \"Token desain dan 40 komponen terdokumentasi\",\n        \"Waktu booking turun 38%\"\n      ],\n      \"stack\": [\n        \"Figma\",\n        \"Design Tokens\",\n        \"Storybook\"\n      ],\n      \"gallery\": [],\n      \"category\": \"UI/UX\",\n      \"category_slug\": \"uiux\",\n      \"category_icon\": null,\n      \"cover\": null,\n      \"published\": true,\n      \"version\": 1,\n      \"draft_version\": 0,\n      \"has_changes\": false,\n      \"conflict\": false,\n      \"is_lead\": false,\n      \"my_status\": \"accepted\",\n      \"lead\": null,\n      \"next_lead\": null,\n      \"review\": null,\n      \"members\": [\n        {\n          \"id\": 2,\n          \"slug\": \"yudi\",\n          \"name\": \"Yudi\",\n          \"role\": \"UI/UX Designer\",\n          \"tone\": \"blue\",\n          \"photo\": null,\n          \"contribution\": \"Riset & desain\",\n          \"status\": \"accepted\"\n        },\n        {\n          \"id\": 1,\n          \"slug\": \"fathin\",\n          \"name\": \"Fathin Abrar Athaullah\",\n          \"role\": \"Fullstack Developer\",\n          \"tone\": \"lime\",\n          \"photo\": null,\n          \"contribution\": \"Token desain\",\n          \"status\": \"accepted\"\n        }\n      ],\n      \"updated_at\": \"2026-12-24T01:01:30+07:00\"\n    },\n    {\n      \"id\": 1,\n      \"slug\": \"gatra-tiket\",\n      \"status\": \"published\",\n      \"title\": \"Gatra Tiket\",\n      \"summary\": \"Platform tiket acara komunitas dengan kuota real-time.\",\n      \"body\": \"Gatra membantu komunitas menjual tiket tanpa ribet. Panitia membuat acara, mengatur kuota, lalu memantau penjualan dari dashboard. Pengunjung membeli tiket dalam tiga langkah dan menerima QR langsung di HP.\",\n      \"category_id\": 1,\n      \"year\": 2026,\n      \"client\": \"Komunitas Musik Bandung\",\n      \"tone\": \"blue\",\n      \"cover_media_id\": null,\n      \"highlights\": [\n        \"Alur beli tiket 3 langkah dengan validasi per kolom\",\n        \"Dashboard panitia dengan metrik penjualan\",\n        \"REST API Laravel + autentikasi Sanctum\"\n      ],\n      \"stack\": [\n        \"Vue 3\",\n        \"Laravel\",\n        \"MySQL\",\n        \"Vitest\"\n      ],\n      \"gallery\": [],\n      \"category\": \"Web App\",\n      \"category_slug\": \"web-app\",\n      \"category_icon\": null,\n      \"cover\": null,\n      \"published\": true,\n      \"version\": 1,\n      \"draft_version\": 0,\n      \"has_changes\": false,\n      \"conflict\": false,\n      \"is_lead\": false,\n      \"my_status\": \"accepted\",\n      \"lead\": null,\n      \"next_lead\": null,\n      \"review\": null,\n      \"members\": [\n        {\n          \"id\": 1,\n          \"slug\": \"fathin\",\n          \"name\": \"Fathin Abrar Athaullah\",\n          \"role\": \"Fullstack Developer\",\n          \"tone\": \"lime\",\n          \"photo\": null,\n          \"contribution\": \"Frontend & router\",\n          \"status\": \"accepted\"\n        },\n        {\n          \"id\": 5,\n          \"slug\": \"junhaikal\",\n          \"name\": \"Junhaikal\",\n          \"role\": \"Backend Developer\",\n          \"tone\": \"blue\",\n          \"photo\": null,\n          \"contribution\": \"API & autentikasi\",\n          \"status\": \"accepted\"\n        },\n        {\n          \"id\": 2,\n          \"slug\": \"yudi\",\n          \"name\": \"Yudi\",\n          \"role\": \"UI/UX Designer\",\n          \"tone\": \"blue\",\n          \"photo\": null,\n          \"contribution\": \"Desain antarmuka\",\n          \"status\": \"accepted\"\n        }\n      ],\n      \"updated_at\": \"2026-12-24T01:01:30+07:00\"\n    }\n  ]\n}"
             },
             {
               "name": "401 Unauthorized",
@@ -12109,7 +12010,7 @@
               "code": 200,
               "status": "OK",
               "header": [],
-              "body": "{\n  \"data\": {\n    \"id\": 8,\n    \"slug\": \"pantau-kebun\",\n    \"status\": \"draft\",\n    \"title\": \"Pantau Kebun\",\n    \"summary\": \"Catatan panen untuk kebun komunitas.\",\n    \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n    \"category_id\": 4,\n    \"year\": 2026,\n    \"client\": null,\n    \"tone\": \"blue\",\n    \"cover_media_id\": null,\n    \"highlights\": null,\n    \"stack\": [\n      \"Vue 3\",\n      \"Laravel\"\n    ],\n    \"gallery\": [],\n    \"cover\": null,\n    \"version\": 1,\n    \"draft_version\": 0,\n    \"has_changes\": false,\n    \"conflict\": false,\n    \"is_lead\": true,\n    \"my_status\": \"accepted\",\n    \"lead\": {\n      \"id\": 1,\n      \"slug\": \"fathin\",\n      \"name\": \"Fathin Abrar Athaullah\"\n    },\n    \"next_lead\": null,\n    \"review\": null,\n    \"members\": [\n      {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\",\n        \"role\": \"Fullstack Developer\",\n        \"tone\": \"lime\",\n        \"photo\": null,\n        \"contribution\": \"Frontend\",\n        \"status\": \"accepted\"\n      }\n    ],\n    \"updated_at\": \"2026-12-24T00:40:43+07:00\"\n  }\n}"
+              "body": "{\n  \"data\": {\n    \"id\": 8,\n    \"slug\": \"pantau-kebun\",\n    \"status\": \"draft\",\n    \"title\": \"Pantau Kebun\",\n    \"summary\": \"Catatan panen untuk kebun komunitas.\",\n    \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n    \"category_id\": 4,\n    \"year\": 2026,\n    \"client\": null,\n    \"tone\": \"blue\",\n    \"cover_media_id\": null,\n    \"highlights\": null,\n    \"stack\": [\n      \"Vue 3\",\n      \"Laravel\"\n    ],\n    \"gallery\": [],\n    \"category\": \"API\",\n    \"category_slug\": \"api\",\n    \"category_icon\": null,\n    \"cover\": null,\n    \"published\": false,\n    \"version\": 1,\n    \"draft_version\": 0,\n    \"has_changes\": false,\n    \"conflict\": false,\n    \"is_lead\": true,\n    \"my_status\": \"accepted\",\n    \"lead\": {\n      \"id\": 1,\n      \"slug\": \"fathin\",\n      \"name\": \"Fathin Abrar Athaullah\"\n    },\n    \"next_lead\": null,\n    \"review\": null,\n    \"members\": [\n      {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\",\n        \"role\": \"Fullstack Developer\",\n        \"tone\": \"lime\",\n        \"photo\": null,\n        \"contribution\": \"Frontend\",\n        \"status\": \"accepted\"\n      }\n    ],\n    \"updated_at\": \"2026-12-24T01:01:32+07:00\"\n  }\n}"
             },
             {
               "name": "401 Unauthorized",
@@ -12226,7 +12127,7 @@
               "code": 200,
               "status": "OK",
               "header": [],
-              "body": "{\n  \"data\": {\n    \"id\": 8,\n    \"slug\": \"pantau-kebun\",\n    \"status\": \"draft\",\n    \"title\": \"Pantau Kebun\",\n    \"summary\": \"Catatan panen untuk kebun komunitas.\",\n    \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n    \"category_id\": 4,\n    \"year\": 2026,\n    \"client\": \"Komunitas Kebun\",\n    \"tone\": \"blue\",\n    \"cover_media_id\": null,\n    \"highlights\": null,\n    \"stack\": [\n      \"Vue 3\",\n      \"Laravel\"\n    ],\n    \"gallery\": [],\n    \"cover\": null,\n    \"version\": 2,\n    \"draft_version\": 0,\n    \"has_changes\": false,\n    \"conflict\": false,\n    \"is_lead\": true,\n    \"my_status\": \"accepted\",\n    \"lead\": {\n      \"id\": 1,\n      \"slug\": \"fathin\",\n      \"name\": \"Fathin Abrar Athaullah\"\n    },\n    \"next_lead\": null,\n    \"review\": null,\n    \"members\": [\n      {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\",\n        \"role\": \"Fullstack Developer\",\n        \"tone\": \"lime\",\n        \"photo\": null,\n        \"contribution\": \"Frontend\",\n        \"status\": \"accepted\"\n      }\n    ],\n    \"updated_at\": \"2026-12-24T00:40:43+07:00\"\n  }\n}"
+              "body": "{\n  \"data\": {\n    \"id\": 8,\n    \"slug\": \"pantau-kebun\",\n    \"status\": \"draft\",\n    \"title\": \"Pantau Kebun\",\n    \"summary\": \"Catatan panen untuk kebun komunitas.\",\n    \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n    \"category_id\": 4,\n    \"year\": 2026,\n    \"client\": \"Komunitas Kebun\",\n    \"tone\": \"blue\",\n    \"cover_media_id\": null,\n    \"highlights\": null,\n    \"stack\": [\n      \"Vue 3\",\n      \"Laravel\"\n    ],\n    \"gallery\": [],\n    \"category\": \"API\",\n    \"category_slug\": \"api\",\n    \"category_icon\": null,\n    \"cover\": null,\n    \"published\": false,\n    \"version\": 2,\n    \"draft_version\": 0,\n    \"has_changes\": false,\n    \"conflict\": false,\n    \"is_lead\": true,\n    \"my_status\": \"accepted\",\n    \"lead\": {\n      \"id\": 1,\n      \"slug\": \"fathin\",\n      \"name\": \"Fathin Abrar Athaullah\"\n    },\n    \"next_lead\": null,\n    \"review\": null,\n    \"members\": [\n      {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\",\n        \"role\": \"Fullstack Developer\",\n        \"tone\": \"lime\",\n        \"photo\": null,\n        \"contribution\": \"Frontend\",\n        \"status\": \"accepted\"\n      }\n    ],\n    \"updated_at\": \"2026-12-24T01:01:32+07:00\"\n  }\n}"
             },
             {
               "name": "401 Unauthorized",
@@ -12347,7 +12248,7 @@
               "code": 200,
               "status": "OK",
               "header": [],
-              "body": "{\n  \"data\": {\n    \"id\": 8,\n    \"slug\": \"pantau-kebun\",\n    \"status\": \"draft\",\n    \"title\": \"Pantau Kebun\",\n    \"summary\": \"Catatan panen untuk kebun komunitas.\",\n    \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n    \"category_id\": 4,\n    \"year\": 2026,\n    \"client\": \"Komunitas Kebun\",\n    \"tone\": \"blue\",\n    \"cover_media_id\": null,\n    \"highlights\": null,\n    \"stack\": [\n      \"Vue 3\",\n      \"Laravel\"\n    ],\n    \"gallery\": [],\n    \"cover\": null,\n    \"version\": 2,\n    \"draft_version\": 0,\n    \"has_changes\": false,\n    \"conflict\": false,\n    \"is_lead\": true,\n    \"my_status\": \"accepted\",\n    \"lead\": {\n      \"id\": 1,\n      \"slug\": \"fathin\",\n      \"name\": \"Fathin Abrar Athaullah\"\n    },\n    \"next_lead\": null,\n    \"review\": null,\n    \"members\": [\n      {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\",\n        \"role\": \"Fullstack Developer\",\n        \"tone\": \"lime\",\n        \"photo\": null,\n        \"contribution\": \"Frontend\",\n        \"status\": \"accepted\"\n      },\n      {\n        \"id\": 2,\n        \"slug\": \"yudi\",\n        \"name\": \"Yudi\",\n        \"role\": \"UI/UX Designer\",\n        \"tone\": \"blue\",\n        \"photo\": null,\n        \"contribution\": \"API\",\n        \"status\": \"invited\"\n      }\n    ],\n    \"updated_at\": \"2026-12-24T00:40:43+07:00\"\n  }\n}"
+              "body": "{\n  \"data\": {\n    \"id\": 8,\n    \"slug\": \"pantau-kebun\",\n    \"status\": \"draft\",\n    \"title\": \"Pantau Kebun\",\n    \"summary\": \"Catatan panen untuk kebun komunitas.\",\n    \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n    \"category_id\": 4,\n    \"year\": 2026,\n    \"client\": \"Komunitas Kebun\",\n    \"tone\": \"blue\",\n    \"cover_media_id\": null,\n    \"highlights\": null,\n    \"stack\": [\n      \"Vue 3\",\n      \"Laravel\"\n    ],\n    \"gallery\": [],\n    \"category\": \"API\",\n    \"category_slug\": \"api\",\n    \"category_icon\": null,\n    \"cover\": null,\n    \"published\": false,\n    \"version\": 2,\n    \"draft_version\": 0,\n    \"has_changes\": false,\n    \"conflict\": false,\n    \"is_lead\": true,\n    \"my_status\": \"accepted\",\n    \"lead\": {\n      \"id\": 1,\n      \"slug\": \"fathin\",\n      \"name\": \"Fathin Abrar Athaullah\"\n    },\n    \"next_lead\": null,\n    \"review\": null,\n    \"members\": [\n      {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\",\n        \"role\": \"Fullstack Developer\",\n        \"tone\": \"lime\",\n        \"photo\": null,\n        \"contribution\": \"Frontend\",\n        \"status\": \"accepted\"\n      },\n      {\n        \"id\": 2,\n        \"slug\": \"yudi\",\n        \"name\": \"Yudi\",\n        \"role\": \"UI/UX Designer\",\n        \"tone\": \"blue\",\n        \"photo\": null,\n        \"contribution\": \"API\",\n        \"status\": \"invited\"\n      }\n    ],\n    \"updated_at\": \"2026-12-24T01:01:32+07:00\"\n  }\n}"
             },
             {
               "name": "401 Unauthorized",
@@ -12585,7 +12486,7 @@
               "code": 200,
               "status": "OK",
               "header": [],
-              "body": "{\n  \"data\": {\n    \"id\": 8,\n    \"slug\": \"pantau-kebun\",\n    \"status\": \"draft\",\n    \"title\": \"Pantau Kebun\",\n    \"summary\": \"Catatan panen untuk kebun komunitas.\",\n    \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n    \"category_id\": 4,\n    \"year\": 2026,\n    \"client\": \"Komunitas Kebun\",\n    \"tone\": \"blue\",\n    \"cover_media_id\": null,\n    \"highlights\": null,\n    \"stack\": [\n      \"Vue 3\",\n      \"Laravel\"\n    ],\n    \"gallery\": [],\n    \"cover\": null,\n    \"version\": 2,\n    \"draft_version\": 0,\n    \"has_changes\": false,\n    \"conflict\": false,\n    \"is_lead\": true,\n    \"my_status\": \"accepted\",\n    \"lead\": {\n      \"id\": 1,\n      \"slug\": \"fathin\",\n      \"name\": \"Fathin Abrar Athaullah\"\n    },\n    \"next_lead\": null,\n    \"review\": {\n      \"kind\": \"publish\",\n      \"status\": \"pending\",\n      \"note\": null,\n      \"submitted_at\": \"2026-12-24T00:40:43+07:00\",\n      \"reviewed_at\": null\n    },\n    \"members\": [\n      {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\",\n        \"role\": \"Fullstack Developer\",\n        \"tone\": \"lime\",\n        \"photo\": null,\n        \"contribution\": \"Frontend\",\n        \"status\": \"accepted\"\n      },\n      {\n        \"id\": 2,\n        \"slug\": \"yudi\",\n        \"name\": \"Yudi\",\n        \"role\": \"UI/UX Designer\",\n        \"tone\": \"blue\",\n        \"photo\": null,\n        \"contribution\": \"Backend\",\n        \"status\": \"accepted\"\n      }\n    ],\n    \"updated_at\": \"2026-12-24T00:40:43+07:00\"\n  }\n}"
+              "body": "{\n  \"data\": {\n    \"id\": 8,\n    \"slug\": \"pantau-kebun\",\n    \"status\": \"draft\",\n    \"title\": \"Pantau Kebun\",\n    \"summary\": \"Catatan panen untuk kebun komunitas.\",\n    \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n    \"category_id\": 4,\n    \"year\": 2026,\n    \"client\": \"Komunitas Kebun\",\n    \"tone\": \"blue\",\n    \"cover_media_id\": null,\n    \"highlights\": null,\n    \"stack\": [\n      \"Vue 3\",\n      \"Laravel\"\n    ],\n    \"gallery\": [],\n    \"category\": \"API\",\n    \"category_slug\": \"api\",\n    \"category_icon\": null,\n    \"cover\": null,\n    \"published\": false,\n    \"version\": 2,\n    \"draft_version\": 0,\n    \"has_changes\": false,\n    \"conflict\": false,\n    \"is_lead\": true,\n    \"my_status\": \"accepted\",\n    \"lead\": {\n      \"id\": 1,\n      \"slug\": \"fathin\",\n      \"name\": \"Fathin Abrar Athaullah\"\n    },\n    \"next_lead\": null,\n    \"review\": {\n      \"kind\": \"publish\",\n      \"status\": \"pending\",\n      \"note\": null,\n      \"submitted_at\": \"2026-12-24T01:01:32+07:00\",\n      \"reviewed_at\": null\n    },\n    \"members\": [\n      {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\",\n        \"role\": \"Fullstack Developer\",\n        \"tone\": \"lime\",\n        \"photo\": null,\n        \"contribution\": \"Frontend\",\n        \"status\": \"accepted\"\n      },\n      {\n        \"id\": 2,\n        \"slug\": \"yudi\",\n        \"name\": \"Yudi\",\n        \"role\": \"UI/UX Designer\",\n        \"tone\": \"blue\",\n        \"photo\": null,\n        \"contribution\": \"Backend\",\n        \"status\": \"accepted\"\n      }\n    ],\n    \"updated_at\": \"2026-12-24T01:01:32+07:00\"\n  }\n}"
             },
             {
               "name": "401 Unauthorized",
@@ -12698,7 +12599,7 @@
               "code": 200,
               "status": "OK",
               "header": [],
-              "body": "{\n  \"data\": {\n    \"id\": 8,\n    \"slug\": \"pantau-kebun\",\n    \"status\": \"draft\",\n    \"title\": \"Pantau Kebun\",\n    \"summary\": \"Catatan panen untuk kebun komunitas.\",\n    \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n    \"category_id\": 4,\n    \"year\": 2026,\n    \"client\": \"Komunitas Kebun\",\n    \"tone\": \"blue\",\n    \"cover_media_id\": null,\n    \"highlights\": null,\n    \"stack\": [\n      \"Vue 3\",\n      \"Laravel\"\n    ],\n    \"gallery\": [],\n    \"cover\": null,\n    \"version\": 2,\n    \"draft_version\": 0,\n    \"has_changes\": false,\n    \"conflict\": false,\n    \"is_lead\": true,\n    \"my_status\": \"accepted\",\n    \"lead\": {\n      \"id\": 1,\n      \"slug\": \"fathin\",\n      \"name\": \"Fathin Abrar Athaullah\"\n    },\n    \"next_lead\": null,\n    \"review\": {\n      \"kind\": \"publish\",\n      \"status\": \"cancelled\",\n      \"note\": null,\n      \"submitted_at\": \"2026-12-24T00:40:43+07:00\",\n      \"reviewed_at\": null\n    },\n    \"members\": [\n      {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\",\n        \"role\": \"Fullstack Developer\",\n        \"tone\": \"lime\",\n        \"photo\": null,\n        \"contribution\": \"Frontend\",\n        \"status\": \"accepted\"\n      },\n      {\n        \"id\": 2,\n        \"slug\": \"yudi\",\n        \"name\": \"Yudi\",\n        \"role\": \"UI/UX Designer\",\n        \"tone\": \"blue\",\n        \"photo\": null,\n        \"contribution\": \"Backend\",\n        \"status\": \"accepted\"\n      }\n    ],\n    \"updated_at\": \"2026-12-24T00:40:43+07:00\"\n  }\n}"
+              "body": "{\n  \"data\": {\n    \"id\": 8,\n    \"slug\": \"pantau-kebun\",\n    \"status\": \"draft\",\n    \"title\": \"Pantau Kebun\",\n    \"summary\": \"Catatan panen untuk kebun komunitas.\",\n    \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n    \"category_id\": 4,\n    \"year\": 2026,\n    \"client\": \"Komunitas Kebun\",\n    \"tone\": \"blue\",\n    \"cover_media_id\": null,\n    \"highlights\": null,\n    \"stack\": [\n      \"Vue 3\",\n      \"Laravel\"\n    ],\n    \"gallery\": [],\n    \"category\": \"API\",\n    \"category_slug\": \"api\",\n    \"category_icon\": null,\n    \"cover\": null,\n    \"published\": false,\n    \"version\": 2,\n    \"draft_version\": 0,\n    \"has_changes\": false,\n    \"conflict\": false,\n    \"is_lead\": true,\n    \"my_status\": \"accepted\",\n    \"lead\": {\n      \"id\": 1,\n      \"slug\": \"fathin\",\n      \"name\": \"Fathin Abrar Athaullah\"\n    },\n    \"next_lead\": null,\n    \"review\": {\n      \"kind\": \"publish\",\n      \"status\": \"cancelled\",\n      \"note\": null,\n      \"submitted_at\": \"2026-12-24T01:01:32+07:00\",\n      \"reviewed_at\": null\n    },\n    \"members\": [\n      {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\",\n        \"role\": \"Fullstack Developer\",\n        \"tone\": \"lime\",\n        \"photo\": null,\n        \"contribution\": \"Frontend\",\n        \"status\": \"accepted\"\n      },\n      {\n        \"id\": 2,\n        \"slug\": \"yudi\",\n        \"name\": \"Yudi\",\n        \"role\": \"UI/UX Designer\",\n        \"tone\": \"blue\",\n        \"photo\": null,\n        \"contribution\": \"Backend\",\n        \"status\": \"accepted\"\n      }\n    ],\n    \"updated_at\": \"2026-12-24T01:01:32+07:00\"\n  }\n}"
             },
             {
               "name": "401 Unauthorized",
@@ -12815,7 +12716,7 @@
               "code": 200,
               "status": "OK",
               "header": [],
-              "body": "{\n  \"data\": {\n    \"id\": 8,\n    \"slug\": \"pantau-kebun\",\n    \"status\": \"draft\",\n    \"title\": \"Pantau Kebun\",\n    \"summary\": \"Catatan panen untuk kebun komunitas.\",\n    \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n    \"category_id\": 4,\n    \"year\": 2026,\n    \"client\": \"Komunitas Kebun\",\n    \"tone\": \"blue\",\n    \"cover_media_id\": null,\n    \"highlights\": null,\n    \"stack\": [\n      \"Vue 3\",\n      \"Laravel\"\n    ],\n    \"gallery\": [],\n    \"cover\": null,\n    \"version\": 2,\n    \"draft_version\": 0,\n    \"has_changes\": false,\n    \"conflict\": false,\n    \"is_lead\": true,\n    \"my_status\": \"accepted\",\n    \"lead\": {\n      \"id\": 1,\n      \"slug\": \"fathin\",\n      \"name\": \"Fathin Abrar Athaullah\"\n    },\n    \"next_lead\": null,\n    \"review\": {\n      \"kind\": \"publish\",\n      \"status\": \"pending\",\n      \"note\": null,\n      \"submitted_at\": \"2026-12-24T00:40:43+07:00\",\n      \"reviewed_at\": null\n    },\n    \"members\": [\n      {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\",\n        \"role\": \"Fullstack Developer\",\n        \"tone\": \"lime\",\n        \"photo\": null,\n        \"contribution\": \"Frontend\",\n        \"status\": \"accepted\"\n      },\n      {\n        \"id\": 2,\n        \"slug\": \"yudi\",\n        \"name\": \"Yudi\",\n        \"role\": \"UI/UX Designer\",\n        \"tone\": \"blue\",\n        \"photo\": null,\n        \"contribution\": \"Backend\",\n        \"status\": \"accepted\"\n      }\n    ],\n    \"updated_at\": \"2026-12-24T00:40:43+07:00\"\n  }\n}"
+              "body": "{\n  \"data\": {\n    \"id\": 8,\n    \"slug\": \"pantau-kebun\",\n    \"status\": \"draft\",\n    \"title\": \"Pantau Kebun\",\n    \"summary\": \"Catatan panen untuk kebun komunitas.\",\n    \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n    \"category_id\": 4,\n    \"year\": 2026,\n    \"client\": \"Komunitas Kebun\",\n    \"tone\": \"blue\",\n    \"cover_media_id\": null,\n    \"highlights\": null,\n    \"stack\": [\n      \"Vue 3\",\n      \"Laravel\"\n    ],\n    \"gallery\": [],\n    \"category\": \"API\",\n    \"category_slug\": \"api\",\n    \"category_icon\": null,\n    \"cover\": null,\n    \"published\": false,\n    \"version\": 2,\n    \"draft_version\": 0,\n    \"has_changes\": false,\n    \"conflict\": false,\n    \"is_lead\": true,\n    \"my_status\": \"accepted\",\n    \"lead\": {\n      \"id\": 1,\n      \"slug\": \"fathin\",\n      \"name\": \"Fathin Abrar Athaullah\"\n    },\n    \"next_lead\": null,\n    \"review\": {\n      \"kind\": \"publish\",\n      \"status\": \"pending\",\n      \"note\": null,\n      \"submitted_at\": \"2026-12-24T01:01:32+07:00\",\n      \"reviewed_at\": null\n    },\n    \"members\": [\n      {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\",\n        \"role\": \"Fullstack Developer\",\n        \"tone\": \"lime\",\n        \"photo\": null,\n        \"contribution\": \"Frontend\",\n        \"status\": \"accepted\"\n      },\n      {\n        \"id\": 2,\n        \"slug\": \"yudi\",\n        \"name\": \"Yudi\",\n        \"role\": \"UI/UX Designer\",\n        \"tone\": \"blue\",\n        \"photo\": null,\n        \"contribution\": \"Backend\",\n        \"status\": \"accepted\"\n      }\n    ],\n    \"updated_at\": \"2026-12-24T01:01:32+07:00\"\n  }\n}"
             },
             {
               "name": "401 Unauthorized",
@@ -12870,7 +12771,7 @@
                 "value": "application/json"
               }
             ],
-            "description": "Pengajuan yang menunggu, terlama dulu. `before` dan `changes` hanya memuat kolom yang berbeda dari versi terbit. Akses dengan token admin. 401 jika sesi berakhir."
+            "description": "Pengajuan yang menunggu, terlama dulu. `before` dan `changes` hanya memuat kolom yang berbeda dari versi terbit; `content` memuat isi yang perlu dibaca admin. Id gambar dan kategorinya dijelaskan di `images` dan `categories`. Akses dengan token admin. 401 jika sesi berakhir."
           },
           "event": [
             {
@@ -12899,12 +12800,12 @@
                     "value": "application/json"
                   }
                 ],
-                "description": "Pengajuan yang menunggu, terlama dulu. `before` dan `changes` hanya memuat kolom yang berbeda dari versi terbit. Akses dengan token admin. 401 jika sesi berakhir."
+                "description": "Pengajuan yang menunggu, terlama dulu. `before` dan `changes` hanya memuat kolom yang berbeda dari versi terbit; `content` memuat isi yang perlu dibaca admin. Id gambar dan kategorinya dijelaskan di `images` dan `categories`. Akses dengan token admin. 401 jika sesi berakhir."
               },
               "code": 200,
               "status": "OK",
               "header": [],
-              "body": "{\n  \"data\": [\n    {\n      \"id\": 2,\n      \"kind\": \"publish\",\n      \"submitted_at\": \"2026-12-24T00:40:43+07:00\",\n      \"project\": {\n        \"id\": 8,\n        \"slug\": \"pantau-kebun\",\n        \"title\": \"Pantau Kebun\",\n        \"status\": \"draft\",\n        \"version\": 2,\n        \"draft_version\": 0\n      },\n      \"lead\": {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\"\n      },\n      \"conflict\": false,\n      \"before\": {},\n      \"changes\": {}\n    }\n  ],\n  \"meta\": {\n    \"total\": 1\n  }\n}"
+              "body": "{\n  \"data\": [\n    {\n      \"id\": 2,\n      \"kind\": \"publish\",\n      \"submitted_at\": \"2026-12-24T01:01:32+07:00\",\n      \"project\": {\n        \"id\": 8,\n        \"slug\": \"pantau-kebun\",\n        \"title\": \"Pantau Kebun\",\n        \"status\": \"draft\",\n        \"version\": 2,\n        \"draft_version\": 0\n      },\n      \"lead\": {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\"\n      },\n      \"conflict\": false,\n      \"before\": {},\n      \"changes\": {},\n      \"content\": {\n        \"title\": \"Pantau Kebun\",\n        \"summary\": \"Catatan panen untuk kebun komunitas.\",\n        \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n        \"category_id\": 4,\n        \"year\": 2026,\n        \"client\": \"Komunitas Kebun\",\n        \"tone\": \"blue\",\n        \"cover_media_id\": null,\n        \"highlights\": null,\n        \"stack\": [\n          \"Vue 3\",\n          \"Laravel\"\n        ],\n        \"gallery\": []\n      },\n      \"images\": {},\n      \"categories\": {\n        \"4\": \"API\"\n      }\n    }\n  ],\n  \"meta\": {\n    \"total\": 1\n  }\n}"
             },
             {
               "name": "401 Unauthorized",
@@ -12921,7 +12822,7 @@
                     "value": "application/json"
                   }
                 ],
-                "description": "Pengajuan yang menunggu, terlama dulu. `before` dan `changes` hanya memuat kolom yang berbeda dari versi terbit. Akses dengan token admin. 401 jika sesi berakhir."
+                "description": "Pengajuan yang menunggu, terlama dulu. `before` dan `changes` hanya memuat kolom yang berbeda dari versi terbit; `content` memuat isi yang perlu dibaca admin. Id gambar dan kategorinya dijelaskan di `images` dan `categories`. Akses dengan token admin. 401 jika sesi berakhir."
               },
               "code": 401,
               "status": "Unauthorized",
@@ -13032,7 +12933,7 @@
                 "value": "application/json"
               }
             ],
-            "description": "`approve` atau `return` (dengan `note`). 409 bila tidak ada pengajuan, versi basi, atau versi terbit berubah; kirim `rebase: true` untuk tetap menyetujui. Akses dengan token admin. 401 jika sesi berakhir.",
+            "description": "`approve` atau `return` (dengan `note`). 422 bila isi belum lengkap untuk terbit. 409 bila tidak ada pengajuan, versi basi, atau versi terbit berubah; kirim `rebase: true` untuk tetap menyetujui. Akses dengan token admin. 401 jika sesi berakhir.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"action\": \"approve\",\n  \"version\": {{team_version}},\n  \"draft_version\": {{team_draft_version}}\n}"
@@ -13067,7 +12968,7 @@
                     "value": "application/json"
                   }
                 ],
-                "description": "`approve` atau `return` (dengan `note`). 409 bila tidak ada pengajuan, versi basi, atau versi terbit berubah; kirim `rebase: true` untuk tetap menyetujui. Akses dengan token admin. 401 jika sesi berakhir.",
+                "description": "`approve` atau `return` (dengan `note`). 422 bila isi belum lengkap untuk terbit. 409 bila tidak ada pengajuan, versi basi, atau versi terbit berubah; kirim `rebase: true` untuk tetap menyetujui. Akses dengan token admin. 401 jika sesi berakhir.",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"action\": \"approve\",\n  \"version\": {{team_version}},\n  \"draft_version\": {{team_draft_version}}\n}"
@@ -13093,7 +12994,7 @@
                     "value": "application/json"
                   }
                 ],
-                "description": "`approve` atau `return` (dengan `note`). 409 bila tidak ada pengajuan, versi basi, atau versi terbit berubah; kirim `rebase: true` untuk tetap menyetujui. Akses dengan token admin. 401 jika sesi berakhir.",
+                "description": "`approve` atau `return` (dengan `note`). 422 bila isi belum lengkap untuk terbit. 409 bila tidak ada pengajuan, versi basi, atau versi terbit berubah; kirim `rebase: true` untuk tetap menyetujui. Akses dengan token admin. 401 jika sesi berakhir.",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"action\": \"approve\",\n  \"version\": {{team_version}},\n  \"draft_version\": {{team_draft_version}}\n}"
@@ -13187,7 +13088,7 @@
               "code": 200,
               "status": "OK",
               "header": [],
-              "body": "{\n  \"data\": {\n    \"id\": 8,\n    \"slug\": \"pantau-kebun\",\n    \"status\": \"published\",\n    \"title\": \"Pantau Kebun Kota\",\n    \"summary\": \"Catatan panen untuk kebun komunitas.\",\n    \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n    \"category_id\": 4,\n    \"year\": 2026,\n    \"client\": \"Komunitas Kebun\",\n    \"tone\": \"blue\",\n    \"cover_media_id\": null,\n    \"highlights\": null,\n    \"stack\": [\n      \"Vue 3\",\n      \"Laravel\"\n    ],\n    \"gallery\": [],\n    \"cover\": null,\n    \"version\": 3,\n    \"draft_version\": 2,\n    \"has_changes\": true,\n    \"conflict\": false,\n    \"is_lead\": true,\n    \"my_status\": \"accepted\",\n    \"lead\": {\n      \"id\": 1,\n      \"slug\": \"fathin\",\n      \"name\": \"Fathin Abrar Athaullah\"\n    },\n    \"next_lead\": null,\n    \"review\": {\n      \"kind\": \"publish\",\n      \"status\": \"approved\",\n      \"note\": null,\n      \"submitted_at\": \"2026-12-24T00:40:43+07:00\",\n      \"reviewed_at\": \"2026-12-24T00:40:43+07:00\"\n    },\n    \"members\": [\n      {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\",\n        \"role\": \"Fullstack Developer\",\n        \"tone\": \"lime\",\n        \"photo\": null,\n        \"contribution\": \"Frontend\",\n        \"status\": \"accepted\"\n      },\n      {\n        \"id\": 2,\n        \"slug\": \"yudi\",\n        \"name\": \"Yudi\",\n        \"role\": \"UI/UX Designer\",\n        \"tone\": \"blue\",\n        \"photo\": null,\n        \"contribution\": \"Backend\",\n        \"status\": \"accepted\"\n      }\n    ],\n    \"updated_at\": \"2026-12-24T00:40:44+07:00\"\n  }\n}"
+              "body": "{\n  \"data\": {\n    \"id\": 8,\n    \"slug\": \"pantau-kebun\",\n    \"status\": \"published\",\n    \"title\": \"Pantau Kebun Kota\",\n    \"summary\": \"Catatan panen untuk kebun komunitas.\",\n    \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n    \"category_id\": 4,\n    \"year\": 2026,\n    \"client\": \"Komunitas Kebun\",\n    \"tone\": \"blue\",\n    \"cover_media_id\": null,\n    \"highlights\": null,\n    \"stack\": [\n      \"Vue 3\",\n      \"Laravel\"\n    ],\n    \"gallery\": [],\n    \"category\": \"API\",\n    \"category_slug\": \"api\",\n    \"category_icon\": null,\n    \"cover\": null,\n    \"published\": true,\n    \"version\": 3,\n    \"draft_version\": 2,\n    \"has_changes\": true,\n    \"conflict\": false,\n    \"is_lead\": true,\n    \"my_status\": \"accepted\",\n    \"lead\": {\n      \"id\": 1,\n      \"slug\": \"fathin\",\n      \"name\": \"Fathin Abrar Athaullah\"\n    },\n    \"next_lead\": null,\n    \"review\": {\n      \"kind\": \"publish\",\n      \"status\": \"approved\",\n      \"note\": null,\n      \"submitted_at\": \"2026-12-24T01:01:32+07:00\",\n      \"reviewed_at\": \"2026-12-24T01:01:32+07:00\"\n    },\n    \"members\": [\n      {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\",\n        \"role\": \"Fullstack Developer\",\n        \"tone\": \"lime\",\n        \"photo\": null,\n        \"contribution\": \"Frontend\",\n        \"status\": \"accepted\"\n      },\n      {\n        \"id\": 2,\n        \"slug\": \"yudi\",\n        \"name\": \"Yudi\",\n        \"role\": \"UI/UX Designer\",\n        \"tone\": \"blue\",\n        \"photo\": null,\n        \"contribution\": \"Backend\",\n        \"status\": \"accepted\"\n      }\n    ],\n    \"updated_at\": \"2026-12-24T01:01:32+07:00\"\n  }\n}"
             },
             {
               "name": "401 Unauthorized",
@@ -13308,7 +13209,7 @@
               "code": 200,
               "status": "OK",
               "header": [],
-              "body": "{\n  \"data\": {\n    \"id\": 8,\n    \"slug\": \"pantau-kebun\",\n    \"status\": \"published\",\n    \"title\": \"Pantau Kebun\",\n    \"summary\": \"Catatan panen untuk kebun komunitas.\",\n    \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n    \"category_id\": 4,\n    \"year\": 2026,\n    \"client\": \"Komunitas Kebun\",\n    \"tone\": \"blue\",\n    \"cover_media_id\": null,\n    \"highlights\": null,\n    \"stack\": [\n      \"Vue 3\",\n      \"Laravel\"\n    ],\n    \"gallery\": [],\n    \"cover\": null,\n    \"version\": 3,\n    \"draft_version\": 3,\n    \"has_changes\": false,\n    \"conflict\": false,\n    \"is_lead\": true,\n    \"my_status\": \"accepted\",\n    \"lead\": {\n      \"id\": 1,\n      \"slug\": \"fathin\",\n      \"name\": \"Fathin Abrar Athaullah\"\n    },\n    \"next_lead\": null,\n    \"review\": {\n      \"kind\": \"publish\",\n      \"status\": \"approved\",\n      \"note\": null,\n      \"submitted_at\": \"2026-12-24T00:40:43+07:00\",\n      \"reviewed_at\": \"2026-12-24T00:40:43+07:00\"\n    },\n    \"members\": [\n      {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\",\n        \"role\": \"Fullstack Developer\",\n        \"tone\": \"lime\",\n        \"photo\": null,\n        \"contribution\": \"Frontend\",\n        \"status\": \"accepted\"\n      },\n      {\n        \"id\": 2,\n        \"slug\": \"yudi\",\n        \"name\": \"Yudi\",\n        \"role\": \"UI/UX Designer\",\n        \"tone\": \"blue\",\n        \"photo\": null,\n        \"contribution\": \"Backend\",\n        \"status\": \"accepted\"\n      }\n    ],\n    \"updated_at\": \"2026-12-24T00:40:44+07:00\"\n  }\n}"
+              "body": "{\n  \"data\": {\n    \"id\": 8,\n    \"slug\": \"pantau-kebun\",\n    \"status\": \"published\",\n    \"title\": \"Pantau Kebun\",\n    \"summary\": \"Catatan panen untuk kebun komunitas.\",\n    \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n    \"category_id\": 4,\n    \"year\": 2026,\n    \"client\": \"Komunitas Kebun\",\n    \"tone\": \"blue\",\n    \"cover_media_id\": null,\n    \"highlights\": null,\n    \"stack\": [\n      \"Vue 3\",\n      \"Laravel\"\n    ],\n    \"gallery\": [],\n    \"category\": \"API\",\n    \"category_slug\": \"api\",\n    \"category_icon\": null,\n    \"cover\": null,\n    \"published\": true,\n    \"version\": 3,\n    \"draft_version\": 3,\n    \"has_changes\": false,\n    \"conflict\": false,\n    \"is_lead\": true,\n    \"my_status\": \"accepted\",\n    \"lead\": {\n      \"id\": 1,\n      \"slug\": \"fathin\",\n      \"name\": \"Fathin Abrar Athaullah\"\n    },\n    \"next_lead\": null,\n    \"review\": {\n      \"kind\": \"publish\",\n      \"status\": \"approved\",\n      \"note\": null,\n      \"submitted_at\": \"2026-12-24T01:01:32+07:00\",\n      \"reviewed_at\": \"2026-12-24T01:01:32+07:00\"\n    },\n    \"members\": [\n      {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\",\n        \"role\": \"Fullstack Developer\",\n        \"tone\": \"lime\",\n        \"photo\": null,\n        \"contribution\": \"Frontend\",\n        \"status\": \"accepted\"\n      },\n      {\n        \"id\": 2,\n        \"slug\": \"yudi\",\n        \"name\": \"Yudi\",\n        \"role\": \"UI/UX Designer\",\n        \"tone\": \"blue\",\n        \"photo\": null,\n        \"contribution\": \"Backend\",\n        \"status\": \"accepted\"\n      }\n    ],\n    \"updated_at\": \"2026-12-24T01:01:32+07:00\"\n  }\n}"
             },
             {
               "name": "401 Unauthorized",
@@ -13429,7 +13330,7 @@
               "code": 200,
               "status": "OK",
               "header": [],
-              "body": "{\n  \"data\": {\n    \"id\": 8,\n    \"slug\": \"pantau-kebun\",\n    \"status\": \"published\",\n    \"title\": \"Pantau Kebun\",\n    \"summary\": \"Catatan panen untuk kebun komunitas.\",\n    \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n    \"category_id\": 4,\n    \"year\": 2026,\n    \"client\": \"Komunitas Kebun\",\n    \"tone\": \"blue\",\n    \"cover_media_id\": null,\n    \"highlights\": null,\n    \"stack\": [\n      \"Vue 3\",\n      \"Laravel\"\n    ],\n    \"gallery\": [],\n    \"cover\": null,\n    \"version\": 3,\n    \"draft_version\": 3,\n    \"has_changes\": false,\n    \"conflict\": false,\n    \"is_lead\": true,\n    \"my_status\": \"accepted\",\n    \"lead\": {\n      \"id\": 1,\n      \"slug\": \"fathin\",\n      \"name\": \"Fathin Abrar Athaullah\"\n    },\n    \"next_lead\": {\n      \"id\": 2,\n      \"slug\": \"yudi\",\n      \"name\": \"Yudi\"\n    },\n    \"review\": {\n      \"kind\": \"publish\",\n      \"status\": \"approved\",\n      \"note\": null,\n      \"submitted_at\": \"2026-12-24T00:40:43+07:00\",\n      \"reviewed_at\": \"2026-12-24T00:40:43+07:00\"\n    },\n    \"members\": [\n      {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\",\n        \"role\": \"Fullstack Developer\",\n        \"tone\": \"lime\",\n        \"photo\": null,\n        \"contribution\": \"Frontend\",\n        \"status\": \"accepted\"\n      },\n      {\n        \"id\": 2,\n        \"slug\": \"yudi\",\n        \"name\": \"Yudi\",\n        \"role\": \"UI/UX Designer\",\n        \"tone\": \"blue\",\n        \"photo\": null,\n        \"contribution\": \"Backend\",\n        \"status\": \"accepted\"\n      }\n    ],\n    \"updated_at\": \"2026-12-24T00:40:44+07:00\"\n  }\n}"
+              "body": "{\n  \"data\": {\n    \"id\": 8,\n    \"slug\": \"pantau-kebun\",\n    \"status\": \"published\",\n    \"title\": \"Pantau Kebun\",\n    \"summary\": \"Catatan panen untuk kebun komunitas.\",\n    \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n    \"category_id\": 4,\n    \"year\": 2026,\n    \"client\": \"Komunitas Kebun\",\n    \"tone\": \"blue\",\n    \"cover_media_id\": null,\n    \"highlights\": null,\n    \"stack\": [\n      \"Vue 3\",\n      \"Laravel\"\n    ],\n    \"gallery\": [],\n    \"category\": \"API\",\n    \"category_slug\": \"api\",\n    \"category_icon\": null,\n    \"cover\": null,\n    \"published\": true,\n    \"version\": 3,\n    \"draft_version\": 3,\n    \"has_changes\": false,\n    \"conflict\": false,\n    \"is_lead\": true,\n    \"my_status\": \"accepted\",\n    \"lead\": {\n      \"id\": 1,\n      \"slug\": \"fathin\",\n      \"name\": \"Fathin Abrar Athaullah\"\n    },\n    \"next_lead\": {\n      \"id\": 2,\n      \"slug\": \"yudi\",\n      \"name\": \"Yudi\"\n    },\n    \"review\": {\n      \"kind\": \"publish\",\n      \"status\": \"approved\",\n      \"note\": null,\n      \"submitted_at\": \"2026-12-24T01:01:32+07:00\",\n      \"reviewed_at\": \"2026-12-24T01:01:32+07:00\"\n    },\n    \"members\": [\n      {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\",\n        \"role\": \"Fullstack Developer\",\n        \"tone\": \"lime\",\n        \"photo\": null,\n        \"contribution\": \"Frontend\",\n        \"status\": \"accepted\"\n      },\n      {\n        \"id\": 2,\n        \"slug\": \"yudi\",\n        \"name\": \"Yudi\",\n        \"role\": \"UI/UX Designer\",\n        \"tone\": \"blue\",\n        \"photo\": null,\n        \"contribution\": \"Backend\",\n        \"status\": \"accepted\"\n      }\n    ],\n    \"updated_at\": \"2026-12-24T01:01:32+07:00\"\n  }\n}"
             },
             {
               "name": "401 Unauthorized",
@@ -13772,7 +13673,7 @@
               "code": 200,
               "status": "OK",
               "header": [],
-              "body": "{\n  \"data\": {\n    \"id\": 8,\n    \"slug\": \"pantau-kebun\",\n    \"status\": \"published\",\n    \"title\": \"Pantau Kebun\",\n    \"summary\": \"Catatan panen untuk kebun komunitas.\",\n    \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n    \"category_id\": 4,\n    \"year\": 2026,\n    \"client\": \"Komunitas Kebun\",\n    \"tone\": \"blue\",\n    \"cover_media_id\": null,\n    \"highlights\": null,\n    \"stack\": [\n      \"Vue 3\",\n      \"Laravel\"\n    ],\n    \"gallery\": [],\n    \"cover\": null,\n    \"version\": 3,\n    \"draft_version\": 3,\n    \"has_changes\": false,\n    \"conflict\": false,\n    \"is_lead\": true,\n    \"my_status\": \"accepted\",\n    \"lead\": {\n      \"id\": 2,\n      \"slug\": \"yudi\",\n      \"name\": \"Yudi\"\n    },\n    \"next_lead\": null,\n    \"review\": {\n      \"kind\": \"publish\",\n      \"status\": \"approved\",\n      \"note\": null,\n      \"submitted_at\": \"2026-12-24T00:40:43+07:00\",\n      \"reviewed_at\": \"2026-12-24T00:40:43+07:00\"\n    },\n    \"members\": [\n      {\n        \"id\": 2,\n        \"slug\": \"yudi\",\n        \"name\": \"Yudi\",\n        \"role\": \"UI/UX Designer\",\n        \"tone\": \"blue\",\n        \"photo\": null,\n        \"contribution\": \"Backend\",\n        \"status\": \"accepted\"\n      },\n      {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\",\n        \"role\": \"Fullstack Developer\",\n        \"tone\": \"lime\",\n        \"photo\": null,\n        \"contribution\": null,\n        \"status\": \"invited\"\n      }\n    ],\n    \"updated_at\": \"2026-12-24T00:40:44+07:00\"\n  }\n}"
+              "body": "{\n  \"data\": {\n    \"id\": 8,\n    \"slug\": \"pantau-kebun\",\n    \"status\": \"published\",\n    \"title\": \"Pantau Kebun\",\n    \"summary\": \"Catatan panen untuk kebun komunitas.\",\n    \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n    \"category_id\": 4,\n    \"year\": 2026,\n    \"client\": \"Komunitas Kebun\",\n    \"tone\": \"blue\",\n    \"cover_media_id\": null,\n    \"highlights\": null,\n    \"stack\": [\n      \"Vue 3\",\n      \"Laravel\"\n    ],\n    \"gallery\": [],\n    \"category\": \"API\",\n    \"category_slug\": \"api\",\n    \"category_icon\": null,\n    \"cover\": null,\n    \"published\": true,\n    \"version\": 3,\n    \"draft_version\": 3,\n    \"has_changes\": false,\n    \"conflict\": false,\n    \"is_lead\": true,\n    \"my_status\": \"accepted\",\n    \"lead\": {\n      \"id\": 2,\n      \"slug\": \"yudi\",\n      \"name\": \"Yudi\"\n    },\n    \"next_lead\": null,\n    \"review\": {\n      \"kind\": \"publish\",\n      \"status\": \"approved\",\n      \"note\": null,\n      \"submitted_at\": \"2026-12-24T01:01:32+07:00\",\n      \"reviewed_at\": \"2026-12-24T01:01:32+07:00\"\n    },\n    \"members\": [\n      {\n        \"id\": 2,\n        \"slug\": \"yudi\",\n        \"name\": \"Yudi\",\n        \"role\": \"UI/UX Designer\",\n        \"tone\": \"blue\",\n        \"photo\": null,\n        \"contribution\": \"Backend\",\n        \"status\": \"accepted\"\n      },\n      {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\",\n        \"role\": \"Fullstack Developer\",\n        \"tone\": \"lime\",\n        \"photo\": null,\n        \"contribution\": null,\n        \"status\": \"invited\"\n      }\n    ],\n    \"updated_at\": \"2026-12-24T01:01:32+07:00\"\n  }\n}"
             },
             {
               "name": "401 Unauthorized",
@@ -13885,7 +13786,7 @@
               "code": 200,
               "status": "OK",
               "header": [],
-              "body": "{\n  \"data\": {\n    \"id\": 8,\n    \"slug\": \"pantau-kebun\",\n    \"status\": \"published\",\n    \"title\": \"Pantau Kebun\",\n    \"summary\": \"Catatan panen untuk kebun komunitas.\",\n    \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n    \"category_id\": 4,\n    \"year\": 2026,\n    \"client\": \"Komunitas Kebun\",\n    \"tone\": \"blue\",\n    \"cover_media_id\": null,\n    \"highlights\": null,\n    \"stack\": [\n      \"Vue 3\",\n      \"Laravel\"\n    ],\n    \"gallery\": [],\n    \"cover\": null,\n    \"version\": 3,\n    \"draft_version\": 3,\n    \"has_changes\": false,\n    \"conflict\": false,\n    \"is_lead\": true,\n    \"my_status\": \"accepted\",\n    \"lead\": {\n      \"id\": 2,\n      \"slug\": \"yudi\",\n      \"name\": \"Yudi\"\n    },\n    \"next_lead\": null,\n    \"review\": {\n      \"kind\": \"publish\",\n      \"status\": \"approved\",\n      \"note\": null,\n      \"submitted_at\": \"2026-12-24T00:40:43+07:00\",\n      \"reviewed_at\": \"2026-12-24T00:40:43+07:00\"\n    },\n    \"members\": [\n      {\n        \"id\": 2,\n        \"slug\": \"yudi\",\n        \"name\": \"Yudi\",\n        \"role\": \"UI/UX Designer\",\n        \"tone\": \"blue\",\n        \"photo\": null,\n        \"contribution\": \"Backend\",\n        \"status\": \"accepted\"\n      }\n    ],\n    \"updated_at\": \"2026-12-24T00:40:44+07:00\"\n  }\n}"
+              "body": "{\n  \"data\": {\n    \"id\": 8,\n    \"slug\": \"pantau-kebun\",\n    \"status\": \"published\",\n    \"title\": \"Pantau Kebun\",\n    \"summary\": \"Catatan panen untuk kebun komunitas.\",\n    \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n    \"category_id\": 4,\n    \"year\": 2026,\n    \"client\": \"Komunitas Kebun\",\n    \"tone\": \"blue\",\n    \"cover_media_id\": null,\n    \"highlights\": null,\n    \"stack\": [\n      \"Vue 3\",\n      \"Laravel\"\n    ],\n    \"gallery\": [],\n    \"category\": \"API\",\n    \"category_slug\": \"api\",\n    \"category_icon\": null,\n    \"cover\": null,\n    \"published\": true,\n    \"version\": 3,\n    \"draft_version\": 3,\n    \"has_changes\": false,\n    \"conflict\": false,\n    \"is_lead\": true,\n    \"my_status\": \"accepted\",\n    \"lead\": {\n      \"id\": 2,\n      \"slug\": \"yudi\",\n      \"name\": \"Yudi\"\n    },\n    \"next_lead\": null,\n    \"review\": {\n      \"kind\": \"publish\",\n      \"status\": \"approved\",\n      \"note\": null,\n      \"submitted_at\": \"2026-12-24T01:01:32+07:00\",\n      \"reviewed_at\": \"2026-12-24T01:01:32+07:00\"\n    },\n    \"members\": [\n      {\n        \"id\": 2,\n        \"slug\": \"yudi\",\n        \"name\": \"Yudi\",\n        \"role\": \"UI/UX Designer\",\n        \"tone\": \"blue\",\n        \"photo\": null,\n        \"contribution\": \"Backend\",\n        \"status\": \"accepted\"\n      }\n    ],\n    \"updated_at\": \"2026-12-24T01:01:32+07:00\"\n  }\n}"
             },
             {
               "name": "401 Unauthorized",
@@ -14083,7 +13984,7 @@
               "code": 200,
               "status": "OK",
               "header": [],
-              "body": "{\n  \"data\": {\n    \"id\": 8,\n    \"slug\": \"pantau-kebun\",\n    \"title\": \"Pantau Kebun\",\n    \"summary\": \"Catatan panen untuk kebun komunitas.\",\n    \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n    \"category\": \"API\",\n    \"category_slug\": \"api\",\n    \"category_icon\": null,\n    \"year\": 2026,\n    \"client\": \"Komunitas Kebun\",\n    \"tone\": \"blue\",\n    \"featured\": false,\n    \"highlights\": [],\n    \"stack\": [\n      \"Vue 3\",\n      \"Laravel\"\n    ],\n    \"published_at\": \"2026-12-24T00:40:43+07:00\",\n    \"cover\": null,\n    \"gallery\": [],\n    \"category_id\": 4,\n    \"status\": \"published\",\n    \"version\": 3,\n    \"draft_version\": 3,\n    \"has_changes\": false,\n    \"lead\": {\n      \"id\": 1,\n      \"slug\": \"fathin\",\n      \"name\": \"Fathin Abrar Athaullah\"\n    },\n    \"pending_review\": null,\n    \"sort_order\": 7,\n    \"cover_media_id\": null,\n    \"seo_title\": null,\n    \"seo_description\": null,\n    \"created_at\": \"2026-12-24T00:40:43+07:00\",\n    \"updated_at\": \"2026-12-24T00:40:44+07:00\",\n    \"members\": [\n      {\n        \"id\": 2,\n        \"slug\": \"yudi\",\n        \"name\": \"Yudi\",\n        \"role\": \"UI/UX Designer\",\n        \"tone\": \"blue\",\n        \"photo\": null,\n        \"contribution\": \"Backend\",\n        \"status\": \"accepted\"\n      },\n      {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\",\n        \"role\": \"Fullstack Developer\",\n        \"tone\": \"lime\",\n        \"photo\": null,\n        \"contribution\": null,\n        \"status\": \"accepted\"\n      }\n    ]\n  }\n}"
+              "body": "{\n  \"data\": {\n    \"id\": 8,\n    \"slug\": \"pantau-kebun\",\n    \"title\": \"Pantau Kebun\",\n    \"summary\": \"Catatan panen untuk kebun komunitas.\",\n    \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n    \"category\": \"API\",\n    \"category_slug\": \"api\",\n    \"category_icon\": null,\n    \"year\": 2026,\n    \"client\": \"Komunitas Kebun\",\n    \"tone\": \"blue\",\n    \"featured\": false,\n    \"highlights\": [],\n    \"stack\": [\n      \"Vue 3\",\n      \"Laravel\"\n    ],\n    \"published_at\": \"2026-12-24T01:01:32+07:00\",\n    \"cover\": null,\n    \"gallery\": [],\n    \"category_id\": 4,\n    \"status\": \"published\",\n    \"version\": 3,\n    \"draft_version\": 3,\n    \"has_changes\": false,\n    \"lead\": {\n      \"id\": 1,\n      \"slug\": \"fathin\",\n      \"name\": \"Fathin Abrar Athaullah\"\n    },\n    \"pending_review\": null,\n    \"sort_order\": 7,\n    \"cover_media_id\": null,\n    \"seo_title\": null,\n    \"seo_description\": null,\n    \"created_at\": \"2026-12-24T01:01:32+07:00\",\n    \"updated_at\": \"2026-12-24T01:01:33+07:00\",\n    \"members\": [\n      {\n        \"id\": 2,\n        \"slug\": \"yudi\",\n        \"name\": \"Yudi\",\n        \"role\": \"UI/UX Designer\",\n        \"tone\": \"blue\",\n        \"photo\": null,\n        \"contribution\": \"Backend\",\n        \"status\": \"accepted\"\n      },\n      {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\",\n        \"role\": \"Fullstack Developer\",\n        \"tone\": \"lime\",\n        \"photo\": null,\n        \"contribution\": null,\n        \"status\": \"accepted\"\n      }\n    ]\n  }\n}"
             },
             {
               "name": "401 Unauthorized",
