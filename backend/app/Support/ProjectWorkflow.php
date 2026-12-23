@@ -177,6 +177,7 @@ class ProjectWorkflow
             self::write($project, [], Project::STATUS_ARCHIVED);
         } else {
             abort_if($project->draft !== null && $project->draft_base !== $project->version && ! $rebase, 409, 'Versi terbit berubah sejak perubahan ini dibuat. Periksa lagi sebelum menyetujui.');
+            self::ensureComplete($project);
             $data = $project->draft ?? [];
             // Kategori bisa saja dihapus admin selama perubahan menunggu.
             if (isset($data['category_id']) && ! Category::whereKey($data['category_id'])->exists()) {

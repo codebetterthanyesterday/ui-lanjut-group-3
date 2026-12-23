@@ -16,7 +16,7 @@ class PortfolioController
         $member = $request->user()->member;
 
         return ['projects' => $member->acceptedProjects()->published()->get()->map(fn ($p) => ['id' => $p->id, 'title' => $p->title, 'contribution' => $p->pivot->contribution, 'visible' => (bool) $p->pivot->visible, 'personal_featured' => (bool) $p->pivot->personal_featured, 'personal_order' => $p->pivot->personal_order]),
-            'proposals' => DB::table('project_proposals')->where('member_id', $member->id)->latest('id')->get()];
+            'proposals' => DB::table('project_proposals')->where('member_id', $member->id)->where('status', '!=', 'converted')->latest('id')->get(['id', 'title', 'summary', 'status', 'created_at'])];
     }
 
     public function update(Request $request, int $id)
@@ -26,24 +26,6 @@ class PortfolioController
         $changes = $request->validate(['contribution' => 'nullable|string|max:100', 'visible' => 'boolean', 'personal_featured' => 'boolean', 'personal_order' => 'integer|min:0|max:9999']);
         $member->projects()->updateExistingPivot($project->id, $changes);
         $member->record("Kontribusi proyek $id diperbarui");
-
-        return response()->noContent();
-    }
-
-    public function propose(Request $request)
-    {
-        $data = $request->validate(['title' => 'required|string|max:120', 'summary' => 'required|string|max:2000']);
-        DB::table('project_proposals')->insert($data + ['user_id' => $request->user()->id, 'member_id' => $request->user()->member->id]);
-        $request->user()->member->record('Proyek diajukan');
-
-        return response()->noContent();
-    }
-
-    public function review(Request $request, Member $member, int $id)
-    {
-        $data = $request->validate(['status' => 'required|in:accepted,rejected']);
-        abort_unless(DB::table('project_proposals')->where('member_id', $member->id)->where('status', 'pending')->where('id', $id)->update($data), 404);
-        $member->record("Pengajuan $id ditinjau");
 
         return response()->noContent();
     }

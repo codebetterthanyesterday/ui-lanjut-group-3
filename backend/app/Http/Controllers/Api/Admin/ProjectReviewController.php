@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Category;
+use App\Models\Media;
 use App\Models\Project;
 use App\Models\ProjectReview;
 use App\Support\ProjectWorkflow as Workflow;
@@ -28,6 +30,11 @@ class ProjectReviewController extends Controller
                 $project = $review->project;
                 $live = Workflow::snapshot($project);
                 $changes = Workflow::changes($project);
+                $before = array_intersect_key($live, $changes);
+                // Proyek terbit cukup kolom yang berubah; selain itu seluruh isinya perlu dibaca.
+                $content = $project->status === Project::STATUS_PUBLISHED ? $changes : Workflow::working($project);
+                $sides = [$before, $content];
+                $mediaIds = array_merge(...array_map(fn ($c) => [$c['cover_media_id'] ?? null, ...array_column($c['gallery'] ?? [], 'media_id')], $sides));
 
                 return [
                     'id' => $review->id,
@@ -37,8 +44,11 @@ class ProjectReviewController extends Controller
                     'lead' => $project->lead?->only(['id', 'slug', 'name']),
                     'conflict' => $project->draft_base !== null && $project->draft_base !== $project->version,
                     // Hanya kolom yang berbeda dari versi terbit; kosong untuk terbit pertama.
-                    'before' => (object) array_intersect_key($live, $changes),
+                    'before' => (object) $before,
                     'changes' => (object) $changes,
+                    'content' => (object) $content,
+                    'images' => (object) Media::findMany(array_filter($mediaIds))->mapWithKeys(fn (Media $m) => [$m->id => $m->toImage($project->title)])->all(),
+                    'categories' => (object) Category::findMany(array_filter(array_column($sides, 'category_id')))->pluck('name', 'id')->all(),
                 ];
             }),
             'meta' => ['total' => $reviews->count()],
