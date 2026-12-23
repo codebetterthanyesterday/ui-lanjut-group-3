@@ -1,4 +1,5 @@
 <script setup>
+import { ref } from 'vue'
 import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
 
@@ -13,13 +14,35 @@ const props = defineProps({
   emptyText: { type: String, default: 'Belum ada item ditambahkan.' },
   maxItems: { type: Number, default: 20 },
   itemTitle: { type: Function, default: null },
+  /** Baris bisa dibuka-tutup; yang baru ditambahkan langsung terbuka. */
+  collapsible: { type: Boolean, default: false },
+  itemNote: { type: Function, default: null },
+  itemInvalid: { type: Function, default: null },
 })
 
 const emit = defineEmits(['update:modelValue'])
 
+const keyOf = (item, index) => item._key ?? item.id ?? index
+const opened = ref(new Set())
+
+function isOpen(item, index) {
+  return (
+    !props.collapsible ||
+    opened.value.has(keyOf(item, index)) ||
+    Boolean(props.itemInvalid?.(item, index))
+  )
+}
+
+function toggle(item, index) {
+  const key = keyOf(item, index)
+  if (!opened.value.delete(key)) opened.value.add(key)
+}
+
 function add() {
   if (props.modelValue.length >= props.maxItems) return
-  emit('update:modelValue', [...props.modelValue, props.createItem()])
+  const item = props.createItem()
+  opened.value.add(keyOf(item, props.modelValue.length))
+  emit('update:modelValue', [...props.modelValue, item])
 }
 
 function remove(index) {
@@ -55,10 +78,22 @@ function headingFor(item, index) {
     <p v-if="!modelValue.length" class="empty">{{ emptyText }}</p>
 
     <div v-else class="rep-list">
-      <div v-for="(item, index) in modelValue" :key="item._key ?? item.id ?? index" class="rep-row">
+      <div v-for="(item, index) in modelValue" :key="keyOf(item, index)" class="rep-row">
         <div class="rep-head">
-          <span class="rep-no">{{ String(index + 1).padStart(2, '0') }}</span>
-          <b class="rep-title">{{ headingFor(item, index) }}</b>
+          <button
+            v-if="collapsible"
+            type="button"
+            class="rep-toggle"
+            :aria-expanded="isOpen(item, index)"
+            @click="toggle(item, index)"
+          >
+            <AppIcon name="chevD" :size="16" class="chev" />
+            <span class="rep-text">
+              <b class="rep-title">{{ headingFor(item, index) }}</b>
+              <small v-if="itemNote?.(item, index)">{{ itemNote(item, index) }}</small>
+            </span>
+          </button>
+          <b v-else class="rep-title">{{ headingFor(item, index) }}</b>
 
           <div class="rep-acts">
             <button
@@ -93,7 +128,7 @@ function headingFor(item, index) {
           </div>
         </div>
 
-        <div class="rep-body">
+        <div v-show="isOpen(item, index)" class="rep-body">
           <slot :item="item" :index="index" :update="(patch) => updateItem(index, patch)" />
         </div>
       </div>
@@ -120,70 +155,88 @@ function headingFor(item, index) {
 .repeater {
   display: grid;
   gap: var(--space-3);
+  min-width: 0;
 }
 
 .empty {
-  padding: var(--space-4);
-  border: 1.5px dashed var(--color-line-strong);
-  border-radius: var(--radius-lg);
   color: var(--color-muted);
-  font-weight: var(--weight-semibold);
-  font-size: var(--text-sm);
 }
 
 .rep-list {
-  display: grid;
-  gap: var(--space-3);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
 }
 
-.rep-row {
-  border: 1.5px solid var(--color-line-strong);
-  border-radius: var(--radius-xl);
-  background: var(--color-surface);
-  padding: var(--space-4);
-  display: grid;
-  gap: var(--space-3);
+.rep-row + .rep-row {
+  border-top: 1px solid var(--color-line);
 }
 
 .rep-head {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  padding-bottom: var(--space-2);
-  border-bottom: 1px solid var(--color-line);
+  gap: var(--space-2);
+  min-height: 54px;
+  padding: 6px 8px 6px 16px;
 }
 
-.rep-no {
-  font-weight: var(--weight-bold);
-  font-size: var(--text-xs);
+.rep-toggle {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.chev {
+  flex: none;
   color: var(--color-muted);
-  font-variant-numeric: tabular-nums;
+  rotate: -90deg;
+  transition: rotate var(--duration-base) var(--ease-out);
+}
+
+[aria-expanded='true'] > .chev {
+  rotate: none;
+}
+
+.rep-text {
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.rep-text small {
+  display: block;
+  overflow: hidden;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .rep-title {
+  display: block;
   flex: 1;
   min-width: 0;
-  font-weight: 700;
-  font-size: var(--text-base);
-  white-space: nowrap;
   overflow: hidden;
+  font-weight: 700;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .rep-acts {
   display: flex;
+  flex: none;
   align-items: center;
-  gap: 2px;
 }
 
 .rep-acts .iconbtn {
-  width: 34px;
-  height: 34px;
-}
-
-.rep-acts .iconbtn:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
+  width: 36px;
+  height: 36px;
 }
 
 .rep-acts .danger-btn:hover {
@@ -192,7 +245,9 @@ function headingFor(item, index) {
 
 .rep-body {
   display: grid;
-  gap: var(--space-3);
+  gap: 18px;
+  min-width: 0;
+  padding: 6px 16px 18px;
 }
 
 .rep-foot {
@@ -202,9 +257,8 @@ function headingFor(item, index) {
 }
 
 .rep-count {
-  font-size: var(--text-xs);
-  font-weight: var(--weight-semibold);
   color: var(--color-muted);
+  font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
 }
 </style>

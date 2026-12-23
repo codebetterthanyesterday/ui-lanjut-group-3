@@ -102,7 +102,7 @@ describe('PageEditorView', () => {
     expect(save.attributes('disabled')).toBeDefined()
 
     await wrapper.find('[data-path="hero.lede"] textarea').setValue('Pembuka baru')
-    expect(wrapper.text()).toContain('Ada perubahan yang belum disimpan.')
+    expect(wrapper.text()).toContain('Belum disimpan')
     await wrapper.find('form').trigger('submit')
     await flushPromises()
 
@@ -160,7 +160,7 @@ describe('PageEditorView', () => {
       'POST /admin/pages/home/publish',
     ])
     expect(useToast().toasts.value.at(-1).text).toContain('Beranda diterbitkan')
-    expect(wrapper.find('.ahead').text()).toContain('Terbit')
+    expect(wrapper.find('.editor-bar').text()).toContain('Terbit')
   })
 
   it('Buang draf menghapus draf dan mengembalikan isian ke versi terbit', async () => {
@@ -349,7 +349,7 @@ describe('PageEditorView', () => {
 
       expect(lede()).toBe('Versi lama')
       expect(calls).toHaveLength(before) // tidak ada permintaan simpan
-      expect(wrapper.text()).toContain('Ada perubahan yang belum disimpan.')
+      expect(wrapper.text()).toContain('Belum disimpan')
       expect(wrapper.text()).toContain('Tidak ada perbedaan')
       const toast = useToast().toasts.value.at(-1)
       expect(toast.text).toBe(
@@ -360,7 +360,7 @@ describe('PageEditorView', () => {
       toast.action.onClick()
       await flushPromises()
       expect(lede()).toBe('Terbit')
-      expect(wrapper.text()).not.toContain('Ada perubahan yang belum disimpan.')
+      expect(wrapper.text()).not.toContain('Belum disimpan')
       expect(wrapper.findAll('.diffs li')).toHaveLength(1)
     })
 
@@ -386,7 +386,7 @@ describe('PageEditorView', () => {
         await flushPromises()
 
         expect(wrapper.find('.diffs li[data-path="layout"]').exists()).toBe(false)
-        expect(wrapper.text()).toContain('Ada perubahan yang belum disimpan.')
+        expect(wrapper.text()).toContain('Belum disimpan')
       } finally {
         REVISIONS.pop()
       }
@@ -456,7 +456,7 @@ describe('PageEditorView', () => {
         'POST /admin/pages/home/schedule',
       ])
       expect(calls.at(-1).body).toEqual({ publish_at: AT })
-      expect(wrapper.find('.ahead').text()).toContain('Terjadwal')
+      expect(wrapper.find('.editor-bar').text()).toContain('Terjadwal')
       expect(wrapper.find('.scheduled').text()).toContain('Terbit otomatis')
       expect(wrapper.find('.open-schedule').text()).toBe('Ubah jadwal')
       expect(useToast().toasts.value.at(-1).text).toContain('Beranda dijadwalkan terbit')
@@ -485,13 +485,13 @@ describe('PageEditorView', () => {
     it('Batalkan jadwal menghapus jadwal; status kembali Ada draf', async () => {
       routeSchedule({ scheduled: '2026-12-11T09:00:00+07:00' })
       const { wrapper } = await mountView(PageEditorView, '/admin/pages/home', { pageKey: 'home' })
-      expect(wrapper.find('.ahead').text()).toContain('Terjadwal')
+      expect(wrapper.find('.editor-bar').text()).toContain('Terjadwal')
 
       await wrapper.find('.cancel-schedule').trigger('click')
       await flushPromises()
       expect(calls.at(-1)).toMatchObject({ method: 'DELETE', path: '/admin/pages/home/schedule' })
       expect(wrapper.find('.scheduled').exists()).toBe(false)
-      expect(wrapper.find('.ahead').text()).toContain('Ada draf belum terbit')
+      expect(wrapper.find('.editor-bar').text()).toContain('Ada draf belum terbit')
       expect(useToast().toasts.value.at(-1).text).toBe(
         'Jadwal terbit dibatalkan. Draf tetap tersimpan.',
       )
@@ -528,7 +528,7 @@ describe('PageEditorView', () => {
       const box = wrapper.find('[data-path="hero.lede"]')
       expect(document.activeElement).toBe(box.find('textarea').element)
       expect(box.classes()).toContain('flash')
-      expect(Element.prototype.scrollIntoView).toHaveBeenCalled()
+      await vi.waitFor(() => expect(Element.prototype.scrollIntoView).toHaveBeenCalled())
     })
 
     it('jalur di dalam isian menu memfokuskan isian induknya', async () => {
@@ -618,7 +618,9 @@ describe('PageListView', () => {
     const cards = wrapper.findAll('.card')
     expect(cards).toHaveLength(PAGES.length)
 
-    const byLabel = Object.fromEntries(cards.map((card) => [card.find('h2').text(), card]))
+    const byLabel = Object.fromEntries(
+      cards.map((card) => [card.find('.line-text b').text(), card]),
+    )
     expect(byLabel['Beranda'].text()).toContain('Ada draf belum terbit')
     expect(byLabel['Beranda'].text()).toContain('Fathin')
     expect(byLabel['Tentang'].text()).toContain('Terbit')

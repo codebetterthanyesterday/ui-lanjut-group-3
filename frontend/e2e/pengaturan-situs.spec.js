@@ -21,6 +21,7 @@ test('admin menyimpan pengaturan dan perubahan tampil di halaman publik', async 
   await page.goto('/admin/settings')
   await expect(page).toHaveURL('/admin/pages/global')
 
+  await page.getByRole('button', { name: 'Buka semua' }).click()
   await page.getByLabel('GitHub', { exact: true }).fill('https://github.com/example')
   await page.getByLabel('Email kontak').fill('email-salah')
   await page.getByRole('button', { name: 'Simpan draf' }).click()

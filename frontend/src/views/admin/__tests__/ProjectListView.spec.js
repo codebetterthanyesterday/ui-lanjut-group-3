@@ -51,6 +51,9 @@ async function mountList(path = '/admin/projects') {
   return { wrapper, router }
 }
 
+const statusOption = (wrapper, row, status) =>
+  wrapper.findAll('tbody tr')[row].find(`.status-option[data-status="${status}"]`)
+
 let fetchMock
 
 beforeEach(() => {
@@ -79,7 +82,7 @@ describe('ProjectListView', () => {
     const rows = wrapper.findAll('tbody tr')
     expect(rows).toHaveLength(2)
     expect(rows[0].text()).toContain('Gatra Tiket')
-    expect(rows[0].text()).toContain('Pilihan')
+    expect(rows[0].find('.star').attributes('aria-pressed')).toBe('true')
     expect(rows[0].text()).toContain('Terbit')
     expect(rows[1].text()).toContain('Draf')
 
@@ -99,9 +102,10 @@ describe('ProjectListView', () => {
     expect(fetchMock.mock.calls[0][0]).toMatch(/search=Kala/)
     expect(fetchMock.mock.calls[0][0]).toMatch(/status=draft/)
     expect(wrapper.find('input[type="search"]').element.value).toBe('Kala')
-    expect(wrapper.findAll('select')[0].element.value).toBe('draft')
+    const tab = (name) => wrapper.findAll('[role="tab"]').find((item) => item.text() === name)
+    expect(tab('Draf').attributes('aria-selected')).toBe('true')
 
-    await wrapper.findAll('select')[0].setValue('published')
+    await tab('Terbit').trigger('click')
     await flushPromises()
 
     expect(router.currentRoute.value.query.status).toBe('published')
@@ -163,9 +167,7 @@ describe('ProjectListView', () => {
       .mockResolvedValueOnce(jsonResponse(200, { data: { ...PROJECTS[1], status: 'published' } }))
 
     const { wrapper } = await mountList()
-    const statusSelect = wrapper.find('select[aria-label="Ubah status Kopi Kala POS"]')
-
-    await statusSelect.setValue('published')
+    await statusOption(wrapper, 1, 'published').trigger('click')
     await flushPromises()
 
     expect(fetchMock.mock.calls[1][0]).toMatch(/\/admin\/projects\/2$/)
@@ -173,7 +175,7 @@ describe('ProjectListView', () => {
     expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({ status: 'published' })
 
     const secondRow = wrapper.findAll('tbody tr')[1]
-    expect(secondRow.find('.status-cell .chip').text()).toBe('Terbit')
+    expect(secondRow.find('.status-button .chip').text()).toBe('Terbit')
     expect(useToast().toasts.value[0].text).toContain('Terbit')
   })
 
@@ -201,7 +203,7 @@ describe('ProjectListView', () => {
     ).toBe('true')
   })
 
-  it('gagal ubah status mengembalikan nilai select semula dan memunculkan toast error', async () => {
+  it('gagal ubah status mengembalikan status semula dan memunculkan toast error', async () => {
     fetchMock
       .mockResolvedValueOnce(
         jsonResponse(200, { data: PROJECTS, meta: { current_page: 1, last_page: 1, total: 2 } }),
@@ -209,12 +211,11 @@ describe('ProjectListView', () => {
       .mockResolvedValueOnce(jsonResponse(500, { message: 'Server error' }))
 
     const { wrapper } = await mountList()
-    const statusSelect = wrapper.find('select[aria-label="Ubah status Kopi Kala POS"]')
-
-    await statusSelect.setValue('archived')
+    await statusOption(wrapper, 1, 'archived').trigger('click')
     await flushPromises()
 
-    expect(statusSelect.element.value).toBe('draft')
+    expect(statusOption(wrapper, 1, 'draft').attributes('aria-pressed')).toBe('true')
+    expect(wrapper.findAll('.status-button .chip')[1].text()).toBe('Draf')
     expect(useToast().toasts.value[0].bad).toBe(true)
   })
 
@@ -302,7 +303,9 @@ describe('ProjectListView', () => {
 
     expect(wrapper.findAll('tbody tr')).toHaveLength(2)
     expect(
-      useToast().toasts.value.some((t) => t.bad && t.text.includes('Terjadi kesalahan pada server')),
+      useToast().toasts.value.some(
+        (t) => t.bad && t.text.includes('Terjadi kesalahan pada server'),
+      ),
     ).toBe(true)
     wrapper.unmount()
   })
@@ -316,9 +319,7 @@ describe('ProjectListView', () => {
       .mockResolvedValueOnce(
         jsonResponse(200, { data: twoFeatured, meta: { current_page: 1, last_page: 1, total: 2 } }),
       )
-      .mockResolvedValueOnce(
-        jsonResponse(200, { data: [twoFeatured[1], twoFeatured[0]] }),
-      )
+      .mockResolvedValueOnce(jsonResponse(200, { data: [twoFeatured[1], twoFeatured[0]] }))
 
     const { wrapper } = await mountList()
     const rows = wrapper.findAll('tbody tr')

@@ -74,15 +74,27 @@
   --color-dock-muted: #b8b8bf;
   --color-dock-edge: rgb(255 255 255 / 0.08);
 
-  /* Glassmorphism dashboard — palet asli, lapisan translucent sesuai tema. */
-  --glass-surface: light-dark(rgb(255 255 255 / 0.76), rgb(41 43 46 / 0.77));
-  --glass-nav: light-dark(rgb(250 251 255 / 0.88), rgb(30 32 35 / 0.89));
-  --glass-edge: light-dark(rgb(255 255 255 / 0.94), rgb(255 255 255 / 0.13));
-  --glass-shadow: 0 12px 36px -18px light-dark(rgb(48 60 80 / 0.32), rgb(0 0 0 / 0.75));
-  --glass-blue: light-dark(rgb(170 190 225 / 0.42), rgb(59 83 122 / 0.28));
-  --glass-sage: light-dark(rgb(179 212 183 / 0.4), rgb(53 97 75 / 0.24));
-  --glass-lime: light-dark(rgb(239 240 163 / 0.32), rgb(116 116 50 / 0.14));
-  --glass-blur: 20px;
+  /* Panel admin & anggota: kaca hanya untuk lapisan yang mengambang (rail, dock, bilah
+     editor, menu, dialog); isi halaman berada di lembar yang nyaris padat agar terbaca. */
+  --panel-bg: light-dark(#f3f3f7, #161719);
+  --panel-sheet: light-dark(rgb(255 255 255 / 0.88), rgb(33 34 37 / 0.9));
+  --panel-field: light-dark(var(--palette-white), #1a1b1d);
+  --panel-hover: light-dark(rgb(33 33 33 / 0.045), rgb(246 245 250 / 0.06));
+  --panel-soft: light-dark(#e9e9ef, #34363a);
+  --glass-surface: light-dark(rgb(255 255 255 / 0.52), rgb(40 42 46 / 0.55));
+  --glass-pop: light-dark(rgb(255 255 255 / 0.82), rgb(44 46 50 / 0.86));
+  --glass-edge: light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.12));
+  --glass-shadow: 0 18px 44px -22px light-dark(rgb(40 52 76 / 0.38), rgb(0 0 0 / 0.8));
+  --glass-blue: light-dark(rgb(160 184 224 / 0.55), rgb(62 88 132 / 0.4));
+  --glass-sage: light-dark(rgb(178 212 180 / 0.5), rgb(48 88 68 / 0.36));
+  --glass-lime: light-dark(rgb(239 240 163 / 0.55), rgb(110 110 44 / 0.2));
+  --glass-filter: blur(22px) saturate(1.35);
+
+  /* Warna bagan komposisi kategori (dipakai berurutan) */
+  --chart-1: light-dark(var(--palette-dark), var(--palette-paper));
+  --chart-2: #9dba95;
+  --chart-3: #a3b5cf;
+  --chart-4: light-dark(#d9da6c, var(--palette-lime));
 
   /* ---------- 3. Spacing ----------
    * Skala kelipatan 4px untuk jarak antarbagian. Jarak kecil yang khas prototype

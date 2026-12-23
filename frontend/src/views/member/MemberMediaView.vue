@@ -239,29 +239,24 @@ const statusLabel = {
 <template>
   <section class="page media-page">
     <header class="ahead">
-      <div>
-        <h1>Media saya</h1>
-        <p>Kelola foto, gambar portofolio, dan CV pribadi.</p>
-      </div>
-      <AppButton to="/member/profile" variant="soft" icon="edit">Buka editor profil</AppButton>
+      <h1>Media</h1>
+      <AppButton icon="upload" :disabled="uploading || deleting" @click="picker?.click()">
+        Pilih berkas
+      </AppButton>
     </header>
 
     <div
-      class="dropzone media-glass"
+      class="leaf dropzone"
       :class="{ dragging, uploading }"
       @dragenter.prevent="enter"
       @dragover.prevent="over"
       @dragleave.prevent="leave"
       @drop.prevent="drop"
     >
-      <div class="upload-art" aria-hidden="true">
-        <span class="art-back"><AppIcon name="image" :size="28" /></span>
-        <span class="art-pdf"><AppIcon name="file" :size="28" /></span>
-        <span class="art-main"><AppIcon :name="dragging ? 'plus' : 'upload'" :size="32" /></span>
-      </div>
-      <div class="drop-copy">
-        <h2>{{ dragging ? 'Lepaskan berkas di sini!' : 'Seret & lepas berkas di sini' }}</h2>
-        <p id="upload-formats">JPG, PNG, WebP, atau PDF · Maks. 2 MB per berkas</p>
+      <AppIcon name="upload" :size="22" />
+      <div class="line-text">
+        <b>{{ dragging ? 'Lepaskan berkas di sini' : 'Seret berkas ke sini' }}</b>
+        <small id="upload-formats">JPG, PNG, WebP, atau PDF, maksimal 2 MB per berkas</small>
       </div>
       <input
         ref="picker"
@@ -274,22 +269,13 @@ const statusLabel = {
         :disabled="uploading || deleting"
         @change="choose"
       />
-      <AppButton
-        variant="accent"
-        icon="plus"
-        :disabled="uploading || deleting"
-        aria-describedby="upload-formats"
-        @click="picker?.click()"
-        >Pilih berkas</AppButton
-      >
-      <p v-if="uploading" role="status" class="upload-note">Antrean sedang diunggah.</p>
     </div>
 
     <ul v-if="problems.length" class="problems" role="alert">
       <li v-for="(problem, i) in problems" :key="i">{{ problem }}</li>
     </ul>
 
-    <section v-if="queue.length" class="queue-panel media-glass" aria-labelledby="queue-title">
+    <section v-if="queue.length" class="leaf queue-panel" aria-labelledby="queue-title">
       <header class="queue-head">
         <div>
           <h2 id="queue-title">Antrean unggahan</h2>
@@ -354,13 +340,13 @@ const statusLabel = {
       </AppButton>
     </section>
 
-    <section class="library" aria-labelledby="library-title">
+    <section class="leaf library" aria-labelledby="library-title">
       <header class="library-head">
         <div>
-          <h2 id="library-title">Pustaka media</h2>
+          <h2 id="library-title">Pustaka</h2>
           <p class="muted">{{ files.length }} berkas tersimpan</p>
         </div>
-        <div class="filters">
+        <div class="library-filters">
           <label class="search-box">
             <AppIcon name="search" :size="18" />
             <input
@@ -370,7 +356,7 @@ const statusLabel = {
               placeholder="Cari berkas…"
             />
           </label>
-          <select v-model="filter" aria-label="Jenis media">
+          <select v-model="filter" class="inp" aria-label="Jenis media">
             <option value="all">Semua jenis</option>
             <option value="images">Gambar</option>
             <option value="pdf">PDF</option>
@@ -389,7 +375,7 @@ const statusLabel = {
       >
         <EmptyState v-if="!visibleFiles.length" icon="search" title="Tidak ada berkas yang cocok" />
         <div v-else class="media-grid">
-          <article v-for="file in visibleFiles" :key="file.id" class="media-card media-glass">
+          <article v-for="file in visibleFiles" :key="file.id" class="media-card">
             <a
               class="media-preview"
               :href="file.url"
@@ -441,101 +427,42 @@ const statusLabel = {
   </section>
 </template>
 
-<style scoped src="@/assets/dashboard.css"></style>
 <style scoped>
 .media-page {
   min-width: 0;
 }
 .dropzone {
   position: relative;
-  display: grid;
-  justify-items: center;
-  text-align: center;
-  gap: var(--space-4);
-  padding: clamp(24px, 4vw, 44px) var(--space-4);
-  outline: 2px dashed var(--color-line-strong);
-  outline-offset: -8px;
-  transition:
-    background var(--duration-base),
-    outline-color var(--duration-base),
-    transform var(--duration-base) var(--ease-out);
-}
-.dropzone.dragging {
-  --media-card-bg: linear-gradient(
-    145deg,
-    var(--glass-sage),
-    var(--glass-lime),
-    var(--glass-surface)
-  );
-  outline-color: var(--color-success);
-  transform: scale(1.012);
-}
-.upload-art {
-  position: relative;
-  width: 148px;
-  height: 102px;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-}
-.upload-art span {
-  position: absolute;
-  width: 60px;
-  height: 74px;
-  border: 1px solid var(--glass-edge);
-  box-shadow: var(--glass-shadow);
-  border-radius: var(--radius-lg);
-  display: grid;
-  place-items: center;
-  color: var(--color-on-accent);
-  transition: transform var(--duration-base) var(--ease-spring);
-}
-.art-back {
-  background: var(--color-accent-blue);
-  transform: translateX(-34px) rotate(-14deg);
-}
-.art-pdf {
-  background: var(--color-accent-sage);
-  transform: translateX(34px) rotate(14deg);
-}
-.upload-art .art-main {
-  width: 70px;
-  height: 84px;
-  background: var(--color-accent-lime);
-  transform: translateY(5px) rotate(-2deg);
-}
-.dragging .art-back {
-  transform: translate(-45px, -8px) rotate(-21deg);
-}
-.dragging .art-pdf {
-  transform: translate(45px, -8px) rotate(21deg);
-}
-.dragging .art-main {
-  transform: translateY(-8px) rotate(3deg);
-}
-.drop-copy h2,
-.queue-head h2,
-.library-head h2 {
-  font-size: var(--text-xl);
-}
-.drop-copy p,
-.muted,
-.upload-note {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: var(--space-4);
+  padding: 18px 22px;
+  border-style: dashed;
+  border-color: var(--color-line-strong);
   color: var(--color-muted);
 }
-.drop-copy p {
-  margin-top: var(--space-2);
+.dropzone b {
+  color: var(--color-ink);
+}
+.dropzone.dragging {
+  border-color: var(--color-ink);
+  background: color-mix(in srgb, var(--color-accent-lime) 35%, var(--panel-field));
 }
 .problems {
-  padding: var(--space-3) var(--space-6);
+  margin: 0 0 var(--space-4);
+  padding: 12px 18px 12px 34px;
+  border-radius: var(--radius-lg);
   background: var(--color-danger-bg);
   color: var(--color-danger);
-  border-radius: var(--radius-lg);
-  overflow-wrap: anywhere;
 }
-.queue-panel,
-.library {
-  margin-top: var(--space-5);
+.muted {
+  color: var(--color-muted);
+}
+.queue-head h2,
+.library-head h2 {
+  font-size: var(--text-md);
+  font-weight: 700;
 }
 .queue-panel {
   padding: var(--space-5);
@@ -544,7 +471,7 @@ const statusLabel = {
 }
 .queue-head,
 .library-head,
-.filters {
+.library-filters {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -641,29 +568,38 @@ const statusLabel = {
     transform: rotate(360deg);
   }
 }
+.library {
+  padding: 14px 22px 22px;
+}
 .library-head {
   margin-bottom: var(--space-4);
 }
-.filters {
-  justify-content: flex-start;
+.library-filters {
+  flex-wrap: nowrap;
 }
-.search-box,
-.filters select {
-  min-width: 0;
+.library-filters select.inp.inp.inp.inp {
+  width: auto;
+}
+.search-box {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-line-strong);
-  border-radius: var(--radius-lg);
-  background: var(--glass-surface);
+  min-width: 0;
+  height: 42px;
+  padding: 0 10px;
+  border-radius: var(--radius-md);
+  color: var(--color-muted);
+}
+.search-box:focus-within {
+  box-shadow: 0 0 0 2px var(--color-ink);
 }
 .search-box input {
   min-width: 0;
   width: 150px;
   border: 0;
   background: transparent;
-  outline-offset: 4px;
+  color: var(--color-ink);
+  outline: 0;
 }
 .media-grid {
   display: grid;
@@ -672,7 +608,6 @@ const statusLabel = {
 }
 .media-card {
   min-width: 0;
-  padding: var(--space-2);
 }
 .media-preview {
   position: relative;
@@ -707,7 +642,7 @@ const statusLabel = {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: var(--glass-nav);
+  background: var(--glass-pop);
 }
 .media-meta {
   display: flex;
@@ -743,7 +678,7 @@ const statusLabel = {
     grid-column: 3;
     grid-row: 1;
   }
-  .filters {
+  .library-filters {
     width: 100%;
   }
   .search-box {
@@ -764,8 +699,6 @@ const statusLabel = {
   .upload-spinner {
     animation: none;
   }
-  .dropzone.dragging,
-  .upload-art span,
   .media-preview:hover img {
     transform: none;
   }

@@ -117,7 +117,7 @@ describe('Admin MessagesView', () => {
 
     // Pilih Semua agar bisa melihat hasil balasan pada pesan #1
     await wrapper.findAll('[role="tab"]')[0].trigger('click')
-    await wrapper.find('#pane-reply-body').setValue('Terima kasih, kami hubungi segera.')
+    await wrapper.find('#reply-body').setValue('Terima kasih, kami hubungi segera.')
     await wrapper.find('.reply-form').trigger('submit')
     await flushPromises()
 

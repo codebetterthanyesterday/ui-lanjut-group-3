@@ -2,10 +2,11 @@
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import AppButton from '@/components/AppButton.vue'
+import ActionMenu from '@/components/admin/ActionMenu.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import AppModal from '@/components/AppModal.vue'
+import CategoryFilter from '@/components/CategoryFilter.vue'
 import MemberAvatar from '@/components/MemberAvatar.vue'
-import StatusBadge from '@/components/StatusBadge.vue'
 import UiState from '@/components/UiState.vue'
 import AdminTable from '@/components/admin/AdminTable.vue'
 import FilterBar from '@/components/admin/FilterBar.vue'
@@ -61,6 +62,7 @@ const filterFields = [
   {
     key: 'role_key',
     label: 'Filter peran',
+    short: 'Peran',
     defaultValue: 'all',
     options: [
       { value: 'all', label: 'Semua peran' },
@@ -68,18 +70,9 @@ const filterFields = [
     ],
   },
   {
-    key: 'availability',
-    label: 'Filter ketersediaan',
-    defaultValue: 'all',
-    options: [
-      { value: 'all', label: 'Semua status' },
-      { value: 'available', label: 'Tersedia' },
-      { value: 'busy', label: 'Sibuk' },
-    ],
-  },
-  {
     key: 'sort',
     label: 'Urutkan anggota',
+    short: 'Urutkan',
     defaultValue: 'order',
     options: [
       { value: 'order', label: 'Urutan tim' },
@@ -91,10 +84,19 @@ const filterFields = [
   },
 ]
 
+const availabilityTabs = computed(() => {
+  const available = members.value.filter((member) => member.available).length
+  return [
+    { value: 'all', label: 'Semua', count: members.value.length },
+    { value: 'available', label: 'Tersedia', count: available },
+    { value: 'busy', label: 'Sibuk', count: members.value.length - available },
+  ]
+})
+
 const columns = [
   { key: 'member', label: 'Anggota' },
   { key: 'role', label: 'Peran' },
-  { key: 'available', label: 'Ketersediaan' },
+  { key: 'available', label: 'Ketersediaan', mobile: true },
   { key: 'actions', label: 'Aksi', align: 'right' },
 ]
 
@@ -201,162 +203,155 @@ onMounted(load)
 <template>
   <section class="page">
     <header class="ahead">
-      <div>
-        <small>Tim</small>
-        <h1>Anggota</h1>
-        <p>Kelola profil, keahlian, dan status ketersediaan anggota tim.</p>
-      </div>
-      <AppButton :to="{ name: 'admin-member-new' }" variant="accent" icon="plus">
-        Tambah anggota
-      </AppButton>
+      <h1>Anggota</h1>
+      <AppButton :to="{ name: 'admin-member-new' }" icon="plus">Tambah anggota</AppButton>
     </header>
 
-    <FilterBar
-      v-model="filters"
-      :fields="filterFields"
-      search-placeholder="Cari nama, peran, kota, atau skill..."
-      @reset="resetFilters"
-    />
+    <div class="leaf">
+      <FilterBar
+        v-model="filters"
+        :fields="filterFields"
+        search-placeholder="Cari nama, peran, kota, atau skill"
+        @reset="resetFilters"
+      >
+        <template #tabs>
+          <CategoryFilter
+            v-model="availability"
+            :options="availabilityTabs"
+            label="Filter ketersediaan"
+          />
+        </template>
+      </FilterBar>
 
-    <UiState
-      :loading="loading || (!loaded && !error)"
-      :error="error"
-      :empty="members.length === 0"
-      :rows="5"
-      error-title="Gagal memuat daftar anggota"
-      empty-title="Belum ada anggota"
-      empty-text="Tambahkan anggota pertama untuk ditampilkan di halaman Tim."
-      empty-icon="users"
-      @retry="load"
-    >
-      <template #empty-actions>
-        <AppButton :to="{ name: 'admin-member-new' }" icon="plus">Tambah anggota</AppButton>
-      </template>
-
-      <div v-if="sortedMembers.length === 0" class="filtered-empty">
-        <p>Tidak ada anggota yang cocok dengan pencarian atau filter.</p>
-        <AppButton variant="ghost" @click="resetFilters">Hapus filter</AppButton>
-      </div>
-
-      <template v-else>
-        <p v-if="canReorder" class="reorder-hint">
-          <AppIcon name="grip" :size="15" />
-          Seret baris atau gunakan panah untuk mengatur urutan tampil anggota.
-        </p>
-
-        <AdminTable
-          :columns="columns"
-          :rows="sortedMembers"
-          :draggable-rows="canReorder"
-          caption="Daftar anggota tim"
-          @reorder="({ fromIndex, toIndex }) => moveMember(fromIndex, toIndex)"
-        >
-        <template #cell-member="{ row }">
-          <div class="member-cell">
-            <span v-if="canReorder" class="drag-handle" aria-hidden="true" title="Seret untuk urutkan">
-              <AppIcon name="grip" :size="16" />
-            </span>
-            <MemberAvatar :member="row" class="av-thumb" />
-            <div class="member-meta">
-              <b>{{ row.name }}</b>
-              <small>
-                {{
-                  [
-                    row.role,
-                    row.city || 'Indonesia',
-                    row.project_count != null ? `${row.project_count} proyek` : '',
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')
-                }}
-              </small>
-            </div>
-          </div>
+      <UiState
+        :loading="loading || (!loaded && !error)"
+        :error="error"
+        :empty="members.length === 0"
+        :rows="5"
+        error-title="Gagal memuat daftar anggota"
+        empty-title="Belum ada anggota"
+        empty-text="Tambahkan anggota pertama untuk ditampilkan di halaman Tim."
+        empty-icon="users"
+        @retry="load"
+      >
+        <template #empty-actions>
+          <AppButton :to="{ name: 'admin-member-new' }" icon="plus">Tambah anggota</AppButton>
         </template>
 
-        <template #cell-role="{ row }">
-          <span class="role-pill" :class="row.tone || 'blue'">
-            {{ ROLE_LABELS[row.role_key] ?? row.role_key }}
-          </span>
-        </template>
+        <div v-if="sortedMembers.length === 0" class="filtered-empty">
+          <p>Tidak ada anggota yang cocok dengan pencarian atau filter.</p>
+          <AppButton variant="soft" @click="resetFilters">Hapus filter</AppButton>
+        </div>
 
-        <template #cell-available="{ row }">
-          <div class="avail-cell">
-            <StatusBadge kind="member" :status="Boolean(row.available)" />
-            <button
-              type="button"
-              class="switch"
-              :class="{ on: Boolean(row.available) }"
-              role="switch"
-              :aria-checked="Boolean(row.available)"
-              :aria-label="`Ketersediaan ${row.name}`"
-              :disabled="busyId === row.id"
-              @click="handleToggleAvailable(row)"
-            ></button>
-          </div>
-        </template>
-
-        <template #cell-actions="{ row, index }">
-          <div class="acts">
-            <template v-if="canReorder">
-              <button
-                type="button"
-                class="iconbtn"
-                :disabled="index === 0 || busyId === row.id"
-                :aria-label="`Naikkan urutan ${row.name}`"
-                title="Naikkan urutan"
-                @click="moveMember(index, index - 1)"
+        <template v-else>
+          <AdminTable
+            :columns="columns"
+            :rows="sortedMembers"
+            :draggable-rows="canReorder"
+            caption="Daftar anggota tim"
+            @reorder="({ fromIndex, toIndex }) => moveMember(fromIndex, toIndex)"
+          >
+            <template #cell-member="{ row }">
+              <RouterLink
+                :to="{ name: 'admin-member-edit', params: { id: row.id } }"
+                class="member-cell"
+                draggable="false"
               >
-                <AppIcon name="chevU" :size="17" />
-              </button>
-              <button
-                type="button"
-                class="iconbtn"
-                :disabled="index === sortedMembers.length - 1 || busyId === row.id"
-                :aria-label="`Turunkan urutan ${row.name}`"
-                title="Turunkan urutan"
-                @click="moveMember(index, index + 1)"
-              >
-                <AppIcon name="chevD" :size="17" />
-              </button>
+                <MemberAvatar :member="row" round class="av-thumb" />
+                <span class="line-text">
+                  <b>{{ row.name }}</b>
+                  <small>
+                    {{
+                      [
+                        row.role,
+                        row.city,
+                        row.project_count != null ? `${row.project_count} proyek` : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')
+                    }}
+                  </small>
+                </span>
+              </RouterLink>
             </template>
-            <RouterLink
-              :to="{ name: 'admin-member-edit', params: { id: row.id } }"
-              class="iconbtn"
-              :aria-label="`Ubah ${row.name}`"
-              title="Ubah"
-            >
-              <AppIcon name="edit" :size="18" />
-            </RouterLink>
-            <RouterLink
-              v-if="row.slug"
-              :to="{ name: 'member-detail', params: { slug: row.slug } }"
-              class="iconbtn"
-              :aria-label="`Lihat profil ${row.name}`"
-              title="Lihat profil"
-            >
-              <AppIcon name="arrowUR" :size="18" />
-            </RouterLink>
-            <button
-              type="button"
-              class="iconbtn delete-btn"
-              :disabled="busyId === row.id"
-              :aria-label="`Hapus ${row.name}`"
-              title="Hapus"
-              @click="deleteTarget = row"
-            >
-              <AppIcon name="trash" :size="18" />
-            </button>
-          </div>
+
+            <template #cell-role="{ row }">
+              <span class="line-meta">{{ ROLE_LABELS[row.role_key] ?? row.role_key }}</span>
+            </template>
+
+            <template #cell-available="{ row }">
+              <div class="avail-cell">
+                <button
+                  type="button"
+                  class="switch"
+                  role="switch"
+                  :aria-checked="Boolean(row.available)"
+                  :aria-label="`Ketersediaan ${row.name}`"
+                  :disabled="busyId === row.id"
+                  @click="handleToggleAvailable(row)"
+                ></button>
+                {{ row.available ? 'Tersedia' : 'Sibuk' }}
+              </div>
+            </template>
+
+            <template #cell-actions="{ row, index }">
+              <ActionMenu :label="`Aksi ${row.name}`">
+                <RouterLink
+                  :to="{ name: 'admin-member-edit', params: { id: row.id } }"
+                  :aria-label="`Ubah ${row.name}`"
+                >
+                  <AppIcon name="edit" :size="18" />Ubah
+                </RouterLink>
+                <RouterLink
+                  v-if="row.slug"
+                  :to="{ name: 'member-detail', params: { slug: row.slug } }"
+                  :aria-label="`Lihat profil ${row.name}`"
+                >
+                  <AppIcon name="arrowUR" :size="18" />Lihat profil
+                </RouterLink>
+                <template v-if="canReorder">
+                  <button
+                    type="button"
+                    :disabled="index === 0 || busyId === row.id"
+                    :aria-label="`Naikkan urutan ${row.name}`"
+                    @click="moveMember(index, index - 1)"
+                  >
+                    <AppIcon name="chevU" :size="18" />Naikkan urutan
+                  </button>
+                  <button
+                    type="button"
+                    :disabled="index === sortedMembers.length - 1 || busyId === row.id"
+                    :aria-label="`Turunkan urutan ${row.name}`"
+                    @click="moveMember(index, index + 1)"
+                  >
+                    <AppIcon name="chevD" :size="18" />Turunkan urutan
+                  </button>
+                </template>
+                <hr />
+                <button
+                  type="button"
+                  class="danger delete-btn"
+                  :disabled="busyId === row.id"
+                  :aria-label="`Hapus ${row.name}`"
+                  @click="deleteTarget = row"
+                >
+                  <AppIcon name="trash" :size="18" />Hapus
+                </button>
+              </ActionMenu>
+            </template>
+          </AdminTable>
+
+          <p v-if="canReorder" class="leaf-note reorder-hint">
+            Seret baris untuk mengatur urutan tampil di halaman Tim.
+          </p>
         </template>
-      </AdminTable>
-      </template>
-    </UiState>
+      </UiState>
+    </div>
 
     <AppModal :open="Boolean(deleteTarget)" title="Hapus anggota ini?" @close="deleteTarget = null">
       <p class="sb2">
-        Profil <strong>{{ deleteTarget?.name }}</strong> akan dihapus dari daftar. Kamu punya 6 detik
-        untuk mengurungkannya.
+        Profil <strong>{{ deleteTarget?.name }}</strong> akan dihapus dari daftar. Kamu punya 6
+        detik untuk mengurungkannya.
       </p>
       <template #footer>
         <AppButton variant="ghost" @click="deleteTarget = null">Batal</AppButton>
@@ -369,181 +364,30 @@ onMounted(load)
 </template>
 
 <style scoped>
-.ahead {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: var(--space-4);
-  flex-wrap: wrap;
-  padding-bottom: var(--space-4);
-  border-bottom: 1.5px solid var(--color-ink);
-  margin-bottom: var(--space-5);
-}
-
-.ahead small {
-  font-weight: 700;
-  color: var(--color-muted);
-}
-
-.ahead h1 {
-  font-size: clamp(36px, 5vw, 64px);
-  font-weight: var(--weight-black);
-  letter-spacing: -0.05em;
-  line-height: 0.92;
-  margin-top: 6px;
-}
-
-.ahead p {
-  color: var(--color-muted);
-  margin-top: var(--space-2);
-  font-weight: var(--weight-semibold);
-}
-
-.filtered-empty {
-  padding: var(--space-6) 0;
-  display: grid;
-  justify-items: start;
-  gap: var(--space-3);
-  border-top: 1.5px solid var(--color-ink);
-  color: var(--color-muted);
-  font-weight: var(--weight-semibold);
-}
-
 .member-cell {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  min-width: 220px;
-}
-
-.reorder-hint {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--text-xs);
-  font-weight: var(--weight-semibold);
-  color: var(--color-muted);
-  margin-bottom: var(--space-2);
-}
-
-.drag-handle {
-  color: var(--color-muted);
-  display: grid;
-  place-items: center;
-  flex: none;
+  gap: 14px;
+  text-decoration: none;
 }
 
 .av-thumb {
-  width: 48px;
-  height: 54px;
-  border-radius: var(--radius-md);
   flex: none;
-}
-
-.member-meta {
-  min-width: 0;
-}
-
-.member-meta b {
-  display: block;
-  font-weight: 700;
-}
-
-.member-meta small {
-  display: block;
-  color: var(--color-muted);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-semibold);
-}
-
-.role-pill {
-  display: inline-flex;
-  align-items: center;
-  height: 26px;
-  padding: 0 10px;
-  border-radius: var(--radius-pill);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  color: var(--color-on-accent);
-  background: var(--color-accent-blue);
-}
-
-.role-pill.sage {
-  background: var(--color-accent-sage);
-}
-
-.role-pill.lime {
-  background: var(--color-accent-lime);
+  width: 40px;
+  height: 40px;
 }
 
 .avail-cell {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: 10px;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
 }
 
-.switch {
-  width: 48px;
-  height: 28px;
-  border-radius: var(--radius-pill);
-  border: 0;
-  background: var(--color-line-strong);
-  position: relative;
-  cursor: pointer;
-  transition: background var(--duration-base);
-  flex: none;
-}
-
-.switch::after {
-  content: '';
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--palette-white);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
-  transition: transform var(--duration-slow) var(--ease-spring);
-}
-
-.switch.on {
-  background: var(--color-primary);
-}
-
-.switch.on::after {
-  transform: translateX(20px);
-}
-
-.switch:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-.acts {
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 2px;
-}
-
-.iconbtn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.iconbtn.delete-btn:hover {
-  color: var(--color-danger);
-}
-
-.sb2 {
-  color: var(--color-muted);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .switch,
-  .switch::after {
-    transition: none;
+@media (max-width: 860px) {
+  .avail-cell {
+    margin: 8px 0 0 54px;
   }
 }
 </style>

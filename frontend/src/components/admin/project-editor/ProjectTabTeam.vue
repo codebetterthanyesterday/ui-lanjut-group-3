@@ -38,9 +38,7 @@ function toggleMember(member) {
 }
 
 function updateContribution(id, contribution) {
-  updateMembers(
-    props.modelValue.members.map((m) => (m.id === id ? { ...m, contribution } : m)),
-  )
+  updateMembers(props.modelValue.members.map((m) => (m.id === id ? { ...m, contribution } : m)))
 }
 
 function removeMember(id) {
@@ -61,6 +59,7 @@ function removeMember(id) {
           type="button"
           class="member-chip"
           :class="{ selected: isSelected(member.id) }"
+          :aria-pressed="isSelected(member.id)"
           @click="toggleMember(member)"
         >
           <MemberAvatar :member="member" round />
@@ -94,7 +93,8 @@ function removeMember(id) {
 <style scoped>
 .tab-grid {
   display: grid;
-  gap: var(--space-4);
+  gap: 18px;
+  min-width: 0;
 }
 
 .section-label {
@@ -113,10 +113,11 @@ function removeMember(id) {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  padding: 6px 12px;
+  height: 44px;
+  padding: 0 16px 0 6px;
   border-radius: var(--radius-pill);
-  border: 1.5px solid var(--color-line-strong);
-  background: var(--color-surface);
+  border: 1px solid var(--color-line-strong);
+  background: none;
   color: var(--color-ink);
   font-weight: var(--weight-semibold);
   cursor: pointer;
@@ -124,8 +125,13 @@ function removeMember(id) {
 
 .member-chip.selected {
   border-color: var(--color-ink);
-  background: var(--color-accent-lime);
-  color: var(--color-on-accent);
+  box-shadow: inset 0 0 0 1px var(--color-ink);
+}
+
+.member-chip > :first-child {
+  flex: none;
+  width: 32px;
+  height: 32px;
 }
 
 .selected-list {
@@ -142,6 +148,11 @@ function removeMember(id) {
 
 .member-meta {
   display: grid;
+}
+
+.member-row + .member-row {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-line);
 }
 
 .member-meta small {
@@ -165,7 +176,12 @@ function removeMember(id) {
 
 @media (max-width: 900px) {
   .member-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .member-row .inp {
+    grid-row: 2;
+    grid-column: 1 / -1;
   }
 }
 </style>

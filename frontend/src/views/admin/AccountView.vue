@@ -1,6 +1,7 @@
 <script setup>
 import AppButton from '@/components/AppButton.vue'
 import FormField from '@/components/FormField.vue'
+import CollapseSection from '@/components/admin/CollapseSection.vue'
 import AdminAvatar from '@/components/admin/AdminAvatar.vue'
 import LogoField from '@/components/admin/LogoField.vue'
 import { apiFetch } from '@/composables/useApi'
@@ -8,8 +9,10 @@ import { useToast } from '@/composables/useToast'
 import { reactive, ref } from 'vue'
 import { useApi } from '@/composables/useApi'
 import { useAuth } from '@/composables/useAuth'
+import { useSections } from '@/composables/useSections'
 
 const { user, setUser } = useAuth()
+const { open } = useSections([], ['profile', 'password'])
 
 // ---- Avatar (E10-08): unggah atau lepas langsung tersimpan lewat PUT /admin/profile ----
 const avatarSaving = ref(false)
@@ -74,25 +77,17 @@ async function submit() {
 <template>
   <section class="page account">
     <header class="ahead">
-      <div>
-        <h1>Akun</h1>
-        <p>Kelola identitas profil dan keamanan akun admin.</p>
-      </div>
+      <h1>Akun</h1>
     </header>
 
-    <div class="account-grid">
-      <section
+    <div class="leaf">
+      <CollapseSection
         v-if="user"
-        class="account-panel surface avatar-panel"
-        aria-labelledby="profile-title"
+        v-model:open="open.profile"
+        title="Profil akun"
+        :summary="`${user.name} · ${user.email}`"
       >
-        <header class="panel-head">
-          <h2 id="profile-title">Profil akun</h2>
-          <p class="hint">Identitas yang ditampilkan pada panel admin.</p>
-        </header>
-
-        <section class="avatar-block" aria-labelledby="avatar-title" :aria-busy="avatarSaving">
-          <h3 id="avatar-title" class="sr-only">Foto profil</h3>
+        <section class="avatar-panel" aria-label="Foto profil" :aria-busy="avatarSaving">
           <fieldset class="avatar-controls" :disabled="avatarSaving">
             <LogoField
               :model-value="
@@ -113,7 +108,6 @@ async function submit() {
           <p v-if="avatarSaving" class="hint" role="status">Menyimpan foto…</p>
           <p v-else class="hint">Tanpa foto, inisial nama yang dipakai.</p>
         </section>
-
         <dl class="profile">
           <div>
             <dt>Nama</dt>
@@ -124,14 +118,14 @@ async function submit() {
             <dd>{{ user.email }}</dd>
           </div>
         </dl>
-      </section>
+      </CollapseSection>
 
-      <section class="account-panel surface" aria-labelledby="security-title">
-        <header class="panel-head">
-          <h2 id="security-title">Ganti kata sandi</h2>
-          <p class="hint">Sesi di perangkat lain otomatis keluar setelah kata sandi diubah.</p>
-        </header>
-
+      <CollapseSection
+        v-model:open="open.password"
+        title="Kata sandi"
+        summary="Sesi di perangkat lain keluar setelah diganti"
+      >
+        <p class="hint">Sesi di perangkat lain otomatis keluar setelah kata sandi diganti.</p>
         <form class="password-form" novalidate @submit.prevent="submit">
           <p v-if="success" class="notice success" role="status">{{ success }}</p>
           <p v-if="error && error.status !== 422" class="notice danger" role="alert">
@@ -193,53 +187,19 @@ async function submit() {
             />
           </FormField>
 
-          <div class="form-actions">
-            <AppButton type="submit" :loading="loading" icon="check">Simpan kata sandi</AppButton>
-          </div>
+          <AppButton type="submit" :loading="loading">Simpan kata sandi</AppButton>
         </form>
-      </section>
+      </CollapseSection>
     </div>
   </section>
 </template>
 
-<style scoped src="@/assets/dashboard.css"></style>
-
 <style scoped>
-.account {
+.avatar-controls {
   min-width: 0;
-}
-
-/* Kedua kartu mengikuti lebar yang sama, lalu menjadi satu kolom bila ruang terbatas. */
-.account-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
-  gap: var(--space-5);
-  align-items: stretch;
-}
-
-.account-panel {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: var(--space-5);
-  padding: clamp(20px, 2.5vw, 32px);
-  background: var(--glass-surface);
-  border: 1px solid var(--glass-edge);
-  border-radius: var(--radius-2xl);
-  box-shadow: var(--glass-shadow);
-}
-
-.panel-head {
-  display: grid;
-  min-height: 88px;
-  align-content: start;
-  gap: var(--space-2);
-  padding-bottom: var(--space-4);
-  border-bottom: 1px solid var(--color-line);
-}
-
-.panel-head h2 {
-  font-size: var(--text-xl);
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
 .hint {
@@ -247,136 +207,40 @@ async function submit() {
   font-size: var(--text-sm);
 }
 
-.avatar-block {
-  display: grid;
-  justify-items: center;
-  text-align: center;
-  gap: var(--space-3);
-  padding: var(--space-5) var(--space-3);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-xl);
-  background: color-mix(in srgb, var(--color-surface-2) 45%, transparent);
-}
-
-.avatar-controls {
-  padding: 0;
-  margin: 0;
-  border: 0;
-  width: 100%;
-  min-width: 0;
-}
-
-.avatar-block :deep(.logo-field) {
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.avatar-block :deep(.side) {
-  justify-items: center;
-  min-width: 0;
-  max-width: 100%;
-}
-
-.avatar-block :deep(.acts) {
-  justify-content: center;
-}
-
-.avatar-block :deep(.err) {
-  overflow-wrap: anywhere;
-}
-
-.avatar-block :deep(.admin-avatar) {
-  box-shadow: 0 0 0 5px var(--glass-edge);
+.avatar-panel .hint {
+  margin-top: var(--space-2);
 }
 
 .profile {
-  margin: auto 0 0;
-  display: grid;
-  gap: var(--space-4);
-}
-
-.profile > div {
-  display: grid;
-  gap: var(--space-1);
-  padding-bottom: var(--space-3);
-  border-bottom: 1px solid var(--color-line);
-}
-
-.profile > div:last-child {
-  padding-bottom: 0;
-  border-bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 48px;
+  margin: 0;
 }
 
 .profile dt {
   color: var(--color-muted);
   font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
 }
 
 .profile dd {
   margin: 0;
-  font-size: var(--text-md);
-  font-weight: var(--weight-bold);
-  overflow-wrap: anywhere;
-}
-
-.password-form {
-  width: 100%;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  min-width: 0;
-}
-
-.password-form :deep(.field) {
-  min-width: 0;
-}
-
-.form-actions {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: auto;
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--color-line);
-}
-
-.notice {
-  padding: var(--space-3);
-  border-radius: var(--radius-lg);
   font-weight: var(--weight-semibold);
   overflow-wrap: anywhere;
 }
 
-.notice.success {
-  background: var(--color-success-bg);
-  color: var(--color-success);
+.password-form {
+  display: grid;
+  justify-items: start;
+  gap: 18px;
 }
 
-.notice.danger {
-  background: var(--color-danger-bg);
-  color: var(--color-danger);
+.password-form > .field {
+  width: 100%;
+  max-width: 420px;
 }
 
-@media (max-width: 600px) {
-  .account-grid {
-    gap: var(--space-4);
-  }
-
-  .account-panel {
-    padding: var(--space-4);
-  }
-
-  .panel-head {
-    min-height: 0;
-  }
-
-  .form-actions :deep(.btn) {
-    width: 100%;
-  }
-
-  .password-form :deep(.field label) {
-    flex-wrap: wrap;
-  }
+.password-form > .notice {
+  margin: 0;
 }
 </style>

@@ -1,47 +1,31 @@
 <script setup>
+/**
+ * Ikhtisar admin: angka ringkas, pesan yang menunggu balasan, komposisi proyek, dan tim.
+ * Hal yang sering dikerjakan (membalas pesan, mengubah ketersediaan) bisa langsung dari sini.
+ */
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
+import FormField from '@/components/FormField.vue'
 import MemberAvatar from '@/components/MemberAvatar.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
 import UiState from '@/components/UiState.vue'
+import CollapseSection from '@/components/admin/CollapseSection.vue'
 import { useApi } from '@/composables/useApi'
-import { useAuth } from '@/composables/useAuth'
-import { setUnreadCount } from '@/composables/useMessages'
+import { useMembers } from '@/composables/useMembers'
+import { setUnreadCount, useMessages } from '@/composables/useMessages'
+import { useToast } from '@/composables/useToast'
 
-const { user } = useAuth()
+const { toast } = useToast()
+const { replyMessage, saving: replying, saveError: messageError } = useMessages()
+const { toggleAvailability, saveError: memberError } = useMembers()
 const api = useApi()
 const dashboard = ref(null)
 
 const loaded = computed(() => dashboard.value !== null)
-const firstName = computed(() => (user.value?.name ?? 'Admin').trim().split(/\s+/)[0])
-
-const todayLabel = computed(() =>
-  new Date().toLocaleDateString('id-ID', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-  }),
-)
-
-const CATEGORY_COLORS = {
-  'web-app': 'var(--palette-dark)',
-  mobile: 'var(--color-accent-sage)',
-  'ui-ux': 'var(--color-accent-lime)',
-  api: 'var(--color-accent-blue)',
-}
-
-const FALLBACK_COLORS = [
-  'var(--palette-dark)',
-  'var(--color-accent-sage)',
-  'var(--color-accent-lime)',
-  'var(--color-accent-blue)',
-]
-
-function categoryColor(slug, index) {
-  return CATEGORY_COLORS[slug] ?? FALLBACK_COLORS[index % FALLBACK_COLORS.length]
-}
+// Warna bagan mengikuti urutan kategori (terbanyak dulu); legenda memakai warna yang sama.
+const chartColor = (index) => `var(--chart-${(index % 4) + 1})`
 
 function formatDate(iso) {
   if (!iso) return ''
@@ -52,52 +36,55 @@ function formatDate(iso) {
   })
 }
 
-const attentionItems = computed(() => {
-  const att = dashboard.value?.attention
-  if (!att) return []
-  const items = []
-  if (att.unread_messages > 0) {
-    items.push({
-      key: 'unread',
-      tone: 'lime',
-      icon: 'inbox',
-      label: `${att.unread_messages} pesan baru belum dibaca`,
-      to: { name: 'admin-messages' },
-      cta: 'Buka kotak pesan',
-    })
+const categories = computed(() =>
+  (dashboard.value?.projects.by_category ?? []).filter((item) => item.count > 0),
+)
+
+const waiting = computed(() =>
+  (dashboard.value?.messages.recent ?? []).filter((message) => message.status !== 'replied'),
+)
+
+// ---- Baca & balas pesan langsung dari ikhtisar ----
+const openId = ref(null)
+const replyText = ref('')
+const replyError = ref('')
+
+function toggleMessage(message) {
+  openId.value = openId.value === message.id ? null : message.id
+  replyText.value = ''
+  replyError.value = ''
+}
+
+async function sendReply(message) {
+  const text = replyText.value.trim()
+  replyError.value = text.length < 5 ? 'Balasan minimal 5 karakter.' : ''
+  if (replyError.value) return
+  const updated = await replyMessage(message.id, text)
+  if (!updated) {
+    replyError.value = messageError.value?.message || 'Gagal mengirim balasan.'
+    return
   }
-  if (att.unreplied_messages > 0 && att.unreplied_messages > att.unread_messages) {
-    items.push({
-      key: 'unreplied',
-      tone: 'blue',
-      icon: 'reply',
-      label: `${att.unreplied_messages} pesan menunggu balasan`,
-      to: { name: 'admin-messages' },
-      cta: 'Balas sekarang',
-    })
+  toast('Balasan terkirim')
+  openId.value = null
+  loadDashboard()
+}
+
+// ---- Ketersediaan tim ----
+const busyMember = ref(null)
+
+async function toggleMember(member) {
+  busyMember.value = member.id
+  const updated = await toggleAvailability(member.id, !member.available)
+  busyMember.value = null
+  if (!updated) {
+    toast(memberError.value?.message || 'Gagal mengubah ketersediaan.', { bad: true })
+    return
   }
-  if (att.draft_projects > 0) {
-    items.push({
-      key: 'drafts',
-      tone: 'sage',
-      icon: 'edit',
-      label: `${att.draft_projects} proyek masih berstatus draf`,
-      to: { name: 'admin-projects', query: { status: 'draft' } },
-      cta: 'Tinjau draf',
-    })
-  }
-  if (att.busy_members > 0) {
-    items.push({
-      key: 'busy',
-      tone: 'line',
-      icon: 'users',
-      label: `${att.busy_members} anggota sedang penuh`,
-      to: { name: 'admin-members' },
-      cta: 'Lihat anggota',
-    })
-  }
-  return items
-})
+  member.available = updated.available
+  dashboard.value.members.available += updated.available ? 1 : -1
+}
+
+const activityOpen = ref(false)
 
 async function loadDashboard() {
   const payload = await api.get('/admin/dashboard')
@@ -113,176 +100,165 @@ onMounted(loadDashboard)
 <template>
   <section class="page">
     <header class="ahead">
-      <div>
-        <small>{{ todayLabel }} · Halo, {{ firstName }}</small>
-        <h1>Ikhtisar</h1>
-        <p>Ringkasan portofolio hari ini. Halaman ini hanya untuk memantau.</p>
-      </div>
-      <AppButton :to="{ name: 'admin-project-new' }" icon="plus" variant="accent">
-        Proyek baru
-      </AppButton>
+      <h1>Ikhtisar</h1>
+      <AppButton :to="{ name: 'admin-project-new' }" icon="plus">Proyek baru</AppButton>
     </header>
 
     <UiState
-      :loading="api.loading.value || (!loaded && !api.error.value)"
+      :loading="!loaded && !api.error.value"
       :error="api.error.value"
-      :empty="!dashboard"
       :rows="4"
       error-title="Gagal memuat ikhtisar"
-      empty-title="Data ikhtisar belum tersedia"
       @retry="loadDashboard"
     >
       <template v-if="dashboard">
-        <!-- Kartu metrik grid auto-fill -->
-        <div class="nums">
-          <RouterLink class="num" :to="{ name: 'admin-members' }">
-            <small><AppIcon name="users" :size="16" />Anggota</small>
-            <b>{{ dashboard.members.total }}</b>
-            <span>{{ dashboard.members.available }} menerima proyek</span>
-          </RouterLink>
-
+        <div class="leaf stats">
           <RouterLink class="num" :to="{ name: 'admin-projects' }">
-            <small><AppIcon name="grid" :size="16" />Proyek aktif</small>
             <b>{{ dashboard.projects.published }}</b>
-            <span
-              >{{ dashboard.projects.draft }} draf ·
-              {{ dashboard.projects.archived }} diarsipkan</span
-            >
+            <span>Proyek terbit</span>
+            <small>{{ dashboard.projects.featured }} pilihan di beranda</small>
           </RouterLink>
-
-          <RouterLink class="num" :to="{ name: 'admin-projects' }">
-            <small><AppIcon name="star" :size="16" />Pilihan</small>
-            <b>{{ dashboard.projects.featured }}</b>
-            <span>tampil di beranda</span>
+          <RouterLink class="num" :to="{ name: 'admin-projects', query: { status: 'draft' } }">
+            <b>{{ dashboard.projects.draft }}</b>
+            <span>Draf proyek</span>
+            <small>{{ dashboard.projects.archived }} diarsipkan</small>
           </RouterLink>
-
-          <RouterLink class="num hl" :to="{ name: 'admin-messages' }">
-            <small><AppIcon name="inbox" :size="16" />Pesan baru</small>
+          <RouterLink class="num" :to="{ name: 'admin-members' }">
+            <b>{{ dashboard.members.total }}</b>
+            <span>Anggota</span>
+            <small>{{ dashboard.members.available }} menerima proyek</small>
+          </RouterLink>
+          <RouterLink class="num" :to="{ name: 'admin-messages' }">
             <b>{{ dashboard.messages.unread }}</b>
-            <span>dari {{ dashboard.messages.total }} pesan</span>
+            <span>Pesan baru</span>
+            <small>dari {{ dashboard.messages.total }} pesan</small>
           </RouterLink>
         </div>
 
-        <div class="two">
-          <!-- Komposisi proyek -->
-          <div class="panel">
-            <h2>Komposisi proyek</h2>
-            <div
-              v-if="dashboard.projects.by_category.some((c) => c.count > 0)"
-              class="mix"
-              aria-label="Grafik komposisi kategori proyek"
-            >
-              <i
-                v-for="(c, idx) in dashboard.projects.by_category.filter((item) => item.count > 0)"
-                :key="c.slug"
-                :style="{ flex: c.count, background: categoryColor(c.slug, idx) }"
-                :title="`${c.name}: ${c.count}`"
-              ></i>
-            </div>
-            <p v-else class="muted">Belum ada proyek per kategori.</p>
+        <div class="cols">
+          <div class="col">
+            <section class="leaf" aria-labelledby="waiting-title">
+              <header class="leaf-head">
+                <h2 id="waiting-title">Menunggu balasan</h2>
+                <RouterLink :to="{ name: 'admin-messages' }">Semua pesan</RouterLink>
+              </header>
+              <p v-if="!waiting.length" class="quiet">
+                {{
+                  dashboard.attention.unreplied_messages
+                    ? 'Pesan terbaru sudah dibalas. Sisanya ada di kotak pesan.'
+                    : 'Semua pesan sudah dibalas.'
+                }}
+              </p>
+              <ul v-else class="plain-list">
+                <li v-for="m in waiting" :key="m.id" class="line-item">
+                  <button
+                    type="button"
+                    class="line waiting-row"
+                    :class="{ unread: m.status === 'sent' }"
+                    :aria-expanded="openId === m.id"
+                    @click="toggleMessage(m)"
+                  >
+                    <span class="line-text">
+                      <b>{{ m.name }}</b>
+                      <small>{{ openId === m.id ? m.need || m.reference : m.body }}</small>
+                    </span>
+                    <span class="line-meta">{{ formatDate(m.created_at) }}</span>
+                    <AppIcon name="chevD" :size="18" class="chev" />
+                  </button>
+                  <form
+                    v-if="openId === m.id"
+                    class="inline-reply"
+                    novalidate
+                    @submit.prevent="sendReply(m)"
+                  >
+                    <p>{{ m.body }}</p>
+                    <FormField label="Balasan" :error="replyError">
+                      <template #default="{ id, invalid, describedBy }">
+                        <textarea
+                          :id="id"
+                          v-model="replyText"
+                          class="inp"
+                          rows="3"
+                          :aria-invalid="invalid"
+                          :aria-describedby="describedBy"
+                        ></textarea>
+                      </template>
+                    </FormField>
+                    <AppButton type="submit" icon="send" :loading="replying">
+                      Kirim balasan
+                    </AppButton>
+                  </form>
+                </li>
+              </ul>
+            </section>
 
-            <div class="legend">
-              <div v-for="(c, idx) in dashboard.projects.by_category" :key="c.slug">
-                <i :style="{ background: categoryColor(c.slug, idx) }"></i>
-                <span>{{ c.name }}</span>
-                <b>{{ c.count }}</b>
-              </div>
+            <div class="leaf">
+              <CollapseSection
+                v-model:open="activityOpen"
+                title="Aktivitas terbaru"
+                :summary="dashboard.activity[0]?.title ?? 'Belum ada aktivitas'"
+              >
+                <ul class="plain-list activity">
+                  <li v-for="act in dashboard.activity" :key="act.id">
+                    <span class="line-text">
+                      <b>{{ act.title }}</b>
+                      <small>{{ act.subtitle }}</small>
+                    </span>
+                    <StatusBadge
+                      :kind="act.type === 'message' ? 'message' : 'project'"
+                      :status="act.status"
+                    />
+                  </li>
+                </ul>
+              </CollapseSection>
             </div>
           </div>
 
-          <!-- Perlu perhatian -->
-          <div class="panel">
-            <h2>Perlu perhatian</h2>
-            <div v-if="attentionItems.length" class="attention-list">
-              <RouterLink
-                v-for="item in attentionItems"
-                :key="item.key"
-                :to="item.to"
-                class="att-item"
-              >
-                <span class="att-ic" :class="item.tone">
-                  <AppIcon :name="item.icon" :size="18" />
-                </span>
-                <b>{{ item.label }}</b>
-                <span class="att-cta">{{ item.cta }}</span>
-              </RouterLink>
-            </div>
-            <p v-else class="all-good">
-              <AppIcon name="check" :size="18" />
-              Semua pesan sudah ditangani dan tidak ada hal mendesak.
-            </p>
-          </div>
-        </div>
+          <div class="col">
+            <section class="leaf" aria-labelledby="mix-title">
+              <header class="leaf-head">
+                <h2 id="mix-title">Proyek per kategori</h2>
+              </header>
+              <p v-if="!categories.length" class="quiet">Belum ada proyek berkategori.</p>
+              <template v-else>
+                <div class="mix" aria-hidden="true">
+                  <i
+                    v-for="(c, index) in categories"
+                    :key="c.slug"
+                    :style="{ flex: c.count, background: chartColor(index) }"
+                  ></i>
+                </div>
+                <ul class="plain-list legend">
+                  <li v-for="(c, index) in categories" :key="c.slug">
+                    <i :style="{ background: chartColor(index) }"></i>
+                    {{ c.name }}
+                    <b>{{ c.count }}</b>
+                  </li>
+                </ul>
+              </template>
+            </section>
 
-        <div class="two">
-          <!-- Pesan terbaru -->
-          <div class="panel">
-            <h2>
-              Pesan terbaru
-              <RouterLink :to="{ name: 'admin-messages' }">Semua</RouterLink>
-            </h2>
-            <div class="rows">
-              <RouterLink
-                v-for="m in dashboard.messages.recent"
-                :key="m.id"
-                :to="{ name: 'admin-messages' }"
-                class="rw"
-                :class="{ unread: m.status === 'sent' }"
-              >
-                <span class="mic"><AppIcon name="mail" :size="18" /></span>
-                <div class="rw-text">
+            <section class="leaf" aria-labelledby="team-title">
+              <header class="leaf-head">
+                <h2 id="team-title">Ketersediaan tim</h2>
+                <RouterLink :to="{ name: 'admin-members' }">Kelola</RouterLink>
+              </header>
+              <ul class="plain-list team">
+                <li v-for="m in dashboard.members.items" :key="m.id">
+                  <MemberAvatar :member="m" round class="team-avatar" />
                   <b>{{ m.name }}</b>
-                  <small>{{ m.body }}</small>
-                </div>
-                <small class="rw-date">{{ formatDate(m.created_at) }}</small>
-              </RouterLink>
-              <p v-if="!dashboard.messages.recent.length" class="muted empty-note">
-                Belum ada pesan.
-              </p>
-            </div>
-          </div>
-
-          <!-- Aktivitas terbaru -->
-          <div class="panel">
-            <h2>Aktivitas terbaru</h2>
-            <div class="rows">
-              <div v-for="act in dashboard.activity" :key="act.id" class="rw">
-                <span class="mic">
-                  <AppIcon :name="act.type === 'message' ? 'mail' : 'grid'" :size="18" />
-                </span>
-                <div class="rw-text">
-                  <b>{{ act.title }}</b>
-                  <small>{{ act.subtitle }}</small>
-                </div>
-                <StatusBadge
-                  :kind="act.type === 'message' ? 'message' : 'project'"
-                  :status="act.status"
-                />
-              </div>
-              <p v-if="!dashboard.activity.length" class="muted empty-note">
-                Belum ada aktivitas terbaru.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Ketersediaan anggota -->
-        <div class="panel avail-panel">
-          <h2>
-            Ketersediaan anggota
-            <RouterLink :to="{ name: 'admin-members' }">Kelola</RouterLink>
-          </h2>
-          <div class="avail">
-            <div v-for="m in dashboard.members.items" :key="m.id" class="avail-item">
-              <MemberAvatar :member="m" round class="avail-av" />
-              <div class="avail-info">
-                <b>{{ m.name }}</b>
-                <small class="avail-status">
-                  <span class="dot" :class="{ off: !m.available }"></span>
-                  {{ m.available ? 'Tersedia' : 'Sibuk' }}
-                </small>
-              </div>
-            </div>
+                  <button
+                    type="button"
+                    class="switch"
+                    role="switch"
+                    :aria-checked="Boolean(m.available)"
+                    :aria-label="`${m.name} menerima proyek`"
+                    :disabled="busyMember === m.id"
+                    @click="toggleMember(m)"
+                  ></button>
+                </li>
+              </ul>
+            </section>
           </div>
         </div>
       </template>
@@ -290,43 +266,94 @@ onMounted(loadDashboard)
   </section>
 </template>
 
-<style scoped src="@/assets/dashboard.css"></style>
-
 <style scoped>
+.quiet {
+  padding: 6px 22px 22px;
+  color: var(--color-muted);
+}
+
+.waiting-row {
+  position: relative;
+}
+
+.waiting-row.unread::before {
+  content: '';
+  position: absolute;
+  top: calc(50% - 4px);
+  left: 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-ink);
+}
+
+.chev {
+  flex: none;
+  color: var(--color-muted);
+  transition: rotate var(--duration-base) var(--ease-out);
+}
+
+[aria-expanded='true'] > .chev {
+  rotate: 180deg;
+}
+
+.inline-reply {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  padding: 0 22px 22px;
+}
+
+.inline-reply > p {
+  max-width: 60ch;
+}
+
+.inline-reply > .field {
+  width: 100%;
+}
+
+.activity li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+}
+
+.activity li + li {
+  border-top: 1px solid var(--color-line);
+}
+
 .mix {
   display: flex;
-  height: 52px;
-  border-radius: var(--radius-lg);
-  overflow: hidden;
   gap: 3px;
+  height: 14px;
+  margin: 8px 22px 6px;
 }
 
 .mix i {
-  display: block;
-  height: 100%;
-  transition: flex 0.8s var(--ease-out);
   min-width: 6px;
+  border-radius: 4px;
 }
 
 .legend {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px 18px;
-  margin-top: var(--space-4);
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 22px;
+  padding: 4px 22px 18px;
 }
 
-.legend div {
+.legend li {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   font-weight: var(--weight-semibold);
 }
 
 .legend i {
-  width: 14px;
-  height: 14px;
-  border-radius: 4px;
   flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
 }
 
 .legend b {
@@ -334,203 +361,38 @@ onMounted(loadDashboard)
   font-variant-numeric: tabular-nums;
 }
 
-.attention-list {
-  display: grid;
-  gap: 10px;
+.team {
+  padding-bottom: 12px;
 }
 
-.att-item {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 12px;
-  align-items: center;
-  padding: 12px 14px;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-line-strong);
-  background: var(--color-surface);
-  text-decoration: none;
-  transition: border-color var(--duration-fast);
-}
-
-.att-item:hover {
-  border-color: var(--color-ink);
-}
-
-.att-ic {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--color-surface-2);
-  color: var(--color-ink);
-}
-
-.att-ic.lime {
-  background: var(--color-accent-lime);
-  color: var(--color-on-accent);
-}
-
-.att-ic.sage {
-  background: var(--color-accent-sage);
-  color: var(--color-on-accent);
-}
-
-.att-ic.blue {
-  background: var(--color-accent-blue);
-  color: var(--color-on-accent);
-}
-
-.att-item b {
-  font-size: var(--text-sm);
-  font-weight: 700;
-}
-
-.att-cta {
-  font-size: var(--text-xs);
-  font-weight: 700;
-  color: var(--color-muted);
-}
-
-.all-good {
+.team li {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: var(--space-4);
-  border-radius: var(--radius-lg);
-  background: var(--color-success-bg);
-  color: var(--color-success);
-  font-weight: 700;
-}
-
-.rows {
-  display: grid;
-}
-
-.rw {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 14px;
-  align-items: center;
-  padding: 14px 6px;
-  border-bottom: 1px solid var(--color-line-strong);
-  text-decoration: none;
-  transition: background var(--duration-fast);
-}
-
-a.rw:hover {
-  background: color-mix(in srgb, var(--color-surface-2) 60%, transparent);
-}
-
-.rw-text {
-  min-width: 0;
-}
-
-.rw b {
-  display: block;
-  font-size: 17px;
-  font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.rw small {
-  display: block;
-  color: var(--color-muted);
-  font-weight: var(--weight-semibold);
-  font-size: var(--text-sm);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.rw.unread b::after {
-  content: '';
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--color-ink);
-  margin-left: 8px;
-  vertical-align: middle;
-}
-
-.rw-date {
-  white-space: nowrap;
-}
-
-.mic {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--color-surface-2);
-  flex: none;
-}
-
-.empty-note {
-  padding: var(--space-4) 0;
-}
-
-.avail-panel {
-  margin-top: 40px;
-}
-
-.avail {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
-  gap: 0 24px;
-  border-top: 1px solid var(--color-line-strong);
-}
-
-.avail-item {
-  display: flex;
   gap: 12px;
-  align-items: center;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--color-line-strong);
+  padding: 7px 22px;
 }
 
-.avail-av {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  flex: none;
-}
-
-.avail-info {
+.team b {
   flex: 1;
   min-width: 0;
-}
-
-.avail-info b {
-  display: block;
-  font-size: var(--text-base);
-}
-
-.avail-status {
-  color: var(--color-muted);
-  display: flex;
-  align-items: center;
-  gap: 6px;
   font-weight: var(--weight-semibold);
 }
 
-.dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--color-status-on);
-  display: inline-block;
+.team-avatar {
+  flex: none;
+  width: 32px;
+  height: 32px;
 }
 
-.dot.off {
-  background: var(--color-status-off);
-}
+@media (max-width: 860px) {
+  .waiting-row.unread::before {
+    left: 6px;
+    width: 7px;
+    height: 7px;
+  }
 
-.muted {
-  color: var(--color-muted);
+  .inline-reply {
+    padding-inline: 18px;
+  }
 }
 </style>

@@ -37,7 +37,7 @@ function render() {
 }
 
 async function open(wrapper) {
-  wrapper.element.open = true
+  await wrapper.find('h2 button').trigger('click')
   await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
   await flushPromises()
 }

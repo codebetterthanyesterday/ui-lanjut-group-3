@@ -1,8 +1,9 @@
 <script setup>
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import AppModal from '@/components/AppModal.vue'
+import CollapseSection from '@/components/admin/CollapseSection.vue'
 import FormField from '@/components/FormField.vue'
 import UiState from '@/components/UiState.vue'
 import { apiFetch } from '@/composables/useApi'
@@ -69,9 +70,11 @@ async function load() {
   }
 }
 
-function onToggle(event) {
-  if (event.target.open && !busy.value) load()
-}
+// Data akses baru diambil saat bagiannya dibuka.
+const open = ref(false)
+watch(open, (value) => {
+  if (value && !busy.value) load()
+})
 
 async function send(path, body, method = 'PATCH', message = 'Perubahan disimpan') {
   if (busy.value || loading.value || loadError.value) return
@@ -188,16 +191,12 @@ const proposalStatus = {
 </script>
 
 <template>
-  <details class="access-panel surface" @toggle="onToggle">
-    <summary class="access-summary">
-      <span class="access-icon"><AppIcon name="users" :size="22" /></span>
-      <span class="summary-copy">
-        <strong>Kelola akses anggota</strong>
-        <small>Akun, undangan, dan aktivitas anggota</small>
-      </span>
-      <AppIcon name="chevD" class="access-chevron" :size="20" />
-    </summary>
-
+  <CollapseSection
+    v-model:open="open"
+    title="Akses akun"
+    summary="Akun login, undangan, dan aktivitas"
+    class="access-panel"
+  >
     <div class="access-content" :aria-busy="busy || loading">
       <UiState
         :loading="loading && !state"
@@ -418,19 +417,10 @@ const proposalStatus = {
         }}</AppButton>
       </template>
     </AppModal>
-  </details>
+  </CollapseSection>
 </template>
 
 <style scoped>
-.access-panel {
-  min-width: 0;
-  background: var(--glass-surface);
-  border: 1px solid var(--glass-edge);
-  border-radius: var(--radius-2xl);
-  box-shadow: var(--glass-shadow);
-  overflow-wrap: anywhere;
-}
-
 summary {
   cursor: pointer;
   list-style: none;
@@ -444,34 +434,9 @@ summary:focus-visible {
   outline-offset: -3px;
   border-radius: var(--radius-lg);
 }
-.access-summary {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-4) var(--space-5);
-  border-radius: var(--radius-2xl);
-}
-.access-summary:hover,
 .access-disclosure > summary:hover {
-  background: color-mix(in srgb, var(--color-surface-2) 45%, transparent);
+  background: var(--panel-hover);
 }
-.access-icon {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--color-accent-blue) 28%, var(--color-surface));
-}
-.summary-copy {
-  display: grid;
-  gap: 2px;
-}
-.summary-copy strong {
-  font-size: var(--text-md);
-}
-.summary-copy small,
 .muted,
 .record-list small,
 .account-meta dt {
@@ -486,11 +451,10 @@ details[open] > summary > .access-chevron {
   transform: rotate(180deg);
 }
 .access-content {
-  padding: var(--space-4) var(--space-5) var(--space-5);
-  border-top: 1px solid var(--color-line);
   display: grid;
   gap: var(--space-4);
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 .access-account,
 .invite-form {
@@ -651,12 +615,6 @@ details[open] > summary > .access-chevron {
   gap: var(--space-2);
 }
 @media (max-width: 600px) {
-  .access-summary {
-    padding: var(--space-3);
-  }
-  .access-content {
-    padding: var(--space-3);
-  }
   .account-actions,
   .invite-actions {
     display: grid;

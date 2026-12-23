@@ -146,7 +146,7 @@ function patch(key, value) {
           :aria-describedby="describedBy"
           @change="patch('tone', $event.target.value)"
         >
-          <option value="blue">Blue</option>
+          <option value="blue">Biru</option>
           <option value="sage">Sage</option>
           <option value="lime">Lime</option>
         </select>
@@ -188,7 +188,8 @@ function patch(key, value) {
 <style scoped>
 .tab-grid {
   display: grid;
-  gap: var(--space-4);
+  gap: 18px;
+  min-width: 0;
 }
 
 .row-2 {

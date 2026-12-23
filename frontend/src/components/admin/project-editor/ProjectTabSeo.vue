@@ -55,9 +55,15 @@ function patch(key, value) {
 
     <div class="seo-preview">
       <span class="seo-preview-label">Pratinjau hasil pencarian</span>
-      <strong class="seo-title">{{ modelValue.seo_title || modelValue.title || 'Judul proyek' }}</strong>
+      <strong class="seo-title">{{
+        modelValue.seo_title || modelValue.title || 'Judul proyek'
+      }}</strong>
       <p class="seo-desc">
-        {{ modelValue.seo_description || modelValue.summary || 'Deskripsi proyek akan tampil di sini.' }}
+        {{
+          modelValue.seo_description ||
+          modelValue.summary ||
+          'Deskripsi proyek akan tampil di sini.'
+        }}
       </p>
     </div>
   </div>
@@ -66,7 +72,8 @@ function patch(key, value) {
 <style scoped>
 .tab-grid {
   display: grid;
-  gap: var(--space-4);
+  gap: 18px;
+  min-width: 0;
 }
 
 .seo-preview {

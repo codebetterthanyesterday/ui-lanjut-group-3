@@ -1,7 +1,10 @@
 import { expect, test } from '@playwright/test'
 import { seedSession, VALID_TOKEN } from './support/mock-api.js'
+import { menuAction } from './support/panel.js'
 
-test('proyek draf hanya ada di CMS lalu muncul di katalog setelah diterbitkan', async ({ page }) => {
+test('proyek draf hanya ada di CMS lalu muncul di katalog setelah diterbitkan', async ({
+  page,
+}) => {
   const project = {
     id: 71,
     slug: 'ruang-karya',
@@ -54,7 +57,7 @@ test('proyek draf hanya ada di CMS lalu muncul di katalog setelah diterbitkan', 
 
   await page.goto('/admin/projects')
   await expect(page.locator('tbody tr', { hasText: project.title })).toBeVisible()
-  await page.getByRole('combobox', { name: `Ubah status ${project.title}` }).selectOption('published')
+  await menuAction(page, `Ubah status ${project.title}`, 'Terbit')
   await expect(page.locator('tbody tr', { hasText: project.title })).toContainText('Terbit')
   expect(statusChanges).toEqual(['published'])
 

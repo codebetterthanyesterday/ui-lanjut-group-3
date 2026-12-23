@@ -33,7 +33,10 @@ describe('FilterBar', () => {
       },
     })
 
-    expect(wrapper.find('button').exists()).toBe(false)
+    const toggle = wrapper.find('button[aria-label="Filter"]')
+    expect(toggle.attributes('aria-expanded')).toBe('false')
+    await toggle.trigger('click')
+    expect(toggle.attributes('aria-expanded')).toBe('true')
 
     await wrapper.find('input[type="search"]').setValue('Gatra')
     expect(wrapper.emitted('update:modelValue')[0]).toEqual([

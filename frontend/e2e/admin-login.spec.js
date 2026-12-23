@@ -109,8 +109,8 @@ test.describe('Login admin dan proteksi /admin', () => {
     await fillLogin(page, ADMIN.email, ADMIN.password)
     await expect(page).toHaveURL(/\/admin$/)
 
-    const logout = isMobile ? '.admin-appbar button.logout' : '.me button.logout'
-    await page.locator(logout).click()
+    await page.getByRole('button', { name: isMobile ? 'Lainnya' : 'Menu akun' }).click()
+    await page.getByRole('button', { name: 'Keluar', exact: true }).click()
     const dialog = page.getByRole('dialog', { name: 'Keluar dari dashboard?' })
     await expect(dialog).toBeVisible()
     await dialog.getByRole('button', { name: 'Keluar' }).click()

@@ -5,6 +5,7 @@ import { expect, test } from '@playwright/test'
 import { ADMIN, mockApi } from './support/mock-api'
 import { mockPages } from './support/mock-pages'
 import { getDefaults } from '../src/content'
+import { menuAction } from './support/panel.js'
 
 const DEFAULT_LEDE = getDefaults('home').hero.lede
 
@@ -19,7 +20,7 @@ test('CMS: draf tidak terlihat publik, terbit terlihat, revisi lama bisa dipulih
   const store = await mockPages(page)
 
   const lede = page.getByLabel('Kalimat pembuka')
-  const status = page.locator('.ahead')
+  const status = page.locator('.editor-bar')
   const dialog = page.getByRole('dialog')
   const publicLede = async () => {
     await page.goto('/')
@@ -76,7 +77,7 @@ test('CMS: draf tidak terlihat publik, terbit terlihat, revisi lama bisa dipulih
 
   await test.step('pulihkan revisi sebelumnya ke draf: publik masih versi dua', async () => {
     await openEditor()
-    await page.getByRole('button', { name: 'Riwayat' }).click()
+    await menuAction(page, 'Aksi lain', 'Riwayat')
     const panel = page.getByRole('dialog', { name: 'Riwayat revisi' })
     await expect(panel.getByRole('listitem')).toHaveCount(2)
     await expect(panel.getByRole('listitem').first()).toContainText('Sedang terbit')
@@ -95,7 +96,7 @@ test('CMS: draf tidak terlihat publik, terbit terlihat, revisi lama bisa dipulih
     await expect(await publicLede()).toContainText('Pembuka versi satu.')
 
     await openEditor()
-    await page.getByRole('button', { name: 'Riwayat' }).click()
+    await menuAction(page, 'Aksi lain', 'Riwayat')
     await expect(
       page.getByRole('dialog', { name: 'Riwayat revisi' }).getByRole('listitem'),
     ).toHaveCount(3)

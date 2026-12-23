@@ -3,6 +3,8 @@ import { ref } from 'vue'
 
 /**
  * Tabel admin serbaguna dengan slot sel per kolom (#cell-<key>) dan dukungan drag-and-drop baris.
+ * Kolom pertama melebar; di HP baris disusun ulang: kolom pertama, lalu kolom bertanda
+ * `mobile: true` di bawahnya, dan kolom terakhir (aksi) di kanan. Kolom lain disembunyikan.
  * Dipakai oleh CMS proyek (E3-07, E5-08), CMS anggota (E5-06, E5-08), dan kotak pesan (E6-06).
  */
 const props = defineProps({
@@ -79,13 +81,13 @@ function rowClasses(row, index) {
 
 <template>
   <div class="table-wrap">
-    <table class="admin-table">
+    <table class="admin-table" role="table">
       <caption v-if="caption" class="sr-only">
         {{
           caption
         }}
       </caption>
-      <thead>
+      <thead class="sr-only">
         <tr>
           <th
             v-for="col in columns"
@@ -107,12 +109,18 @@ function rowClasses(row, index) {
           @dragstart="onDragStart($event, row, index)"
           @dragover="onDragOver($event, row, index)"
           @drop="onDrop($event, row, index)"
+          role="row"
           @dragend="onDragEnd"
         >
           <td
             v-for="col in columns"
             :key="col.key"
-            :class="{ right: col.align === 'right', center: col.align === 'center' }"
+            role="cell"
+            :class="{
+              right: col.align === 'right',
+              center: col.align === 'center',
+              mobile: col.mobile,
+            }"
           >
             <slot :name="`cell-${col.key}`" :row="row" :value="row?.[col.key]" :index="index">
               {{ row?.[col.key] ?? '—' }}
@@ -126,9 +134,8 @@ function rowClasses(row, index) {
 
 <style scoped>
 .table-wrap {
+  position: relative;
   width: 100%;
-  overflow-x: auto;
-  border-top: 1.5px solid var(--color-ink);
 }
 
 .admin-table {
@@ -137,29 +144,36 @@ function rowClasses(row, index) {
   text-align: left;
 }
 
-th {
-  padding: 12px 10px;
-  font-size: var(--text-xs);
-  font-weight: var(--weight-bold);
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--color-muted);
-  border-bottom: 1px solid var(--color-line-strong);
-  white-space: nowrap;
+td {
+  height: 68px;
+  padding: 10px 8px;
+  vertical-align: middle;
 }
 
-td {
-  padding: 14px 10px;
-  border-bottom: 1px solid var(--color-line-strong);
-  vertical-align: middle;
+td:first-child {
+  padding-left: 22px;
+}
+
+td:last-child {
+  width: 1%;
+  padding-right: 14px;
+  white-space: nowrap;
 }
 
 tbody tr {
   transition: background var(--duration-fast);
 }
 
+tbody tr + tr {
+  border-top: 1px solid var(--color-line);
+}
+
 tbody tr:hover {
-  background: color-mix(in srgb, var(--color-surface-2) 65%, transparent);
+  background: var(--panel-hover);
+}
+
+tbody tr:last-child td:first-child {
+  border-bottom-left-radius: 19px;
 }
 
 tbody tr.is-draggable {
@@ -182,5 +196,41 @@ tbody tr.is-drag-over {
 
 .right {
   text-align: right;
+}
+
+@media (max-width: 860px) {
+  .admin-table,
+  tbody {
+    display: block;
+  }
+
+  tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 12px 8px 12px 16px;
+  }
+
+  td,
+  td:first-child,
+  td:last-child {
+    display: none;
+    height: auto;
+    padding: 0;
+  }
+
+  td:first-child,
+  td.mobile {
+    display: block;
+    grid-column: 1;
+    min-width: 0;
+  }
+
+  td:last-child {
+    display: block;
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    width: auto;
+  }
 }
 </style>

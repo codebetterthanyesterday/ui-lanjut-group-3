@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import { mockApi, seedSession, VALID_TOKEN } from './support/mock-api'
 import { mockMembers } from './support/mock-members'
 import { mockProjects } from './support/mock-projects'
+import { openSection } from './support/panel.js'
 
 test.beforeEach(async ({ page }) => {
   await mockApi(page)
@@ -94,7 +95,7 @@ test('editor proyek: galeri dimuat, ditambah dari Media, diurutkan, lalu disimpa
   })
 
   await page.goto('/admin/projects/1')
-  await page.getByRole('button', { name: 'Galeri', exact: true }).click()
+  await openSection(page, 'Gambar')
   const editor = page.getByRole('region', { name: 'Galeri proyek' })
   await expect(editor.locator('.count')).toHaveText('4 / 20')
   await expect(editor.getByLabel('Keterangan gambar 1')).toHaveValue(

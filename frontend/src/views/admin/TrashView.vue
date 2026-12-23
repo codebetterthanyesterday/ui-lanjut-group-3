@@ -46,7 +46,7 @@ const filteredItems = computed(() =>
 const columns = [
   { key: 'title', label: 'Item' },
   { key: 'type', label: 'Jenis' },
-  { key: 'deleted_at', label: 'Dihapus pada' },
+  { key: 'deleted_at', label: 'Dihapus pada', mobile: true },
   { key: 'actions', label: 'Aksi', align: 'right' },
 ]
 
@@ -106,82 +106,77 @@ onMounted(load)
 <template>
   <section class="page">
     <header class="ahead">
-      <div>
-        <small>Arsip hapus</small>
-        <h1>Tempat sampah</h1>
-        <p>Item yang dihapus sementara (proyek, anggota, pesan) dapat dipulihkan di sini.</p>
-      </div>
-      <AppButton :to="{ name: 'admin-messages' }" variant="soft" icon="arrowL">
-        Kembali ke pesan
-      </AppButton>
+      <h1>Tempat sampah</h1>
     </header>
 
-    <div class="filters-row">
-      <CategoryFilter v-model="typeFilter" :options="typeOptions" label="Filter jenis item" />
-    </div>
-
-    <UiState
-      :loading="listApi.loading.value || (!loaded && !listApi.error.value)"
-      :error="listApi.error.value"
-      :empty="items.length === 0"
-      :rows="4"
-      error-title="Gagal memuat tempat sampah"
-      empty-icon="trash"
-      empty-title="Tempat sampah kosong"
-      empty-text="Belum ada proyek, anggota, atau pesan yang dihapus."
-      @retry="load"
-    >
-      <div v-if="filteredItems.length === 0" class="filtered-empty">
-        <p>Tidak ada item di kategori ini.</p>
-        <AppButton variant="ghost" @click="typeFilter = 'all'">Tampilkan semua</AppButton>
+    <div class="leaf">
+      <div class="filters-row">
+        <CategoryFilter v-model="typeFilter" :options="typeOptions" label="Filter jenis item" />
       </div>
 
-      <AdminTable
-        v-else
-        :columns="columns"
-        :rows="filteredItems"
-        :row-key="(row) => `${row.type}-${row.id}`"
-        caption="Daftar item di tempat sampah"
+      <UiState
+        :loading="listApi.loading.value || (!loaded && !listApi.error.value)"
+        :error="listApi.error.value"
+        :empty="items.length === 0"
+        :rows="4"
+        error-title="Gagal memuat tempat sampah"
+        empty-icon="trash"
+        empty-title="Tempat sampah kosong"
+        empty-text="Belum ada proyek, anggota, atau pesan yang dihapus."
+        @retry="load"
       >
-        <template #cell-title="{ row }">
-          <div class="item-meta">
-            <b>{{ row.title }}</b>
-            <small>{{ row.subtitle }}</small>
-          </div>
-        </template>
+        <div v-if="filteredItems.length === 0" class="filtered-empty">
+          <p>Tidak ada item di kategori ini.</p>
+          <AppButton variant="ghost" @click="typeFilter = 'all'">Tampilkan semua</AppButton>
+        </div>
 
-        <template #cell-type="{ row }">
-          <span class="type-pill">{{ row.type_label }}</span>
-        </template>
+        <AdminTable
+          v-else
+          :columns="columns"
+          :rows="filteredItems"
+          :row-key="(row) => `${row.type}-${row.id}`"
+          caption="Daftar item di tempat sampah"
+        >
+          <template #cell-title="{ row }">
+            <div class="line-text">
+              <b>{{ row.title }}</b>
+              <small>{{ row.subtitle }}</small>
+            </div>
+          </template>
 
-        <template #cell-deleted_at="{ row }">
-          <span class="muted">{{ formatDate(row.deleted_at) }}</span>
-        </template>
+          <template #cell-type="{ row }">
+            <span class="line-meta">{{ row.type_label }}</span>
+          </template>
 
-        <template #cell-actions="{ row }">
-          <div class="acts">
-            <AppButton
-              size="sm"
-              variant="soft"
-              icon="refresh"
-              :loading="busyKey === `${row.type}-${row.id}`"
-              @click="handleRestore(row)"
-            >
-              Pulihkan
-            </AppButton>
-            <AppButton
-              size="sm"
-              variant="danger"
-              icon="trash"
-              :disabled="busyKey === `${row.type}-${row.id}`"
-              @click="forceDeleteTarget = row"
-            >
-              Hapus permanen
-            </AppButton>
-          </div>
-        </template>
-      </AdminTable>
-    </UiState>
+          <template #cell-deleted_at="{ row }">
+            <span class="line-meta">{{ formatDate(row.deleted_at) }}</span>
+          </template>
+
+          <template #cell-actions="{ row }">
+            <div class="acts">
+              <AppButton
+                size="sm"
+                variant="soft"
+                icon="refresh"
+                :loading="busyKey === `${row.type}-${row.id}`"
+                @click="handleRestore(row)"
+              >
+                Pulihkan
+              </AppButton>
+              <AppButton
+                size="sm"
+                variant="ghost"
+                icon="trash"
+                :disabled="busyKey === `${row.type}-${row.id}`"
+                @click="forceDeleteTarget = row"
+              >
+                Hapus permanen
+              </AppButton>
+            </div>
+          </template>
+        </AdminTable>
+      </UiState>
+    </div>
 
     <AppModal
       :open="Boolean(forceDeleteTarget)"
@@ -203,86 +198,19 @@ onMounted(load)
 </template>
 
 <style scoped>
-.ahead {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: var(--space-4);
-  flex-wrap: wrap;
-  padding-bottom: var(--space-4);
-  border-bottom: 1.5px solid var(--color-ink);
-  margin-bottom: var(--space-5);
-}
-
-.ahead small {
-  font-weight: 700;
-  color: var(--color-muted);
-}
-
-.ahead h1 {
-  font-size: clamp(36px, 5vw, 64px);
-  font-weight: var(--weight-black);
-  letter-spacing: -0.05em;
-  line-height: 0.92;
-  margin-top: 6px;
-}
-
-.ahead p {
-  color: var(--color-muted);
-  margin-top: var(--space-2);
-  font-weight: var(--weight-semibold);
-}
-
 .filters-row {
-  margin-bottom: var(--space-4);
-}
-
-.filtered-empty {
-  padding: var(--space-6) 0;
-  display: grid;
-  justify-items: start;
-  gap: var(--space-3);
-  border-top: 1.5px solid var(--color-ink);
-  color: var(--color-muted);
-  font-weight: var(--weight-semibold);
-}
-
-.item-meta b {
-  display: block;
-  font-weight: 700;
-}
-
-.item-meta small {
-  display: block;
-  color: var(--color-muted);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-semibold);
-}
-
-.type-pill {
-  display: inline-flex;
-  align-items: center;
-  height: 26px;
-  padding: 0 10px;
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-2);
-  font-size: var(--text-xs);
-  font-weight: 700;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--color-line);
 }
 
 .acts {
   display: inline-flex;
-  gap: var(--space-2);
-  justify-content: flex-end;
+  gap: 4px;
 }
 
-.muted {
-  color: var(--color-muted);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-}
-
-.sb2 {
-  color: var(--color-muted);
+@media (max-width: 860px) {
+  .acts {
+    flex-direction: column;
+  }
 }
 </style>

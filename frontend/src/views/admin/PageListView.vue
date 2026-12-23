@@ -49,136 +49,82 @@ const rows = computed(() =>
 <template>
   <section class="page">
     <header class="ahead">
-      <div>
-        <small>Konten</small>
-        <h1>Tampilan situs</h1>
-        <p>Ubah teks, daftar, gambar, dan navigasi setiap halaman pengunjung.</p>
-      </div>
+      <h1>Tampilan situs</h1>
     </header>
 
-    <UiState
-      :loading="loading || (!data && !error)"
-      :error="error"
-      :rows="5"
-      error-title="Gagal memuat daftar halaman"
-      @retry="load"
-    >
-      <ul class="pages">
-        <li v-for="row in rows" :key="row.key">
-          <RouterLink :to="{ name: 'admin-page-edit', params: { key: row.key } }" class="card">
-            <div class="main">
-              <h2>{{ row.label }}</h2>
-              <p>{{ row.description }}</p>
-            </div>
-            <div class="meta">
-              <StatusBadge kind="page" :status="row.status" />
-              <small v-if="row.scheduledAt" class="when">Terbit {{ row.scheduledAt }}</small>
-              <small v-if="row.updatedAt">
-                {{ row.updatedAt }}<template v-if="row.updatedBy"> · {{ row.updatedBy }}</template>
-              </small>
-            </div>
-            <AppIcon name="arrowR" :size="20" class="go" />
-          </RouterLink>
-        </li>
-      </ul>
-    </UiState>
+    <div class="leaf">
+      <UiState
+        :loading="loading || (!data && !error)"
+        :error="error"
+        :rows="5"
+        error-title="Gagal memuat daftar halaman"
+        @retry="load"
+      >
+        <ul class="plain-list pages">
+          <li v-for="row in rows" :key="row.key" class="line-item">
+            <RouterLink
+              :to="{ name: 'admin-page-edit', params: { key: row.key } }"
+              class="line card"
+            >
+              <span class="line-text">
+                <b>{{ row.label }}</b>
+                <small>{{ row.description }}</small>
+              </span>
+              <span class="meta">
+                <StatusBadge kind="page" :status="row.status" />
+                <small v-if="row.scheduledAt" class="when">Terbit {{ row.scheduledAt }}</small>
+                <small v-else-if="row.updatedAt">
+                  {{ row.updatedAt
+                  }}<template v-if="row.updatedBy"> · {{ row.updatedBy }}</template>
+                </small>
+              </span>
+              <AppIcon name="chevR" :size="18" class="go" />
+            </RouterLink>
+          </li>
+        </ul>
+      </UiState>
+    </div>
   </section>
 </template>
 
 <style scoped>
-.ahead {
-  padding-bottom: var(--space-4);
-  border-bottom: 1.5px solid var(--color-ink);
-  margin-bottom: var(--space-5);
-}
-
-.ahead small {
-  font-weight: 700;
-  color: var(--color-muted);
-}
-
-.ahead h1 {
-  font-size: clamp(36px, 5vw, 64px);
-  font-weight: var(--weight-black);
-  letter-spacing: -0.05em;
-  line-height: 0.92;
-  margin-top: 6px;
-}
-
-.ahead p {
-  color: var(--color-muted);
-  margin-top: var(--space-2);
-  font-weight: var(--weight-semibold);
-}
-
-.pages {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: var(--space-3);
-}
-
-.card {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-4) var(--space-5);
-  border-radius: var(--radius-2xl);
-  border: 1.5px solid var(--color-line-strong);
-  background: var(--color-surface);
-  color: inherit;
-  text-decoration: none;
-  transition:
-    border-color var(--duration-fast),
-    transform var(--duration-fast);
-}
-
-.card:hover,
-.card:focus-visible {
-  border-color: var(--color-ink);
-  transform: translateY(-1px);
-}
-
-.main h2 {
-  font-size: var(--text-xl);
-  font-weight: var(--weight-bold);
-}
-
-.main p {
-  color: var(--color-muted);
-  font-size: var(--text-sm);
-  margin-top: 4px;
+.line-item:first-child > .line {
+  border-radius: 19px 19px 0 0;
 }
 
 .meta {
   display: grid;
-  justify-items: end;
-  gap: 4px;
-  text-align: right;
+  flex: none;
+  width: 220px;
+  line-height: 1.4;
 }
 
 .meta small {
   color: var(--color-muted);
   font-size: var(--text-xs);
-  font-weight: var(--weight-semibold);
 }
 
-@media (max-width: 640px) {
+.go {
+  flex: none;
+  color: var(--color-muted);
+}
+
+@media (max-width: 860px) {
   .card {
+    display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 14px;
   }
 
   .meta {
-    grid-column: 1;
-    justify-items: start;
-    text-align: left;
+    grid-row: 2;
+    width: auto;
   }
 
   .go {
-    grid-row: 1;
+    grid-row: 1 / span 2;
     grid-column: 2;
+    align-self: center;
   }
 }
 </style>

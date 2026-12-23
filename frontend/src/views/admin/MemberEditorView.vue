@@ -10,11 +10,16 @@ import FormField from '@/components/FormField.vue'
 import ImageUploader from '@/components/ImageUploader.vue'
 import LogoField from '@/components/admin/LogoField.vue'
 import MemberAvatar from '@/components/MemberAvatar.vue'
+import CollapseSection from '@/components/admin/CollapseSection.vue'
+import EditorBar from '@/components/admin/EditorBar.vue'
+import ActionMenu from '@/components/admin/ActionMenu.vue'
+import AppIcon from '@/components/AppIcon.vue'
 import RepeaterField from '@/components/RepeaterField.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
 import UiState from '@/components/UiState.vue'
 import { setBreadcrumbLabel, resetBreadcrumbLabel } from '@/composables/useBreadcrumb'
 import { MEMBER_ROLES, MEMBER_TONES, useMembers } from '@/composables/useMembers'
+import { useSections } from '@/composables/useSections'
 import { useToast } from '@/composables/useToast'
 
 const props = defineProps({
@@ -191,6 +196,61 @@ function errorFor(key) {
   return mergedErrors()[key] || ''
 }
 
+// ---- Bagian buka-tutup ----
+const SECTION_OF = {
+  photo_media_id: 'look',
+  tone: 'look',
+  is_available: 'look',
+  cv_media_id: 'look',
+  bio: 'story',
+  about: 'story',
+  skills: 'skills',
+  experiences: 'experiences',
+  socials: 'socials',
+}
+const { open, allOpen, reveal, toggleAll } = useSections(
+  ['identity', 'look', 'story', 'skills', 'experiences', 'socials'],
+  ['identity'],
+)
+const invalidSections = computed(
+  () =>
+    new Set(
+      Object.entries(mergedErrors())
+        .filter(([, message]) => message)
+        .map(([key]) => SECTION_OF[key.split('.')[0]] ?? 'identity'),
+    ),
+)
+const hasErrorIn = (prefix) =>
+  Object.entries(mergedErrors()).some(([key, message]) => message && key.startsWith(prefix))
+
+const names = (list) =>
+  list.length > 3 ? `${list.slice(0, 3).join(', ')} +${list.length - 3}` : list.join(', ')
+
+/** Ringkasan isi tiap bagian saat tertutup. */
+const summaries = computed(() => ({
+  identity: [form.role, form.city].filter((part) => part.trim()).join(' · '),
+  look: [
+    form.photo ? 'Foto terpasang' : 'Tanpa foto',
+    `Pita ${MEMBER_TONES.find((tone) => tone.value === form.tone)?.label ?? ''}`,
+    form.is_available ? 'Menerima proyek' : 'Sibuk',
+  ].join(' · '),
+  story: form.bio.trim() || form.about.trim() || 'Belum diisi',
+  skills: names(form.skills.map((skill) => skill.name)) || 'Belum diisi',
+  experiences:
+    names(form.experiences.map((item) => item.title || 'Tanpa jabatan')) || 'Belum diisi',
+  socials:
+    names(
+      [
+        ['github', 'GitHub'],
+        ['linkedin', 'LinkedIn'],
+        ['instagram', 'Instagram'],
+        ['website', 'Situs web'],
+      ]
+        .filter(([key]) => form.socials[key]?.trim())
+        .map(([, label]) => label),
+    ) || 'Belum diisi',
+}))
+
 function validateLocal() {
   const errs = {}
   if (!form.name.trim()) errs.name = 'Nama wajib diisi.'
@@ -205,6 +265,7 @@ function validateLocal() {
   })
 
   localErrors.value = errs
+  reveal(...invalidSections.value)
   return Object.keys(errs).length === 0
 }
 
@@ -317,6 +378,7 @@ async function saveDraft(action) {
   } catch (e) {
     status.value = e.payload?.message || e.message
     localErrors.value = e.fieldErrors || {}
+    reveal(...invalidSections.value)
     if (e.status === 409) conflict.value = true
   } finally {
     busy.value = false
@@ -336,6 +398,7 @@ async function submit() {
   const saved = isNew.value ? await createMember(payload) : await updateMember(props.id, payload)
 
   if (!saved) {
+    reveal(...invalidSections.value)
     toast(saveError.value?.message || 'Gagal menyimpan profil anggota.', { bad: true })
     return
   }
@@ -389,20 +452,40 @@ onBeforeUnmount(() => {
 
 <template>
   <section class="page">
-    <header class="ahead">
-      <div>
-        <small>{{ personal ? 'Profil saya' : isNew ? 'Anggota baru' : 'Edit anggota' }}</small>
-        <h1>{{ isNew ? 'Tambah Anggota' : form.name || 'Ubah Anggota' }}</h1>
-        <p>Atur profil, warna pita, skill, tautan sosial, dan riwayat pengalaman.</p>
-      </div>
-      <AppButton
-        :to="personal ? '/member' : { name: 'admin-members' }"
-        variant="ghost"
-        icon="arrowL"
-      >
-        {{ personal ? 'Ikhtisar' : 'Kembali ke daftar' }}
+    <EditorBar
+      :title="personal ? 'Profil saya' : isNew ? 'Anggota baru' : form.name || 'Ubah anggota'"
+      :back="personal ? '/member' : { name: 'admin-members' }"
+      :back-label="personal ? 'Kembali ke ikhtisar' : 'Kembali ke daftar anggota'"
+    >
+      <template #status>
+        <span v-if="personal" role="status">{{ busy ? 'Menyimpan…' : status }}</span>
+        <span v-else>{{
+          isDirty ? 'Belum disimpan' : isNew ? 'Belum ada isian' : 'Tersimpan'
+        }}</span>
+      </template>
+      <template v-if="personal">
+        <ActionMenu label="Aksi lain" :disabled="busy">
+          <button type="button" class="danger" @click="saveDraft('discard')">
+            <AppIcon name="trash" :size="18" />Buang draf
+          </button>
+        </ActionMenu>
+        <button
+          type="button"
+          class="iconbtn"
+          aria-label="Pratinjau"
+          title="Pratinjau"
+          :disabled="busy"
+          @click="saveDraft('preview')"
+        >
+          <AppIcon name="eye" />
+        </button>
+        <AppButton variant="soft" :disabled="busy" @click="submit">Simpan draf</AppButton>
+        <AppButton :disabled="busy" @click="saveDraft('publish')">Terbitkan</AppButton>
+      </template>
+      <AppButton v-else icon="check" :loading="saving" :disabled="showEditState" @click="submit">
+        {{ isNew ? 'Simpan anggota' : 'Simpan perubahan' }}
       </AppButton>
-    </header>
+    </EditorBar>
 
     <UiState
       v-if="showEditState"
@@ -413,447 +496,456 @@ onBeforeUnmount(() => {
       @retry="load"
     />
 
-    <div v-else class="editor-grid">
-      <div class="stacked">
-        <MemberAccess
-          v-if="!personal && currentMember"
-          :key="currentMember.id"
-          :member="currentMember"
-        />
-        <form class="form" novalidate @submit.prevent="submit">
-          <div v-if="saveError && saveError.status !== 422" class="banner-err" role="alert">
-            {{ saveError.message }}
+    <template v-else>
+      <p v-if="saveError && saveError.status !== 422" class="notice danger" role="alert">
+        {{ saveError.message }}
+      </p>
+      <p v-if="conflict" class="notice" role="alert">
+        Profil telah berubah. Muat ulang dan tinjau versi terbaru sebelum menerbitkan.
+      </p>
+
+      <div class="editor">
+        <div>
+          <div class="editor-tools">
+            <span>{{ personal || isNew ? 6 : 7 }} bagian</span>
+            <button type="button" class="text-button" @click="toggleAll">
+              {{ allOpen ? 'Ciutkan semua' : 'Buka semua' }}
+            </button>
           </div>
-
-          <section class="panel">
-            <h2>Identitas & Peran</h2>
-            <div class="f2">
-              <FormField label="Nama lengkap" required :error="errorFor('name')">
-                <template #default="{ id: fid, invalid, describedBy }">
-                  <input
-                    :id="fid"
-                    v-model="form.name"
-                    class="inp"
-                    placeholder="Contoh: Junhaikal"
-                    maxlength="100"
-                    :aria-invalid="invalid"
-                    :aria-describedby="describedBy"
-                  />
-                </template>
-              </FormField>
-
-              <FormField
-                label="Slug URL"
-                optional
-                hint="otomatis dari nama"
-                :error="errorFor('slug')"
+          <div class="leaf">
+            <form class="form" novalidate @submit.prevent="submit">
+              <CollapseSection
+                v-model:open="open.identity"
+                title="Identitas"
+                :summary="summaries.identity"
+                :invalid="invalidSections.has('identity')"
               >
-                <template #default="{ id: fid, invalid, describedBy }">
-                  <input
-                    :id="fid"
-                    v-model="form.slug"
-                    class="inp"
-                    placeholder="junhaikal"
-                    maxlength="100"
-                    :aria-invalid="invalid"
-                    :aria-describedby="describedBy"
-                  />
-                </template>
-              </FormField>
-            </div>
+                <div class="f2">
+                  <FormField label="Nama lengkap" required :error="errorFor('name')">
+                    <template #default="{ id: fid, invalid, describedBy }">
+                      <input
+                        :id="fid"
+                        v-model="form.name"
+                        class="inp"
+                        placeholder="Contoh: Junhaikal"
+                        maxlength="100"
+                        :aria-invalid="invalid"
+                        :aria-describedby="describedBy"
+                      />
+                    </template>
+                  </FormField>
 
-            <div class="f2">
-              <FormField label="Kelompok peran" required :error="errorFor('role_key')">
-                <template #default="{ id: fid, invalid, describedBy }">
-                  <select
-                    :id="fid"
-                    v-model="form.role_key"
-                    class="inp"
-                    :aria-invalid="invalid"
-                    :aria-describedby="describedBy"
+                  <FormField
+                    label="Slug URL"
+                    optional
+                    hint="otomatis dari nama"
+                    :error="errorFor('slug')"
                   >
-                    <option v-for="r in MEMBER_ROLES" :key="r.value" :value="r.value">
-                      {{ r.label }}
-                    </option>
-                  </select>
-                </template>
-              </FormField>
-
-              <FormField label="Judul peran" required :error="errorFor('role')">
-                <template #default="{ id: fid, invalid, describedBy }">
-                  <input
-                    :id="fid"
-                    v-model="form.role"
-                    class="inp"
-                    placeholder="Backend Developer"
-                    maxlength="100"
-                    :aria-invalid="invalid"
-                    :aria-describedby="describedBy"
-                  />
-                </template>
-              </FormField>
-            </div>
-
-            <div class="f2">
-              <FormField label="Kota" optional :error="errorFor('city')">
-                <template #default="{ id: fid, invalid, describedBy }">
-                  <input
-                    :id="fid"
-                    v-model="form.city"
-                    class="inp"
-                    placeholder="Bandung"
-                    maxlength="100"
-                    :aria-invalid="invalid"
-                    :aria-describedby="describedBy"
-                  />
-                </template>
-              </FormField>
-
-              <FormField label="Email" optional :error="errorFor('email')">
-                <template #default="{ id: fid, invalid, describedBy }">
-                  <input
-                    :id="fid"
-                    v-model="form.email"
-                    type="email"
-                    class="inp"
-                    placeholder="nama@3s-studio.test"
-                    maxlength="255"
-                    :aria-invalid="invalid"
-                    :aria-describedby="describedBy"
-                  />
-                </template>
-              </FormField>
-            </div>
-
-            <div class="f2 align-center">
-              <div class="field">
-                <span class="lbl">Warna pita</span>
-                <div class="choice" role="radiogroup" aria-label="Warna pita">
-                  <button
-                    v-for="t in MEMBER_TONES"
-                    :key="t.value"
-                    type="button"
-                    role="radio"
-                    :aria-checked="form.tone === t.value"
-                    :class="{ on: form.tone === t.value }"
-                    @click="form.tone = t.value"
-                  >
-                    <i class="swatch" :class="t.value" aria-hidden="true"></i>
-                    {{ t.label }}
-                  </button>
+                    <template #default="{ id: fid, invalid, describedBy }">
+                      <input
+                        :id="fid"
+                        v-model="form.slug"
+                        class="inp"
+                        placeholder="junhaikal"
+                        maxlength="100"
+                        :aria-invalid="invalid"
+                        :aria-describedby="describedBy"
+                      />
+                    </template>
+                  </FormField>
                 </div>
-              </div>
 
-              <div class="field">
-                <span class="lbl">Status ketersediaan</span>
-                <div class="avail-row">
+                <div class="f2">
+                  <FormField label="Kelompok peran" required :error="errorFor('role_key')">
+                    <template #default="{ id: fid, invalid, describedBy }">
+                      <select
+                        :id="fid"
+                        v-model="form.role_key"
+                        class="inp"
+                        :aria-invalid="invalid"
+                        :aria-describedby="describedBy"
+                      >
+                        <option v-for="r in MEMBER_ROLES" :key="r.value" :value="r.value">
+                          {{ r.label }}
+                        </option>
+                      </select>
+                    </template>
+                  </FormField>
+
+                  <FormField label="Judul peran" required :error="errorFor('role')">
+                    <template #default="{ id: fid, invalid, describedBy }">
+                      <input
+                        :id="fid"
+                        v-model="form.role"
+                        class="inp"
+                        placeholder="Backend Developer"
+                        maxlength="100"
+                        :aria-invalid="invalid"
+                        :aria-describedby="describedBy"
+                      />
+                    </template>
+                  </FormField>
+                </div>
+
+                <div class="f2">
+                  <FormField label="Kota" optional :error="errorFor('city')">
+                    <template #default="{ id: fid, invalid, describedBy }">
+                      <input
+                        :id="fid"
+                        v-model="form.city"
+                        class="inp"
+                        placeholder="Bandung"
+                        maxlength="100"
+                        :aria-invalid="invalid"
+                        :aria-describedby="describedBy"
+                      />
+                    </template>
+                  </FormField>
+
+                  <FormField label="Email" optional :error="errorFor('email')">
+                    <template #default="{ id: fid, invalid, describedBy }">
+                      <input
+                        :id="fid"
+                        v-model="form.email"
+                        type="email"
+                        class="inp"
+                        placeholder="nama@3s-studio.test"
+                        maxlength="255"
+                        :aria-invalid="invalid"
+                        :aria-describedby="describedBy"
+                      />
+                    </template>
+                  </FormField>
+                </div>
+              </CollapseSection>
+              <CollapseSection
+                v-model:open="open.look"
+                title="Tampilan"
+                :summary="summaries.look"
+                :invalid="invalidSections.has('look')"
+              >
+                <ImageUploader
+                  :endpoint="endpoint"
+                  @uploaded="refreshMedia"
+                  v-model="form.photo"
+                  label="Foto anggota"
+                  :error="errorFor('photo_media_id')"
+                />
+                <div v-if="personal" class="f2">
+                  <FormField v-if="images.length" v-slot="{ id: fid }" label="Foto dari pustaka">
+                    <select
+                      :id="fid"
+                      class="inp"
+                      @change="
+                        form.photo =
+                          images.find((f) => f.id === Number($event.target.value)) || null
+                      "
+                    >
+                      <option value="">Pilih foto</option>
+                      <option v-for="f in images" :key="f.id" :value="f.id">
+                        {{ f.original_name }}
+                      </option>
+                    </select>
+                  </FormField>
+                  <FormField v-slot="{ id: fid }" label="CV publik">
+                    <select :id="fid" v-model="form.cv_media_id" class="inp">
+                      <option :value="null">Tanpa CV</option>
+                      <option v-for="f in pdfs" :key="f.id" :value="f.id">
+                        {{ f.original_name }}
+                      </option>
+                    </select>
+                  </FormField>
+                </div>
+                <RouterLink v-if="personal" to="/member/media" class="media-link">
+                  Unggah PDF atau gambar ke Media
+                </RouterLink>
+                <div class="field">
+                  <span class="lbl">Warna pita</span>
+                  <div class="choice" role="radiogroup" aria-label="Warna pita">
+                    <button
+                      v-for="t in MEMBER_TONES"
+                      :key="t.value"
+                      type="button"
+                      role="radio"
+                      :aria-checked="form.tone === t.value"
+                      :class="{ on: form.tone === t.value }"
+                      @click="form.tone = t.value"
+                    >
+                      <i class="swatch" :class="t.value" aria-hidden="true"></i>
+                      {{ t.label }}
+                    </button>
+                  </div>
+                </div>
+                <div class="switch-line">
                   <button
                     type="button"
                     class="switch"
-                    :class="{ on: form.is_available }"
                     role="switch"
                     :aria-checked="form.is_available"
                     aria-label="Status ketersediaan menerima proyek"
                     @click="form.is_available = !form.is_available"
                   ></button>
-                  <StatusBadge kind="member" :status="form.is_available" />
+                  {{ form.is_available ? 'Menerima proyek' : 'Sedang sibuk' }}
                 </div>
-              </div>
-            </div>
-
-            <FormField
-              label="Bio singkat"
-              optional
-              hint="maks. 255 karakter"
-              :error="errorFor('bio')"
-            >
-              <template #default="{ id: fid, invalid, describedBy }">
-                <input
-                  :id="fid"
-                  v-model="form.bio"
-                  class="inp"
-                  placeholder="Satu kalimat ringkas tentang keahlianmu"
-                  maxlength="255"
-                  :aria-invalid="invalid"
-                  :aria-describedby="describedBy"
-                />
-              </template>
-            </FormField>
-
-            <FormField label="Tentang" optional :error="errorFor('about')">
-              <template #default="{ id: fid, invalid, describedBy }">
-                <textarea
-                  :id="fid"
-                  v-model="form.about"
-                  class="inp"
-                  placeholder="Ceritakan pendekatan kerja dan fokus peranmu di tim"
-                  maxlength="5000"
-                  :aria-invalid="invalid"
-                  :aria-describedby="describedBy"
-                ></textarea>
-              </template>
-            </FormField>
-          </section>
-
-          <section class="panel">
-            <h2>Foto</h2>
-            <p class="panel-note">
-              Tampil di halaman Tim dan profil. Tanpa foto, avatar inisial berwarna pita yang
-              dipakai.
-            </p>
-            <ImageUploader
-              :endpoint="endpoint"
-              @uploaded="refreshMedia"
-              v-model="form.photo"
-              label="Foto anggota"
-              :error="errorFor('photo_media_id')"
-            />
-            <template v-if="personal">
-              <label v-if="images.length"
-                >Foto dari pustaka<select
-                  @change="
-                    form.photo = images.find((f) => f.id === Number($event.target.value)) || null
-                  "
-                >
-                  <option value="">Pilih foto</option>
-                  <option v-for="f in images" :key="f.id" :value="f.id">
-                    {{ f.original_name }}
-                  </option>
-                </select></label
+              </CollapseSection>
+              <CollapseSection
+                v-model:open="open.story"
+                title="Cerita"
+                :summary="summaries.story"
+                :invalid="invalidSections.has('story')"
               >
-              <label
-                >CV publik<select v-model="form.cv_media_id">
-                  <option :value="null">Tanpa CV</option>
-                  <option v-for="f in pdfs" :key="f.id" :value="f.id">{{ f.original_name }}</option>
-                </select></label
-              >
-              <RouterLink to="/member/media">Unggah PDF atau gambar ke Media →</RouterLink>
-            </template>
-          </section>
-
-          <section class="panel">
-            <h2>Keahlian (Skill)</h2>
-            <p class="panel-note">Tambahkan skill dan atur tingkat penguasaan (0–100).</p>
-            <ChipInput :editable="personal" v-model="form.skills" :errors="mergedErrors()" />
-            <span v-if="errorFor('skills')" class="err" role="alert">{{ errorFor('skills') }}</span>
-          </section>
-
-          <section class="panel">
-            <h2>Tautan Sosial</h2>
-            <div class="f2">
-              <FormField label="GitHub" optional :error="errorFor('socials.github')">
-                <template #default="{ id: fid, invalid, describedBy }">
-                  <input
-                    :id="fid"
-                    v-model="form.socials.github"
-                    class="inp"
-                    placeholder="username"
-                    maxlength="100"
-                    :aria-invalid="invalid"
-                    :aria-describedby="describedBy"
-                  />
-                </template>
-              </FormField>
-
-              <FormField label="LinkedIn" optional :error="errorFor('socials.linkedin')">
-                <template #default="{ id: fid, invalid, describedBy }">
-                  <input
-                    :id="fid"
-                    v-model="form.socials.linkedin"
-                    class="inp"
-                    placeholder="username atau URL"
-                    maxlength="255"
-                    :aria-invalid="invalid"
-                    :aria-describedby="describedBy"
-                  />
-                </template>
-              </FormField>
-
-              <FormField label="Instagram" optional :error="errorFor('socials.instagram')">
-                <template #default="{ id: fid, invalid, describedBy }">
-                  <input
-                    :id="fid"
-                    v-model="form.socials.instagram"
-                    class="inp"
-                    placeholder="username"
-                    maxlength="100"
-                    :aria-invalid="invalid"
-                    :aria-describedby="describedBy"
-                  />
-                </template>
-              </FormField>
-
-              <FormField label="Situs web" optional :error="errorFor('socials.website')">
-                <template #default="{ id: fid, invalid, describedBy }">
-                  <input
-                    :id="fid"
-                    v-model="form.socials.website"
-                    type="url"
-                    class="inp"
-                    placeholder="https://contoh.id"
-                    maxlength="255"
-                    :aria-invalid="invalid"
-                    :aria-describedby="describedBy"
-                  />
-                </template>
-              </FormField>
-            </div>
-          </section>
-
-          <section class="panel">
-            <h2>Riwayat Pengalaman</h2>
-            <p class="panel-note">Urutan baris di sini menjadi urutan tampil di profil anggota.</p>
-            <RepeaterField
-              v-model="form.experiences"
-              :create-item="blankExperience"
-              add-label="Tambah pengalaman"
-              empty-text="Belum ada pengalaman. Klik Tambah pengalaman untuk mengisi."
-              :item-title="(exp, i) => exp.title?.trim() || `Pengalaman #${i + 1}`"
-            >
-              <template #default="{ item, index, update }">
-                <div class="f2">
-                  <FormField
-                    label="Periode"
-                    required
-                    :error="errorFor(`experiences.${index}.period`)"
-                  >
-                    <template #default="{ id: fid, invalid, describedBy }">
-                      <input
-                        :id="fid"
-                        class="inp"
-                        :value="item.period"
-                        placeholder="2025 - kini"
-                        maxlength="40"
-                        :aria-invalid="invalid"
-                        :aria-describedby="describedBy"
-                        @input="update({ period: $event.target.value })"
-                      />
-                    </template>
-                  </FormField>
-
-                  <FormField
-                    label="Jabatan / Peran"
-                    required
-                    :error="errorFor(`experiences.${index}.title`)"
-                  >
-                    <template #default="{ id: fid, invalid, describedBy }">
-                      <input
-                        :id="fid"
-                        class="inp"
-                        :value="item.title"
-                        placeholder="Contoh: Frontend Lead"
-                        maxlength="255"
-                        :aria-invalid="invalid"
-                        :aria-describedby="describedBy"
-                        @input="update({ title: $event.target.value })"
-                      />
-                    </template>
-                  </FormField>
-                </div>
-
-                <select
-                  v-if="personal && images.length"
-                  aria-label="Logo dari pustaka"
-                  @change="
-                    update({
-                      logo: images.find((f) => f.id === Number($event.target.value)) || null,
-                    })
-                  "
-                >
-                  <option value="">Pilih logo dari pustaka</option>
-                  <option v-for="f in images" :key="f.id" :value="f.id">
-                    {{ f.original_name }}
-                  </option>
-                </select>
-                <LogoField
-                  :endpoint="endpoint"
-                  :model-value="item.logo"
-                  :org="item.org"
-                  :tone="form.tone"
-                  :error="errorFor(`experiences.${index}.logo_media_id`)"
-                  @update:model-value="update({ logo: $event })"
-                />
-
                 <FormField
-                  label="Organisasi / Proyek"
-                  required
-                  :error="errorFor(`experiences.${index}.org`)"
+                  label="Bio singkat"
+                  optional
+                  hint="maks. 255 karakter"
+                  :error="errorFor('bio')"
                 >
                   <template #default="{ id: fid, invalid, describedBy }">
                     <input
                       :id="fid"
+                      v-model="form.bio"
                       class="inp"
-                      :value="item.org"
-                      placeholder="3's Studio"
+                      placeholder="Satu kalimat ringkas tentang keahlianmu"
                       maxlength="255"
                       :aria-invalid="invalid"
                       :aria-describedby="describedBy"
-                      @input="update({ org: $event.target.value })"
                     />
                   </template>
                 </FormField>
 
-                <FormField
-                  label="Deskripsi"
-                  optional
-                  :error="errorFor(`experiences.${index}.description`)"
-                >
+                <FormField label="Tentang" optional :error="errorFor('about')">
                   <template #default="{ id: fid, invalid, describedBy }">
                     <textarea
                       :id="fid"
+                      v-model="form.about"
                       class="inp"
-                      :value="item.description"
-                      placeholder="Ringkasan kontribusi atau pencapaian"
-                      maxlength="2000"
+                      placeholder="Ceritakan pendekatan kerja dan fokus peranmu di tim"
+                      maxlength="5000"
                       :aria-invalid="invalid"
                       :aria-describedby="describedBy"
-                      @input="update({ description: $event.target.value })"
                     ></textarea>
                   </template>
                 </FormField>
-              </template>
-            </RepeaterField>
-          </section>
-
-          <div v-if="personal" class="panel">
-            <p role="status">{{ busy ? 'Menyimpan…' : status }}</p>
-            <p v-if="conflict" role="alert">
-              Profil telah berubah. Muat ulang dan tinjau versi terbaru sebelum menerbitkan.
-            </p>
-            <div class="form-acts">
-              <AppButton :disabled="busy" variant="ghost" @click="saveDraft('discard')"
-                >Buang draf</AppButton
+              </CollapseSection>
+              <CollapseSection
+                v-model:open="open.skills"
+                title="Keahlian"
+                :summary="summaries.skills"
+                :invalid="invalidSections.has('skills')"
               >
-              <AppButton :disabled="busy" variant="soft" type="submit">Simpan draf</AppButton>
-              <AppButton :disabled="busy" variant="soft" @click="saveDraft('preview')"
-                >Pratinjau</AppButton
+                <ChipInput :editable="personal" v-model="form.skills" :errors="mergedErrors()" />
+                <span v-if="errorFor('skills')" class="err" role="alert">{{
+                  errorFor('skills')
+                }}</span>
+              </CollapseSection>
+              <CollapseSection
+                v-model:open="open.experiences"
+                title="Pengalaman"
+                :summary="summaries.experiences"
+                :invalid="invalidSections.has('experiences')"
               >
-              <AppButton :disabled="busy" @click="saveDraft('publish')">Terbitkan</AppButton>
-            </div>
-          </div>
-          <div v-else class="form-acts">
-            <AppButton :to="personal ? '/member' : { name: 'admin-members' }" variant="ghost"
-              >Batal</AppButton
-            >
-            <AppButton type="submit" icon="check" :loading="saving">
-              {{ isNew ? 'Simpan anggota' : 'Simpan perubahan' }}
-            </AppButton>
-          </div>
-        </form>
-      </div>
+                <RepeaterField
+                  v-model="form.experiences"
+                  collapsible
+                  :create-item="blankExperience"
+                  add-label="Tambah pengalaman"
+                  empty-text="Belum ada pengalaman. Klik Tambah pengalaman untuk mengisi."
+                  :item-title="(exp, i) => exp.title?.trim() || `Pengalaman ${i + 1}`"
+                  :item-note="(exp) => [exp.org, exp.period].filter(Boolean).join(' · ')"
+                  :item-invalid="(exp, i) => hasErrorIn(`experiences.${i}.`)"
+                >
+                  <template #default="{ item, index, update }">
+                    <div class="f2">
+                      <FormField
+                        label="Periode"
+                        required
+                        :error="errorFor(`experiences.${index}.period`)"
+                      >
+                        <template #default="{ id: fid, invalid, describedBy }">
+                          <input
+                            :id="fid"
+                            class="inp"
+                            :value="item.period"
+                            placeholder="2025 - kini"
+                            maxlength="40"
+                            :aria-invalid="invalid"
+                            :aria-describedby="describedBy"
+                            @input="update({ period: $event.target.value })"
+                          />
+                        </template>
+                      </FormField>
 
-      <aside class="preview-col" aria-label="Pratinjau kartu anggota">
-        <div class="preview-card">
-          <MemberAvatar :member="previewMember" class="prev-av" />
-          <div class="prev-body">
-            <StatusBadge kind="member" :status="form.is_available" />
-            <h3>{{ previewMember.name }}</h3>
-            <p class="prev-role">{{ previewMember.role }}</p>
-            <p v-if="form.bio" class="prev-bio">“{{ form.bio }}”</p>
+                      <FormField
+                        label="Jabatan / Peran"
+                        required
+                        :error="errorFor(`experiences.${index}.title`)"
+                      >
+                        <template #default="{ id: fid, invalid, describedBy }">
+                          <input
+                            :id="fid"
+                            class="inp"
+                            :value="item.title"
+                            placeholder="Contoh: Frontend Lead"
+                            maxlength="255"
+                            :aria-invalid="invalid"
+                            :aria-describedby="describedBy"
+                            @input="update({ title: $event.target.value })"
+                          />
+                        </template>
+                      </FormField>
+                    </div>
+
+                    <select
+                      v-if="personal && images.length"
+                      class="inp"
+                      aria-label="Logo dari pustaka"
+                      @change="
+                        update({
+                          logo: images.find((f) => f.id === Number($event.target.value)) || null,
+                        })
+                      "
+                    >
+                      <option value="">Pilih logo dari pustaka</option>
+                      <option v-for="f in images" :key="f.id" :value="f.id">
+                        {{ f.original_name }}
+                      </option>
+                    </select>
+                    <LogoField
+                      :endpoint="endpoint"
+                      :model-value="item.logo"
+                      :org="item.org"
+                      :tone="form.tone"
+                      :error="errorFor(`experiences.${index}.logo_media_id`)"
+                      @update:model-value="update({ logo: $event })"
+                    />
+
+                    <FormField
+                      label="Organisasi / Proyek"
+                      required
+                      :error="errorFor(`experiences.${index}.org`)"
+                    >
+                      <template #default="{ id: fid, invalid, describedBy }">
+                        <input
+                          :id="fid"
+                          class="inp"
+                          :value="item.org"
+                          placeholder="3's Studio"
+                          maxlength="255"
+                          :aria-invalid="invalid"
+                          :aria-describedby="describedBy"
+                          @input="update({ org: $event.target.value })"
+                        />
+                      </template>
+                    </FormField>
+
+                    <FormField
+                      label="Deskripsi"
+                      optional
+                      :error="errorFor(`experiences.${index}.description`)"
+                    >
+                      <template #default="{ id: fid, invalid, describedBy }">
+                        <textarea
+                          :id="fid"
+                          class="inp"
+                          :value="item.description"
+                          placeholder="Ringkasan kontribusi atau pencapaian"
+                          maxlength="2000"
+                          :aria-invalid="invalid"
+                          :aria-describedby="describedBy"
+                          @input="update({ description: $event.target.value })"
+                        ></textarea>
+                      </template>
+                    </FormField>
+                  </template>
+                </RepeaterField>
+              </CollapseSection>
+              <CollapseSection
+                v-model:open="open.socials"
+                title="Tautan sosial"
+                :summary="summaries.socials"
+                :invalid="invalidSections.has('socials')"
+              >
+                <div class="f2">
+                  <FormField label="GitHub" optional :error="errorFor('socials.github')">
+                    <template #default="{ id: fid, invalid, describedBy }">
+                      <input
+                        :id="fid"
+                        v-model="form.socials.github"
+                        class="inp"
+                        placeholder="username"
+                        maxlength="100"
+                        :aria-invalid="invalid"
+                        :aria-describedby="describedBy"
+                      />
+                    </template>
+                  </FormField>
+
+                  <FormField label="LinkedIn" optional :error="errorFor('socials.linkedin')">
+                    <template #default="{ id: fid, invalid, describedBy }">
+                      <input
+                        :id="fid"
+                        v-model="form.socials.linkedin"
+                        class="inp"
+                        placeholder="username atau URL"
+                        maxlength="255"
+                        :aria-invalid="invalid"
+                        :aria-describedby="describedBy"
+                      />
+                    </template>
+                  </FormField>
+
+                  <FormField label="Instagram" optional :error="errorFor('socials.instagram')">
+                    <template #default="{ id: fid, invalid, describedBy }">
+                      <input
+                        :id="fid"
+                        v-model="form.socials.instagram"
+                        class="inp"
+                        placeholder="username"
+                        maxlength="100"
+                        :aria-invalid="invalid"
+                        :aria-describedby="describedBy"
+                      />
+                    </template>
+                  </FormField>
+
+                  <FormField label="Situs web" optional :error="errorFor('socials.website')">
+                    <template #default="{ id: fid, invalid, describedBy }">
+                      <input
+                        :id="fid"
+                        v-model="form.socials.website"
+                        type="url"
+                        class="inp"
+                        placeholder="https://contoh.id"
+                        maxlength="255"
+                        :aria-invalid="invalid"
+                        :aria-describedby="describedBy"
+                      />
+                    </template>
+                  </FormField>
+                </div>
+              </CollapseSection>
+            </form>
+            <MemberAccess
+              v-if="!personal && currentMember"
+              :key="currentMember.id"
+              :member="currentMember"
+            />
           </div>
         </div>
-      </aside>
-    </div>
+
+        <aside class="editor-side" aria-label="Pratinjau kartu anggota">
+          <div class="leaf preview-card">
+            <MemberAvatar :member="previewMember" class="prev-av" />
+            <div class="prev-body">
+              <StatusBadge kind="member" :status="form.is_available" />
+              <h2>{{ previewMember.name }}</h2>
+              <p class="prev-role">{{ previewMember.role }}</p>
+              <p v-if="form.bio" class="prev-bio">{{ form.bio }}</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </template>
 
     <AppModal :open="leaveModalOpen" title="Tinggalkan editor?" @close="leaveModalOpen = false">
       <p class="sb2">Perubahan profil anggota yang belum disimpan akan hilang.</p>
@@ -866,137 +958,68 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.stacked,
-.form,
-.panel {
+.preview-card {
+  overflow: hidden;
+}
+
+.prev-av {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 0;
+}
+
+.prev-body {
   min-width: 0;
-  grid-template-columns: minmax(0, 1fr);
-}
-.stacked {
-  display: grid;
-  gap: var(--space-4);
-}
-.form-acts {
-  flex-wrap: wrap;
+  padding: 18px 20px 20px;
+  overflow-wrap: anywhere;
 }
 
-.ahead {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: var(--space-4);
-  flex-wrap: wrap;
-  padding-bottom: var(--space-4);
-  border-bottom: 1.5px solid var(--color-ink);
-  margin-bottom: var(--space-5);
-}
-
-.ahead small {
-  font-weight: 700;
-  color: var(--color-muted);
-}
-
-.ahead h1 {
-  font-size: clamp(36px, 5vw, 64px);
-  font-weight: var(--weight-black);
-  letter-spacing: -0.05em;
-  line-height: 0.92;
+.prev-body h2 {
   margin-top: 6px;
+  font-size: 21px;
 }
 
-.ahead p {
+.prev-role {
   color: var(--color-muted);
+}
+
+.prev-bio {
   margin-top: var(--space-2);
-  font-weight: var(--weight-semibold);
-}
-
-.editor-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
-  gap: var(--space-6);
-  align-items: start;
-}
-
-.form {
-  display: grid;
-  gap: var(--space-5);
-}
-
-.panel {
-  display: grid;
-  gap: var(--space-4);
-  padding: var(--space-5);
-  border-radius: var(--radius-2xl);
-  border: 1.5px solid var(--color-line-strong);
-  background: var(--color-surface);
-}
-
-.panel h2 {
-  font-size: var(--text-xl);
-  font-weight: var(--weight-bold);
-}
-
-.panel-note {
-  color: var(--color-muted);
-  font-size: var(--text-sm);
-  margin-top: calc(-1 * var(--space-2));
-}
-
-.f2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-4);
-}
-
-.align-center {
-  align-items: end;
-}
-
-.field {
-  display: grid;
-  gap: 8px;
 }
 
 .lbl {
-  font-weight: 700;
-  font-size: 14.5px;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
 }
 
 .choice {
   display: flex;
-  flex-wrap: wrap;
   gap: var(--space-2);
 }
 
 .choice button {
-  flex: none;
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 8px;
-  height: 42px;
-  padding: 0 16px;
+  gap: var(--space-2);
+  height: 44px;
+  padding: 0 16px 0 10px;
+  border: 1px solid var(--color-line-strong);
   border-radius: var(--radius-pill);
-  border: 1.5px solid var(--color-line-strong);
-  background: var(--color-surface);
-  font-weight: 700;
+  background: none;
+  font-weight: var(--weight-semibold);
   cursor: pointer;
-  transition: all var(--duration-fast) var(--ease-spring);
 }
 
 .choice button.on {
-  background: var(--color-accent-lime);
-  border-color: var(--palette-dark);
-  color: var(--color-on-accent);
+  border-color: var(--color-ink);
+  box-shadow: inset 0 0 0 1px var(--color-ink);
 }
 
 .swatch {
-  width: 14px;
-  height: 14px;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--color-line);
   border-radius: 50%;
-  border: 1px solid rgb(0 0 0 / 0.2);
-}
-
-.swatch.blue {
   background: var(--color-accent-blue);
 }
 
@@ -1008,132 +1031,47 @@ onBeforeUnmount(() => {
   background: var(--color-accent-lime);
 }
 
-.avail-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: 42px;
-}
-
-.switch {
-  width: 48px;
-  height: 28px;
-  border-radius: var(--radius-pill);
-  border: 0;
-  background: var(--color-line-strong);
-  position: relative;
-  cursor: pointer;
-  transition: background var(--duration-base);
-  flex: none;
-}
-
-.switch::after {
-  content: '';
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--palette-white);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
-  transition: transform var(--duration-slow) var(--ease-spring);
-}
-
-.switch.on {
-  background: var(--color-primary);
-}
-
-.switch.on::after {
-  transform: translateX(20px);
-}
-
-.form-acts {
-  display: flex;
-  gap: var(--space-3);
-  justify-content: flex-end;
-  flex-wrap: wrap;
-}
-
-.banner-err {
-  padding: 14px 16px;
-  border-radius: var(--radius-lg);
-  background: var(--color-danger-bg);
-  color: var(--color-danger);
-  font-weight: 700;
+.media-link {
+  justify-self: start;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
 }
 
 .err {
   color: var(--color-danger);
-  font-size: 13.5px;
-  font-weight: 700;
-}
-
-.preview-col {
-  position: sticky;
-  top: 24px;
-}
-
-.preview-card {
-  border-radius: var(--radius-2xl);
-  border: 1.5px solid var(--color-line-strong);
-  background: var(--color-surface);
-  overflow: hidden;
-}
-
-.prev-av {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-}
-
-.prev-body {
-  padding: var(--space-4);
-  display: grid;
-  gap: var(--space-2);
-}
-
-.prev-body h3 {
-  font-size: var(--text-xl);
-  font-weight: var(--weight-black);
-  margin-top: var(--space-1);
-}
-
-.prev-role {
-  font-weight: 700;
-  color: var(--color-muted);
-}
-
-.prev-bio {
   font-size: var(--text-sm);
-  line-height: 1.45;
+  font-weight: 700;
 }
 
-.sb2 {
-  color: var(--color-muted);
-}
-
-@media (max-width: 960px) {
-  .editor-grid {
-    grid-template-columns: minmax(0, 1fr);
+@media (max-width: 1120px) {
+  .preview-card {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr);
   }
 
-  .preview-col {
-    order: -1;
-    position: static;
+  .prev-av {
+    height: 100%;
+    aspect-ratio: auto;
   }
 }
 
-@media (max-width: 700px) {
-  .panel {
-    padding: var(--space-3);
-  }
-  .panel :is(input, select, textarea) {
-    min-width: 0;
-    max-width: 100%;
+@media (max-width: 860px) {
+  .preview-card {
+    grid-template-columns: 92px minmax(0, 1fr);
   }
 
-  .f2 {
-    grid-template-columns: minmax(0, 1fr);
+  .prev-body {
+    padding: 12px 16px;
+  }
+
+  .prev-body h2 {
+    margin-top: 2px;
+    font-size: var(--text-md);
+  }
+
+  .prev-bio {
+    display: none;
   }
 }
 </style>

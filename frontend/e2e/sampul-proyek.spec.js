@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { mockApi, seedSession, VALID_TOKEN } from './support/mock-api'
 import { mockProjects } from './support/mock-projects'
+import { openSection } from './support/panel.js'
 
 const loaded = (img) => img.evaluate((el) => el.complete && el.naturalWidth > 0)
 
@@ -62,7 +63,7 @@ test('detail proyek: sampul di banner, atau ilustrasi bila tidak ada', async ({ 
 test('editor proyek: sampul tersimpan tampil lagi setelah dimuat ulang', async ({ page }) => {
   await seedSession(page, VALID_TOKEN)
   await page.goto('/admin/projects/1')
-  await page.getByRole('button', { name: 'Galeri', exact: true }).click()
+  await openSection(page, 'Gambar')
   const uploader = page.locator('.uploader').first() // sampul; uploader kedua milik galeri
   await expect(uploader.locator('.preview img')).toHaveAttribute(
     'src',
