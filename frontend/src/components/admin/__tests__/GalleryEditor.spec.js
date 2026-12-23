@@ -27,6 +27,7 @@ afterEach(() => {
 
 function mountEditor(value = [], errors = {}) {
   const wrapper = mount(GalleryEditor, {
+    global: { stubs: { Teleport: true } },
     props: {
       modelValue: value,
       errorFor: (key) => errors[key] ?? '',
@@ -88,20 +89,18 @@ describe('GalleryEditor', () => {
       json({
         data: [
           { id: 1, url: '/m/1.jpg', alt_text: 'Sudah ada', original_name: '1.jpg' },
-          { id: 5, url: '/m/5.jpg', alt_text: '', original_name: 'lima.jpg' },
+          { id: 5, url: '/m/5.jpg', alt_text: null, original_name: 'layar.jpg' },
         ],
       }),
     )
     const wrapper = mountEditor([item(1)])
     await wrapper.find('.pick').trigger('click')
     await flushPromises()
-    expect(String(fetchMock.mock.calls[0][0])).toMatch(/\/admin\/media$/)
-    const options = wrapper.findAll('.library button')
-    expect(options).toHaveLength(1)
-    expect(options[0].attributes('aria-label')).toBe('Tambahkan lima.jpg ke galeri')
-    await options[0].trigger('click')
-    expect(model(wrapper).map((i) => i.media_id)).toEqual([1, 5])
-    expect(wrapper.text()).toContain('Semua gambar di Media sudah ada di galeri')
+    expect(wrapper.find('[aria-label="Pilih Sudah ada"]').exists()).toBe(false)
+    await wrapper.find('[aria-label="Pilih layar.jpg"]').trigger('click')
+    expect(model(wrapper).at(-1)).toEqual({ media_id: 5, url: '/m/5.jpg', alt: '', caption: '' })
+    // Dialog tetap terbuka supaya bisa memilih beberapa gambar.
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(true)
   })
 
   it('batas 20: tambah disembunyikan dan ada pesan', () => {

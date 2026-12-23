@@ -40,7 +40,7 @@ abstract class MemberRequest extends FormRequest
             'email' => ['nullable', 'email', 'max:255'],
             'is_available' => ['sometimes', 'boolean'],
             'sort_order' => ['sometimes', 'integer', 'min:0'],
-            'photo_media_id' => ['nullable', 'integer', 'exists:media,id'],
+            'photo_media_id' => ['nullable', 'integer', 'exists:media,id,deleted_at,NULL'],
 
             'skills' => ['nullable', 'array', 'max:20'],
             'skills.*.name' => ['required', 'string', 'max:50'],
@@ -57,7 +57,7 @@ abstract class MemberRequest extends FormRequest
             'experiences.*.title' => ['required', 'string', 'max:255'],
             'experiences.*.org' => ['required', 'string', 'max:255'],
             'experiences.*.description' => ['nullable', 'string', 'max:2000'],
-            'experiences.*.logo_media_id' => ['nullable', 'integer', 'exists:media,id'],
+            'experiences.*.logo_media_id' => ['nullable', 'integer', 'exists:media,id,deleted_at,NULL'],
         ];
     }
 

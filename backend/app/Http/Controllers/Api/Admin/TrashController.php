@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Media;
 use App\Models\Member;
 use App\Models\Message;
 use App\Models\Project;
+use App\Support\MediaFiles;
+use App\Support\MediaLibrary;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -21,7 +24,7 @@ class TrashController extends Controller
     public function index(Request $request): JsonResponse
     {
         $request->validate([
-            'type' => ['nullable', Rule::in(['project', 'member', 'message'])],
+            'type' => ['nullable', Rule::in(['project', 'member', 'message', 'media'])],
         ]);
 
         $filterType = $request->query('type');
@@ -66,15 +69,32 @@ class TrashController extends Controller
             );
         }
 
+        if (! $filterType || $filterType === 'media') {
+            MediaFiles::purgeExpired();
+            $items = $items->concat(
+                MediaLibrary::scope(null)->onlyTrashed()->latest('deleted_at')->get()->map(fn (Media $m) => [
+                    'id' => $m->id,
+                    'type' => 'media',
+                    'type_label' => 'Media',
+                    'title' => $m->original_name,
+                    'subtitle' => $m->alt_text ?? '',
+                    'deleted_at' => $m->deleted_at?->toIso8601String(),
+                ]),
+            );
+        }
+
         $sorted = $items->sortByDesc('deleted_at')->values();
+
+        $mediaCount = MediaLibrary::scope(null)->onlyTrashed()->count();
 
         return response()->json([
             'data' => $sorted,
             'counts' => [
-                'all' => Message::onlyTrashed()->count() + Project::onlyTrashed()->count() + Member::onlyTrashed()->count(),
+                'all' => Message::onlyTrashed()->count() + Project::onlyTrashed()->count() + Member::onlyTrashed()->count() + $mediaCount,
                 'message' => Message::onlyTrashed()->count(),
                 'project' => Project::onlyTrashed()->count(),
                 'member' => Member::onlyTrashed()->count(),
+                'media' => $mediaCount,
             ],
         ]);
     }
@@ -98,17 +118,18 @@ class TrashController extends Controller
     public function destroy(string $type, int $id): Response
     {
         $model = $this->findTrashed($type, $id);
-        $model->forceDelete();
+        $model instanceof Media ? MediaFiles::purge($model) : $model->forceDelete();
 
         return response()->noContent();
     }
 
-    private function findTrashed(string $type, int $id): Message|Project|Member
+    private function findTrashed(string $type, int $id): Message|Project|Member|Media
     {
         return match ($type) {
             'message' => Message::onlyTrashed()->findOrFail($id),
             'project' => Project::onlyTrashed()->findOrFail($id),
             'member' => Member::onlyTrashed()->findOrFail($id),
+            'media' => MediaLibrary::scope(null)->onlyTrashed()->findOrFail($id),
         };
     }
 }

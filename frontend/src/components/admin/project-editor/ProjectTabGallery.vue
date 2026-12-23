@@ -23,6 +23,7 @@ function updateGallery(value) {
     <ImageUploader
       :model-value="modelValue.coverMedia"
       label="Gambar sampul proyek"
+      :ratio="4 / 3"
       :error="errorFor('cover_media_id')"
       @update:model-value="updateCover"
     />

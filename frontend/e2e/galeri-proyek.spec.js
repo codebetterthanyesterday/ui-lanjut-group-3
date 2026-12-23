@@ -63,7 +63,7 @@ test('editor proyek: galeri dimuat, ditambah dari Media, diurutkan, lalu disimpa
   page,
 }) => {
   await seedSession(page, VALID_TOKEN)
-  await page.route('**/api/admin/media', (route) =>
+  await page.route('**/api/admin/media?*', (route) =>
     route.fulfill({
       json: {
         data: [
@@ -109,7 +109,11 @@ test('editor proyek: galeri dimuat, ditambah dari Media, diurutkan, lalu disimpa
     await page.keyboard.press('Enter')
   }
   await press('Pilih dari Media')
-  await press('Tambahkan Aplikasi mobile ke galeri')
+  const picker = page.getByRole('dialog', { name: 'Pilih dari Media' })
+  // Gambar yang sudah ada di galeri tidak ditawarkan lagi.
+  await expect(picker.getByRole('button', { name: /^Pilih / })).toHaveCount(1)
+  await picker.getByRole('button', { name: 'Pilih Aplikasi mobile' }).click()
+  await picker.getByRole('button', { name: 'Selesai' }).click()
   await expect(editor.locator('.count')).toHaveText('5 / 20')
   await editor.getByLabel('Keterangan gambar 5').fill('Versi mobile')
   await press('Pindahkan gambar 5 ke atas')

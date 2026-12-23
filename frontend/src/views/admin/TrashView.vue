@@ -26,6 +26,7 @@ const counts = computed(
       message: 0,
       project: 0,
       member: 0,
+      media: 0,
     },
 )
 const loaded = computed(() => listApi.data.value !== null)
@@ -35,6 +36,7 @@ const typeOptions = computed(() => [
   { value: 'message', label: 'Pesan', count: counts.value.message },
   { value: 'project', label: 'Proyek', count: counts.value.project },
   { value: 'member', label: 'Anggota', count: counts.value.member },
+  { value: 'media', label: 'Media', count: counts.value.media ?? 0 },
 ])
 
 const filteredItems = computed(() =>
@@ -122,7 +124,7 @@ onMounted(load)
         error-title="Gagal memuat tempat sampah"
         empty-icon="trash"
         empty-title="Tempat sampah kosong"
-        empty-text="Belum ada proyek, anggota, atau pesan yang dihapus."
+        empty-text="Belum ada proyek, anggota, pesan, atau media yang dihapus."
         @retry="load"
       >
         <div v-if="filteredItems.length === 0" class="filtered-empty">

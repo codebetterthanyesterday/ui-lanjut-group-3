@@ -59,6 +59,13 @@ const PATHS = {
   chevUD: 'M8 9l4-4 4 4M8 15l4 4 4-4',
   sliders:
     'M4 7h10M18 7h2M4 17h2M10 17h10M14 7a2 2 0 1 0 4 0 2 2 0 0 0-4 0zM6 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0z',
+  crop: 'M6 2v14a2 2 0 0 0 2 2h14M18 22V8a2 2 0 0 0-2-2H2',
+  rotateR: 'M21 12a9 9 0 1 1-2.64-6.36L21 8M21 3v5h-5',
+  rotateL: 'M3 12a9 9 0 1 0 2.64-6.36L3 8M3 3v5h5',
+  flipH: 'M12 3v18M8 7l-5 5 5 5zM16 7l5 5-5 5z',
+  flipV: 'M3 12h18M7 8l5-5 5 5zM7 16l5 5 5-5z',
+  download: 'M12 3v13M7 11l5 5 5-5M4 20h16',
+  copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
   reply: 'M9 17 4 12l5-5M4 12h11a5 5 0 0 1 5 5v2',
 }
 

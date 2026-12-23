@@ -83,9 +83,14 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->where(['category' => '[0-9]+']);
         Route::patch('/projects/reorder', [AdminProjectController::class, 'reorder'])->name('projects.reorder');
         Route::apiResource('projects', AdminProjectController::class);
+        Route::prefix('media/{media}')->whereNumber('media')->name('media.')->group(function (): void {
+            Route::get('/file', [AdminMediaController::class, 'file'])->name('file');
+            Route::post('/replace', [AdminMediaController::class, 'replace'])->middleware('throttle:60,1,admin-upload:')->name('replace');
+            Route::post('/restore', [AdminMediaController::class, 'restore'])->name('restore');
+        });
         Route::apiResource('media', AdminMediaController::class)
-            ->only(['index', 'store', 'update', 'destroy'])
             ->parameters(['media' => 'media'])
+            ->whereNumber('media')
             ->middlewareFor('store', 'throttle:60,1,admin-upload:');
 
         // Ikhtisar dashboard, kotak pesan admin, dan tempat sampah (E6).
@@ -106,11 +111,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::get('/trash', [TrashController::class, 'index'])->name('trash.index');
         Route::post('/trash/{type}/{id}/restore', [TrashController::class, 'restore'])
-            ->whereIn('type', ['project', 'member', 'message'])
+            ->whereIn('type', ['project', 'member', 'message', 'media'])
             ->whereNumber('id')
             ->name('trash.restore');
         Route::delete('/trash/{type}/{id}', [TrashController::class, 'destroy'])
-            ->whereIn('type', ['project', 'member', 'message'])
+            ->whereIn('type', ['project', 'member', 'message', 'media'])
             ->whereNumber('id')
             ->name('trash.destroy');
     });

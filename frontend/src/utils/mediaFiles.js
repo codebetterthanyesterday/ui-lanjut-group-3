@@ -4,6 +4,8 @@
 export const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 export const PDF_TYPE = 'application/pdf'
 export const MAX_BYTES = 2 * 1024 * 1024
+/** Foto sampai ukuran ini masih diterima karena diperkecil dulu di browser (fitForUpload). */
+export const MAX_SOURCE_BYTES = 25 * 1024 * 1024
 
 /** Pesan masalah berkas, atau '' bila boleh diunggah. */
 export function fileProblem(file, { pdf = false } = {}) {
@@ -15,7 +17,10 @@ export function fileProblem(file, { pdf = false } = {}) {
       ? 'format tidak didukung. Pakai JPG, PNG, WebP, atau PDF.'
       : 'Format gambar harus JPG, PNG, atau WebP.'
   }
-  if (!file.size || file.size > MAX_BYTES) return 'Ukuran harus lebih dari 0 dan maksimal 2 MB.'
+  if (!file.size) return 'Berkas kosong.'
+  const isPdf = file.type === PDF_TYPE || /\.pdf$/i.test(file.name)
+  if (isPdf && file.size > MAX_BYTES) return 'Ukuran PDF maksimal 2 MB.'
+  if (file.size > MAX_SOURCE_BYTES) return 'Ukuran gambar maksimal 25 MB.'
   return ''
 }
 
@@ -31,4 +36,13 @@ export function previewUrl(file) {
   } catch {
     return ''
   }
+}
+
+export const isImage = (media) => Boolean(media?.mime_type?.startsWith('image/'))
+
+export function formatSize(bytes) {
+  if (!Number.isFinite(bytes)) return ''
+  return bytes >= 1024 * 1024
+    ? `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+    : `${Math.max(1, Math.round(bytes / 1024))} KB`
 }

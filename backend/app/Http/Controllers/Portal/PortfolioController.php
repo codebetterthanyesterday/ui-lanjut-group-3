@@ -2,13 +2,10 @@
 
 namespace App\Http\Controllers\Portal;
 
-use App\Http\Resources\MediaResource;
 use App\Models\Media;
 use App\Models\Member;
-use App\Support\MediaFiles;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 
 class PortfolioController
@@ -50,35 +47,6 @@ class PortfolioController
         return response()->noContent();
     }
 
-    public function index(Request $request)
-    {
-        return MediaResource::collection(Media::whereUserId($request->user()->id)->latest('id')->get());
-    }
-
-    public function upload(Request $request)
-    {
-        $data = $request->validate(['file' => 'required|file|mimes:jpeg,jpg,png,webp,pdf|max:2048', 'alt_text' => 'nullable|string|max:255']);
-        $media = MediaFiles::store($data['file'], 'local', 'portfolio', $data['alt_text'] ?? null, $request->user()->id);
-
-        return new MediaResource($media);
-    }
-
-    public function describe(Request $request, Media $media)
-    {
-        Gate::authorize('update', $media);
-        $media->update($request->validate(['alt_text' => 'present|nullable|string|max:255']));
-
-        return new MediaResource($media);
-    }
-
-    public function destroy(Request $request, Media $media)
-    {
-        Gate::authorize('delete', $media);
-        MediaFiles::delete($media, $request->boolean('force'));
-
-        return response()->noContent();
-    }
-
     public function cv(Member $member)
     {
         $media = Media::whereMimeType('application/pdf')->findOrFail($member->cv_media_id);
@@ -94,6 +62,6 @@ class PortfolioController
             abort_unless(Member::where('photo_media_id', $media->id)->orWhereHas('experiences', fn ($q) => $q->where('logo_media_id', $media->id))->exists(), 404);
         }
 
-        return Storage::disk($media->disk)->response($media->path,null,['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
+        return Storage::disk($media->disk)->response($media->path, null, ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
     }
 }

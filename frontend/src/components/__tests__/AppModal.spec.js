@@ -58,6 +58,19 @@ describe('AppModal', () => {
     expect(wrapper.emitted('close')).toHaveLength(3)
   })
 
+  it('modal bertumpuk: Esc hanya menutup yang teratas, scroll tetap terkunci', async () => {
+    mountModal()
+    const top = mount(AppModal, { props: { open: true, title: 'Editor' } })
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    expect(top.emitted('close')).toHaveLength(1)
+    expect(wrapper.emitted('close')).toBeUndefined()
+
+    top.unmount()
+    expect(document.documentElement.style.overflow).toBe('hidden')
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    expect(wrapper.emitted('close')).toHaveLength(1)
+  })
+
   it('mengunci scroll halaman selama terbuka', async () => {
     mountModal()
     expect(document.documentElement.style.overflow).toBe('hidden')

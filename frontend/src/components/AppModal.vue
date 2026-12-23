@@ -1,3 +1,9 @@
+<script>
+// Modal yang sedang terbuka, yang teratas di akhir. Dibagi ke semua modal supaya Esc hanya
+// menutup yang teratas dan kunci scroll baru dilepas setelah semuanya tertutup.
+const stack = []
+</script>
+
 <script setup>
 import { nextTick, onUnmounted, ref, watch } from 'vue'
 import AppButton from '@/components/AppButton.vue'
@@ -12,24 +18,26 @@ import AppIcon from '@/components/AppIcon.vue'
 const props = defineProps({
   open: { type: Boolean, default: false },
   title: { type: String, default: '' },
+  /** Lebih lebar, untuk isi seperti pemilih media dan editor gambar. */
+  wide: { type: Boolean, default: false },
 })
 const emit = defineEmits(['close'])
 
 const sheet = ref(null)
 
-// Jumlah modal yang sedang terbuka di seluruh aplikasi, agar kunci scroll tidak saling menimpa.
-let openCount = 0
+const token = {}
 let locked = false
 
 function onKey(event) {
-  if (event.key === 'Escape') emit('close')
+  if (event.key === 'Escape' && stack.at(-1) === token) emit('close')
 }
 
 function setLocked(value) {
   if (value === locked) return
   locked = value
-  openCount += value ? 1 : -1
-  document.documentElement.style.overflow = openCount > 0 ? 'hidden' : ''
+  if (value) stack.push(token)
+  else stack.splice(stack.indexOf(token), 1)
+  document.documentElement.style.overflow = stack.length ? 'hidden' : ''
   if (value) {
     window.addEventListener('keydown', onKey)
     nextTick(() => sheet.value?.focus({ preventScroll: true }))
@@ -53,6 +61,7 @@ onUnmounted(() => setLocked(false))
         <div
           ref="sheet"
           class="sheet"
+          :class="{ wide }"
           tabindex="-1"
           role="dialog"
           aria-modal="true"
@@ -103,6 +112,12 @@ onUnmounted(() => setLocked(false))
   border-radius: var(--radius-3xl);
   box-shadow: var(--shadow-sheet);
   display: grid;
+}
+
+.sheet.wide {
+  width: min(960px, 100%);
+  /* Kisi gambar tidak boleh melebarkan dialog. */
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .sheet:focus {

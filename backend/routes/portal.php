@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\Admin\AuthController;
 use App\Http\Controllers\Portal\AccountController;
+use App\Http\Controllers\Portal\MediaController;
 use App\Http\Controllers\Portal\PortfolioController;
 use App\Http\Controllers\Portal\ProfileController;
 use App\Http\Middleware\PortalAccess;
@@ -40,8 +41,16 @@ Route::prefix('member')->middleware(['auth:sanctum', PortalAccess::class.':membe
     Route::get('projects', [PortfolioController::class, 'projects']);
     Route::patch('projects/{id}', [PortfolioController::class, 'update']);
     Route::post('proposals', [PortfolioController::class, 'propose'])->middleware('throttle:10,1,portal-propose:');
-    Route::get('media', [PortfolioController::class, 'index']);
-    Route::post('media', [PortfolioController::class, 'upload'])->middleware('throttle:30,1,portal-upload:');
-    Route::patch('media/{media}', [PortfolioController::class, 'describe']);
-    Route::delete('media/{media}', [PortfolioController::class, 'destroy']);
+    Route::prefix('media')->controller(MediaController::class)->group(function () {
+        Route::get('/', 'index');
+        Route::post('/', 'store')->middleware('throttle:30,1,portal-upload:');
+        Route::whereNumber('media')->group(function () {
+            Route::get('{media}', 'show');
+            Route::get('{media}/file', 'file');
+            Route::patch('{media}', 'update');
+            Route::post('{media}/replace', 'replace')->middleware('throttle:30,1,portal-upload:');
+            Route::post('{media}/restore', 'restore');
+            Route::delete('{media}', 'destroy');
+        });
+    });
 });

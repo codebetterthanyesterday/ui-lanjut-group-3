@@ -13,7 +13,9 @@ import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import ImageUploader from '@/components/ImageUploader.vue'
 import MediaImage from '@/components/MediaImage.vue'
-import { apiFetch } from '@/composables/useApi'
+import ImageEditor from '@/components/media/ImageEditor.vue'
+import MediaPicker from '@/components/media/MediaPicker.vue'
+import { useImageEdit } from '@/composables/useImageEdit'
 
 const GALLERY_MAX = 20
 
@@ -75,25 +77,30 @@ function remove(index) {
 
 // ---- Pilih dari pustaka Media ----
 const pickerOpen = ref(false)
-const library = ref([])
-const libraryState = ref('idle') // idle | loading | error | ready
+const usedIds = computed(() => items.value.map((item) => item.media_id))
 
-async function togglePicker() {
-  pickerOpen.value = !pickerOpen.value
-  if (!pickerOpen.value || libraryState.value === 'ready') return
-  libraryState.value = 'loading'
+// ---- Edit gambar: salinan hasil edit menggantikan gambar itu di galeri ini saja. ----
+let editIndex = -1
+const imageEdit = useImageEdit('/admin/media', (media) => {
+  const next = items.value.map((item, i) =>
+    i === editIndex
+      ? { ...item, media_id: media.id, url: media.url, alt: media.alt_text ?? item.alt }
+      : item,
+  )
+  update(next, `Gambar ${editIndex + 1} diganti dengan hasil edit.`)
+})
+const { editing, busy: editBusy, error: editError } = imageEdit
+const editFailure = ref('')
+
+async function openEditor(index) {
+  editIndex = index
+  editFailure.value = ''
   try {
-    const payload = await apiFetch('/admin/media')
-    library.value = payload?.data ?? []
-    libraryState.value = 'ready'
-  } catch {
-    libraryState.value = 'error'
+    await imageEdit.open({ id: items.value[index].media_id })
+  } catch (err) {
+    editFailure.value = err.message
   }
 }
-
-const available = computed(() =>
-  library.value.filter((media) => !items.value.some((item) => item.media_id === media.id)),
-)
 </script>
 
 <template>
@@ -152,6 +159,14 @@ const available = computed(() =>
           </button>
           <button
             type="button"
+            class="icon"
+            :aria-label="`Edit gambar ${index + 1}`"
+            @click="openEditor(index)"
+          >
+            <AppIcon name="crop" :size="16" />
+          </button>
+          <button
+            type="button"
             class="remove"
             :aria-label="`Hapus gambar ${index + 1} dari galeri`"
             @click="remove(index)"
@@ -174,41 +189,31 @@ const available = computed(() =>
         :key="uploaderKey"
         v-model="pending"
         label="Tambah gambar galeri"
-        hint="JPG, PNG, atau WebP maksimal 2 MB. Langsung masuk ke galeri."
+        hint="JPG, PNG, atau WebP. Langsung masuk ke galeri."
+        :library="false"
         @uploaded="onUploaded"
       />
-      <AppButton
-        variant="ghost"
-        size="sm"
-        icon="image"
-        class="pick"
-        :aria-expanded="pickerOpen"
-        @click="togglePicker"
-      >
-        {{ pickerOpen ? 'Tutup pustaka Media' : 'Pilih dari Media' }}
+      <AppButton variant="ghost" size="sm" icon="image" class="pick" @click="pickerOpen = true">
+        Pilih dari Media
       </AppButton>
-
-      <div v-if="pickerOpen" class="picker" aria-label="Pustaka Media">
-        <p v-if="libraryState === 'loading'" class="muted">Memuat pustaka Media…</p>
-        <p v-else-if="libraryState === 'error'" class="err" role="alert">
-          Gagal memuat pustaka Media.
-        </p>
-        <p v-else-if="!available.length" class="muted">
-          Semua gambar di Media sudah ada di galeri.
-        </p>
-        <ul v-else class="library">
-          <li v-for="media in available" :key="media.id">
-            <button
-              type="button"
-              :aria-label="`Tambahkan ${media.alt_text || media.original_name} ke galeri`"
-              @click="add(media)"
-            >
-              <MediaImage :src="media.url" :alt="media.alt_text || ''" ratio="1" />
-            </button>
-          </li>
-        </ul>
-      </div>
     </div>
+    <p v-if="editFailure" class="err" role="alert">{{ editFailure }}</p>
+    <MediaPicker
+      :open="pickerOpen && !full"
+      :exclude="usedIds"
+      multiple
+      @select="add"
+      @close="pickerOpen = false"
+    />
+    <ImageEditor
+      :open="Boolean(editing)"
+      :media="editing"
+      endpoint="/admin/media"
+      :busy="editBusy"
+      :error="editError"
+      @close="imageEdit.close"
+      @save="imageEdit.save"
+    />
 
     <p class="sr-only" aria-live="polite">{{ status }}</p>
   </section>
@@ -378,31 +383,6 @@ header p,
 
 .pick {
   justify-self: start;
-}
-
-.library {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
-  gap: var(--space-2);
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-
-.library button {
-  display: block;
-  width: 100%;
-  padding: 0;
-  border: 1.5px solid transparent;
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  background: none;
-  cursor: pointer;
-}
-
-.library button:hover,
-.library button:focus-visible {
-  border-color: var(--color-ink);
 }
 
 .sr-only {

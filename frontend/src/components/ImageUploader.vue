@@ -5,20 +5,30 @@
  * - Teks alternatif milik gambar yang sudah tersimpan (punya id) langsung dikirim ke server
  *   saat kolomnya ditinggalkan.
  *
+ * - Gambar bisa dipilih dari Media, dan diedit (crop, putar, dan lainnya) tanpa mengubah aslinya.
+ *
  * v-model: { id, url, alt_text } | null
  */
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import AppButton from './AppButton.vue'
 import AppIcon from './AppIcon.vue'
 import FormField from './FormField.vue'
+import ImageEditor from '@/components/media/ImageEditor.vue'
+import MediaPicker from '@/components/media/MediaPicker.vue'
 import { apiFetch, apiUpload } from '@/composables/useApi'
+import { useImageEdit } from '@/composables/useImageEdit'
+import { fitForUpload } from '@/utils/imageCanvas'
 import { IMAGE_TYPES, fileProblem, previewUrl, uploadMessage } from '@/utils/mediaFiles'
 
 const props = defineProps({
   endpoint: { type: String, default: '/admin/media' },
   modelValue: { type: Object, default: null },
   label: { type: String, default: 'Gambar sampul' },
-  hint: { type: String, default: 'JPG, PNG, atau WebP maksimal 2 MB' },
+  hint: { type: String, default: 'JPG, PNG, atau WebP. Foto besar diperkecil otomatis.' },
+  /** Rasio awal di editor, mis. 4 / 3. Null = bebas. */
+  ratio: { type: Number, default: null },
+  /** Tawarkan pilihan dari pustaka Media. */
+  library: { type: Boolean, default: true },
   error: { type: String, default: '' },
 })
 
@@ -70,21 +80,16 @@ async function handleFile(file) {
   uploading.value = true
   controller = new AbortController()
 
-  const body = new FormData()
-  body.append('file', file)
-  body.append('alt_text', altText.value.trim())
+  const signal = controller.signal
   try {
+    const body = new FormData()
+    body.append('file', await fitForUpload(file))
+    body.append('alt_text', altText.value.trim())
     const { data: media } = await apiUpload(props.endpoint, body, {
-      signal: controller.signal,
+      signal,
       onProgress: (percent) => (progress.value = percent),
     })
-    const value = {
-      id: media.id,
-      url: media.url,
-      alt_text: media.alt_text ?? altText.value.trim(),
-    }
-    emit('update:modelValue', value)
-    emit('uploaded', value)
+    use(media)
   } catch (err) {
     if (err?.name !== 'AbortError') {
       localError.value = uploadMessage(err)
@@ -95,6 +100,30 @@ async function handleFile(file) {
     setPreview('')
     uploading.value = false
     controller = null
+  }
+}
+
+/** Pasang media baru; teks alternatif yang sudah diketik dipakai bila medianya belum punya. */
+function use(media) {
+  const value = { id: media.id, url: media.url, alt_text: media.alt_text || altText.value.trim() }
+  localError.value = ''
+  emit('update:modelValue', value)
+  emit('uploaded', value)
+}
+
+const picking = ref(false)
+const imageEdit = useImageEdit(props.endpoint, use)
+const { editing, busy: editBusy, error: editError } = imageEdit
+const editable = computed(
+  () => Boolean(props.modelValue?.id) || /\/storage\/media\//.test(props.modelValue?.url ?? ''),
+)
+
+async function openEditor() {
+  localError.value = ''
+  try {
+    await imageEdit.open({ ...props.modelValue, alt_text: altText.value.trim() })
+  } catch (err) {
+    localError.value = err.message
   }
 }
 
@@ -180,7 +209,7 @@ onBeforeUnmount(() => {
     <p v-if="altStatus" class="alt-status" role="status">{{ altStatus }}</p>
     <AppButton
       v-if="failedFile && !uploading"
-      class="retry"
+      class="aside"
       size="sm"
       variant="soft"
       icon="refresh"
@@ -212,6 +241,9 @@ onBeforeUnmount(() => {
       <div v-if="previewSrc" class="preview">
         <img :src="previewSrc" :alt="altText || label" />
         <div v-if="!uploading" class="preview-actions">
+          <AppButton v-if="editable" size="sm" variant="soft" icon="crop" @click="openEditor">
+            Edit
+          </AppButton>
           <AppButton type="button" size="sm" variant="soft" @click="fileInput?.click()">
             Ganti gambar
           </AppButton>
@@ -239,6 +271,34 @@ onBeforeUnmount(() => {
         <AppButton size="sm" variant="ghost" @click="cancelUpload">Batal</AppButton>
       </div>
     </div>
+    <AppButton
+      v-if="library && !uploading"
+      class="aside"
+      size="sm"
+      variant="ghost"
+      icon="image"
+      @click="picking = true"
+    >
+      Pilih dari Media
+    </AppButton>
+    <MediaPicker
+      v-if="library"
+      :open="picking"
+      :endpoint="endpoint"
+      :exclude="modelValue?.id ? [modelValue.id] : []"
+      @select="use"
+      @close="picking = false"
+    />
+    <ImageEditor
+      :open="Boolean(editing)"
+      :media="editing"
+      :endpoint="endpoint"
+      :ratio="ratio"
+      :busy="editBusy"
+      :error="editError"
+      @close="imageEdit.close"
+      @save="imageEdit.save"
+    />
   </div>
 </template>
 
@@ -303,6 +363,7 @@ onBeforeUnmount(() => {
 
 .preview-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--space-2);
 }
@@ -326,7 +387,7 @@ onBeforeUnmount(() => {
   font-size: var(--text-xs);
 }
 
-.retry {
+.aside {
   justify-self: start;
 }
 </style>

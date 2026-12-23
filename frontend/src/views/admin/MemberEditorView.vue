@@ -167,7 +167,7 @@ async function load() {
     versions.value = { version: d.version, draft_version: d.draft_version }
     conflict.value = d.conflict
     status.value = d.has_draft ? 'Draf tersimpan' : 'Profil terbit'
-    void refreshMedia()
+    void loadPdfs()
   }
   if (payload?.data) {
     hydrateForm(payload.data)
@@ -307,16 +307,14 @@ const versions = ref({}),
   conflict = ref(false),
   status = ref(''),
   busy = ref(false),
-  library = ref([])
-const images = computed(() => library.value.filter((f) => f.mime_type.startsWith('image/')))
-const pdfs = computed(() => library.value.filter((f) => f.mime_type === 'application/pdf'))
+  pdfs = ref([])
 const endpoint = props.personal ? '/member/media' : '/admin/media'
-async function refreshMedia() {
+async function loadPdfs() {
   if (!props.personal) return
   try {
-    library.value = (await apiFetch('/member/media')).data
+    pdfs.value = (await apiFetch('/member/media', { query: { type: 'pdf', per_page: 100 } })).data
   } catch {
-    toast('Pustaka media gagal dimuat', { bad: true })
+    toast('Daftar CV gagal dimuat', { bad: true })
   }
 }
 let timer
@@ -626,27 +624,12 @@ onBeforeUnmount(() => {
               >
                 <ImageUploader
                   :endpoint="endpoint"
-                  @uploaded="refreshMedia"
                   v-model="form.photo"
                   label="Foto anggota"
+                  :ratio="1"
                   :error="errorFor('photo_media_id')"
                 />
                 <div v-if="personal" class="f2">
-                  <FormField v-if="images.length" v-slot="{ id: fid }" label="Foto dari pustaka">
-                    <select
-                      :id="fid"
-                      class="inp"
-                      @change="
-                        form.photo =
-                          images.find((f) => f.id === Number($event.target.value)) || null
-                      "
-                    >
-                      <option value="">Pilih foto</option>
-                      <option v-for="f in images" :key="f.id" :value="f.id">
-                        {{ f.original_name }}
-                      </option>
-                    </select>
-                  </FormField>
                   <FormField v-slot="{ id: fid }" label="CV publik">
                     <select :id="fid" v-model="form.cv_media_id" class="inp">
                       <option :value="null">Tanpa CV</option>
@@ -657,7 +640,7 @@ onBeforeUnmount(() => {
                   </FormField>
                 </div>
                 <RouterLink v-if="personal" to="/member/media" class="media-link">
-                  Unggah PDF atau gambar ke Media
+                  Kelola berkas di Media
                 </RouterLink>
                 <div class="field">
                   <span class="lbl">Warna pita</span>
@@ -795,21 +778,6 @@ onBeforeUnmount(() => {
                       </FormField>
                     </div>
 
-                    <select
-                      v-if="personal && images.length"
-                      class="inp"
-                      aria-label="Logo dari pustaka"
-                      @change="
-                        update({
-                          logo: images.find((f) => f.id === Number($event.target.value)) || null,
-                        })
-                      "
-                    >
-                      <option value="">Pilih logo dari pustaka</option>
-                      <option v-for="f in images" :key="f.id" :value="f.id">
-                        {{ f.original_name }}
-                      </option>
-                    </select>
                     <LogoField
                       :endpoint="endpoint"
                       :model-value="item.logo"

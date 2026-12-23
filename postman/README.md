@@ -35,7 +35,7 @@ Urutan folder sudah disusun sebagai satu alur (login, baca data publik, buat →
   npx newman run postman/3s-studio-api.postman_collection.json -e postman/lokal.postman_environment.json
   ```
 
-Hasil yang diharapkan: 80 request dan 133 assertion lulus tanpa galat. Jalankan dengan jeda minimal 1 menit antar-run, karena login dibatasi 10 kali per menit (galat 429). Koleksi bisa dijalankan berulang kali karena data uji yang dibuat juga dihapus lagi, urutan tidak diubah, kata sandi admin dikembalikan, gambar uji yang diunggah dihapus lagi beserta berkasnya, dan konten halaman yang diterbitkan sama dengan bawaan frontend. Riwayat revisi halaman `not-found` bertambah setiap run, tapi dibatasi 20 per halaman dan isinya tetap sama dengan bawaan.
+Hasil yang diharapkan: 87 request dan 146 assertion lulus tanpa galat. Jalankan dengan jeda minimal 1 menit antar-run, karena login dibatasi 10 kali per menit (galat 429). Koleksi bisa dijalankan berulang kali karena data uji yang dibuat juga dihapus lagi, urutan tidak diubah, kata sandi admin dikembalikan, gambar uji yang diunggah dihapus lagi beserta berkasnya, dan konten halaman yang diterbitkan sama dengan bawaan frontend. Riwayat revisi halaman `not-found` bertambah setiap run, tapi dibatasi 20 per halaman dan isinya tetap sama dengan bawaan.
 
 Catatan: **Simpan pengaturan situs** mengganti seluruh pengaturan situs dengan isi contoh di body-nya. Jalankan di database lokal, bukan di data yang sudah diisi lewat CMS.
 
@@ -53,14 +53,14 @@ Catatan: **Simpan pengaturan situs** mengganti seluruh pengaturan situs dengan i
 | 07 Admin Anggota | `GET/POST /admin/members`, `GET/PATCH/DELETE /admin/members/{id}`, `PATCH /admin/members/reorder` |
 | 08 Admin Konten halaman | `GET /admin/pages`, `GET/PUT /admin/pages/{key}`, `POST /admin/pages/{key}/publish`, `DELETE /admin/pages/{key}/draft`, `POST/DELETE /admin/pages/{key}/schedule`, `GET /admin/pages/{key}/revisions`, `POST /admin/pages/{key}/revisions/{id}/restore` |
 | 09 Pesan & Dashboard | `POST /messages`, `GET /messages/{reference}`, `GET /admin/dashboard`, `GET /admin/messages`, `GET/DELETE /admin/messages/{id}`, `PATCH /admin/messages/{id}/status`, `POST /admin/messages/{id}/reply`, `GET /admin/trash`, `POST /admin/trash/{type}/{id}/restore`, `DELETE /admin/trash/{type}/{id}` |
-| 10 Admin Media | `GET/POST /admin/media` (unggah via form-data, contoh berkas di `fixtures/contoh-media.png`), `PATCH/DELETE /admin/media/{id}` |
+| 10 Admin Media | `GET/POST /admin/media` (unggah via form-data, contoh berkas di `fixtures/contoh-media.png`), `GET/PATCH/DELETE /admin/media/{id}`, `GET /admin/media/{id}/file`, `POST /admin/media/{id}/replace`, `POST /admin/media/{id}/restore`. `DELETE` pertama memindahkan ke Tempat Sampah, yang kedua menghapus permanen |
 | 11 Admin Kategori | `GET/POST /admin/categories`, `PATCH/DELETE /admin/categories/{id}` (ikon dari Media, E10-07) |
 | 12 Portal anggota (manual) | Autentikasi bersama, pengelolaan akun, draf, riwayat, proyek pribadi, media, unduhan dan pengajuan |
 | 99 Keluar | `POST /admin/logout` |
 
 ## Mencoba portal anggota
 
-Folder 12 memuat 30 permintaan beserta contoh respons. Runner standar melewatinya agar tidak mengirim undangan, mengubah sandi, atau menerbitkan profil. Gunakan database sementara, setel variabel environment lokal `portal_manual` ke `yes`, lalu kirim satu per satu. Hapus variabel ini setelah selesai. Jangan simpan token atau kata sandi dalam ekspor bersama.
+Folder 12 memuat 34 permintaan beserta contoh respons. Runner standar melewatinya agar tidak mengirim undangan, mengubah sandi, atau menerbitkan profil. Gunakan database sementara, setel variabel environment lokal `portal_manual` ke `yes`, lalu kirim satu per satu. Hapus variabel ini setelah selesai. Jangan simpan token atau kata sandi dalam ekspor bersama.
 
 1. Login admin melalui folder 01. Isi `portal_member` dengan ID profil tanpa akun, lalu isi `portal_email`, `portal_password` dan `portal_password_new`. Kirim undangan. Salin token dari tautan aktivasi ke `portal_invite`. Gunakan `portal_reset` untuk token pemulihan.
 2. Aktivasi lalu masuk melalui folder 12. Login menyimpan `portal_token` terpisah dari token admin. Gunakan `portal_session` untuk ID sesi kedua jika menguji pencabutan sesi.

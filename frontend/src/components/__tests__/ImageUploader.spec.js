@@ -39,7 +39,7 @@ describe('ImageUploader', () => {
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
-  it('menolak format selain jpg/png/webp dan ukuran di atas 2 MB', async () => {
+  it('menolak format selain jpg/png/webp dan ukuran di atas 25 MB', async () => {
     const wrapper = mount(ImageUploader)
     await wrapper.find('input[type="text"]').setValue('Sampul')
 
@@ -47,11 +47,10 @@ describe('ImageUploader', () => {
     await wrapper.find('.dropzone').trigger('drop', { dataTransfer: { files: [pdf] } })
     expect(wrapper.find('[role="alert"]').text()).toContain('JPG, PNG, atau WebP')
 
-    const bigFile = new File([new Uint8Array(2 * 1024 * 1024 + 10)], 'besar.jpg', {
-      type: 'image/jpeg',
-    })
+    const bigFile = new File(['x'], 'besar.jpg', { type: 'image/jpeg' })
+    Object.defineProperty(bigFile, 'size', { value: 25 * 1024 * 1024 + 1 })
     await wrapper.find('.dropzone').trigger('drop', { dataTransfer: { files: [bigFile] } })
-    expect(wrapper.find('[role="alert"]').text()).toContain('2 MB')
+    expect(wrapper.find('[role="alert"]').text()).toContain('25 MB')
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
@@ -77,6 +76,26 @@ describe('ImageUploader', () => {
       url: '/storage/media/cover.png',
       alt_text: 'Tampilan dashboard',
     })
+  })
+
+  it('memilih dari Media memasang gambar yang sudah ada tanpa mengunggah', async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse(200, {
+        data: [{ id: 4, url: '/m/4.png', original_name: 'logo.png', alt_text: 'Logo' }],
+      }),
+    )
+    const wrapper = mount(ImageUploader, { global: { stubs: { Teleport: true } } })
+    expect(fetchMock).not.toHaveBeenCalled()
+    await button(wrapper, 'Pilih dari Media').trigger('click')
+    await flushPromises()
+    expect(fetchMock.mock.calls[0][0]).toContain('type=image')
+    await wrapper.find('[aria-label="Pilih Logo"]').trigger('click')
+    expect(wrapper.emitted('update:modelValue')[0][0]).toEqual({
+      id: 4,
+      url: '/m/4.png',
+      alt_text: 'Logo',
+    })
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
   })
 
   it('Lepas hanya mengosongkan isian, berkas di Media tidak dihapus', async () => {
