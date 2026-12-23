@@ -3,7 +3,6 @@ import { onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
 import MemberAvatar from '@/components/MemberAvatar.vue'
-import SkillBadge from '@/components/SkillBadge.vue'
 
 /**
  * Pita warna per anggota. Desktop: pita melebar saat di-hover. HP: akordeon,
@@ -36,7 +35,6 @@ function onTap(event, index) {
 }
 
 const firstName = (name) => name.split(' ')[0]
-const skillName = (s) => (typeof s === 'string' ? s : (s?.name ?? s?.[0] ?? ''))
 const number = (i) => String(i + 1).padStart(2, '0')
 </script>
 
@@ -54,22 +52,15 @@ const number = (i) => String(i + 1).padStart(2, '0')
       @click.capture="onTap($event, i)"
     >
       <span class="art-shape"></span>
+      <span class="b-photo" aria-hidden="true"><MemberAvatar :member="m" /></span>
       <span class="b-no">{{ number(i) }}</span>
       <span class="b-st"><span class="dot" :class="{ off: !m.available }"></span></span>
       <span class="b-name">{{ firstName(m.name) }}</span>
       <div class="b-body">
-        <MemberAvatar :member="m" />
         <div>
           <h3>{{ m.name }}</h3>
           <div class="role">
             {{ m.role }}<template v-if="m.city"> · {{ m.city }}</template>
-          </div>
-          <div v-if="m.skills?.length" class="skills">
-            <SkillBadge
-              v-for="s in m.skills.slice(0, 3)"
-              :key="skillName(s)"
-              :label="skillName(s)"
-            />
           </div>
           <span class="go">Buka profil <AppIcon name="arrowR" :size="18" /></span>
         </div>
@@ -152,8 +143,7 @@ const number = (i) => String(i + 1).padStart(2, '0')
   inset: auto 0 0 0;
   padding: 22px;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
   align-items: end;
   opacity: 0;
   transform: translateY(20px);
@@ -170,12 +160,6 @@ const number = (i) => String(i + 1).padStart(2, '0')
   pointer-events: auto;
 }
 
-.b-body :deep(.av) {
-  width: clamp(120px, 13vw, 190px);
-  height: clamp(150px, 16vw, 230px);
-  border-radius: var(--radius-lg);
-}
-
 h3 {
   font-size: clamp(30px, 3.4vw, 52px);
   font-weight: var(--weight-black);
@@ -186,18 +170,6 @@ h3 {
 .role {
   font-weight: 700;
   margin-top: 8px;
-}
-
-.skills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 14px;
-}
-
-.skills :deep(.chip) {
-  background: var(--color-veil-strong);
-  color: var(--color-on-accent);
 }
 
 .go {
@@ -268,11 +240,6 @@ h3 {
     grid-template-columns: 1fr;
     gap: 12px;
     padding: 18px;
-  }
-
-  .b-body :deep(.av) {
-    width: 96px;
-    height: 112px;
   }
 }
 </style>

@@ -21,7 +21,7 @@ const TONES = {
       :key="p.slug"
       class="stack-card"
       :to="{ name: 'project-detail', params: { slug: p.slug } }"
-      :style="{ top: `${84 + i * 22}px`, background: TONES[p.tone] ?? TONES.blue }"
+      :style="{ top: `${84 + i * 22}px`, '--tone': TONES[p.tone] ?? TONES.blue }"
     >
       <div class="tx">
         <div class="sm">
@@ -51,6 +51,7 @@ const TONES = {
 
 .stack-card {
   position: sticky;
+  background: var(--tone);
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   min-height: min(560px, 72vh);

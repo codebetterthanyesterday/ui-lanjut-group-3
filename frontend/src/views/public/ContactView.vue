@@ -204,7 +204,7 @@ onBeforeUnmount(() => {
       <span>{{ serverBanner }}</span>
     </div>
 
-    <form novalidate @submit.prevent="handleSubmit">
+    <form class="letter" novalidate @submit.prevent="handleSubmit">
       <p class="sentence">
         {{ words.greeting }}
         <span class="slot" :class="{ bad: showError('to') }">

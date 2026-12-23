@@ -1,6 +1,7 @@
 import '@fontsource-variable/urbanist'
 import './assets/tokens.css'
 import './assets/base.css'
+import './assets/glass.css'
 import { createApp } from 'vue'
 import App from './App.vue'
 import router from './router'

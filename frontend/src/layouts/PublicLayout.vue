@@ -2,6 +2,7 @@
 import { computed, onMounted, watch } from 'vue'
 import { RouterView, useRoute } from 'vue-router'
 import SiteHeader from '@/components/public/SiteHeader.vue'
+import SiteAmbient from '@/components/public/SiteAmbient.vue'
 import SiteDock from '@/components/public/SiteDock.vue'
 import SiteFooter from '@/components/public/SiteFooter.vue'
 import { useMembers } from '@/composables/useMembers'
@@ -24,11 +25,11 @@ const { items } = useBreadcrumb('Beranda', 'home')
 const title = computed(() => (route.name === 'home' ? '' : (items.value.at(-1)?.label ?? '')))
 
 watch(() => route.fullPath, resetBreadcrumbLabel)
-
 </script>
 
 <template>
-  <div class="public-layout">
+  <div class="public-layout glass">
+    <SiteAmbient />
     <SiteHeader :title="title" :members="members" :project-count="projectCount" />
 
     <main class="pub">

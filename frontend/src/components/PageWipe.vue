@@ -46,7 +46,7 @@ onUnmounted(() => {
     :key="wipe.key"
     class="wipe"
     :class="wipe.dir"
-    :style="{ background: wipe.color }"
+    :style="{ '--wipe': wipe.color }"
     aria-hidden="true"
   >
     <span>{{ wipe.title }}</span>
@@ -59,6 +59,10 @@ onUnmounted(() => {
   inset: 0;
   z-index: var(--z-wipe);
   pointer-events: none;
+  /* Kaca berwarna: halaman lama masih samar di baliknya. */
+  background: color-mix(in srgb, var(--wipe) 72%, transparent);
+  -webkit-backdrop-filter: blur(26px) saturate(1.4);
+  backdrop-filter: blur(26px) saturate(1.4);
   display: grid;
   place-items: center;
   animation: wipe var(--duration-wipe) var(--ease-wipe) both;
@@ -118,6 +122,12 @@ onUnmounted(() => {
   90% {
     opacity: 0;
     transform: translateY(-20px);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .wipe {
+    background: var(--wipe);
   }
 }
 

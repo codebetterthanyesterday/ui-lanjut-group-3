@@ -109,42 +109,44 @@ onBeforeUnmount(resetBreadcrumbLabel)
       <PageBreadcrumb />
       <h1 class="ptitle2">{{ project.title }}</h1>
 
-      <div class="pspec">
-        <div>
-          <small>Kategori</small>
-          <b class="cat">
-            <CategoryIcon
-              v-if="project.category"
-              :icon="project.category_icon"
-              :name="project.category"
-              :slug="project.category_slug"
-            />
-            {{ project.category || 'Umum' }}
-          </b>
+      <div class="hero-spec">
+        <div class="pspec">
+          <div>
+            <small>Kategori</small>
+            <b class="cat">
+              <CategoryIcon
+                v-if="project.category"
+                :icon="project.category_icon"
+                :name="project.category"
+                :slug="project.category_slug"
+              />
+              {{ project.category || 'Umum' }}
+            </b>
+          </div>
+          <div>
+            <small>Tahun</small>
+            <b>{{ project.year || '—' }}</b>
+          </div>
+          <div>
+            <small>Klien</small>
+            <b>{{ project.client || 'Internal tim' }}</b>
+          </div>
+          <div>
+            <small>Status</small>
+            <b>{{ statusLabel }}</b>
+          </div>
         </div>
-        <div>
-          <small>Tahun</small>
-          <b>{{ project.year || '—' }}</b>
-        </div>
-        <div>
-          <small>Klien</small>
-          <b>{{ project.client || 'Internal tim' }}</b>
-        </div>
-        <div>
-          <small>Status</small>
-          <b>{{ statusLabel }}</b>
-        </div>
-      </div>
 
-      <div class="banner">
-        <MediaImage
-          :src="project.cover?.url"
-          :alt="project.cover?.alt || project.title"
-          :tone="project.tone"
-          eager
-        >
-          <template #placeholder><ProjectArt :project="project" /></template>
-        </MediaImage>
+        <div class="banner">
+          <MediaImage
+            :src="project.cover?.url"
+            :alt="project.cover?.alt || project.title"
+            :tone="project.tone"
+            eager
+          >
+            <template #placeholder><ProjectArt :project="project" /></template>
+          </MediaImage>
+        </div>
       </div>
 
       <div class="pd">
