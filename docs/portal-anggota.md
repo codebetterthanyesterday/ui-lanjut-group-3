@@ -25,7 +25,7 @@ Di panel yang sama, admin dapat menonaktifkan atau mengaktifkan kembali akun ang
 
 ## Proses bisnis proyek
 
-Setiap proyek baru punya satu ketua. Proyek lama tetap dikelola admin sampai admin menunjuk ketuanya lewat `lead_member_id`.
+Setiap proyek baru punya satu ketua. Proyek lama tetap dikelola admin sampai admin menunjuk ketuanya di bagian **Tim** pada editor proyek (`lead_member_id`).
 
 | Peran | Boleh |
 | --- | --- |
@@ -42,10 +42,12 @@ Setiap proyek baru punya satu ketua. Proyek lama tetap dikelola admin sampai adm
 ### Langkah di panel
 
 1. Anggota membuka **Proyek saya → Proyek baru**. Judul cukup untuk menyimpan draf. Ringkasan, cerita, kategori, tahun, dan kontribusi ketua wajib sebelum **Ajukan**.
-2. Admin membuka pengajuan dari bagian **Menunggu tinjauan** di **Admin → Proyek**, lalu menyetujui atau mengembalikannya dengan catatan. Untuk proyek terbit, isi lama dan baru ditampilkan untuk tiap kolom yang berubah.
+2. Admin membuka pengajuan dari bagian **Menunggu tinjauan** di **Admin → Proyek**, lalu menyetujui atau mengembalikannya dengan catatan. Untuk proyek terbit, isi lama dan baru ditampilkan untuk tiap kolom yang berubah. Jumlah pengajuan yang menunggu tampil di **Ikhtisar**.
 3. Selama ditinjau, ketua hanya bisa membaca atau menarik pengajuan. Ketua meminta proyek terbit ditarik lewat menu titik tiga di editor.
 
 Undangan kontributor dan serah terima ketua baru tersedia di API.
+
+Editor proyek admin mengirim `version`. Bila proyek berubah sejak editor dibuka, admin memilih memakai versi terbaru atau menimpanya. Editor juga memberi tahu bila ketua punya perubahan yang belum disetujui. Tim dan ketua hanya dikirim bila diubah, supaya perubahan dari anggota tidak tertimpa.
 
 Migrasi `convert_project_proposals` mengubah usulan lama yang masih menunggu menjadi proyek berstatus ditinjau dengan pengusul sebagai ketua. Ringkasan usulan menjadi cerita proyek. Admin perlu mengembalikannya supaya ketua melengkapi isian lain. Usulan yang sudah dijawab tetap terbaca sebagai riwayat.
 

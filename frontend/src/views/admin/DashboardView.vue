@@ -135,6 +135,16 @@ onMounted(loadDashboard)
           </RouterLink>
         </div>
 
+        <div v-if="dashboard.attention.pending_reviews" class="leaf">
+          <RouterLink class="line" :to="{ name: 'admin-projects' }">
+            <span class="line-text">
+              <b>{{ dashboard.attention.pending_reviews }} proyek menunggu tinjauan</b>
+              <small>Setujui atau kembalikan ke ketuanya</small>
+            </span>
+            <AppIcon name="chevR" :size="18" />
+          </RouterLink>
+        </div>
+
         <div class="cols">
           <div class="col">
             <section class="leaf" aria-labelledby="waiting-title">

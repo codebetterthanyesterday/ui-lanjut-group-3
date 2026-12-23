@@ -1,5 +1,7 @@
 <script setup>
+import { computed } from 'vue'
 import AppButton from '@/components/AppButton.vue'
+import FormField from '@/components/FormField.vue'
 import MemberAvatar from '@/components/MemberAvatar.vue'
 
 const props = defineProps({
@@ -18,22 +20,41 @@ function updateMembers(nextMembers) {
   emit('update:modelValue', { ...props.modelValue, members: nextMembers })
 }
 
+const isLead = (id) => props.modelValue.lead_member_id === id
+
+/** Ketua yang tidak ada di daftar anggota tetap harus terbaca di pilihan. */
+const leadOptions = computed(() => {
+  const list = new Map()
+  for (const { id, name } of [...props.availableMembers, ...props.modelValue.members])
+    list.set(id, name)
+  return [...list].map(([id, name]) => ({ id, name }))
+})
+
+/** Ketua selalu bagian dari tim, jadi yang belum ada langsung ditambahkan. */
+function setLead(id) {
+  const member = props.availableMembers.find((m) => m.id === id)
+  const members =
+    member && !isSelected(id)
+      ? [...props.modelValue.members, entryOf(member)]
+      : props.modelValue.members
+  emit('update:modelValue', { ...props.modelValue, lead_member_id: id, members })
+}
+
+const entryOf = ({ id, slug, name, role, tone }) => ({
+  id,
+  slug,
+  name,
+  role,
+  tone,
+  contribution: '',
+})
+
 function toggleMember(member) {
   const exists = isSelected(member.id)
   if (exists) {
     updateMembers(props.modelValue.members.filter((m) => m.id !== member.id))
   } else {
-    updateMembers([
-      ...props.modelValue.members,
-      {
-        id: member.id,
-        slug: member.slug,
-        name: member.name,
-        role: member.role,
-        tone: member.tone,
-        contribution: '',
-      },
-    ])
+    updateMembers([...props.modelValue.members, entryOf(member)])
   }
 }
 
@@ -50,6 +71,27 @@ function removeMember(id) {
   <div class="tab-grid">
     <p v-if="errorFor('members')" class="err" role="alert">{{ errorFor('members') }}</p>
 
+    <FormField
+      v-slot="{ id, invalid, describedBy }"
+      label="Ketua proyek"
+      hint="Mengelola isi dan tim"
+      :error="errorFor('lead_member_id')"
+    >
+      <select
+        :id="id"
+        :value="modelValue.lead_member_id ?? ''"
+        class="inp"
+        :aria-invalid="invalid"
+        :aria-describedby="describedBy"
+        @change="setLead($event.target.value ? Number($event.target.value) : null)"
+      >
+        <option value="">Tanpa ketua, dikelola admin</option>
+        <option v-for="option in leadOptions" :key="option.id" :value="option.id">
+          {{ option.name }}
+        </option>
+      </select>
+    </FormField>
+
     <div class="picker">
       <p class="section-label">Pilih anggota tim yang terlibat</p>
       <div class="member-chips">
@@ -60,6 +102,7 @@ function removeMember(id) {
           class="member-chip"
           :class="{ selected: isSelected(member.id) }"
           :aria-pressed="isSelected(member.id)"
+          :disabled="isLead(member.id)"
           @click="toggleMember(member)"
         >
           <MemberAvatar :member="member" round />
@@ -73,7 +116,8 @@ function removeMember(id) {
       <div v-for="entry in modelValue.members" :key="entry.id" class="member-row">
         <div class="member-meta">
           <strong>{{ entry.name }}</strong>
-          <small>{{ entry.role }}</small>
+          <small>{{ isLead(entry.id) ? 'Ketua' : entry.role }}</small>
+          <small v-if="entry.status === 'invited'">Menunggu jawaban</small>
         </div>
         <input
           :value="entry.contribution"
@@ -82,7 +126,13 @@ function removeMember(id) {
           placeholder="Peran, mis. Frontend & API"
           @input="updateContribution(entry.id, $event.target.value)"
         />
-        <AppButton type="button" size="sm" variant="ghost" @click="removeMember(entry.id)">
+        <AppButton
+          v-if="!isLead(entry.id)"
+          type="button"
+          size="sm"
+          variant="ghost"
+          @click="removeMember(entry.id)"
+        >
           Hapus
         </AppButton>
       </div>
@@ -126,6 +176,10 @@ function removeMember(id) {
 .member-chip.selected {
   border-color: var(--color-ink);
   box-shadow: inset 0 0 0 1px var(--color-ink);
+}
+
+.member-chip:disabled {
+  cursor: default;
 }
 
 .member-chip > :first-child {
