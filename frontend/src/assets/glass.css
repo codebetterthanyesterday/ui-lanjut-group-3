@@ -385,7 +385,7 @@ body:has(.public-layout) .scrim > .sheet {
     backdrop-filter: blur(24px) saturate(1.7);
     box-shadow: var(--pane-shine), var(--pane-shadow);
   }
-  .public-layout.glass .dock :is(a, button):not(.active) {
+  .public-layout.glass .dock a:not(.active) {
     color: var(--color-ink);
   }
   .public-layout.glass .band.open {
