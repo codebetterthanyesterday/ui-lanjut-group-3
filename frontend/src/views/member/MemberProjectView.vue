@@ -9,7 +9,6 @@ import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import AppModal from '@/components/AppModal.vue'
 import FormField from '@/components/FormField.vue'
-import MemberAvatar from '@/components/MemberAvatar.vue'
 import PreviewFrame from '@/components/PreviewFrame.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
 import UiState from '@/components/UiState.vue'
@@ -19,7 +18,10 @@ import EditorBar from '@/components/admin/EditorBar.vue'
 import ProjectTabGallery from '@/components/admin/project-editor/ProjectTabGallery.vue'
 import ProjectTabInfo from '@/components/admin/project-editor/ProjectTabInfo.vue'
 import ProjectTabStory from '@/components/admin/project-editor/ProjectTabStory.vue'
+import MyMembership from '@/components/member/MyMembership.vue'
+import ProjectTeam from '@/components/member/ProjectTeam.vue'
 import { apiFetch } from '@/composables/useApi'
+import { useAuth } from '@/composables/useAuth'
 import { setBreadcrumbLabel } from '@/composables/useBreadcrumb'
 import { useLeaveGuard } from '@/composables/useLeaveGuard'
 import { useSections } from '@/composables/useSections'
@@ -42,10 +44,10 @@ const FIELD_SECTION = {
   gallery: 'gallery',
   contribution: 'team',
 }
-const INVITE_STATUS = { invited: 'Menunggu jawaban', declined: 'Menolak' }
 
 const router = useRouter()
 const { toast } = useToast()
+const { user } = useAuth()
 
 const project = ref(null)
 const categories = ref([])
@@ -118,7 +120,13 @@ const { asking: askingLeave, answer: answerLeave } = useLeaveGuard(isDirty)
 
 const missing = computed(() => missingFields({ ...form, contribution: contribution.value }))
 const teammates = computed(
-  () => project.value?.members.filter((m) => m.id !== project.value.lead?.id) ?? [],
+  () =>
+    project.value?.members.filter(
+      (m) => m.id !== project.value.lead?.id && m.status !== 'declined',
+    ) ?? [],
+)
+const myContribution = computed(
+  () => project.value?.members.find((m) => m.id === user.value?.member_id)?.contribution ?? '',
 )
 const canSubmit = computed(
   () => !conflict.value && (!published.value || project.value.has_changes || contentDirty.value),
@@ -243,6 +251,11 @@ async function persist() {
     const body = { ...payload(), ...versions(), rebase: rebase.value }
     apply((await apiFetch(`${url}/${project.value.id}`, { method: 'PUT', body })).data)
   }
+}
+
+/** Tindakan tim tidak menyentuh isi, jadi isian yang belum disimpan tetap ada. */
+function mergeTeam({ members, lead, next_lead }) {
+  Object.assign(project.value, { members, lead, next_lead })
 }
 
 /** Judul cukup untuk menyimpan draf; isian lain baru wajib saat diajukan. */
@@ -458,9 +471,13 @@ const summaries = computed(() => ({
       <p v-else-if="published && project.has_changes && project.is_lead" class="notice">
         Situs masih menampilkan versi lama sampai perubahan ini disetujui.
       </p>
-      <p v-if="project && !project.is_lead" class="notice">
-        Kamu kontributor. Isi proyek ini dikelola {{ project.lead?.name ?? 'admin' }}.
-      </p>
+      <MyMembership
+        v-if="project && !project.is_lead"
+        :project="project"
+        :contribution="myContribution"
+        @changed="load"
+        @left="router.push({ name: 'my-projects' })"
+      />
 
       <template v-if="project && (previewing || !editing)">
         <div class="sizes">
@@ -489,6 +506,14 @@ const summaries = computed(() => ({
           :src="`/member/projects/${project.id}/frame`"
           :phone="phone"
         />
+        <section
+          v-if="project.is_lead && locked"
+          class="leaf team-leaf"
+          aria-labelledby="team-title"
+        >
+          <header class="leaf-head"><h2 id="team-title">Tim</h2></header>
+          <ProjectTeam :project="project" @updated="mergeTeam" />
+        </section>
       </template>
 
       <div v-else class="editor">
@@ -543,18 +568,8 @@ const summaries = computed(() => ({
                   :aria-describedby="describedBy"
                 />
               </FormField>
-              <ul v-if="teammates.length" class="plain-list team">
-                <li v-for="member in teammates" :key="member.id">
-                  <MemberAvatar :member="member" round class="avatar" />
-                  <span class="line-text">
-                    <b>{{ member.name }}</b>
-                    <small>{{ member.contribution || member.role }}</small>
-                  </span>
-                  <span v-if="INVITE_STATUS[member.status]" class="line-meta">
-                    {{ INVITE_STATUS[member.status] }}
-                  </span>
-                </li>
-              </ul>
+              <ProjectTeam v-if="project" :project="project" class="team" @updated="mergeTeam" />
+              <p v-else class="team-hint">Simpan draf dulu untuk mengundang anggota lain.</p>
             </CollapseSection>
           </div>
         </form>
@@ -623,18 +638,19 @@ const summaries = computed(() => ({
   margin-top: var(--space-4);
 }
 
-.team li {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-height: 60px;
-  border-top: 1px solid var(--color-line);
+.team-hint {
+  margin-top: var(--space-3);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
 }
 
-.avatar {
-  flex: none;
-  width: 40px;
-  height: 40px;
+.team-leaf {
+  margin-top: var(--space-4);
+  padding: 0 22px 22px;
+}
+
+.team-leaf > .leaf-head {
+  padding-inline: 0;
 }
 
 .ready {

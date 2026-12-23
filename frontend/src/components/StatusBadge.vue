@@ -23,6 +23,7 @@ const STATUS = {
     returned: ['Perlu diperbaiki', 'lime'],
     changed: ['Terbit, ada perubahan', 'lime'],
     invited: ['Undangan', 'lime'],
+    offered: ['Tawaran ketua', 'lime'],
   },
   member: {
     true: ['Tersedia', 'sage'],

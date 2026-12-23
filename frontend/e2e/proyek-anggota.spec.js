@@ -15,11 +15,18 @@ test('ketua membuat draf, melihat pratinjau, mengajukan, dan menariknya kembali'
     const path = new URL(request.url()).pathname.replace(/^\/api/, '')
     const reply = (data, status = 200) => route.fulfill({ status, json: { data } })
     if (path === '/auth/me') return reply({ id: 9, name: 'Dina', role: 'member', member_id: 5 })
+    if (path === '/member/colleagues') return reply([{ id: 6, name: 'Eko', role: 'API' }])
     if (path === '/member/categories') return reply([{ id: 1, name: 'Web App' }])
     if (path === '/member/projects') return route.fulfill({ json: { projects: [], proposals: [] } })
     if (path === '/member/team-projects/7/submission') {
       const pending = { kind: 'publish', status: 'pending', note: null }
       project = { ...project, review: method === 'POST' ? pending : null }
+      return reply(project)
+    }
+    if (path.startsWith('/member/team-projects/7/members')) {
+      const eko = { id: 6, name: 'Eko', role: 'API', tone: 'blue', status: 'invited' }
+      const members = project.members.slice(0, 1)
+      project = { ...project, members: method === 'POST' ? [...members, eko] : members }
       return reply(project)
     }
     if (path.startsWith('/member/team-projects')) {
@@ -77,6 +84,15 @@ test('ketua membuat draf, melihat pratinjau, mengajukan, dan menariknya kembali'
   await expect(page.getByLabel('Judul proyek')).toHaveCount(0)
   await page.getByRole('button', { name: 'Tarik pengajuan' }).click()
   await expect(page.getByLabel('Judul proyek')).toHaveValue('Pantau Kebun')
+
+  // Undang rekan, lalu batalkan sebelum dijawab.
+  await openSection(page, 'Tim')
+  await page.getByLabel('Undang anggota').selectOption('6')
+  await page.getByLabel('Perannya di proyek').fill('API')
+  await page.getByRole('button', { name: 'Undang', exact: true }).click()
+  await expect(page.getByText('Menunggu jawaban')).toBeVisible()
+  await menuAction(page, 'Aksi untuk Eko', 'Batalkan undangan')
+  await expect(page.getByText('Menunggu jawaban')).toHaveCount(0)
 
   await menuAction(page, 'Aksi lain', 'Hapus draf')
   await page.getByRole('dialog').getByRole('button', { name: 'Hapus' }).click()

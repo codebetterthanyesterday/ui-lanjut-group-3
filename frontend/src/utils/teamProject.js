@@ -1,6 +1,7 @@
 /** Keadaan proyek dari sudut pandang timnya, gabungan status terbit dan tinjauan. */
 export function projectState(project) {
   if (project.my_status === 'invited') return 'invited'
+  if (project.is_next_lead) return 'offered'
   if (project.review?.status === 'pending') return 'review'
   if (isReturned(project)) return 'returned'
   if (project.status === 'published' && project.has_changes) return 'changed'

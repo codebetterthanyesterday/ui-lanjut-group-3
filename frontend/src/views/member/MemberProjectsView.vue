@@ -17,6 +17,7 @@ import { projectState } from '@/utils/teamProject'
 
 const PROPOSAL_STATUS = { pending: 'Menunggu', accepted: 'Disetujui', rejected: 'Ditolak' }
 const GROUPS = [
+  ['answer', 'Perlu dijawab', ['invited', 'offered']],
   ['draft', 'Draf', ['draft', 'returned']],
   ['review', 'Ditinjau', ['review']],
   ['published', 'Terbit', ['published', 'changed']],
@@ -43,11 +44,24 @@ const tabs = computed(() => [
 ])
 const visible = computed(() => {
   const states = GROUPS.find(([value]) => value === filter.value)?.[2]
-  return states ? projects.value.filter((p) => states.includes(projectState(p))) : projects.value
+  if (states) return projects.value.filter((p) => states.includes(projectState(p)))
+  // Yang menunggu jawaban tampil paling atas.
+  const waits = (p) => Number(['invited', 'offered'].includes(projectState(p)))
+  return [...projects.value].sort((a, b) => waits(b) - waits(a))
 })
 
 const describe = (p) =>
-  [p.is_lead ? 'Ketua' : 'Kontributor', p.category, p.year].filter(Boolean).join(' · ')
+  [
+    p.is_lead
+      ? 'Ketua'
+      : p.my_status === 'invited'
+        ? `Dari ${p.lead?.name ?? 'admin'}`
+        : 'Kontributor',
+    p.category,
+    p.year,
+  ]
+    .filter(Boolean)
+    .join(' · ')
 
 async function load() {
   error.value = ''

@@ -304,6 +304,7 @@ describe('ProjectEditorView', () => {
       tone: 'blue',
       status: 'published',
       version: 3,
+      team_version: 'a1',
       lead: dina,
       members: [{ ...dina, contribution: 'Antarmuka', status: 'accepted' }],
       stack: [],
@@ -358,6 +359,7 @@ describe('ProjectEditorView', () => {
       await save(wrapper)
       expect(state.puts[0]).toMatchObject({
         lead_member_id: 2,
+        team_version: 'a1',
         members: [
           { id: 1, contribution: 'Antarmuka' },
           { id: 2, contribution: null },

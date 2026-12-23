@@ -148,6 +148,15 @@ function restore(id) {
             <small>Tampil di profil</small>
           </RouterLink>
         </div>
+        <div v-if="data.awaiting" class="leaf">
+          <RouterLink class="line" to="/member/projects">
+            <span class="line-text">
+              <b>{{ data.awaiting }} proyek menunggu jawabanmu</b>
+              <small>Undangan tim atau tawaran jabatan ketua</small>
+            </span>
+            <AppIcon name="chevR" :size="18" class="soft-icon" />
+          </RouterLink>
+        </div>
         <div class="cols">
           <section class="leaf" aria-labelledby="todo-title">
             <header class="leaf-head"><h2 id="todo-title">Lengkapi profil</h2></header>

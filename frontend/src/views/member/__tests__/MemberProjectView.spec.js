@@ -7,6 +7,7 @@ import MemberProjectView from '../MemberProjectView.vue'
 
 vi.mock('@/composables/useApi', async (original) => ({ ...(await original()), apiFetch: vi.fn() }))
 const toast = vi.hoisted(() => vi.fn())
+vi.mock('@/composables/useAuth', () => ({ useAuth: () => ({ user: { value: { member_id: 5 } } }) }))
 vi.mock('@/composables/useToast', () => ({ useToast: () => ({ toast }) }))
 enableAutoUnmount(afterEach)
 
@@ -46,6 +47,13 @@ function api(routes) {
   writes = []
   apiFetch.mockImplementation(async (path, { method = 'GET', body } = {}) => {
     if (method !== 'GET') writes.push({ call: `${method} ${path}`, body })
+    if (path === '/member/colleagues')
+      return {
+        data: [
+          { id: 6, name: 'Eko' },
+          { id: 8, name: 'Fani' },
+        ],
+      }
     if (path === '/member/categories') return { data: [{ id: 1, name: 'Web App' }] }
     const answer = routes[`${method} ${path}`]
     if (answer instanceof Error) throw answer
@@ -193,8 +201,122 @@ describe('editor proyek ketua', () => {
     })
     const { wrapper } = await render('/member/projects/7')
     expect(wrapper.text()).toContain('dikelola Yudi')
-    expect(wrapper.find('form').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('Judul proyek')
     expect(wrapper.find('iframe').attributes('src')).toBe('/member/projects/7/frame')
     expect(button(wrapper, 'Ajukan')).toBeUndefined()
+  })
+})
+
+describe('tim proyek', () => {
+  const eko = { id: 6, name: 'Eko', role: 'API', tone: 'blue', contribution: 'API' }
+  const menu = async (wrapper, text) => {
+    await wrapper
+      .findAll('.team button')
+      .find((b) => b.text() === text)
+      .trigger('click')
+    await flushPromises()
+  }
+
+  it('ketua mengundang tanpa kehilangan isian yang belum disimpan', async () => {
+    const invited = { ...eko, status: 'invited' }
+    api({
+      'GET /member/team-projects/7': { data: project() },
+      'POST /member/team-projects/7/members': { data: project({ members: [me, invited] }) },
+      'DELETE /member/team-projects/7/members/6': { data: project() },
+    })
+    const { wrapper } = await render('/member/projects/7')
+    await field(wrapper, 'Judul proyek').setValue('Belum disimpan')
+    await press(wrapper, 'Undang')
+    expect(wrapper.text()).toContain('Pilih anggota yang diundang.')
+    await field(wrapper, 'Undang anggota').setValue('6')
+    await field(wrapper, 'Perannya di proyek').setValue(' API ')
+    await field(wrapper, 'Perannya di proyek').trigger('keydown', { key: 'Enter' })
+    await flushPromises()
+    expect(writes).toEqual([
+      {
+        call: 'POST /member/team-projects/7/members',
+        body: { member_id: 6, contribution: 'API' },
+      },
+    ])
+    expect(wrapper.text()).toContain('Menunggu jawaban')
+    expect(field(wrapper, 'Undang anggota').text()).not.toContain('Eko')
+    expect(field(wrapper, 'Judul proyek').element.value).toBe('Belum disimpan')
+    await menu(wrapper, 'Batalkan undangan')
+    expect(wrapper.text()).not.toContain('Menunggu jawaban')
+  })
+
+  it('ketua menawarkan jabatan lalu membatalkannya', async () => {
+    const members = [me, { ...eko, status: 'accepted' }]
+    let next_lead = null
+    api({ 'GET /member/team-projects/7': { data: project({ members }) } })
+    const read = apiFetch.getMockImplementation()
+    apiFetch.mockImplementation(async (path, options = {}) => {
+      if (options.method !== 'PUT') return read(path, options)
+      next_lead = options.body.member_id && { id: 6, name: 'Eko' }
+      return { data: project({ members, next_lead }) }
+    })
+    const { wrapper } = await render('/member/projects/7')
+    await menu(wrapper, 'Jadikan ketua')
+    expect(next_lead).toBeNull()
+    await dialogPress(wrapper, 'Tawarkan')
+    expect(wrapper.text()).toContain('Ditawari jadi ketua')
+    await menu(wrapper, 'Batalkan tawaran')
+    expect(wrapper.text()).not.toContain('Ditawari jadi ketua')
+  })
+
+  const other = { is_lead: false, lead: { id: 9, name: 'Yudi' } }
+
+  it('undangan diterima dengan peran yang dikoreksi', async () => {
+    api({ 'GET /member/team-projects/7': { data: project({ ...other, my_status: 'invited' }) } })
+    const { wrapper } = await render('/member/projects/7')
+    expect(wrapper.text()).toContain('Yudi mengundangmu')
+    expect(field(wrapper, 'Kontribusi saya').element.value).toBe('QA')
+    await field(wrapper, 'Kontribusi saya').setValue('Pengujian')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    expect(writes).toEqual([
+      {
+        call: 'POST /member/team-projects/7/membership',
+        body: { accept: true, contribution: 'Pengujian' },
+      },
+    ])
+  })
+
+  it('menolak undangan dan keluar dari tim mengembalikan ke daftar', async () => {
+    const empty = {
+      'GET /member/team-projects': { data: [] },
+      'GET /member/projects': { projects: [], proposals: [] },
+    }
+    api({
+      ...empty,
+      'GET /member/team-projects/7': { data: project({ ...other, my_status: 'invited' }) },
+    })
+    const first = await render('/member/projects/7')
+    await press(first.wrapper, 'Tolak')
+    expect(writes[0].body).toEqual({ accept: false })
+    expect(first.router.currentRoute.value.name).toBe('my-projects')
+
+    api({ ...empty, 'GET /member/team-projects/7': { data: project(other) } })
+    const second = await render('/member/projects/7')
+    await press(second.wrapper, 'Keluar dari proyek')
+    expect(writes).toHaveLength(0)
+    await dialogPress(second.wrapper, 'Keluar')
+    expect(writes[0].call).toBe('DELETE /member/team-projects/7/membership')
+    expect(second.router.currentRoute.value.name).toBe('my-projects')
+  })
+
+  it('menerima jabatan ketua membuka editor', async () => {
+    const state = { data: project({ ...other, is_next_lead: true }) }
+    api({ 'GET /member/team-projects/7': state })
+    const { wrapper } = await render('/member/projects/7')
+    expect(wrapper.text()).toContain('Yudi menawarimu jabatan ketua')
+    state.data = project()
+    await press(wrapper, 'Jadi ketua')
+    expect(writes[0]).toEqual({
+      call: 'POST /member/team-projects/7/transfer',
+      body: { accept: true },
+    })
+    expect(field(wrapper, 'Judul proyek').element.value).toBe('Pantau')
+    expect(field(wrapper, 'Kontribusi saya').element.value).toBe('QA')
   })
 })

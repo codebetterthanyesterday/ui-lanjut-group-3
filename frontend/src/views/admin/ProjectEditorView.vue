@@ -96,6 +96,7 @@ const form = reactive({
   lead_member_id: null,
   /** Versi yang sedang diubah; ikut di draf lokal supaya draf basi tidak menimpa isi baru. */
   version: null,
+  team_version: null,
   seo_title: '',
   seo_description: '',
 })
@@ -251,6 +252,7 @@ function hydrateForm(project) {
     : []
   form.lead_member_id = project.lead?.id ?? null
   form.version = project.version ?? null
+  form.team_version = project.team_version ?? null
   server.value = project
   savedTeam.value = JSON.stringify(teamPayload())
   form.seo_title = project.seo_title ?? ''
@@ -292,7 +294,9 @@ function teamPayload() {
 function buildPayload() {
   const team = teamPayload()
   return {
-    ...(isNew.value || JSON.stringify(team) !== savedTeam.value ? team : {}),
+    ...(isNew.value || JSON.stringify(team) !== savedTeam.value
+      ? { ...team, ...(form.team_version ? { team_version: form.team_version } : {}) }
+      : {}),
     ...(form.version ? { version: form.version } : {}),
     title: form.title.trim(),
     slug: form.slug.trim() || null,
@@ -364,6 +368,7 @@ async function overwrite() {
   try {
     const { data } = await apiFetch(`/admin/projects/${encodeURIComponent(props.id)}`)
     form.version = data.version
+    form.team_version = data.team_version
     await submit()
   } catch (err) {
     toast(err.message, { bad: true })
