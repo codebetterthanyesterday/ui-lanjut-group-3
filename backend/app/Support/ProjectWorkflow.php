@@ -223,6 +223,15 @@ class ProjectWorkflow
         Member::find($memberId)?->record("Menjadi ketua proyek \"{$project->title}\"");
     }
 
+    /** Penanda susunan tim. Jawaban undangan tidak mengubahnya, kecuali anggotanya menolak. */
+    public static function teamVersion(Project $project): string
+    {
+        $team = $project->members()->wherePivot('status', '!=', Project::MEMBER_DECLINED)->get()
+            ->map(fn (Member $member) => [$member->id, $member->pivot->contribution]);
+
+        return md5(json_encode([$project->lead_member_id, $team]));
+    }
+
     public static function nextOrder(Project $project): int
     {
         return (int) DB::table('project_member')->where('project_id', $project->id)->max('sort_order') + 1;

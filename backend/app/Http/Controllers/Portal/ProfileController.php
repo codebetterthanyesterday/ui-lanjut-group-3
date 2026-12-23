@@ -6,6 +6,7 @@ use App\Http\Requests\Admin\StoreMemberRequest;
 use App\Http\Resources\MemberResource;
 use App\Models\Media;
 use App\Models\Member;
+use App\Models\Project;
 use App\Support\MemberProfiles as Profiles;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -26,7 +27,9 @@ class ProfileController
         $completed = count(array_filter($m->only($fields))) + (int) $m->experiences()->exists();
 
         return ['profile' => new MemberResource($m->load('photo')->loadCount(['experiences', 'acceptedProjects as projects_count' => fn ($q) => $q->published()])),
-            'experience_count' => $m->experiences_count, 'completion' => $completed * 10, 'draft' => $m->draft !== null, 'updated_at' => $m->updated_at];
+            'experience_count' => $m->experiences_count, 'completion' => $completed * 10, 'draft' => $m->draft !== null, 'updated_at' => $m->updated_at,
+            'awaiting' => Project::where(fn ($q) => $q->where('next_lead_member_id', $m->id)
+                ->orWhereHas('members', fn ($t) => $t->whereKey($m->id)->where('project_member.status', Project::MEMBER_INVITED)))->count()];
     }
 
     public function show()

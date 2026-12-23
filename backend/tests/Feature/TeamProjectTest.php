@@ -331,4 +331,59 @@ class TeamProjectTest extends TestCase
         Category::firstOrCreate(['name' => 'Web App']);
         $this->as($this->member())->getJson('/api/member/categories')->assertOk()->assertJsonPath('data.0.name', 'Web App');
     }
+
+    public function test_member_added_by_admin_confirms_first(): void
+    {
+        [$lead, $other] = [$this->member(), $this->member()];
+        $noAccount = Member::factory()->create();
+        $id = $this->published($lead);
+        $team = fn (Member ...$members) => ['members' => array_map(fn ($m) => ['id' => $m->id, 'contribution' => 'QA'], $members)];
+        $this->asAdmin()->patchJson("/api/admin/projects/$id", $team($lead, $other, $noAccount))->assertOk()
+            ->assertJsonPath('data.members.1.status', 'invited')->assertJsonPath('data.members.2.status', 'accepted');
+        $this->getJson('/api/projects/pantau-kebun')->assertJsonCount(2, 'data.members');
+
+        $this->as($other)->getJson('/api/member/dashboard')->assertJsonPath('awaiting', 1);
+        $this->postJson(self::URL."/$id/membership", ['accept' => true])->assertNoContent();
+        $this->getJson('/api/member/dashboard')->assertJsonPath('awaiting', 0);
+        // Simpanan admin berikutnya tidak mengulang undangan yang sudah diterima.
+        $this->asAdmin()->patchJson("/api/admin/projects/$id", $team($other, $lead))->assertOk()
+            ->assertJsonPath('data.members.0.status', 'accepted')->assertJsonCount(2, 'data.members');
+    }
+
+    public function test_declined_answer_survives_admin_edit_until_invited_again(): void
+    {
+        [$lead, $other] = [$this->member(), $this->member()];
+        $id = $this->draft($lead);
+        $this->postJson(self::URL."/$id/members", ['member_id' => $other->id])->assertOk();
+        $this->as($other)->postJson(self::URL."/$id/membership", ['accept' => false])->assertNoContent();
+        $this->asAdmin()->patchJson("/api/admin/projects/$id", ['members' => [['id' => $lead->id]]])->assertOk();
+        $this->as($lead)->getJson(self::URL."/$id")->assertJsonPath('data.members.1.status', 'declined');
+        $this->asAdmin()->patchJson("/api/admin/projects/$id", ['members' => [['id' => $lead->id], ['id' => $other->id]]])
+            ->assertOk()->assertJsonPath('data.members.1.status', 'invited');
+    }
+
+    public function test_team_conflict_is_detected_for_admin(): void
+    {
+        [$lead, $other, $third] = [$this->member(), $this->member(), $this->member()];
+        $id = $this->draft($lead);
+        $this->postJson(self::URL."/$id/members", ['member_id' => $other->id])->assertOk();
+        $old = $this->asAdmin()->getJson("/api/admin/projects/$id")->json('data.team_version');
+        // Menerima undangan bukan perubahan susunan.
+        $this->as($other)->postJson(self::URL."/$id/membership", ['accept' => true])->assertNoContent();
+        $this->asAdmin()->patchJson("/api/admin/projects/$id", ['lead_member_id' => $lead->id, 'team_version' => $old])->assertOk();
+        $this->as($lead)->postJson(self::URL."/$id/members", ['member_id' => $third->id])->assertOk();
+        $body = ['members' => [['id' => $lead->id]]];
+        $this->asAdmin()->patchJson("/api/admin/projects/$id", $body + ['team_version' => $old])->assertConflict();
+        $new = $this->getJson("/api/admin/projects/$id")->json('data.team_version');
+        $this->patchJson("/api/admin/projects/$id", $body + ['team_version' => $new])->assertOk()->assertJsonCount(1, 'data.members');
+    }
+
+    public function test_only_members_with_accounts_can_be_invited(): void
+    {
+        [$lead, $other] = [$this->member(), $this->member()];
+        $noAccount = Member::factory()->create();
+        $id = $this->draft($lead);
+        $this->getJson('/api/member/colleagues')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $other->id);
+        $this->postJson(self::URL."/$id/members", ['member_id' => $noAccount->id])->assertJsonValidationErrors('member_id');
+    }
 }

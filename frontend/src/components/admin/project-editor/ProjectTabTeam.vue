@@ -109,6 +109,9 @@ function removeMember(id) {
           <span>{{ member.name }}</span>
         </button>
       </div>
+      <p class="hint">
+        Anggota baru yang punya akun perlu menerima undangan sebelum namanya tampil di situs.
+      </p>
     </div>
 
     <div v-if="modelValue.members.length" class="selected-list">
@@ -186,6 +189,12 @@ function removeMember(id) {
   flex: none;
   width: 32px;
   height: 32px;
+}
+
+.hint {
+  margin-top: var(--space-2);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
 }
 
 .selected-list {

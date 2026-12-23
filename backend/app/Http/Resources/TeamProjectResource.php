@@ -44,6 +44,7 @@ class TeamProjectResource extends JsonResource
             'is_lead' => $this->lead_member_id === $me,
             'my_status' => $this->members->find($me)?->pivot->status,
             'lead' => $this->lead?->only(['id', 'slug', 'name']),
+            'is_next_lead' => $this->next_lead_member_id === $me,
             'next_lead' => $this->nextLead?->only(['id', 'slug', 'name']),
             'review' => $review ? [
                 'kind' => $review->kind,
