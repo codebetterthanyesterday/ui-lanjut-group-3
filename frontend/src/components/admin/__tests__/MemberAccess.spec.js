@@ -123,7 +123,7 @@ describe('MemberAccess', () => {
   it('mempertahankan usulan, aktivitas dan pemulihan revisi dengan versi profil', async () => {
     const data = {
       ...active,
-      proposals: [{ id: 7, title: 'Portofolio', summary: 'Aplikasi web', status: 'pending' }],
+      proposals: [{ id: 7, title: 'Portofolio', summary: 'Aplikasi web', status: 'converted' }],
       activity: [{ id: 1, action: 'Akun diaktifkan', created_at: '2026-12-20T08:00:00Z' }],
       history: [{ id: 9, created_at: '2026-12-20T08:00:00Z' }],
     }
@@ -133,7 +133,7 @@ describe('MemberAccess', () => {
       .mockResolvedValueOnce(response(data))
     const wrapper = render()
     await open(wrapper)
-    expect(wrapper.find('.pending-count').text()).toBe('1 menunggu')
+    expect(wrapper.find('.proposal').text()).toContain('Menjadi proyek')
     expect(wrapper.find('.record-list').text()).toContain('Akun diaktifkan')
     await button(wrapper, 'Pulihkan sebagai draf').trigger('click')
     await wrapper.find('[role=dialog] button.primary').trigger('click')

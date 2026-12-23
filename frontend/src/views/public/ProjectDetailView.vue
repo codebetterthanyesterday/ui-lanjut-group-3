@@ -24,9 +24,12 @@ const page = computed(() => content.value)
 
 const props = defineProps({
   slug: { type: String, required: true },
+  /** Isi yang belum terbit, dari pratinjau di panel anggota. */
+  preview: { type: Object, default: null },
 })
 
-const { project, loading, loaded, error, fetchProject } = useProject()
+const { project: published, loading, loaded, error, fetchProject } = useProject()
+const project = computed(() => props.preview ?? published.value)
 const relatedStore = useProjects()
 
 const STACK_TONES = ['blue', 'sage', 'lime']
@@ -53,6 +56,7 @@ const relatedProjects = computed(() => {
 const activeSlug = ref('')
 
 async function load(slug) {
+  if (props.preview) return
   activeSlug.value = slug
   resetBreadcrumbLabel()
 
@@ -75,7 +79,7 @@ onBeforeUnmount(resetBreadcrumbLabel)
 <template>
   <section class="page wrap">
     <div
-      v-if="loading || (!loaded && !error)"
+      v-if="!preview && (loading || (!loaded && !error))"
       class="sk-detail"
       aria-busy="true"
       aria-label="Memuat"
@@ -106,7 +110,7 @@ onBeforeUnmount(resetBreadcrumbLabel)
     </EmptyState>
 
     <template v-else-if="project">
-      <PageBreadcrumb />
+      <PageBreadcrumb v-if="!preview" />
       <h1 class="ptitle2">{{ project.title }}</h1>
 
       <div class="hero-spec">

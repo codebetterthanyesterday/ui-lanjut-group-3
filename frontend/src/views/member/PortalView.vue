@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onBeforeUnmount, onMounted, computed, watch } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { apiFetch } from '@/composables/useApi'
 import { useAuth } from '@/composables/useAuth'
@@ -11,7 +11,7 @@ import FormField from '@/components/FormField.vue'
 import MemberAvatar from '@/components/MemberAvatar.vue'
 import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
-import ActionMenu from '@/components/admin/ActionMenu.vue'
+import PreviewFrame from '@/components/PreviewFrame.vue'
 import CollapseSection from '@/components/admin/CollapseSection.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
 import UiState from '@/components/UiState.vue'
@@ -25,8 +25,7 @@ const data = ref(null),
   error = ref(''),
   busy = ref(false),
   phone = ref(useTouch() && window.innerWidth <= 860)
-const password = ref({}),
-  proposal = ref({})
+const password = ref({})
 const DATE = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' })
 const date = (value) => (value ? DATE.format(new Date(value)) : 'Belum pernah')
 const profile = computed(() => data.value?.profile)
@@ -52,66 +51,6 @@ const missing = computed(() => {
 })
 
 const { open } = useSections([], ['password'])
-const openProject = ref(null)
-
-// ---- Urutan proyek: unggulan tampil dulu, lalu personal_order di tiap kelompok ----
-const projects = computed(() =>
-  [...(data.value?.projects ?? [])].sort(
-    (a, b) => b.personal_featured - a.personal_featured || a.personal_order - b.personal_order,
-  ),
-)
-const canSwap = (a, b) => Boolean(a && b && a.personal_featured === b.personal_featured)
-
-async function moveProject(from, to) {
-  if (busy.value || !canSwap(projects.value[from], projects.value[to])) return
-  const next = [...projects.value]
-  next.splice(to, 0, ...next.splice(from, 1))
-  const changed = next.filter((project, index) => project.personal_order !== index)
-  const before = changed.map((project) => project.personal_order)
-  next.forEach((project, index) => (project.personal_order = index))
-  busy.value = true
-  try {
-    for (const project of changed) {
-      await apiFetch('/member/projects/' + project.id, {
-        method: 'PATCH',
-        body: { personal_order: project.personal_order },
-      })
-    }
-    toast('Urutan proyek disimpan')
-  } catch (e) {
-    changed.forEach((project, index) => (project.personal_order = before[index]))
-    toast(e.payload?.message || e.message, { bad: true })
-  } finally {
-    busy.value = false
-  }
-}
-
-const PROPOSAL_STATUS = { pending: 'Menunggu', accepted: 'Disetujui', rejected: 'Ditolak' }
-
-// ---- Pratinjau: halaman dirender pada lebar aslinya lalu diperkecil agar muat ----
-// Tanpa ini, "Desktop" di HP hanya menampilkan tata letak HP.
-const stage = ref(null)
-const stageSize = ref({ width: 0, height: 0 })
-const frameStyle = computed(() => {
-  const width = phone.value ? 390 : 1280
-  const scale = Math.min(1, (stageSize.value.width || width) / width)
-  return {
-    width: `${width}px`,
-    height: `${stageSize.value.height / scale}px`,
-    transform: `scale(${scale})`,
-  }
-})
-let observer = null
-watch(stage, (el) => {
-  observer?.disconnect()
-  if (!el || typeof ResizeObserver === 'undefined') return
-  observer = new ResizeObserver(([entry]) => {
-    stageSize.value = { width: entry.contentRect.width, height: entry.contentRect.height }
-  })
-  observer.observe(el)
-})
-onBeforeUnmount(() => observer?.disconnect())
-
 async function load() {
   error.value = ''
   try {
@@ -201,7 +140,7 @@ function restore(id) {
           <RouterLink class="num" to="/member/projects">
             <b>{{ profile.project_count }}</b>
             <span>Proyek terbit</span>
-            <small>Kelola kontribusi</small>
+            <small>Kelola proyek</small>
           </RouterLink>
           <RouterLink class="num" to="/member/profile">
             <b>{{ data.experience_count }}</b>
@@ -248,134 +187,6 @@ function restore(id) {
         </div>
       </template>
 
-      <template v-else-if="data && page === 'projects'">
-        <div class="leaf">
-          <p v-if="!projects.length" class="filtered-empty">Belum ada proyek terbit.</p>
-          <ul v-else class="plain-list">
-            <li v-for="(p, index) in projects" :key="p.id" class="line-item project">
-              <div class="project-head">
-                <button
-                  type="button"
-                  class="line"
-                  :aria-expanded="openProject === p.id"
-                  @click="openProject = openProject === p.id ? null : p.id"
-                >
-                  <span class="line-text">
-                    <b>{{ p.title }}</b>
-                    <small>{{ p.contribution || 'Kontribusi belum diisi' }}</small>
-                  </span>
-                  <span v-if="p.personal_featured || !p.visible" class="line-meta flags">
-                    {{ p.visible ? 'Unggulan' : 'Disembunyikan' }}
-                  </span>
-                  <AppIcon name="chevD" :size="18" class="chev" />
-                </button>
-                <ActionMenu v-if="projects.length > 1" :label="`Urutan ${p.title}`">
-                  <button
-                    type="button"
-                    :disabled="busy || !canSwap(p, projects[index - 1])"
-                    @click="moveProject(index, index - 1)"
-                  >
-                    <AppIcon name="chevU" :size="18" />Naikkan urutan
-                  </button>
-                  <button
-                    type="button"
-                    :disabled="busy || !canSwap(p, projects[index + 1])"
-                    @click="moveProject(index, index + 1)"
-                  >
-                    <AppIcon name="chevD" :size="18" />Turunkan urutan
-                  </button>
-                </ActionMenu>
-              </div>
-              <form
-                v-if="openProject === p.id"
-                class="stack-form"
-                @submit.prevent="
-                  run('/member/projects/' + p.id, 'PATCH', p, 'Kontribusi disimpan', () => {})
-                "
-              >
-                <FormField v-slot="{ id }" label="Kontribusi saya">
-                  <input
-                    :id="id"
-                    v-model="p.contribution"
-                    class="inp"
-                    maxlength="100"
-                    placeholder="Contoh: Frontend dan integrasi API"
-                  />
-                </FormField>
-                <label class="switch-line">
-                  <button
-                    type="button"
-                    class="switch"
-                    role="switch"
-                    :aria-checked="Boolean(p.visible)"
-                    aria-label="Tampil di profil"
-                    @click="p.visible = !p.visible"
-                  ></button>
-                  Tampil di profil
-                </label>
-                <label class="switch-line">
-                  <button
-                    type="button"
-                    class="switch"
-                    role="switch"
-                    :aria-checked="Boolean(p.personal_featured)"
-                    aria-label="Unggulan saya"
-                    @click="p.personal_featured = !p.personal_featured"
-                  ></button>
-                  Unggulan saya
-                </label>
-                <AppButton type="submit" :loading="busy">Simpan kontribusi</AppButton>
-              </form>
-            </li>
-          </ul>
-          <p v-if="projects.length" class="leaf-note">
-            Perubahan langsung tampil di profil publik setelah disimpan.
-          </p>
-        </div>
-
-        <div class="leaf">
-          <CollapseSection
-            v-model:open="open.propose"
-            title="Ajukan proyek"
-            :summary="
-              data.proposals.length
-                ? `${data.proposals.length} pengajuan`
-                : 'Usulkan proyek baru ke admin'
-            "
-          >
-            <ul v-if="data.proposals.length" class="plain-list proposals">
-              <li v-for="p in data.proposals" :key="p.id">
-                <b>{{ p.title }}</b>
-                <span class="line-meta">{{ PROPOSAL_STATUS[p.status] }}</span>
-              </li>
-            </ul>
-            <form
-              class="stack-form flush"
-              @submit.prevent="
-                run('/member/proposals', 'POST', proposal, 'Pengajuan terkirim', () => {
-                  proposal = {}
-                  return load()
-                })
-              "
-            >
-              <FormField v-slot="{ id }" label="Judul">
-                <input :id="id" v-model="proposal.title" class="inp" maxlength="120" required />
-              </FormField>
-              <FormField v-slot="{ id }" label="Ringkasan">
-                <textarea
-                  :id="id"
-                  v-model="proposal.summary"
-                  class="inp"
-                  maxlength="2000"
-                  required
-                ></textarea>
-              </FormField>
-              <AppButton type="submit" :loading="busy">Kirim ke admin</AppButton>
-            </form>
-          </CollapseSection>
-        </div>
-      </template>
-
       <div v-else-if="data && page === 'history'" class="leaf">
         <p v-if="!data.history.length" class="filtered-empty">Belum ada revisi.</p>
         <ul v-else class="plain-list">
@@ -396,9 +207,12 @@ function restore(id) {
         </p>
       </div>
 
-      <div v-else-if="data && page === 'preview'" ref="stage" class="frame" :class="{ phone }">
-        <iframe title="Pratinjau profil" src="/member/preview/frame" :style="frameStyle"></iframe>
-      </div>
+      <PreviewFrame
+        v-else-if="data && page === 'preview'"
+        title="Pratinjau profil"
+        src="/member/preview/frame"
+        :phone="phone"
+      />
 
       <div v-else-if="data && page === 'account'" class="leaf">
         <CollapseSection
@@ -490,18 +304,9 @@ function restore(id) {
   color: var(--color-muted);
 }
 
-.soft-icon,
-.chev {
+.soft-icon {
   flex: none;
   color: var(--color-muted);
-}
-
-.chev {
-  transition: rotate var(--duration-base) var(--ease-out);
-}
-
-[aria-expanded='true'] > .chev {
-  rotate: 180deg;
 }
 
 .public {
@@ -531,22 +336,6 @@ function restore(id) {
   margin-top: 10px;
 }
 
-.project-head {
-  display: flex;
-  align-items: center;
-  padding-right: 10px;
-}
-
-.project-head > .line {
-  flex: 1;
-  width: auto;
-  min-width: 0;
-}
-
-.flags {
-  flex: none;
-}
-
 .stack-form {
   display: grid;
   justify-items: start;
@@ -566,7 +355,7 @@ function restore(id) {
   max-width: 420px;
 }
 
-:is(.proposals, .sessions) li {
+.sessions li {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -575,41 +364,13 @@ function restore(id) {
   padding: 6px 0;
 }
 
-:is(.proposals, .sessions) li + li {
+.sessions li + li {
   border-top: 1px solid var(--color-line);
-}
-
-.frame {
-  height: calc(100dvh - 150px);
-  min-height: 480px;
-  overflow: hidden;
-  border: 1px solid var(--color-line);
-  border-radius: 20px;
-}
-
-.frame.phone {
-  max-width: 390px;
-  margin-inline: auto;
-}
-
-.frame iframe {
-  display: block;
-  max-width: none;
-  border: 0;
-  transform-origin: top left;
 }
 
 @media (max-width: 860px) {
   .stack-form {
     padding-inline: 18px;
-  }
-
-  .project-head .line-text > b {
-    white-space: normal;
-  }
-
-  .frame {
-    height: calc(100dvh - 240px);
   }
 }
 </style>

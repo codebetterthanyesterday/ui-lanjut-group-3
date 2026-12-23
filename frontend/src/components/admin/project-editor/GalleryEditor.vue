@@ -22,6 +22,7 @@ const GALLERY_MAX = 20
 const props = defineProps({
   modelValue: { type: Array, default: () => [] },
   errorFor: { type: Function, default: () => '' },
+  endpoint: { type: String, default: '/admin/media' },
 })
 const emit = defineEmits(['update:modelValue'])
 
@@ -81,7 +82,7 @@ const usedIds = computed(() => items.value.map((item) => item.media_id))
 
 // ---- Edit gambar: salinan hasil edit menggantikan gambar itu di galeri ini saja. ----
 let editIndex = -1
-const imageEdit = useImageEdit('/admin/media', (media) => {
+const imageEdit = useImageEdit(props.endpoint, (media) => {
   const next = items.value.map((item, i) =>
     i === editIndex
       ? { ...item, media_id: media.id, url: media.url, alt: media.alt_text ?? item.alt }
@@ -187,6 +188,7 @@ async function openEditor(index) {
     <div v-else class="add">
       <ImageUploader
         :key="uploaderKey"
+        :endpoint="endpoint"
         v-model="pending"
         label="Tambah gambar galeri"
         hint="JPG, PNG, atau WebP. Langsung masuk ke galeri."
@@ -200,6 +202,7 @@ async function openEditor(index) {
     <p v-if="editFailure" class="err" role="alert">{{ editFailure }}</p>
     <MediaPicker
       :open="pickerOpen && !full"
+      :endpoint="endpoint"
       :exclude="usedIds"
       multiple
       @select="add"
@@ -208,7 +211,7 @@ async function openEditor(index) {
     <ImageEditor
       :open="Boolean(editing)"
       :media="editing"
-      endpoint="/admin/media"
+      :endpoint="endpoint"
       :busy="editBusy"
       :error="editError"
       @close="imageEdit.close"

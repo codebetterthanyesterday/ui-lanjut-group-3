@@ -5,6 +5,8 @@ import FormField from '@/components/FormField.vue'
 const props = defineProps({
   modelValue: { type: Object, required: true },
   errorFor: { type: Function, required: true },
+  /** Panel anggota: cerita wajib sebelum proyek diajukan. */
+  personal: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['update:modelValue'])
@@ -19,7 +21,7 @@ function patch(key, value) {
     <FormField
       v-slot="{ id, invalid, describedBy }"
       label="Cerita proyek (Markdown)"
-      optional
+      :optional="!personal"
       :error="errorFor('body')"
     >
       <textarea

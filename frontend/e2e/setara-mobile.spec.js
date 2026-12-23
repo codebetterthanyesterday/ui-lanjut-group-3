@@ -60,6 +60,15 @@ async function setup(page, role) {
       })
     if (path === '/admin/pages/global') return reply({ data: { key: 'global', status: 'default' } })
     if (path === '/member/projects') return reply({ projects: contributions, proposals: [] })
+    if (path === '/member/team-projects')
+      return reply({
+        data: projects.map((p) => ({
+          ...p,
+          is_lead: p.featured,
+          my_status: 'accepted',
+          has_changes: p.featured,
+        })),
+      })
     if (path === '/member/dashboard') return reply({ profile: member })
     if (path === '/member/profile') return reply({ data: member })
     if (path.startsWith('/pages/')) return reply({ data: { content: {} } })
