@@ -2487,7 +2487,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"data\": [\n        {\n            \"id\": 1,\n            \"slug\": \"gatra-tiket\",\n            \"title\": \"Gatra Tiket\",\n            \"summary\": \"Platform tiket acara komunitas dengan kuota real-time.\",\n            \"body\": \"Gatra membantu komunitas menjual tiket tanpa ribet. Panitia membuat acara, mengatur kuota, lalu memantau penjualan dari dashboard. Pengunjung membeli tiket dalam tiga langkah dan menerima QR langsung di HP.\",\n            \"category\": \"Web App\",\n            \"category_slug\": \"web-app\",\n            \"category_icon\": {\n                \"id\": 1,\n                \"url\": \"http://localhost:8001/storage/media/2026/12/IF2PuNnqOmksYasAwAY4KMdh3dBW1KPZTHMdLqqy.png\",\n                \"alt\": \"Ikon Web App\",\n                \"width\": 256,\n                \"height\": 256\n            },\n            \"year\": 2026,\n            \"client\": \"Komunitas Musik Bandung\",\n            \"tone\": \"blue\",\n            \"featured\": true,\n            \"highlights\": [\n                \"Alur beli tiket 3 langkah dengan validasi per kolom\",\n                \"Dashboard panitia dengan metrik penjualan\",\n                \"REST API Laravel + autentikasi Sanctum\"\n            ],\n            \"stack\": [\n                \"Vue 3\",\n                \"Laravel\",\n                \"MySQL\",\n                \"Vitest\"\n            ],\n            \"published_at\": \"2026-12-09T10:49:07+07:00\",\n            \"cover\": null,\n            \"category_id\": 1,\n            \"status\": \"published\",\n            \"sort_order\": 0,\n            \"cover_media_id\": null,\n            \"seo_title\": null,\n            \"seo_description\": null,\n            \"created_at\": \"2026-12-09T10:49:07+07:00\",\n            \"updated_at\": \"2026-12-09T10:49:07+07:00\",\n            \"members\": [\n                {\n                    \"id\": 1,\n                    \"slug\": \"fathin\",\n                    \"name\": \"Fathin Abrar Athaullah\",\n                    \"role\": \"Fullstack Developer\",\n                    \"tone\": \"lime\",\n                    \"photo\": {\n                        \"id\": 1,\n                        \"url\": \"http://localhost:8001/storage/media/2026/12/mUyMYEbhNVxpUBzqMj9XMWH9bCM464iE4D6Z3qI3.jpg\",\n                        \"alt\": \"Potret Fathin Abrar\",\n                        \"width\": 600,\n                        \"height\": 720\n                    },\n                    \"contribution\": \"Frontend & router\"\n                },\n                {\n                    \"id\": 5,\n                    \"slug\": \"junhaikal\",\n                    \"name\": \"Junhaikal\",\n                    \"role\": \"Backend Developer\",\n                    \"tone\": \"blue\",\n                    \"photo\": null,\n                    \"contribution\": \"API & autentikasi\"\n                },\n                {\n                    \"id\": 2,\n                    \"slug\": \"yudi\",\n                    \"name\": \"Yudi\",\n                    \"role\": \"UI/UX Designer\",\n                    \"tone\": \"blue\",\n                    \"photo\": null,\n                    \"contribution\": \"Desain antarmuka\"\n                }\n            ]\n        }\n    ],\n    \"links\": {\n        \"first\": \"http://localhost:8001/api/admin/projects?sort=featured&per_page=15&page=1\",\n        \"last\": \"http://localhost:8001/api/admin/projects?sort=featured&per_page=15&page=1\",\n        \"prev\": null,\n        \"next\": null\n    },\n    \"meta\": {\n        \"current_page\": 1,\n        \"from\": 1,\n        \"last_page\": 1,\n        \"links\": [\n            {\n                \"url\": null,\n                \"label\": \"&laquo; Previous\",\n                \"active\": false\n            },\n            {\n                \"url\": \"http://localhost:8001/api/admin/projects?sort=featured&per_page=15&page=1\",\n                \"label\": \"1\",\n                \"active\": true\n            },\n            {\n                \"url\": null,\n                \"label\": \"Next &raquo;\",\n                \"active\": false\n            }\n        ],\n        \"path\": \"http://localhost:8001/api/admin/projects\",\n        \"per_page\": 15,\n        \"to\": 7,\n        \"total\": 7\n    }\n}"
+              "body": "{\n  \"data\": [\n    {\n      \"id\": 1,\n      \"slug\": \"gatra-tiket\",\n      \"title\": \"Gatra Tiket\",\n      \"summary\": \"Platform tiket acara komunitas dengan kuota real-time.\",\n      \"body\": \"Gatra membantu komunitas menjual tiket tanpa ribet. Panitia membuat acara, mengatur kuota, lalu memantau penjualan dari dashboard. Pengunjung membeli tiket dalam tiga langkah dan menerima QR langsung di HP.\",\n      \"category\": \"Web App\",\n      \"category_slug\": \"web-app\",\n      \"category_icon\": {\n        \"id\": 1,\n        \"url\": \"http://localhost:8001/storage/media/2026/12/IF2PuNnqOmksYasAwAY4KMdh3dBW1KPZTHMdLqqy.png\",\n        \"alt\": \"Ikon Web App\",\n        \"width\": 256,\n        \"height\": 256\n      },\n      \"year\": 2026,\n      \"client\": \"Komunitas Musik Bandung\",\n      \"tone\": \"blue\",\n      \"featured\": true,\n      \"highlights\": [\n        \"Alur beli tiket 3 langkah dengan validasi per kolom\",\n        \"Dashboard panitia dengan metrik penjualan\",\n        \"REST API Laravel + autentikasi Sanctum\"\n      ],\n      \"stack\": [\n        \"Vue 3\",\n        \"Laravel\",\n        \"MySQL\",\n        \"Vitest\"\n      ],\n      \"published_at\": \"2026-12-09T10:49:07+07:00\",\n      \"cover\": null,\n      \"category_id\": 1,\n      \"status\": \"published\",\n      \"sort_order\": 0,\n      \"cover_media_id\": null,\n      \"seo_title\": null,\n      \"seo_description\": null,\n      \"created_at\": \"2026-12-09T10:49:07+07:00\",\n      \"updated_at\": \"2026-12-09T10:49:07+07:00\",\n      \"members\": [\n        {\n          \"id\": 1,\n          \"slug\": \"fathin\",\n          \"name\": \"Fathin Abrar Athaullah\",\n          \"role\": \"Fullstack Developer\",\n          \"tone\": \"lime\",\n          \"photo\": {\n            \"id\": 1,\n            \"url\": \"http://localhost:8001/storage/media/2026/12/mUyMYEbhNVxpUBzqMj9XMWH9bCM464iE4D6Z3qI3.jpg\",\n            \"alt\": \"Potret Fathin Abrar\",\n            \"width\": 600,\n            \"height\": 720\n          },\n          \"contribution\": \"Frontend & router\",\n          \"status\": \"accepted\"\n        },\n        {\n          \"id\": 5,\n          \"slug\": \"junhaikal\",\n          \"name\": \"Junhaikal\",\n          \"role\": \"Backend Developer\",\n          \"tone\": \"blue\",\n          \"photo\": null,\n          \"contribution\": \"API & autentikasi\",\n          \"status\": \"accepted\"\n        },\n        {\n          \"id\": 2,\n          \"slug\": \"yudi\",\n          \"name\": \"Yudi\",\n          \"role\": \"UI/UX Designer\",\n          \"tone\": \"blue\",\n          \"photo\": null,\n          \"contribution\": \"Desain antarmuka\",\n          \"status\": \"accepted\"\n        }\n      ],\n      \"version\": 1,\n      \"draft_version\": 0,\n      \"has_changes\": false,\n      \"lead\": null,\n      \"pending_review\": null\n    }\n  ],\n  \"links\": {\n    \"first\": \"http://localhost:8001/api/admin/projects?sort=featured&per_page=15&page=1\",\n    \"last\": \"http://localhost:8001/api/admin/projects?sort=featured&per_page=15&page=1\",\n    \"prev\": null,\n    \"next\": null\n  },\n  \"meta\": {\n    \"current_page\": 1,\n    \"from\": 1,\n    \"last_page\": 1,\n    \"links\": [\n      {\n        \"url\": null,\n        \"label\": \"&laquo; Previous\",\n        \"active\": false\n      },\n      {\n        \"url\": \"http://localhost:8001/api/admin/projects?sort=featured&per_page=15&page=1\",\n        \"label\": \"1\",\n        \"active\": true\n      },\n      {\n        \"url\": null,\n        \"label\": \"Next &raquo;\",\n        \"active\": false\n      }\n    ],\n    \"path\": \"http://localhost:8001/api/admin/projects\",\n    \"per_page\": 15,\n    \"to\": 7,\n    \"total\": 7\n  }\n}"
             }
           ]
         },
@@ -2706,7 +2706,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"data\": {\n        \"id\": 8,\n        \"slug\": \"contoh-proyek-postman\",\n        \"title\": \"Contoh Proyek Postman\",\n        \"summary\": \"Proyek uji yang dibuat dari koleksi Postman.\",\n        \"body\": \"Cerita proyek singkat untuk menguji API.\",\n        \"category\": \"Web App\",\n        \"category_slug\": \"web-app\",\n        \"category_icon\": {\n            \"id\": 1,\n            \"url\": \"http://localhost:8001/storage/media/2026/12/IF2PuNnqOmksYasAwAY4KMdh3dBW1KPZTHMdLqqy.png\",\n            \"alt\": \"Ikon Web App\",\n            \"width\": 256,\n            \"height\": 256\n        },\n        \"year\": 2026,\n        \"client\": \"Internal\",\n        \"tone\": \"sage\",\n        \"featured\": false,\n        \"highlights\": [\n            \"Dibuat lewat API\"\n        ],\n        \"stack\": [\n            \"Laravel\",\n            \"Postman\"\n        ],\n        \"published_at\": null,\n        \"cover\": null,\n        \"gallery\": [],\n        \"category_id\": 1,\n        \"status\": \"draft\",\n        \"sort_order\": 7,\n        \"cover_media_id\": null,\n        \"seo_title\": null,\n        \"seo_description\": null,\n        \"created_at\": \"2026-12-09T10:49:09+07:00\",\n        \"updated_at\": \"2026-12-09T10:49:09+07:00\",\n        \"members\": [\n            {\n                \"id\": 1,\n                \"slug\": \"fathin\",\n                \"name\": \"Fathin Abrar Athaullah\",\n                \"role\": \"Fullstack Developer\",\n                \"tone\": \"lime\",\n                \"photo\": {\n                    \"id\": 1,\n                    \"url\": \"http://localhost:8001/storage/media/2026/12/mUyMYEbhNVxpUBzqMj9XMWH9bCM464iE4D6Z3qI3.jpg\",\n                    \"alt\": \"Potret Fathin Abrar\",\n                    \"width\": 600,\n                    \"height\": 720\n                },\n                \"contribution\": \"Dokumentasi API\"\n            }\n        ]\n    }\n}"
+              "body": "{\n  \"data\": {\n    \"id\": 8,\n    \"slug\": \"contoh-proyek-postman\",\n    \"title\": \"Contoh Proyek Postman\",\n    \"summary\": \"Proyek uji yang dibuat dari koleksi Postman.\",\n    \"body\": \"Cerita proyek singkat untuk menguji API.\",\n    \"category\": \"Web App\",\n    \"category_slug\": \"web-app\",\n    \"category_icon\": {\n      \"id\": 1,\n      \"url\": \"http://localhost:8001/storage/media/2026/12/IF2PuNnqOmksYasAwAY4KMdh3dBW1KPZTHMdLqqy.png\",\n      \"alt\": \"Ikon Web App\",\n      \"width\": 256,\n      \"height\": 256\n    },\n    \"year\": 2026,\n    \"client\": \"Internal\",\n    \"tone\": \"sage\",\n    \"featured\": false,\n    \"highlights\": [\n      \"Dibuat lewat API\"\n    ],\n    \"stack\": [\n      \"Laravel\",\n      \"Postman\"\n    ],\n    \"published_at\": null,\n    \"cover\": null,\n    \"gallery\": [],\n    \"category_id\": 1,\n    \"status\": \"draft\",\n    \"sort_order\": 7,\n    \"cover_media_id\": null,\n    \"seo_title\": null,\n    \"seo_description\": null,\n    \"created_at\": \"2026-12-09T10:49:09+07:00\",\n    \"updated_at\": \"2026-12-09T10:49:09+07:00\",\n    \"members\": [\n      {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\",\n        \"role\": \"Fullstack Developer\",\n        \"tone\": \"lime\",\n        \"photo\": {\n          \"id\": 1,\n          \"url\": \"http://localhost:8001/storage/media/2026/12/mUyMYEbhNVxpUBzqMj9XMWH9bCM464iE4D6Z3qI3.jpg\",\n          \"alt\": \"Potret Fathin Abrar\",\n          \"width\": 600,\n          \"height\": 720\n        },\n        \"contribution\": \"Dokumentasi API\",\n        \"status\": \"accepted\"\n      }\n    ],\n    \"version\": 1,\n    \"draft_version\": 0,\n    \"has_changes\": false,\n    \"lead\": null,\n    \"pending_review\": null\n  }\n}"
             }
           ]
         },
@@ -2792,7 +2792,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"data\": {\n        \"id\": 8,\n        \"slug\": \"contoh-proyek-postman\",\n        \"title\": \"Contoh Proyek Postman\",\n        \"summary\": \"Proyek uji yang dibuat dari koleksi Postman.\",\n        \"body\": \"Cerita proyek singkat untuk menguji API.\",\n        \"category\": \"Web App\",\n        \"category_slug\": \"web-app\",\n        \"category_icon\": {\n            \"id\": 1,\n            \"url\": \"http://localhost:8001/storage/media/2026/12/IF2PuNnqOmksYasAwAY4KMdh3dBW1KPZTHMdLqqy.png\",\n            \"alt\": \"Ikon Web App\",\n            \"width\": 256,\n            \"height\": 256\n        },\n        \"year\": 2026,\n        \"client\": \"Internal\",\n        \"tone\": \"sage\",\n        \"featured\": false,\n        \"highlights\": [\n            \"Dibuat lewat API\"\n        ],\n        \"stack\": [\n            \"Laravel\",\n            \"Postman\"\n        ],\n        \"published_at\": null,\n        \"cover\": {\n            \"id\": 1,\n            \"url\": \"http://localhost:8001/storage/media/2026/12/z1lsJTwU8ksDeSfx5OeOpr1nxZZ8FsuGmx9NDuug.jpg\",\n            \"alt\": \"Dasbor penjualan di layar laptop\",\n            \"width\": 800,\n            \"height\": 600\n        },\n        \"gallery\": [\n            {\n                \"id\": 1,\n                \"url\": \"http://localhost:8001/storage/media/2026/12/UCpQ8UciYdByfUydjNeAKYCY9J4lqenUK49yHqf8.jpg\",\n                \"alt\": \"Halaman masuk Gatra\",\n                \"width\": 800,\n                \"height\": 600,\n                \"caption\": \"Halaman masuk dengan validasi per kolom\"\n            },\n            {\n                \"id\": 2,\n                \"url\": \"http://localhost:8001/storage/media/2026/12/pZVYEuku1rkb3fJMohsSRh8Alkf973W5lsb2F8XY.jpg\",\n                \"alt\": \"Gatra Tiket\",\n                \"width\": 800,\n                \"height\": 600,\n                \"caption\": null\n            }\n        ],\n        \"category_id\": 1,\n        \"status\": \"draft\",\n        \"sort_order\": 7,\n        \"cover_media_id\": null,\n        \"seo_title\": null,\n        \"seo_description\": null,\n        \"created_at\": \"2026-12-09T10:49:09+07:00\",\n        \"updated_at\": \"2026-12-09T10:49:09+07:00\",\n        \"members\": [\n            {\n                \"id\": 1,\n                \"slug\": \"fathin\",\n                \"name\": \"Fathin Abrar Athaullah\",\n                \"role\": \"Fullstack Developer\",\n                \"tone\": \"lime\",\n                \"photo\": {\n                    \"id\": 1,\n                    \"url\": \"http://localhost:8001/storage/media/2026/12/mUyMYEbhNVxpUBzqMj9XMWH9bCM464iE4D6Z3qI3.jpg\",\n                    \"alt\": \"Potret Fathin Abrar\",\n                    \"width\": 600,\n                    \"height\": 720\n                },\n                \"contribution\": \"Dokumentasi API\"\n            }\n        ]\n    }\n}"
+              "body": "{\n  \"data\": {\n    \"id\": 8,\n    \"slug\": \"contoh-proyek-postman\",\n    \"title\": \"Contoh Proyek Postman\",\n    \"summary\": \"Proyek uji yang dibuat dari koleksi Postman.\",\n    \"body\": \"Cerita proyek singkat untuk menguji API.\",\n    \"category\": \"Web App\",\n    \"category_slug\": \"web-app\",\n    \"category_icon\": {\n      \"id\": 1,\n      \"url\": \"http://localhost:8001/storage/media/2026/12/IF2PuNnqOmksYasAwAY4KMdh3dBW1KPZTHMdLqqy.png\",\n      \"alt\": \"Ikon Web App\",\n      \"width\": 256,\n      \"height\": 256\n    },\n    \"year\": 2026,\n    \"client\": \"Internal\",\n    \"tone\": \"sage\",\n    \"featured\": false,\n    \"highlights\": [\n      \"Dibuat lewat API\"\n    ],\n    \"stack\": [\n      \"Laravel\",\n      \"Postman\"\n    ],\n    \"published_at\": null,\n    \"cover\": {\n      \"id\": 1,\n      \"url\": \"http://localhost:8001/storage/media/2026/12/z1lsJTwU8ksDeSfx5OeOpr1nxZZ8FsuGmx9NDuug.jpg\",\n      \"alt\": \"Dasbor penjualan di layar laptop\",\n      \"width\": 800,\n      \"height\": 600\n    },\n    \"gallery\": [\n      {\n        \"id\": 1,\n        \"url\": \"http://localhost:8001/storage/media/2026/12/UCpQ8UciYdByfUydjNeAKYCY9J4lqenUK49yHqf8.jpg\",\n        \"alt\": \"Halaman masuk Gatra\",\n        \"width\": 800,\n        \"height\": 600,\n        \"caption\": \"Halaman masuk dengan validasi per kolom\"\n      },\n      {\n        \"id\": 2,\n        \"url\": \"http://localhost:8001/storage/media/2026/12/pZVYEuku1rkb3fJMohsSRh8Alkf973W5lsb2F8XY.jpg\",\n        \"alt\": \"Gatra Tiket\",\n        \"width\": 800,\n        \"height\": 600,\n        \"caption\": null\n      }\n    ],\n    \"category_id\": 1,\n    \"status\": \"draft\",\n    \"sort_order\": 7,\n    \"cover_media_id\": null,\n    \"seo_title\": null,\n    \"seo_description\": null,\n    \"created_at\": \"2026-12-09T10:49:09+07:00\",\n    \"updated_at\": \"2026-12-09T10:49:09+07:00\",\n    \"members\": [\n      {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\",\n        \"role\": \"Fullstack Developer\",\n        \"tone\": \"lime\",\n        \"photo\": {\n          \"id\": 1,\n          \"url\": \"http://localhost:8001/storage/media/2026/12/mUyMYEbhNVxpUBzqMj9XMWH9bCM464iE4D6Z3qI3.jpg\",\n          \"alt\": \"Potret Fathin Abrar\",\n          \"width\": 600,\n          \"height\": 720\n        },\n        \"contribution\": \"Dokumentasi API\",\n        \"status\": \"accepted\"\n      }\n    ],\n    \"version\": 1,\n    \"draft_version\": 0,\n    \"has_changes\": false,\n    \"lead\": null,\n    \"pending_review\": null\n  }\n}"
             }
           ]
         },
@@ -2901,7 +2901,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"data\": {\n        \"id\": 8,\n        \"slug\": \"contoh-proyek-postman\",\n        \"title\": \"Contoh Proyek Postman\",\n        \"summary\": \"Proyek uji yang dibuat dari koleksi Postman.\",\n        \"body\": \"Cerita proyek singkat untuk menguji API.\",\n        \"category\": \"Web App\",\n        \"category_slug\": \"web-app\",\n        \"category_icon\": {\n            \"id\": 1,\n            \"url\": \"http://localhost:8001/storage/media/2026/12/IF2PuNnqOmksYasAwAY4KMdh3dBW1KPZTHMdLqqy.png\",\n            \"alt\": \"Ikon Web App\",\n            \"width\": 256,\n            \"height\": 256\n        },\n        \"year\": 2026,\n        \"client\": \"Internal\",\n        \"tone\": \"sage\",\n        \"featured\": true,\n        \"highlights\": [\n            \"Dibuat lewat API\"\n        ],\n        \"stack\": [\n            \"Laravel\",\n            \"Postman\"\n        ],\n        \"published_at\": \"2026-12-09T10:49:09+07:00\",\n        \"cover\": {\n            \"id\": 1,\n            \"url\": \"http://localhost:8001/storage/media/2026/12/z1lsJTwU8ksDeSfx5OeOpr1nxZZ8FsuGmx9NDuug.jpg\",\n            \"alt\": \"Dasbor penjualan di layar laptop\",\n            \"width\": 800,\n            \"height\": 600\n        },\n        \"gallery\": [\n            {\n                \"id\": 1,\n                \"url\": \"http://localhost:8001/storage/media/2026/12/UCpQ8UciYdByfUydjNeAKYCY9J4lqenUK49yHqf8.jpg\",\n                \"alt\": \"Halaman masuk Gatra\",\n                \"width\": 800,\n                \"height\": 600,\n                \"caption\": \"Halaman masuk dengan validasi per kolom\"\n            },\n            {\n                \"id\": 2,\n                \"url\": \"http://localhost:8001/storage/media/2026/12/pZVYEuku1rkb3fJMohsSRh8Alkf973W5lsb2F8XY.jpg\",\n                \"alt\": \"Gatra Tiket\",\n                \"width\": 800,\n                \"height\": 600,\n                \"caption\": null\n            }\n        ],\n        \"category_id\": 1,\n        \"status\": \"published\",\n        \"sort_order\": 7,\n        \"cover_media_id\": null,\n        \"seo_title\": null,\n        \"seo_description\": null,\n        \"created_at\": \"2026-12-09T10:49:09+07:00\",\n        \"updated_at\": \"2026-12-09T10:49:09+07:00\",\n        \"members\": [\n            {\n                \"id\": 1,\n                \"slug\": \"fathin\",\n                \"name\": \"Fathin Abrar Athaullah\",\n                \"role\": \"Fullstack Developer\",\n                \"tone\": \"lime\",\n                \"photo\": {\n                    \"id\": 1,\n                    \"url\": \"http://localhost:8001/storage/media/2026/12/mUyMYEbhNVxpUBzqMj9XMWH9bCM464iE4D6Z3qI3.jpg\",\n                    \"alt\": \"Potret Fathin Abrar\",\n                    \"width\": 600,\n                    \"height\": 720\n                },\n                \"contribution\": \"Dokumentasi API\"\n            }\n        ]\n    }\n}"
+              "body": "{\n  \"data\": {\n    \"id\": 8,\n    \"slug\": \"contoh-proyek-postman\",\n    \"title\": \"Contoh Proyek Postman\",\n    \"summary\": \"Proyek uji yang dibuat dari koleksi Postman.\",\n    \"body\": \"Cerita proyek singkat untuk menguji API.\",\n    \"category\": \"Web App\",\n    \"category_slug\": \"web-app\",\n    \"category_icon\": {\n      \"id\": 1,\n      \"url\": \"http://localhost:8001/storage/media/2026/12/IF2PuNnqOmksYasAwAY4KMdh3dBW1KPZTHMdLqqy.png\",\n      \"alt\": \"Ikon Web App\",\n      \"width\": 256,\n      \"height\": 256\n    },\n    \"year\": 2026,\n    \"client\": \"Internal\",\n    \"tone\": \"sage\",\n    \"featured\": true,\n    \"highlights\": [\n      \"Dibuat lewat API\"\n    ],\n    \"stack\": [\n      \"Laravel\",\n      \"Postman\"\n    ],\n    \"published_at\": \"2026-12-09T10:49:09+07:00\",\n    \"cover\": {\n      \"id\": 1,\n      \"url\": \"http://localhost:8001/storage/media/2026/12/z1lsJTwU8ksDeSfx5OeOpr1nxZZ8FsuGmx9NDuug.jpg\",\n      \"alt\": \"Dasbor penjualan di layar laptop\",\n      \"width\": 800,\n      \"height\": 600\n    },\n    \"gallery\": [\n      {\n        \"id\": 1,\n        \"url\": \"http://localhost:8001/storage/media/2026/12/UCpQ8UciYdByfUydjNeAKYCY9J4lqenUK49yHqf8.jpg\",\n        \"alt\": \"Halaman masuk Gatra\",\n        \"width\": 800,\n        \"height\": 600,\n        \"caption\": \"Halaman masuk dengan validasi per kolom\"\n      },\n      {\n        \"id\": 2,\n        \"url\": \"http://localhost:8001/storage/media/2026/12/pZVYEuku1rkb3fJMohsSRh8Alkf973W5lsb2F8XY.jpg\",\n        \"alt\": \"Gatra Tiket\",\n        \"width\": 800,\n        \"height\": 600,\n        \"caption\": null\n      }\n    ],\n    \"category_id\": 1,\n    \"status\": \"published\",\n    \"sort_order\": 7,\n    \"cover_media_id\": null,\n    \"seo_title\": null,\n    \"seo_description\": null,\n    \"created_at\": \"2026-12-09T10:49:09+07:00\",\n    \"updated_at\": \"2026-12-09T10:49:09+07:00\",\n    \"members\": [\n      {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\",\n        \"role\": \"Fullstack Developer\",\n        \"tone\": \"lime\",\n        \"photo\": {\n          \"id\": 1,\n          \"url\": \"http://localhost:8001/storage/media/2026/12/mUyMYEbhNVxpUBzqMj9XMWH9bCM464iE4D6Z3qI3.jpg\",\n          \"alt\": \"Potret Fathin Abrar\",\n          \"width\": 600,\n          \"height\": 720\n        },\n        \"contribution\": \"Dokumentasi API\",\n        \"status\": \"accepted\"\n      }\n    ],\n    \"version\": 1,\n    \"draft_version\": 0,\n    \"has_changes\": false,\n    \"lead\": null,\n    \"pending_review\": null\n  }\n}"
             }
           ]
         },
@@ -3117,7 +3117,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"data\": [\n        {\n            \"id\": 1,\n            \"slug\": \"gatra-tiket\",\n            \"title\": \"Gatra Tiket\",\n            \"summary\": \"Platform tiket acara komunitas dengan kuota real-time.\",\n            \"body\": \"Gatra membantu komunitas menjual tiket tanpa ribet. Panitia membuat acara, mengatur kuota, lalu memantau penjualan dari dashboard. Pengunjung membeli tiket dalam tiga langkah dan menerima QR langsung di HP.\",\n            \"category\": \"Web App\",\n            \"category_slug\": \"web-app\",\n            \"category_icon\": {\n                \"id\": 1,\n                \"url\": \"http://localhost:8001/storage/media/2026/12/IF2PuNnqOmksYasAwAY4KMdh3dBW1KPZTHMdLqqy.png\",\n                \"alt\": \"Ikon Web App\",\n                \"width\": 256,\n                \"height\": 256\n            },\n            \"year\": 2026,\n            \"client\": \"Komunitas Musik Bandung\",\n            \"tone\": \"blue\",\n            \"featured\": true,\n            \"highlights\": [\n                \"Alur beli tiket 3 langkah dengan validasi per kolom\",\n                \"Dashboard panitia dengan metrik penjualan\",\n                \"REST API Laravel + autentikasi Sanctum\"\n            ],\n            \"stack\": [\n                \"Vue 3\",\n                \"Laravel\",\n                \"MySQL\",\n                \"Vitest\"\n            ],\n            \"published_at\": \"2026-12-09T10:49:07+07:00\",\n            \"cover\": null,\n            \"category_id\": 1,\n            \"status\": \"published\",\n            \"sort_order\": 0,\n            \"cover_media_id\": null,\n            \"seo_title\": null,\n            \"seo_description\": null,\n            \"created_at\": \"2026-12-09T10:49:07+07:00\",\n            \"updated_at\": \"2026-12-09T10:49:09+07:00\",\n            \"members\": [\n                {\n                    \"id\": 1,\n                    \"slug\": \"fathin\",\n                    \"name\": \"Fathin Abrar Athaullah\",\n                    \"role\": \"Fullstack Developer\",\n                    \"tone\": \"lime\",\n                    \"photo\": {\n                        \"id\": 1,\n                        \"url\": \"http://localhost:8001/storage/media/2026/12/mUyMYEbhNVxpUBzqMj9XMWH9bCM464iE4D6Z3qI3.jpg\",\n                        \"alt\": \"Potret Fathin Abrar\",\n                        \"width\": 600,\n                        \"height\": 720\n                    },\n                    \"contribution\": \"Frontend & router\"\n                },\n                {\n                    \"id\": 5,\n                    \"slug\": \"junhaikal\",\n                    \"name\": \"Junhaikal\",\n                    \"role\": \"Backend Developer\",\n                    \"tone\": \"blue\",\n                    \"photo\": null,\n                    \"contribution\": \"API & autentikasi\"\n                },\n                {\n                    \"id\": 2,\n                    \"slug\": \"yudi\",\n                    \"name\": \"Yudi\",\n                    \"role\": \"UI/UX Designer\",\n                    \"tone\": \"blue\",\n                    \"photo\": null,\n                    \"contribution\": \"Desain antarmuka\"\n                }\n            ]\n        }\n    ]\n}"
+              "body": "{\n  \"data\": [\n    {\n      \"id\": 1,\n      \"slug\": \"gatra-tiket\",\n      \"title\": \"Gatra Tiket\",\n      \"summary\": \"Platform tiket acara komunitas dengan kuota real-time.\",\n      \"body\": \"Gatra membantu komunitas menjual tiket tanpa ribet. Panitia membuat acara, mengatur kuota, lalu memantau penjualan dari dashboard. Pengunjung membeli tiket dalam tiga langkah dan menerima QR langsung di HP.\",\n      \"category\": \"Web App\",\n      \"category_slug\": \"web-app\",\n      \"category_icon\": {\n        \"id\": 1,\n        \"url\": \"http://localhost:8001/storage/media/2026/12/IF2PuNnqOmksYasAwAY4KMdh3dBW1KPZTHMdLqqy.png\",\n        \"alt\": \"Ikon Web App\",\n        \"width\": 256,\n        \"height\": 256\n      },\n      \"year\": 2026,\n      \"client\": \"Komunitas Musik Bandung\",\n      \"tone\": \"blue\",\n      \"featured\": true,\n      \"highlights\": [\n        \"Alur beli tiket 3 langkah dengan validasi per kolom\",\n        \"Dashboard panitia dengan metrik penjualan\",\n        \"REST API Laravel + autentikasi Sanctum\"\n      ],\n      \"stack\": [\n        \"Vue 3\",\n        \"Laravel\",\n        \"MySQL\",\n        \"Vitest\"\n      ],\n      \"published_at\": \"2026-12-09T10:49:07+07:00\",\n      \"cover\": null,\n      \"category_id\": 1,\n      \"status\": \"published\",\n      \"sort_order\": 0,\n      \"cover_media_id\": null,\n      \"seo_title\": null,\n      \"seo_description\": null,\n      \"created_at\": \"2026-12-09T10:49:07+07:00\",\n      \"updated_at\": \"2026-12-09T10:49:09+07:00\",\n      \"members\": [\n        {\n          \"id\": 1,\n          \"slug\": \"fathin\",\n          \"name\": \"Fathin Abrar Athaullah\",\n          \"role\": \"Fullstack Developer\",\n          \"tone\": \"lime\",\n          \"photo\": {\n            \"id\": 1,\n            \"url\": \"http://localhost:8001/storage/media/2026/12/mUyMYEbhNVxpUBzqMj9XMWH9bCM464iE4D6Z3qI3.jpg\",\n            \"alt\": \"Potret Fathin Abrar\",\n            \"width\": 600,\n            \"height\": 720\n          },\n          \"contribution\": \"Frontend & router\",\n          \"status\": \"accepted\"\n        },\n        {\n          \"id\": 5,\n          \"slug\": \"junhaikal\",\n          \"name\": \"Junhaikal\",\n          \"role\": \"Backend Developer\",\n          \"tone\": \"blue\",\n          \"photo\": null,\n          \"contribution\": \"API & autentikasi\",\n          \"status\": \"accepted\"\n        },\n        {\n          \"id\": 2,\n          \"slug\": \"yudi\",\n          \"name\": \"Yudi\",\n          \"role\": \"UI/UX Designer\",\n          \"tone\": \"blue\",\n          \"photo\": null,\n          \"contribution\": \"Desain antarmuka\",\n          \"status\": \"accepted\"\n        }\n      ],\n      \"version\": 1,\n      \"draft_version\": 0,\n      \"has_changes\": false,\n      \"lead\": null,\n      \"pending_review\": null\n    }\n  ]\n}"
             }
           ]
         },
@@ -11679,6 +11679,2518 @@
       ]
     },
     {
+      "name": "13 Proyek tim (manual)",
+      "description": "Ketua mengelola proyek, kontributor mengonfirmasi, admin meninjau. Jalankan berurutan pada database sementara dengan dua akun anggota.",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.environment.get('portal_manual') !== 'yes') pm.execution.skipRequest()"
+            ]
+          }
+        }
+      ],
+      "item": [
+        {
+          "name": "Buat draf proyek",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/member/team-projects",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Pembuat menjadi ketua. `title` wajib; `contribution` maksimal 100 karakter. `slug`, `status`, `is_featured`, `sort_order`, `seo_*`, `members`, dan `lead_member_id` ditolak 422 karena hanya diatur admin. Gambar harus milik ketua. Akses dengan token ketua. 401 jika sesi berakhir.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{portal_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Pantau Kebun\",\n  \"summary\": \"Catatan panen untuk kebun komunitas.\",\n  \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n  \"category_id\": {{team_category}},\n  \"year\": 2026,\n  \"stack\": [\"Vue 3\", \"Laravel\"],\n  \"contribution\": \"Frontend\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201))",
+                  "const p = pm.response.json().data",
+                  "pm.collectionVariables.set('team_project', p.id)",
+                  "pm.collectionVariables.set('team_version', p.version)",
+                  "pm.collectionVariables.set('team_draft_version', p.draft_version)"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/member/team-projects",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Pembuat menjadi ketua. `title` wajib; `contribution` maksimal 100 karakter. `slug`, `status`, `is_featured`, `sort_order`, `seo_*`, `members`, dan `lead_member_id` ditolak 422 karena hanya diatur admin. Gambar harus milik ketua. Akses dengan token ketua. 401 jika sesi berakhir.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Pantau Kebun\",\n  \"summary\": \"Catatan panen untuk kebun komunitas.\",\n  \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n  \"category_id\": {{team_category}},\n  \"year\": 2026,\n  \"stack\": [\"Vue 3\", \"Laravel\"],\n  \"contribution\": \"Frontend\"\n}"
+                }
+              },
+              "code": 201,
+              "status": "Created",
+              "header": [],
+              "body": "{\n  \"data\": {\n    \"id\": 8,\n    \"slug\": \"pantau-kebun\",\n    \"status\": \"draft\",\n    \"title\": \"Pantau Kebun\",\n    \"summary\": \"Catatan panen untuk kebun komunitas.\",\n    \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n    \"category_id\": 4,\n    \"year\": 2026,\n    \"client\": null,\n    \"tone\": \"blue\",\n    \"cover_media_id\": null,\n    \"highlights\": null,\n    \"stack\": [\n      \"Vue 3\",\n      \"Laravel\"\n    ],\n    \"gallery\": [],\n    \"cover\": null,\n    \"version\": 1,\n    \"draft_version\": 0,\n    \"has_changes\": false,\n    \"conflict\": false,\n    \"is_lead\": true,\n    \"my_status\": \"accepted\",\n    \"lead\": {\n      \"id\": 1,\n      \"slug\": \"fathin\",\n      \"name\": \"Fathin Abrar Athaullah\"\n    },\n    \"next_lead\": null,\n    \"review\": null,\n    \"members\": [\n      {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\",\n        \"role\": \"Fullstack Developer\",\n        \"tone\": \"lime\",\n        \"photo\": null,\n        \"contribution\": \"Frontend\",\n        \"status\": \"accepted\"\n      }\n    ],\n    \"updated_at\": \"2026-12-24T00:40:43+07:00\"\n  }\n}"
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/member/team-projects",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Pembuat menjadi ketua. `title` wajib; `contribution` maksimal 100 karakter. `slug`, `status`, `is_featured`, `sort_order`, `seo_*`, `members`, dan `lead_member_id` ditolak 422 karena hanya diatur admin. Gambar harus milik ketua. Akses dengan token ketua. 401 jika sesi berakhir.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Pantau Kebun\",\n  \"summary\": \"Catatan panen untuk kebun komunitas.\",\n  \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n  \"category_id\": {{team_category}},\n  \"year\": 2026,\n  \"stack\": [\"Vue 3\", \"Laravel\"],\n  \"contribution\": \"Frontend\"\n}"
+                }
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Buat draf proyek (gagal validasi)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/member/team-projects",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Contoh penolakan judul kosong dan kolom milik admin. Akses dengan token ketua. 401 jika sesi berakhir.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{portal_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"\",\n  \"status\": \"published\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422))"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "422 Unprocessable Content",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/member/team-projects",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Contoh penolakan judul kosong dan kolom milik admin. Akses dengan token ketua. 401 jika sesi berakhir.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"\",\n  \"status\": \"published\"\n}"
+                }
+              },
+              "code": 422,
+              "status": "Unprocessable Content",
+              "header": [],
+              "body": "{\n  \"message\": \"Judul wajib diisi. (and 1 more error)\",\n  \"errors\": {\n    \"title\": [\n      \"Judul wajib diisi.\"\n    ],\n    \"status\": [\n      \"Status hanya bisa diatur admin.\"\n    ]\n  }\n}"
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/member/team-projects",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Contoh penolakan judul kosong dan kolom milik admin. Akses dengan token ketua. 401 jika sesi berakhir.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"\",\n  \"status\": \"published\"\n}"
+                }
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Daftar proyek tim",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/member/team-projects",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Semua proyek yang diketuai atau diikuti anggota, termasuk undangan (`my_status` = `invited`). Akses dengan token ketua. 401 jika sesi berakhir.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{portal_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200))"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "url": "{{base_url}}/member/team-projects",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Semua proyek yang diketuai atau diikuti anggota, termasuk undangan (`my_status` = `invited`). Akses dengan token ketua. 401 jika sesi berakhir.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "header": [],
+              "body": "{\n  \"data\": [\n    {\n      \"id\": 8,\n      \"slug\": \"pantau-kebun\",\n      \"status\": \"draft\",\n      \"title\": \"Pantau Kebun\",\n      \"summary\": \"Catatan panen untuk kebun komunitas.\",\n      \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n      \"category_id\": 4,\n      \"year\": 2026,\n      \"client\": null,\n      \"tone\": \"blue\",\n      \"cover_media_id\": null,\n      \"highlights\": null,\n      \"stack\": [\n        \"Vue 3\",\n        \"Laravel\"\n      ],\n      \"gallery\": [],\n      \"cover\": null,\n      \"version\": 1,\n      \"draft_version\": 0,\n      \"has_changes\": false,\n      \"conflict\": false,\n      \"is_lead\": true,\n      \"my_status\": \"accepted\",\n      \"lead\": {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\"\n      },\n      \"next_lead\": null,\n      \"review\": null,\n      \"members\": [\n        {\n          \"id\": 1,\n          \"slug\": \"fathin\",\n          \"name\": \"Fathin Abrar Athaullah\",\n          \"role\": \"Fullstack Developer\",\n          \"tone\": \"lime\",\n          \"photo\": null,\n          \"contribution\": \"Frontend\",\n          \"status\": \"accepted\"\n        }\n      ],\n      \"updated_at\": \"2026-12-24T00:40:43+07:00\"\n    },\n    {\n      \"id\": 7,\n      \"slug\": \"jelajah-museum\",\n      \"status\": \"archived\",\n      \"title\": \"Jelajah Museum\",\n      \"summary\": \"Panduan tur museum dengan audio dan peta ruang.\",\n      \"body\": \"Prototype panduan museum dengan audio per koleksi dan peta ruang interaktif. Diarsipkan setelah uji coba pertama.\",\n      \"category_id\": 3,\n      \"year\": 2024,\n      \"client\": \"Museum Kota (konsep)\",\n      \"tone\": \"blue\",\n      \"cover_media_id\": null,\n      \"highlights\": [\n        \"Audio guide per koleksi\",\n        \"Peta ruang interaktif\"\n      ],\n      \"stack\": [\n        \"Vue 3\",\n        \"PWA\"\n      ],\n      \"gallery\": [],\n      \"cover\": null,\n      \"version\": 1,\n      \"draft_version\": 0,\n      \"has_changes\": false,\n      \"conflict\": false,\n      \"is_lead\": false,\n      \"my_status\": \"accepted\",\n      \"lead\": null,\n      \"next_lead\": null,\n      \"review\": null,\n      \"members\": [\n        {\n          \"id\": 2,\n          \"slug\": \"yudi\",\n          \"name\": \"Yudi\",\n          \"role\": \"UI/UX Designer\",\n          \"tone\": \"blue\",\n          \"photo\": null,\n          \"contribution\": \"Desain\",\n          \"status\": \"accepted\"\n        },\n        {\n          \"id\": 1,\n          \"slug\": \"fathin\",\n          \"name\": \"Fathin Abrar Athaullah\",\n          \"role\": \"Fullstack Developer\",\n          \"tone\": \"lime\",\n          \"photo\": null,\n          \"contribution\": \"Frontend\",\n          \"status\": \"accepted\"\n        }\n      ],\n      \"updated_at\": \"2026-12-24T00:40:40+07:00\"\n    },\n    {\n      \"id\": 3,\n      \"slug\": \"sehatku-design-system\",\n      \"status\": \"published\",\n      \"title\": \"Sehatku Design System\",\n      \"summary\": \"Design system dan alur booking dokter yang lebih singkat.\",\n      \"body\": \"Kami merancang ulang alur booking dari tujuh layar menjadi empat, lalu menyusun design system berisi token warna, tipografi, dan 40 komponen yang siap dipakai developer.\",\n      \"category_id\": 2,\n      \"year\": 2025,\n      \"client\": \"Klinik Sehatku\",\n      \"tone\": \"lime\",\n      \"cover_media_id\": null,\n      \"highlights\": [\n        \"Riset pengguna dengan 12 pasien\",\n        \"Token desain dan 40 komponen terdokumentasi\",\n        \"Waktu booking turun 38%\"\n      ],\n      \"stack\": [\n        \"Figma\",\n        \"Design Tokens\",\n        \"Storybook\"\n      ],\n      \"gallery\": [],\n      \"cover\": null,\n      \"version\": 1,\n      \"draft_version\": 0,\n      \"has_changes\": false,\n      \"conflict\": false,\n      \"is_lead\": false,\n      \"my_status\": \"accepted\",\n      \"lead\": null,\n      \"next_lead\": null,\n      \"review\": null,\n      \"members\": [\n        {\n          \"id\": 2,\n          \"slug\": \"yudi\",\n          \"name\": \"Yudi\",\n          \"role\": \"UI/UX Designer\",\n          \"tone\": \"blue\",\n          \"photo\": null,\n          \"contribution\": \"Riset & desain\",\n          \"status\": \"accepted\"\n        },\n        {\n          \"id\": 1,\n          \"slug\": \"fathin\",\n          \"name\": \"Fathin Abrar Athaullah\",\n          \"role\": \"Fullstack Developer\",\n          \"tone\": \"lime\",\n          \"photo\": null,\n          \"contribution\": \"Token desain\",\n          \"status\": \"accepted\"\n        }\n      ],\n      \"updated_at\": \"2026-12-24T00:40:40+07:00\"\n    },\n    {\n      \"id\": 1,\n      \"slug\": \"gatra-tiket\",\n      \"status\": \"published\",\n      \"title\": \"Gatra Tiket\",\n      \"summary\": \"Platform tiket acara komunitas dengan kuota real-time.\",\n      \"body\": \"Gatra membantu komunitas menjual tiket tanpa ribet. Panitia membuat acara, mengatur kuota, lalu memantau penjualan dari dashboard. Pengunjung membeli tiket dalam tiga langkah dan menerima QR langsung di HP.\",\n      \"category_id\": 1,\n      \"year\": 2026,\n      \"client\": \"Komunitas Musik Bandung\",\n      \"tone\": \"blue\",\n      \"cover_media_id\": null,\n      \"highlights\": [\n        \"Alur beli tiket 3 langkah dengan validasi per kolom\",\n        \"Dashboard panitia dengan metrik penjualan\",\n        \"REST API Laravel + autentikasi Sanctum\"\n      ],\n      \"stack\": [\n        \"Vue 3\",\n        \"Laravel\",\n        \"MySQL\",\n        \"Vitest\"\n      ],\n      \"gallery\": [],\n      \"cover\": null,\n      \"version\": 1,\n      \"draft_version\": 0,\n      \"has_changes\": false,\n      \"conflict\": false,\n      \"is_lead\": false,\n      \"my_status\": \"accepted\",\n      \"lead\": null,\n      \"next_lead\": null,\n      \"review\": null,\n      \"members\": [\n        {\n          \"id\": 1,\n          \"slug\": \"fathin\",\n          \"name\": \"Fathin Abrar Athaullah\",\n          \"role\": \"Fullstack Developer\",\n          \"tone\": \"lime\",\n          \"photo\": null,\n          \"contribution\": \"Frontend & router\",\n          \"status\": \"accepted\"\n        },\n        {\n          \"id\": 5,\n          \"slug\": \"junhaikal\",\n          \"name\": \"Junhaikal\",\n          \"role\": \"Backend Developer\",\n          \"tone\": \"blue\",\n          \"photo\": null,\n          \"contribution\": \"API & autentikasi\",\n          \"status\": \"accepted\"\n        },\n        {\n          \"id\": 2,\n          \"slug\": \"yudi\",\n          \"name\": \"Yudi\",\n          \"role\": \"UI/UX Designer\",\n          \"tone\": \"blue\",\n          \"photo\": null,\n          \"contribution\": \"Desain antarmuka\",\n          \"status\": \"accepted\"\n        }\n      ],\n      \"updated_at\": \"2026-12-24T00:40:40+07:00\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "GET",
+                "url": "{{base_url}}/member/team-projects",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Semua proyek yang diketuai atau diikuti anggota, termasuk undangan (`my_status` = `invited`). Akses dengan token ketua. 401 jika sesi berakhir.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Detail proyek tim",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/member/team-projects/{{team_project}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Isi yang sedang dikerjakan, tinjauan terakhir, tim, serta `version` dan `draft_version`. 404 untuk orang di luar tim. Akses dengan token ketua. 401 jika sesi berakhir.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{portal_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200))",
+                  "const p = pm.response.json().data",
+                  "pm.collectionVariables.set('team_project', p.id)",
+                  "pm.collectionVariables.set('team_version', p.version)",
+                  "pm.collectionVariables.set('team_draft_version', p.draft_version)"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "url": "{{base_url}}/member/team-projects/{{team_project}}",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Isi yang sedang dikerjakan, tinjauan terakhir, tim, serta `version` dan `draft_version`. 404 untuk orang di luar tim. Akses dengan token ketua. 401 jika sesi berakhir.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "header": [],
+              "body": "{\n  \"data\": {\n    \"id\": 8,\n    \"slug\": \"pantau-kebun\",\n    \"status\": \"draft\",\n    \"title\": \"Pantau Kebun\",\n    \"summary\": \"Catatan panen untuk kebun komunitas.\",\n    \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n    \"category_id\": 4,\n    \"year\": 2026,\n    \"client\": null,\n    \"tone\": \"blue\",\n    \"cover_media_id\": null,\n    \"highlights\": null,\n    \"stack\": [\n      \"Vue 3\",\n      \"Laravel\"\n    ],\n    \"gallery\": [],\n    \"cover\": null,\n    \"version\": 1,\n    \"draft_version\": 0,\n    \"has_changes\": false,\n    \"conflict\": false,\n    \"is_lead\": true,\n    \"my_status\": \"accepted\",\n    \"lead\": {\n      \"id\": 1,\n      \"slug\": \"fathin\",\n      \"name\": \"Fathin Abrar Athaullah\"\n    },\n    \"next_lead\": null,\n    \"review\": null,\n    \"members\": [\n      {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\",\n        \"role\": \"Fullstack Developer\",\n        \"tone\": \"lime\",\n        \"photo\": null,\n        \"contribution\": \"Frontend\",\n        \"status\": \"accepted\"\n      }\n    ],\n    \"updated_at\": \"2026-12-24T00:40:43+07:00\"\n  }\n}"
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "GET",
+                "url": "{{base_url}}/member/team-projects/{{team_project}}",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Isi yang sedang dikerjakan, tinjauan terakhir, tim, serta `version` dan `draft_version`. 404 untuk orang di luar tim. Akses dengan token ketua. 401 jika sesi berakhir.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Ubah isi proyek",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/member/team-projects/{{team_project}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Hanya ketua (403 untuk kontributor). Boleh sebagian kolom. Pada proyek terbit, perubahan disimpan terpisah sampai disetujui. 409 bila versi basi atau proyek sedang ditinjau. Kirim `rebase: true` untuk melanjutkan setelah admin mengubah versi terbit. Akses dengan token ketua. 401 jika sesi berakhir.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{portal_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"client\": \"Komunitas Kebun\",\n  \"version\": {{team_version}},\n  \"draft_version\": {{team_draft_version}}\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200))",
+                  "const p = pm.response.json().data",
+                  "pm.collectionVariables.set('team_project', p.id)",
+                  "pm.collectionVariables.set('team_version', p.version)",
+                  "pm.collectionVariables.set('team_draft_version', p.draft_version)"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "PUT",
+                "url": "{{base_url}}/member/team-projects/{{team_project}}",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Hanya ketua (403 untuk kontributor). Boleh sebagian kolom. Pada proyek terbit, perubahan disimpan terpisah sampai disetujui. 409 bila versi basi atau proyek sedang ditinjau. Kirim `rebase: true` untuk melanjutkan setelah admin mengubah versi terbit. Akses dengan token ketua. 401 jika sesi berakhir.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"client\": \"Komunitas Kebun\",\n  \"version\": {{team_version}},\n  \"draft_version\": {{team_draft_version}}\n}"
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "header": [],
+              "body": "{\n  \"data\": {\n    \"id\": 8,\n    \"slug\": \"pantau-kebun\",\n    \"status\": \"draft\",\n    \"title\": \"Pantau Kebun\",\n    \"summary\": \"Catatan panen untuk kebun komunitas.\",\n    \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n    \"category_id\": 4,\n    \"year\": 2026,\n    \"client\": \"Komunitas Kebun\",\n    \"tone\": \"blue\",\n    \"cover_media_id\": null,\n    \"highlights\": null,\n    \"stack\": [\n      \"Vue 3\",\n      \"Laravel\"\n    ],\n    \"gallery\": [],\n    \"cover\": null,\n    \"version\": 2,\n    \"draft_version\": 0,\n    \"has_changes\": false,\n    \"conflict\": false,\n    \"is_lead\": true,\n    \"my_status\": \"accepted\",\n    \"lead\": {\n      \"id\": 1,\n      \"slug\": \"fathin\",\n      \"name\": \"Fathin Abrar Athaullah\"\n    },\n    \"next_lead\": null,\n    \"review\": null,\n    \"members\": [\n      {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\",\n        \"role\": \"Fullstack Developer\",\n        \"tone\": \"lime\",\n        \"photo\": null,\n        \"contribution\": \"Frontend\",\n        \"status\": \"accepted\"\n      }\n    ],\n    \"updated_at\": \"2026-12-24T00:40:43+07:00\"\n  }\n}"
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "PUT",
+                "url": "{{base_url}}/member/team-projects/{{team_project}}",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Hanya ketua (403 untuk kontributor). Boleh sebagian kolom. Pada proyek terbit, perubahan disimpan terpisah sampai disetujui. 409 bila versi basi atau proyek sedang ditinjau. Kirim `rebase: true` untuk melanjutkan setelah admin mengubah versi terbit. Akses dengan token ketua. 401 jika sesi berakhir.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"client\": \"Komunitas Kebun\",\n  \"version\": {{team_version}},\n  \"draft_version\": {{team_draft_version}}\n}"
+                }
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Undang kontributor",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/member/team-projects/{{team_project}}/members",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Hanya ketua. Nama belum tampil publik sampai undangan diterima. 409 bila sudah ada di tim. Akses dengan token ketua. 401 jika sesi berakhir.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{portal_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"member_id\": {{portal_member_2}},\n  \"contribution\": \"API\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200))",
+                  "const p = pm.response.json().data",
+                  "pm.collectionVariables.set('team_project', p.id)",
+                  "pm.collectionVariables.set('team_version', p.version)",
+                  "pm.collectionVariables.set('team_draft_version', p.draft_version)"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/member/team-projects/{{team_project}}/members",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Hanya ketua. Nama belum tampil publik sampai undangan diterima. 409 bila sudah ada di tim. Akses dengan token ketua. 401 jika sesi berakhir.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"member_id\": {{portal_member_2}},\n  \"contribution\": \"API\"\n}"
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "header": [],
+              "body": "{\n  \"data\": {\n    \"id\": 8,\n    \"slug\": \"pantau-kebun\",\n    \"status\": \"draft\",\n    \"title\": \"Pantau Kebun\",\n    \"summary\": \"Catatan panen untuk kebun komunitas.\",\n    \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n    \"category_id\": 4,\n    \"year\": 2026,\n    \"client\": \"Komunitas Kebun\",\n    \"tone\": \"blue\",\n    \"cover_media_id\": null,\n    \"highlights\": null,\n    \"stack\": [\n      \"Vue 3\",\n      \"Laravel\"\n    ],\n    \"gallery\": [],\n    \"cover\": null,\n    \"version\": 2,\n    \"draft_version\": 0,\n    \"has_changes\": false,\n    \"conflict\": false,\n    \"is_lead\": true,\n    \"my_status\": \"accepted\",\n    \"lead\": {\n      \"id\": 1,\n      \"slug\": \"fathin\",\n      \"name\": \"Fathin Abrar Athaullah\"\n    },\n    \"next_lead\": null,\n    \"review\": null,\n    \"members\": [\n      {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\",\n        \"role\": \"Fullstack Developer\",\n        \"tone\": \"lime\",\n        \"photo\": null,\n        \"contribution\": \"Frontend\",\n        \"status\": \"accepted\"\n      },\n      {\n        \"id\": 2,\n        \"slug\": \"yudi\",\n        \"name\": \"Yudi\",\n        \"role\": \"UI/UX Designer\",\n        \"tone\": \"blue\",\n        \"photo\": null,\n        \"contribution\": \"API\",\n        \"status\": \"invited\"\n      }\n    ],\n    \"updated_at\": \"2026-12-24T00:40:43+07:00\"\n  }\n}"
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/member/team-projects/{{team_project}}/members",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Hanya ketua. Nama belum tampil publik sampai undangan diterima. 409 bila sudah ada di tim. Akses dengan token ketua. 401 jika sesi berakhir.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"member_id\": {{portal_member_2}},\n  \"contribution\": \"API\"\n}"
+                }
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Terima atau tolak undangan",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/member/team-projects/{{team_project}}/membership",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Dikirim oleh yang diundang. `contribution` boleh dikoreksi saat menerima. 409 bila sudah dijawab. Akses dengan token anggota kedua. 401 jika sesi berakhir.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{portal_token_2}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accept\": true,\n  \"contribution\": \"Backend\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204))"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "204 No Content",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/member/team-projects/{{team_project}}/membership",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Dikirim oleh yang diundang. `contribution` boleh dikoreksi saat menerima. 409 bila sudah dijawab. Akses dengan token anggota kedua. 401 jika sesi berakhir.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token_2}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"accept\": true,\n  \"contribution\": \"Backend\"\n}"
+                }
+              },
+              "code": 204,
+              "status": "No Content",
+              "header": [],
+              "body": ""
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/member/team-projects/{{team_project}}/membership",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Dikirim oleh yang diundang. `contribution` boleh dikoreksi saat menerima. 409 bila sudah dijawab. Akses dengan token anggota kedua. 401 jika sesi berakhir.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token_2}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"accept\": true,\n  \"contribution\": \"Backend\"\n}"
+                }
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Ajukan untuk ditinjau",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/member/team-projects/{{team_project}}/submission",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "`publish` untuk terbit pertama, perubahan, atau terbit kembali; `archive` untuk menarik proyek terbit. 422 bila isi belum lengkap, 409 bila sudah menunggu atau tidak ada perubahan. Akses dengan token ketua. 401 jika sesi berakhir.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{portal_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kind\": \"publish\",\n  \"version\": {{team_version}},\n  \"draft_version\": {{team_draft_version}}\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200))",
+                  "const p = pm.response.json().data",
+                  "pm.collectionVariables.set('team_project', p.id)",
+                  "pm.collectionVariables.set('team_version', p.version)",
+                  "pm.collectionVariables.set('team_draft_version', p.draft_version)"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/member/team-projects/{{team_project}}/submission",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "`publish` untuk terbit pertama, perubahan, atau terbit kembali; `archive` untuk menarik proyek terbit. 422 bila isi belum lengkap, 409 bila sudah menunggu atau tidak ada perubahan. Akses dengan token ketua. 401 jika sesi berakhir.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"kind\": \"publish\",\n  \"version\": {{team_version}},\n  \"draft_version\": {{team_draft_version}}\n}"
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "header": [],
+              "body": "{\n  \"data\": {\n    \"id\": 8,\n    \"slug\": \"pantau-kebun\",\n    \"status\": \"draft\",\n    \"title\": \"Pantau Kebun\",\n    \"summary\": \"Catatan panen untuk kebun komunitas.\",\n    \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n    \"category_id\": 4,\n    \"year\": 2026,\n    \"client\": \"Komunitas Kebun\",\n    \"tone\": \"blue\",\n    \"cover_media_id\": null,\n    \"highlights\": null,\n    \"stack\": [\n      \"Vue 3\",\n      \"Laravel\"\n    ],\n    \"gallery\": [],\n    \"cover\": null,\n    \"version\": 2,\n    \"draft_version\": 0,\n    \"has_changes\": false,\n    \"conflict\": false,\n    \"is_lead\": true,\n    \"my_status\": \"accepted\",\n    \"lead\": {\n      \"id\": 1,\n      \"slug\": \"fathin\",\n      \"name\": \"Fathin Abrar Athaullah\"\n    },\n    \"next_lead\": null,\n    \"review\": {\n      \"kind\": \"publish\",\n      \"status\": \"pending\",\n      \"note\": null,\n      \"submitted_at\": \"2026-12-24T00:40:43+07:00\",\n      \"reviewed_at\": null\n    },\n    \"members\": [\n      {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\",\n        \"role\": \"Fullstack Developer\",\n        \"tone\": \"lime\",\n        \"photo\": null,\n        \"contribution\": \"Frontend\",\n        \"status\": \"accepted\"\n      },\n      {\n        \"id\": 2,\n        \"slug\": \"yudi\",\n        \"name\": \"Yudi\",\n        \"role\": \"UI/UX Designer\",\n        \"tone\": \"blue\",\n        \"photo\": null,\n        \"contribution\": \"Backend\",\n        \"status\": \"accepted\"\n      }\n    ],\n    \"updated_at\": \"2026-12-24T00:40:43+07:00\"\n  }\n}"
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/member/team-projects/{{team_project}}/submission",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "`publish` untuk terbit pertama, perubahan, atau terbit kembali; `archive` untuk menarik proyek terbit. 422 bila isi belum lengkap, 409 bila sudah menunggu atau tidak ada perubahan. Akses dengan token ketua. 401 jika sesi berakhir.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"kind\": \"publish\",\n  \"version\": {{team_version}},\n  \"draft_version\": {{team_draft_version}}\n}"
+                }
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Tarik pengajuan",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/member/team-projects/{{team_project}}/submission",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Membuka kembali kunci isi proyek. 409 bila tidak ada pengajuan. Akses dengan token ketua. 401 jika sesi berakhir.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{portal_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200))",
+                  "const p = pm.response.json().data",
+                  "pm.collectionVariables.set('team_project', p.id)",
+                  "pm.collectionVariables.set('team_version', p.version)",
+                  "pm.collectionVariables.set('team_draft_version', p.draft_version)"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "DELETE",
+                "url": "{{base_url}}/member/team-projects/{{team_project}}/submission",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Membuka kembali kunci isi proyek. 409 bila tidak ada pengajuan. Akses dengan token ketua. 401 jika sesi berakhir.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "header": [],
+              "body": "{\n  \"data\": {\n    \"id\": 8,\n    \"slug\": \"pantau-kebun\",\n    \"status\": \"draft\",\n    \"title\": \"Pantau Kebun\",\n    \"summary\": \"Catatan panen untuk kebun komunitas.\",\n    \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n    \"category_id\": 4,\n    \"year\": 2026,\n    \"client\": \"Komunitas Kebun\",\n    \"tone\": \"blue\",\n    \"cover_media_id\": null,\n    \"highlights\": null,\n    \"stack\": [\n      \"Vue 3\",\n      \"Laravel\"\n    ],\n    \"gallery\": [],\n    \"cover\": null,\n    \"version\": 2,\n    \"draft_version\": 0,\n    \"has_changes\": false,\n    \"conflict\": false,\n    \"is_lead\": true,\n    \"my_status\": \"accepted\",\n    \"lead\": {\n      \"id\": 1,\n      \"slug\": \"fathin\",\n      \"name\": \"Fathin Abrar Athaullah\"\n    },\n    \"next_lead\": null,\n    \"review\": {\n      \"kind\": \"publish\",\n      \"status\": \"cancelled\",\n      \"note\": null,\n      \"submitted_at\": \"2026-12-24T00:40:43+07:00\",\n      \"reviewed_at\": null\n    },\n    \"members\": [\n      {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\",\n        \"role\": \"Fullstack Developer\",\n        \"tone\": \"lime\",\n        \"photo\": null,\n        \"contribution\": \"Frontend\",\n        \"status\": \"accepted\"\n      },\n      {\n        \"id\": 2,\n        \"slug\": \"yudi\",\n        \"name\": \"Yudi\",\n        \"role\": \"UI/UX Designer\",\n        \"tone\": \"blue\",\n        \"photo\": null,\n        \"contribution\": \"Backend\",\n        \"status\": \"accepted\"\n      }\n    ],\n    \"updated_at\": \"2026-12-24T00:40:43+07:00\"\n  }\n}"
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "DELETE",
+                "url": "{{base_url}}/member/team-projects/{{team_project}}/submission",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Membuka kembali kunci isi proyek. 409 bila tidak ada pengajuan. Akses dengan token ketua. 401 jika sesi berakhir.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Ajukan lagi",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/member/team-projects/{{team_project}}/submission",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Tanpa `kind` berarti `publish`. Akses dengan token ketua. 401 jika sesi berakhir.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{portal_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": {{team_version}},\n  \"draft_version\": {{team_draft_version}}\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200))",
+                  "const p = pm.response.json().data",
+                  "pm.collectionVariables.set('team_project', p.id)",
+                  "pm.collectionVariables.set('team_version', p.version)",
+                  "pm.collectionVariables.set('team_draft_version', p.draft_version)"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/member/team-projects/{{team_project}}/submission",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Tanpa `kind` berarti `publish`. Akses dengan token ketua. 401 jika sesi berakhir.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"version\": {{team_version}},\n  \"draft_version\": {{team_draft_version}}\n}"
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "header": [],
+              "body": "{\n  \"data\": {\n    \"id\": 8,\n    \"slug\": \"pantau-kebun\",\n    \"status\": \"draft\",\n    \"title\": \"Pantau Kebun\",\n    \"summary\": \"Catatan panen untuk kebun komunitas.\",\n    \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n    \"category_id\": 4,\n    \"year\": 2026,\n    \"client\": \"Komunitas Kebun\",\n    \"tone\": \"blue\",\n    \"cover_media_id\": null,\n    \"highlights\": null,\n    \"stack\": [\n      \"Vue 3\",\n      \"Laravel\"\n    ],\n    \"gallery\": [],\n    \"cover\": null,\n    \"version\": 2,\n    \"draft_version\": 0,\n    \"has_changes\": false,\n    \"conflict\": false,\n    \"is_lead\": true,\n    \"my_status\": \"accepted\",\n    \"lead\": {\n      \"id\": 1,\n      \"slug\": \"fathin\",\n      \"name\": \"Fathin Abrar Athaullah\"\n    },\n    \"next_lead\": null,\n    \"review\": {\n      \"kind\": \"publish\",\n      \"status\": \"pending\",\n      \"note\": null,\n      \"submitted_at\": \"2026-12-24T00:40:43+07:00\",\n      \"reviewed_at\": null\n    },\n    \"members\": [\n      {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\",\n        \"role\": \"Fullstack Developer\",\n        \"tone\": \"lime\",\n        \"photo\": null,\n        \"contribution\": \"Frontend\",\n        \"status\": \"accepted\"\n      },\n      {\n        \"id\": 2,\n        \"slug\": \"yudi\",\n        \"name\": \"Yudi\",\n        \"role\": \"UI/UX Designer\",\n        \"tone\": \"blue\",\n        \"photo\": null,\n        \"contribution\": \"Backend\",\n        \"status\": \"accepted\"\n      }\n    ],\n    \"updated_at\": \"2026-12-24T00:40:43+07:00\"\n  }\n}"
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/member/team-projects/{{team_project}}/submission",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Tanpa `kind` berarti `publish`. Akses dengan token ketua. 401 jika sesi berakhir.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"version\": {{team_version}},\n  \"draft_version\": {{team_draft_version}}\n}"
+                }
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Antrean tinjauan admin",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/admin/project-reviews",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Pengajuan yang menunggu, terlama dulu. `before` dan `changes` hanya memuat kolom yang berbeda dari versi terbit. Akses dengan token admin. 401 jika sesi berakhir."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200))"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "url": "{{base_url}}/admin/project-reviews",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Pengajuan yang menunggu, terlama dulu. `before` dan `changes` hanya memuat kolom yang berbeda dari versi terbit. Akses dengan token admin. 401 jika sesi berakhir."
+              },
+              "code": 200,
+              "status": "OK",
+              "header": [],
+              "body": "{\n  \"data\": [\n    {\n      \"id\": 2,\n      \"kind\": \"publish\",\n      \"submitted_at\": \"2026-12-24T00:40:43+07:00\",\n      \"project\": {\n        \"id\": 8,\n        \"slug\": \"pantau-kebun\",\n        \"title\": \"Pantau Kebun\",\n        \"status\": \"draft\",\n        \"version\": 2,\n        \"draft_version\": 0\n      },\n      \"lead\": {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\"\n      },\n      \"conflict\": false,\n      \"before\": {},\n      \"changes\": {}\n    }\n  ],\n  \"meta\": {\n    \"total\": 1\n  }\n}"
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "GET",
+                "url": "{{base_url}}/admin/project-reviews",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Pengajuan yang menunggu, terlama dulu. `before` dan `changes` hanya memuat kolom yang berbeda dari versi terbit. Akses dengan token admin. 401 jika sesi berakhir."
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Kembalikan tanpa catatan",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/admin/projects/{{team_project}}/review",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Catatan wajib saat mengembalikan proyek. Akses dengan token admin. 401 jika sesi berakhir.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"return\",\n  \"version\": {{team_version}},\n  \"draft_version\": {{team_draft_version}}\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422))"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "422 Unprocessable Content",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/admin/projects/{{team_project}}/review",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Catatan wajib saat mengembalikan proyek. Akses dengan token admin. 401 jika sesi berakhir.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"action\": \"return\",\n  \"version\": {{team_version}},\n  \"draft_version\": {{team_draft_version}}\n}"
+                }
+              },
+              "code": 422,
+              "status": "Unprocessable Content",
+              "header": [],
+              "body": "{\n  \"message\": \"Catatan wajib diisi saat mengembalikan proyek.\",\n  \"errors\": {\n    \"note\": [\n      \"Catatan wajib diisi saat mengembalikan proyek.\"\n    ]\n  }\n}"
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/admin/projects/{{team_project}}/review",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Catatan wajib saat mengembalikan proyek. Akses dengan token admin. 401 jika sesi berakhir.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"action\": \"return\",\n  \"version\": {{team_version}},\n  \"draft_version\": {{team_draft_version}}\n}"
+                }
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Setujui pengajuan",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/admin/projects/{{team_project}}/review",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "`approve` atau `return` (dengan `note`). 409 bila tidak ada pengajuan, versi basi, atau versi terbit berubah; kirim `rebase: true` untuk tetap menyetujui. Akses dengan token admin. 401 jika sesi berakhir.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"approve\",\n  \"version\": {{team_version}},\n  \"draft_version\": {{team_draft_version}}\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204))",
+                  "pm.collectionVariables.set('team_version', Number(pm.collectionVariables.get('team_version')) + 1)",
+                  "pm.collectionVariables.set('team_draft_version', Number(pm.collectionVariables.get('team_draft_version')) + 1)"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "204 No Content",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/admin/projects/{{team_project}}/review",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "`approve` atau `return` (dengan `note`). 409 bila tidak ada pengajuan, versi basi, atau versi terbit berubah; kirim `rebase: true` untuk tetap menyetujui. Akses dengan token admin. 401 jika sesi berakhir.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"action\": \"approve\",\n  \"version\": {{team_version}},\n  \"draft_version\": {{team_draft_version}}\n}"
+                }
+              },
+              "code": 204,
+              "status": "No Content",
+              "header": [],
+              "body": ""
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/admin/projects/{{team_project}}/review",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "`approve` atau `return` (dengan `note`). 409 bila tidak ada pengajuan, versi basi, atau versi terbit berubah; kirim `rebase: true` untuk tetap menyetujui. Akses dengan token admin. 401 jika sesi berakhir.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"action\": \"approve\",\n  \"version\": {{team_version}},\n  \"draft_version\": {{team_draft_version}}\n}"
+                }
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Siapkan perubahan proyek terbit",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/member/team-projects/{{team_project}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Versi publik tidak berubah; `has_changes` menjadi true. Akses dengan token ketua. 401 jika sesi berakhir.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{portal_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Pantau Kebun Kota\",\n  \"version\": {{team_version}},\n  \"draft_version\": {{team_draft_version}}\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200))",
+                  "const p = pm.response.json().data",
+                  "pm.collectionVariables.set('team_project', p.id)",
+                  "pm.collectionVariables.set('team_version', p.version)",
+                  "pm.collectionVariables.set('team_draft_version', p.draft_version)"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "PUT",
+                "url": "{{base_url}}/member/team-projects/{{team_project}}",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Versi publik tidak berubah; `has_changes` menjadi true. Akses dengan token ketua. 401 jika sesi berakhir.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Pantau Kebun Kota\",\n  \"version\": {{team_version}},\n  \"draft_version\": {{team_draft_version}}\n}"
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "header": [],
+              "body": "{\n  \"data\": {\n    \"id\": 8,\n    \"slug\": \"pantau-kebun\",\n    \"status\": \"published\",\n    \"title\": \"Pantau Kebun Kota\",\n    \"summary\": \"Catatan panen untuk kebun komunitas.\",\n    \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n    \"category_id\": 4,\n    \"year\": 2026,\n    \"client\": \"Komunitas Kebun\",\n    \"tone\": \"blue\",\n    \"cover_media_id\": null,\n    \"highlights\": null,\n    \"stack\": [\n      \"Vue 3\",\n      \"Laravel\"\n    ],\n    \"gallery\": [],\n    \"cover\": null,\n    \"version\": 3,\n    \"draft_version\": 2,\n    \"has_changes\": true,\n    \"conflict\": false,\n    \"is_lead\": true,\n    \"my_status\": \"accepted\",\n    \"lead\": {\n      \"id\": 1,\n      \"slug\": \"fathin\",\n      \"name\": \"Fathin Abrar Athaullah\"\n    },\n    \"next_lead\": null,\n    \"review\": {\n      \"kind\": \"publish\",\n      \"status\": \"approved\",\n      \"note\": null,\n      \"submitted_at\": \"2026-12-24T00:40:43+07:00\",\n      \"reviewed_at\": \"2026-12-24T00:40:43+07:00\"\n    },\n    \"members\": [\n      {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\",\n        \"role\": \"Fullstack Developer\",\n        \"tone\": \"lime\",\n        \"photo\": null,\n        \"contribution\": \"Frontend\",\n        \"status\": \"accepted\"\n      },\n      {\n        \"id\": 2,\n        \"slug\": \"yudi\",\n        \"name\": \"Yudi\",\n        \"role\": \"UI/UX Designer\",\n        \"tone\": \"blue\",\n        \"photo\": null,\n        \"contribution\": \"Backend\",\n        \"status\": \"accepted\"\n      }\n    ],\n    \"updated_at\": \"2026-12-24T00:40:44+07:00\"\n  }\n}"
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "PUT",
+                "url": "{{base_url}}/member/team-projects/{{team_project}}",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Versi publik tidak berubah; `has_changes` menjadi true. Akses dengan token ketua. 401 jika sesi berakhir.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Pantau Kebun Kota\",\n  \"version\": {{team_version}},\n  \"draft_version\": {{team_draft_version}}\n}"
+                }
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Buang perubahan",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/member/team-projects/{{team_project}}/changes",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Membuang perubahan yang belum disetujui. 409 bila sedang ditinjau. Akses dengan token ketua. 401 jika sesi berakhir.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{portal_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": {{team_version}},\n  \"draft_version\": {{team_draft_version}}\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200))",
+                  "const p = pm.response.json().data",
+                  "pm.collectionVariables.set('team_project', p.id)",
+                  "pm.collectionVariables.set('team_version', p.version)",
+                  "pm.collectionVariables.set('team_draft_version', p.draft_version)"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "DELETE",
+                "url": "{{base_url}}/member/team-projects/{{team_project}}/changes",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Membuang perubahan yang belum disetujui. 409 bila sedang ditinjau. Akses dengan token ketua. 401 jika sesi berakhir.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"version\": {{team_version}},\n  \"draft_version\": {{team_draft_version}}\n}"
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "header": [],
+              "body": "{\n  \"data\": {\n    \"id\": 8,\n    \"slug\": \"pantau-kebun\",\n    \"status\": \"published\",\n    \"title\": \"Pantau Kebun\",\n    \"summary\": \"Catatan panen untuk kebun komunitas.\",\n    \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n    \"category_id\": 4,\n    \"year\": 2026,\n    \"client\": \"Komunitas Kebun\",\n    \"tone\": \"blue\",\n    \"cover_media_id\": null,\n    \"highlights\": null,\n    \"stack\": [\n      \"Vue 3\",\n      \"Laravel\"\n    ],\n    \"gallery\": [],\n    \"cover\": null,\n    \"version\": 3,\n    \"draft_version\": 3,\n    \"has_changes\": false,\n    \"conflict\": false,\n    \"is_lead\": true,\n    \"my_status\": \"accepted\",\n    \"lead\": {\n      \"id\": 1,\n      \"slug\": \"fathin\",\n      \"name\": \"Fathin Abrar Athaullah\"\n    },\n    \"next_lead\": null,\n    \"review\": {\n      \"kind\": \"publish\",\n      \"status\": \"approved\",\n      \"note\": null,\n      \"submitted_at\": \"2026-12-24T00:40:43+07:00\",\n      \"reviewed_at\": \"2026-12-24T00:40:43+07:00\"\n    },\n    \"members\": [\n      {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\",\n        \"role\": \"Fullstack Developer\",\n        \"tone\": \"lime\",\n        \"photo\": null,\n        \"contribution\": \"Frontend\",\n        \"status\": \"accepted\"\n      },\n      {\n        \"id\": 2,\n        \"slug\": \"yudi\",\n        \"name\": \"Yudi\",\n        \"role\": \"UI/UX Designer\",\n        \"tone\": \"blue\",\n        \"photo\": null,\n        \"contribution\": \"Backend\",\n        \"status\": \"accepted\"\n      }\n    ],\n    \"updated_at\": \"2026-12-24T00:40:44+07:00\"\n  }\n}"
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "DELETE",
+                "url": "{{base_url}}/member/team-projects/{{team_project}}/changes",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Membuang perubahan yang belum disetujui. 409 bila sedang ditinjau. Akses dengan token ketua. 401 jika sesi berakhir.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"version\": {{team_version}},\n  \"draft_version\": {{team_draft_version}}\n}"
+                }
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Tawarkan jabatan ketua",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/member/team-projects/{{team_project}}/transfer",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Hanya kepada kontributor yang sudah menerima undangan (422). `null` membatalkan tawaran. Akses dengan token ketua. 401 jika sesi berakhir.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{portal_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"member_id\": {{portal_member_2}}\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200))",
+                  "const p = pm.response.json().data",
+                  "pm.collectionVariables.set('team_project', p.id)",
+                  "pm.collectionVariables.set('team_version', p.version)",
+                  "pm.collectionVariables.set('team_draft_version', p.draft_version)"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "PUT",
+                "url": "{{base_url}}/member/team-projects/{{team_project}}/transfer",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Hanya kepada kontributor yang sudah menerima undangan (422). `null` membatalkan tawaran. Akses dengan token ketua. 401 jika sesi berakhir.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"member_id\": {{portal_member_2}}\n}"
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "header": [],
+              "body": "{\n  \"data\": {\n    \"id\": 8,\n    \"slug\": \"pantau-kebun\",\n    \"status\": \"published\",\n    \"title\": \"Pantau Kebun\",\n    \"summary\": \"Catatan panen untuk kebun komunitas.\",\n    \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n    \"category_id\": 4,\n    \"year\": 2026,\n    \"client\": \"Komunitas Kebun\",\n    \"tone\": \"blue\",\n    \"cover_media_id\": null,\n    \"highlights\": null,\n    \"stack\": [\n      \"Vue 3\",\n      \"Laravel\"\n    ],\n    \"gallery\": [],\n    \"cover\": null,\n    \"version\": 3,\n    \"draft_version\": 3,\n    \"has_changes\": false,\n    \"conflict\": false,\n    \"is_lead\": true,\n    \"my_status\": \"accepted\",\n    \"lead\": {\n      \"id\": 1,\n      \"slug\": \"fathin\",\n      \"name\": \"Fathin Abrar Athaullah\"\n    },\n    \"next_lead\": {\n      \"id\": 2,\n      \"slug\": \"yudi\",\n      \"name\": \"Yudi\"\n    },\n    \"review\": {\n      \"kind\": \"publish\",\n      \"status\": \"approved\",\n      \"note\": null,\n      \"submitted_at\": \"2026-12-24T00:40:43+07:00\",\n      \"reviewed_at\": \"2026-12-24T00:40:43+07:00\"\n    },\n    \"members\": [\n      {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\",\n        \"role\": \"Fullstack Developer\",\n        \"tone\": \"lime\",\n        \"photo\": null,\n        \"contribution\": \"Frontend\",\n        \"status\": \"accepted\"\n      },\n      {\n        \"id\": 2,\n        \"slug\": \"yudi\",\n        \"name\": \"Yudi\",\n        \"role\": \"UI/UX Designer\",\n        \"tone\": \"blue\",\n        \"photo\": null,\n        \"contribution\": \"Backend\",\n        \"status\": \"accepted\"\n      }\n    ],\n    \"updated_at\": \"2026-12-24T00:40:44+07:00\"\n  }\n}"
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "PUT",
+                "url": "{{base_url}}/member/team-projects/{{team_project}}/transfer",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Hanya kepada kontributor yang sudah menerima undangan (422). `null` membatalkan tawaran. Akses dengan token ketua. 401 jika sesi berakhir.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"member_id\": {{portal_member_2}}\n}"
+                }
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Jawab serah terima",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/member/team-projects/{{team_project}}/transfer",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Ketua berganti setelah calon menyetujui. 409 bila tidak ditawari. Akses dengan token anggota kedua. 401 jika sesi berakhir.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{portal_token_2}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accept\": true\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204))"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "204 No Content",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/member/team-projects/{{team_project}}/transfer",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Ketua berganti setelah calon menyetujui. 409 bila tidak ditawari. Akses dengan token anggota kedua. 401 jika sesi berakhir.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token_2}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"accept\": true\n}"
+                }
+              },
+              "code": 204,
+              "status": "No Content",
+              "header": [],
+              "body": ""
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/member/team-projects/{{team_project}}/transfer",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Ketua berganti setelah calon menyetujui. 409 bila tidak ditawari. Akses dengan token anggota kedua. 401 jika sesi berakhir.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token_2}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"accept\": true\n}"
+                }
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Keluar dari proyek",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/member/team-projects/{{team_project}}/membership",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Nama hilang dari halaman proyek dan profil. 409 bila masih menjadi ketua. Akses dengan token ketua. 401 jika sesi berakhir.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{portal_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204))"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "204 No Content",
+              "originalRequest": {
+                "method": "DELETE",
+                "url": "{{base_url}}/member/team-projects/{{team_project}}/membership",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Nama hilang dari halaman proyek dan profil. 409 bila masih menjadi ketua. Akses dengan token ketua. 401 jika sesi berakhir.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "code": 204,
+              "status": "No Content",
+              "header": [],
+              "body": ""
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "DELETE",
+                "url": "{{base_url}}/member/team-projects/{{team_project}}/membership",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Nama hilang dari halaman proyek dan profil. 409 bila masih menjadi ketua. Akses dengan token ketua. 401 jika sesi berakhir.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Undang kontributor lagi",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/member/team-projects/{{team_project}}/members",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Dikirim ketua baru. Akses dengan token anggota kedua. 401 jika sesi berakhir.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{portal_token_2}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"member_id\": {{portal_member}}\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200))",
+                  "const p = pm.response.json().data",
+                  "pm.collectionVariables.set('team_project', p.id)",
+                  "pm.collectionVariables.set('team_version', p.version)",
+                  "pm.collectionVariables.set('team_draft_version', p.draft_version)"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/member/team-projects/{{team_project}}/members",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Dikirim ketua baru. Akses dengan token anggota kedua. 401 jika sesi berakhir.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token_2}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"member_id\": {{portal_member}}\n}"
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "header": [],
+              "body": "{\n  \"data\": {\n    \"id\": 8,\n    \"slug\": \"pantau-kebun\",\n    \"status\": \"published\",\n    \"title\": \"Pantau Kebun\",\n    \"summary\": \"Catatan panen untuk kebun komunitas.\",\n    \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n    \"category_id\": 4,\n    \"year\": 2026,\n    \"client\": \"Komunitas Kebun\",\n    \"tone\": \"blue\",\n    \"cover_media_id\": null,\n    \"highlights\": null,\n    \"stack\": [\n      \"Vue 3\",\n      \"Laravel\"\n    ],\n    \"gallery\": [],\n    \"cover\": null,\n    \"version\": 3,\n    \"draft_version\": 3,\n    \"has_changes\": false,\n    \"conflict\": false,\n    \"is_lead\": true,\n    \"my_status\": \"accepted\",\n    \"lead\": {\n      \"id\": 2,\n      \"slug\": \"yudi\",\n      \"name\": \"Yudi\"\n    },\n    \"next_lead\": null,\n    \"review\": {\n      \"kind\": \"publish\",\n      \"status\": \"approved\",\n      \"note\": null,\n      \"submitted_at\": \"2026-12-24T00:40:43+07:00\",\n      \"reviewed_at\": \"2026-12-24T00:40:43+07:00\"\n    },\n    \"members\": [\n      {\n        \"id\": 2,\n        \"slug\": \"yudi\",\n        \"name\": \"Yudi\",\n        \"role\": \"UI/UX Designer\",\n        \"tone\": \"blue\",\n        \"photo\": null,\n        \"contribution\": \"Backend\",\n        \"status\": \"accepted\"\n      },\n      {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\",\n        \"role\": \"Fullstack Developer\",\n        \"tone\": \"lime\",\n        \"photo\": null,\n        \"contribution\": null,\n        \"status\": \"invited\"\n      }\n    ],\n    \"updated_at\": \"2026-12-24T00:40:44+07:00\"\n  }\n}"
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "POST",
+                "url": "{{base_url}}/member/team-projects/{{team_project}}/members",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Dikirim ketua baru. Akses dengan token anggota kedua. 401 jika sesi berakhir.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token_2}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"member_id\": {{portal_member}}\n}"
+                }
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Keluarkan kontributor",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/member/team-projects/{{team_project}}/members/{{portal_member}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Hanya ketua. Ketua sendiri tidak bisa dikeluarkan (409). Akses dengan token anggota kedua. 401 jika sesi berakhir.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{portal_token_2}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200))",
+                  "const p = pm.response.json().data",
+                  "pm.collectionVariables.set('team_project', p.id)",
+                  "pm.collectionVariables.set('team_version', p.version)",
+                  "pm.collectionVariables.set('team_draft_version', p.draft_version)"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "DELETE",
+                "url": "{{base_url}}/member/team-projects/{{team_project}}/members/{{portal_member}}",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Hanya ketua. Ketua sendiri tidak bisa dikeluarkan (409). Akses dengan token anggota kedua. 401 jika sesi berakhir.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token_2}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "header": [],
+              "body": "{\n  \"data\": {\n    \"id\": 8,\n    \"slug\": \"pantau-kebun\",\n    \"status\": \"published\",\n    \"title\": \"Pantau Kebun\",\n    \"summary\": \"Catatan panen untuk kebun komunitas.\",\n    \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n    \"category_id\": 4,\n    \"year\": 2026,\n    \"client\": \"Komunitas Kebun\",\n    \"tone\": \"blue\",\n    \"cover_media_id\": null,\n    \"highlights\": null,\n    \"stack\": [\n      \"Vue 3\",\n      \"Laravel\"\n    ],\n    \"gallery\": [],\n    \"cover\": null,\n    \"version\": 3,\n    \"draft_version\": 3,\n    \"has_changes\": false,\n    \"conflict\": false,\n    \"is_lead\": true,\n    \"my_status\": \"accepted\",\n    \"lead\": {\n      \"id\": 2,\n      \"slug\": \"yudi\",\n      \"name\": \"Yudi\"\n    },\n    \"next_lead\": null,\n    \"review\": {\n      \"kind\": \"publish\",\n      \"status\": \"approved\",\n      \"note\": null,\n      \"submitted_at\": \"2026-12-24T00:40:43+07:00\",\n      \"reviewed_at\": \"2026-12-24T00:40:43+07:00\"\n    },\n    \"members\": [\n      {\n        \"id\": 2,\n        \"slug\": \"yudi\",\n        \"name\": \"Yudi\",\n        \"role\": \"UI/UX Designer\",\n        \"tone\": \"blue\",\n        \"photo\": null,\n        \"contribution\": \"Backend\",\n        \"status\": \"accepted\"\n      }\n    ],\n    \"updated_at\": \"2026-12-24T00:40:44+07:00\"\n  }\n}"
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "DELETE",
+                "url": "{{base_url}}/member/team-projects/{{team_project}}/members/{{portal_member}}",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Hanya ketua. Ketua sendiri tidak bisa dikeluarkan (409). Akses dengan token anggota kedua. 401 jika sesi berakhir.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token_2}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Hapus proyek yang pernah terbit",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/member/team-projects/{{team_project}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Ketua hanya bisa menghapus draf yang belum pernah terbit (204). Proyek terbit ditarik lewat pengajuan `archive`. Akses dengan token anggota kedua. 401 jika sesi berakhir.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{portal_token_2}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409))"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "409 Conflict",
+              "originalRequest": {
+                "method": "DELETE",
+                "url": "{{base_url}}/member/team-projects/{{team_project}}",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Ketua hanya bisa menghapus draf yang belum pernah terbit (204). Proyek terbit ditarik lewat pengajuan `archive`. Akses dengan token anggota kedua. 401 jika sesi berakhir.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token_2}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "code": 409,
+              "status": "Conflict",
+              "header": [],
+              "body": "{\n  \"message\": \"Proyek yang pernah terbit hanya bisa ditarik lewat admin.\",\n  \"exception\": \"Symfony\\\\Component\\\\HttpKernel\\\\Exception\\\\HttpException\",\n  \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/vendor/laravel/framework/src/Illuminate/Foundation/Application.php\",\n  \"line\": 1426,\n  \"trace\": [\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/vendor/laravel/framework/src/Illuminate/Foundation/helpers.php\",\n      \"line\": 47,\n      \"function\": \"abort\",\n      \"class\": \"Illuminate\\\\Foundation\\\\Application\",\n      \"type\": \"->\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/vendor/laravel/framework/src/Illuminate/Foundation/helpers.php\",\n      \"line\": 67,\n      \"function\": \"abort\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/app/Http/Controllers/Portal/TeamProjectController.php\",\n      \"line\": 77,\n      \"function\": \"abort_if\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/app/Http/Controllers/Portal/TeamProjectController.php\",\n      \"line\": 211,\n      \"function\": \"{closure:App\\\\Http\\\\Controllers\\\\Portal\\\\TeamProjectController::destroy():76}\",\n      \"class\": \"App\\\\Http\\\\Controllers\\\\Portal\\\\TeamProjectController\",\n      \"type\": \"->\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/vendor/laravel/framework/src/Illuminate/Database/Concerns/ManagesTransactions.php\",\n      \"line\": 32,\n      \"function\": \"{closure:App\\\\Http\\\\Controllers\\\\Portal\\\\TeamProjectController::managed():208}\",\n      \"class\": \"App\\\\Http\\\\Controllers\\\\Portal\\\\TeamProjectController\",\n      \"type\": \"->\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/vendor/laravel/framework/src/Illuminate/Database/DatabaseManager.php\",\n      \"line\": 495,\n      \"function\": \"transaction\",\n      \"class\": \"Illuminate\\\\Database\\\\Connection\",\n      \"type\": \"->\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/vendor/laravel/framework/src/Illuminate/Support/Facades/Facade.php\",\n      \"line\": 361,\n      \"function\": \"__call\",\n      \"class\": \"Illuminate\\\\Database\\\\DatabaseManager\",\n      \"type\": \"->\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/app/Http/Controllers/Portal/TeamProjectController.php\",\n      \"line\": 208,\n      \"function\": \"__callStatic\",\n      \"class\": \"Illuminate\\\\Support\\\\Facades\\\\Facade\",\n      \"type\": \"::\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/app/Http/Controllers/Portal/TeamProjectController.php\",\n      \"line\": 76,\n      \"function\": \"managed\",\n      \"class\": \"App\\\\Http\\\\Controllers\\\\Portal\\\\TeamProjectController\",\n      \"type\": \"->\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/vendor/laravel/framework/src/Illuminate/Routing/ControllerDispatcher.php\",\n      \"line\": 47,\n      \"function\": \"destroy\",\n      \"class\": \"App\\\\Http\\\\Controllers\\\\Portal\\\\TeamProjectController\",\n      \"type\": \"->\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/vendor/laravel/framework/src/Illuminate/Routing/Route.php\",\n      \"line\": 266,\n      \"function\": \"dispatch\",\n      \"class\": \"Illuminate\\\\Routing\\\\ControllerDispatcher\",\n      \"type\": \"->\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/vendor/laravel/framework/src/Illuminate/Routing/Route.php\",\n      \"line\": 212,\n      \"function\": \"runController\",\n      \"class\": \"Illuminate\\\\Routing\\\\Route\",\n      \"type\": \"->\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/vendor/laravel/framework/src/Illuminate/Routing/Router.php\",\n      \"line\": 808,\n      \"function\": \"run\",\n      \"class\": \"Illuminate\\\\Routing\\\\Route\",\n      \"type\": \"->\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php\",\n      \"line\": 170,\n      \"function\": \"{closure:Illuminate\\\\Routing\\\\Router::runRouteWithinStack():807}\",\n      \"class\": \"Illuminate\\\\Routing\\\\Router\",\n      \"type\": \"->\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/app/Http/Middleware/PortalAccess.php\",\n      \"line\": 21,\n      \"function\": \"{closure:Illuminate\\\\Pipeline\\\\Pipeline::prepareDestination():168}\",\n      \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n      \"type\": \"->\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php\",\n      \"line\": 209,\n      \"function\": \"handle\",\n      \"class\": \"App\\\\Http\\\\Middleware\\\\PortalAccess\",\n      \"type\": \"->\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/vendor/laravel/framework/src/Illuminate/Routing/Middleware/SubstituteBindings.php\",\n      \"line\": 51,\n      \"function\": \"{closure:{closure:Illuminate\\\\Pipeline\\\\Pipeline::carry():184}:185}\",\n      \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n      \"type\": \"->\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php\",\n      \"line\": 209,\n      \"function\": \"handle\",\n      \"class\": \"Illuminate\\\\Routing\\\\Middleware\\\\SubstituteBindings\",\n      \"type\": \"->\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/vendor/laravel/framework/src/Illuminate/Auth/Middleware/Authenticate.php\",\n      \"line\": 64,\n      \"function\": \"{closure:{closure:Illuminate\\\\Pipeline\\\\Pipeline::carry():184}:185}\",\n      \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n      \"type\": \"->\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php\",\n      \"line\": 209,\n      \"function\": \"handle\",\n      \"class\": \"Illuminate\\\\Auth\\\\Middleware\\\\Authenticate\",\n      \"type\": \"->\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php\",\n      \"line\": 127,\n      \"function\": \"{closure:{closure:Illuminate\\\\Pipeline\\\\Pipeline::carry():184}:185}\",\n      \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n      \"type\": \"->\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/vendor/laravel/framework/src/Illuminate/Routing/Router.php\",\n      \"line\": 807,\n      \"function\": \"then\",\n      \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n      \"type\": \"->\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/vendor/laravel/framework/src/Illuminate/Routing/Router.php\",\n      \"line\": 786,\n      \"function\": \"runRouteWithinStack\",\n      \"class\": \"Illuminate\\\\Routing\\\\Router\",\n      \"type\": \"->\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/vendor/laravel/framework/src/Illuminate/Routing/Router.php\",\n      \"line\": 750,\n      \"function\": \"runRoute\",\n      \"class\": \"Illuminate\\\\Routing\\\\Router\",\n      \"type\": \"->\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/vendor/laravel/framework/src/Illuminate/Routing/Router.php\",\n      \"line\": 739,\n      \"function\": \"dispatchToRoute\",\n      \"class\": \"Illuminate\\\\Routing\\\\Router\",\n      \"type\": \"->\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php\",\n      \"line\": 201,\n      \"function\": \"dispatch\",\n      \"class\": \"Illuminate\\\\Routing\\\\Router\",\n      \"type\": \"->\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php\",\n      \"line\": 170,\n      \"function\": \"{closure:Illuminate\\\\Foundation\\\\Http\\\\Kernel::dispatchToRouter():198}\",\n      \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Kernel\",\n      \"type\": \"->\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php\",\n      \"line\": 21,\n      \"function\": \"{closure:Illuminate\\\\Pipeline\\\\Pipeline::prepareDestination():168}\",\n      \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n      \"type\": \"->\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/ConvertEmptyStringsToNull.php\",\n      \"line\": 31,\n      \"function\": \"handle\",\n      \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TransformsRequest\",\n      \"type\": \"->\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php\",\n      \"line\": 209,\n      \"function\": \"handle\",\n      \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\ConvertEmptyStringsToNull\",\n      \"type\": \"->\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php\",\n      \"line\": 21,\n      \"function\": \"{closure:{closure:Illuminate\\\\Pipeline\\\\Pipeline::carry():184}:185}\",\n      \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n      \"type\": \"->\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TrimStrings.php\",\n      \"line\": 51,\n      \"function\": \"handle\",\n      \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TransformsRequest\",\n      \"type\": \"->\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php\",\n      \"line\": 209,\n      \"function\": \"handle\",\n      \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\TrimStrings\",\n      \"type\": \"->\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/vendor/laravel/framework/src/Illuminate/Http/Middleware/ValidatePostSize.php\",\n      \"line\": 27,\n      \"function\": \"{closure:{closure:Illuminate\\\\Pipeline\\\\Pipeline::carry():184}:185}\",\n      \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n      \"type\": \"->\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php\",\n      \"line\": 209,\n      \"function\": \"handle\",\n      \"class\": \"Illuminate\\\\Http\\\\Middleware\\\\ValidatePostSize\",\n      \"type\": \"->\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/PreventRequestsDuringMaintenance.php\",\n      \"line\": 110,\n      \"function\": \"{closure:{closure:Illuminate\\\\Pipeline\\\\Pipeline::carry():184}:185}\",\n      \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n      \"type\": \"->\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php\",\n      \"line\": 209,\n      \"function\": \"handle\",\n      \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\PreventRequestsDuringMaintenance\",\n      \"type\": \"->\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/vendor/laravel/framework/src/Illuminate/Http/Middleware/HandleCors.php\",\n      \"line\": 62,\n      \"function\": \"{closure:{closure:Illuminate\\\\Pipeline\\\\Pipeline::carry():184}:185}\",\n      \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n      \"type\": \"->\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php\",\n      \"line\": 209,\n      \"function\": \"handle\",\n      \"class\": \"Illuminate\\\\Http\\\\Middleware\\\\HandleCors\",\n      \"type\": \"->\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/vendor/laravel/framework/src/Illuminate/Http/Middleware/TrustProxies.php\",\n      \"line\": 58,\n      \"function\": \"{closure:{closure:Illuminate\\\\Pipeline\\\\Pipeline::carry():184}:185}\",\n      \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n      \"type\": \"->\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php\",\n      \"line\": 209,\n      \"function\": \"handle\",\n      \"class\": \"Illuminate\\\\Http\\\\Middleware\\\\TrustProxies\",\n      \"type\": \"->\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/InvokeDeferredCallbacks.php\",\n      \"line\": 22,\n      \"function\": \"{closure:{closure:Illuminate\\\\Pipeline\\\\Pipeline::carry():184}:185}\",\n      \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n      \"type\": \"->\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php\",\n      \"line\": 209,\n      \"function\": \"handle\",\n      \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Middleware\\\\InvokeDeferredCallbacks\",\n      \"type\": \"->\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php\",\n      \"line\": 127,\n      \"function\": \"{closure:{closure:Illuminate\\\\Pipeline\\\\Pipeline::carry():184}:185}\",\n      \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n      \"type\": \"->\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php\",\n      \"line\": 176,\n      \"function\": \"then\",\n      \"class\": \"Illuminate\\\\Pipeline\\\\Pipeline\",\n      \"type\": \"->\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php\",\n      \"line\": 145,\n      \"function\": \"sendRequestThroughRouter\",\n      \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Kernel\",\n      \"type\": \"->\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/vendor/laravel/framework/src/Illuminate/Foundation/Application.php\",\n      \"line\": 1220,\n      \"function\": \"handle\",\n      \"class\": \"Illuminate\\\\Foundation\\\\Http\\\\Kernel\",\n      \"type\": \"->\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/public/index.php\",\n      \"line\": 17,\n      \"function\": \"handleRequest\",\n      \"class\": \"Illuminate\\\\Foundation\\\\Application\",\n      \"type\": \"->\"\n    },\n    {\n      \"file\": \"/private/tmp/claude-501/s/463332980613/scratchpad/klon/backend/vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php\",\n      \"line\": 23,\n      \"function\": \"require_once\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "DELETE",
+                "url": "{{base_url}}/member/team-projects/{{team_project}}",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Ketua hanya bisa menghapus draf yang belum pernah terbit (204). Proyek terbit ditarik lewat pengajuan `archive`. Akses dengan token anggota kedua. 401 jika sesi berakhir.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{portal_token_2}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Admin mengganti ketua",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/admin/projects/{{team_project}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Berlaku langsung. `null` mengembalikan pengelolaan ke admin. `version` opsional untuk pemeriksaan bentrok. Akses dengan token admin. 401 jika sesi berakhir.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lead_member_id\": {{portal_member}}\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200))"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "PATCH",
+                "url": "{{base_url}}/admin/projects/{{team_project}}",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Berlaku langsung. `null` mengembalikan pengelolaan ke admin. `version` opsional untuk pemeriksaan bentrok. Akses dengan token admin. 401 jika sesi berakhir.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"lead_member_id\": {{portal_member}}\n}"
+                }
+              },
+              "code": 200,
+              "status": "OK",
+              "header": [],
+              "body": "{\n  \"data\": {\n    \"id\": 8,\n    \"slug\": \"pantau-kebun\",\n    \"title\": \"Pantau Kebun\",\n    \"summary\": \"Catatan panen untuk kebun komunitas.\",\n    \"body\": \"Warga mencatat hasil panen dan membaca ringkasannya.\",\n    \"category\": \"API\",\n    \"category_slug\": \"api\",\n    \"category_icon\": null,\n    \"year\": 2026,\n    \"client\": \"Komunitas Kebun\",\n    \"tone\": \"blue\",\n    \"featured\": false,\n    \"highlights\": [],\n    \"stack\": [\n      \"Vue 3\",\n      \"Laravel\"\n    ],\n    \"published_at\": \"2026-12-24T00:40:43+07:00\",\n    \"cover\": null,\n    \"gallery\": [],\n    \"category_id\": 4,\n    \"status\": \"published\",\n    \"version\": 3,\n    \"draft_version\": 3,\n    \"has_changes\": false,\n    \"lead\": {\n      \"id\": 1,\n      \"slug\": \"fathin\",\n      \"name\": \"Fathin Abrar Athaullah\"\n    },\n    \"pending_review\": null,\n    \"sort_order\": 7,\n    \"cover_media_id\": null,\n    \"seo_title\": null,\n    \"seo_description\": null,\n    \"created_at\": \"2026-12-24T00:40:43+07:00\",\n    \"updated_at\": \"2026-12-24T00:40:44+07:00\",\n    \"members\": [\n      {\n        \"id\": 2,\n        \"slug\": \"yudi\",\n        \"name\": \"Yudi\",\n        \"role\": \"UI/UX Designer\",\n        \"tone\": \"blue\",\n        \"photo\": null,\n        \"contribution\": \"Backend\",\n        \"status\": \"accepted\"\n      },\n      {\n        \"id\": 1,\n        \"slug\": \"fathin\",\n        \"name\": \"Fathin Abrar Athaullah\",\n        \"role\": \"Fullstack Developer\",\n        \"tone\": \"lime\",\n        \"photo\": null,\n        \"contribution\": null,\n        \"status\": \"accepted\"\n      }\n    ]\n  }\n}"
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "PATCH",
+                "url": "{{base_url}}/admin/projects/{{team_project}}",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Berlaku langsung. `null` mengembalikan pengelolaan ke admin. `version` opsional untuk pemeriksaan bentrok. Akses dengan token admin. 401 jika sesi berakhir.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"lead_member_id\": {{portal_member}}\n}"
+                }
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Bersihkan proyek uji",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/admin/projects/{{team_project}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Memindahkan proyek uji ke Tempat Sampah. Akses dengan token admin. 401 jika sesi berakhir."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204))"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "204 No Content",
+              "originalRequest": {
+                "method": "DELETE",
+                "url": "{{base_url}}/admin/projects/{{team_project}}",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Memindahkan proyek uji ke Tempat Sampah. Akses dengan token admin. 401 jika sesi berakhir."
+              },
+              "code": 204,
+              "status": "No Content",
+              "header": [],
+              "body": ""
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "DELETE",
+                "url": "{{base_url}}/admin/projects/{{team_project}}",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "description": "Memindahkan proyek uji ke Tempat Sampah. Akses dengan token admin. 401 jika sesi berakhir."
+              },
+              "code": 401,
+              "status": "Unauthorized",
+              "header": [],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "633b772b-b5d0-508b-a60a-4ab190cec3cd",
       "name": "99 Keluar",
       "description": "Jalankan paling akhir: mencabut token yang sedang dipakai.",
@@ -11895,6 +14407,18 @@
       "key": "admin_avatar_media_id",
       "value": "null",
       "type": "string"
+    },
+    {
+      "key": "team_project",
+      "value": ""
+    },
+    {
+      "key": "team_version",
+      "value": ""
+    },
+    {
+      "key": "team_draft_version",
+      "value": ""
     }
   ]
 }
