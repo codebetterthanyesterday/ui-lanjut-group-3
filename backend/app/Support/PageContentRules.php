@@ -18,7 +18,7 @@ class PageContentRules
     /** Rute yang boleh muncul di navigasi. CMS tidak membuat halaman baru. */
     public const HEADER_ROUTES = ['about', 'team', 'projects', 'contact'];
 
-    public const DOCK_ROUTES = ['home', 'team', 'projects', 'contact'];
+    public const DOCK_ROUTES = ['home', 'about', 'team', 'projects', 'contact'];
 
     /** Seksi yang bisa diurutkan dan disembunyikan (E9-14). */
     public const HOME_SECTIONS = ['members', 'stack', 'featured', 'services', 'contact_cta'];

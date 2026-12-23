@@ -112,6 +112,19 @@ describe('PublicLayout', () => {
     expect(active[0].attributes('aria-current')).toBe('page')
   })
 
+  it('dock HP memuat Tentang dan hanya Tentang yang aktif di halamannya', async () => {
+    ;({ wrapper } = await mountAt('/about'))
+
+    expect(wrapper.findAll('.dock a').map((a) => a.text())).toEqual([
+      'Beranda',
+      'Tentang',
+      'Tim',
+      'Karya',
+      'Kontak',
+    ])
+    expect(wrapper.findAll('.dock a.active').map((a) => a.text())).toEqual(['Tentang'])
+  })
+
   it('app bar HP: tombol Kembali ke rute induk dan judul halaman', async () => {
     ;({ wrapper } = await mountAt('/about'))
 
@@ -186,16 +199,10 @@ describe('PublicLayout', () => {
       expect(tabs[1].classes()).toContain('active')
     })
 
-    it('menu header yang tidak ada di dock pindah ke lembar Lainnya', async () => {
-      ;({ wrapper } = await mountAt('/team'))
-      const more = wrapper.find('nav.dock button')
-      expect(more.classes()).toContain('active')
+    it('Beranda mewakili Tentang bila Tentang tidak ada di dock', async () => {
+      ;({ wrapper } = await mountAt('/about'))
 
-      await more.trigger('click')
-      const links = [...document.querySelectorAll('[role="dialog"] .links a')]
-
-      // Kontak sudah ada di dock; Tentang disembunyikan dari CMS.
-      expect(links.map((a) => a.textContent.trim())).toEqual(['Portofolio', 'Orang'])
+      expect(wrapper.findAll('.dock a.active').map((a) => a.text())).toEqual(['Rumah'])
     })
 
     it('footer memakai identitas, judul kolom, dan hak cipta dari CMS', async () => {

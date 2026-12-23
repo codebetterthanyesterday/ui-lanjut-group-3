@@ -23,11 +23,11 @@ test('menu publik mengarahkan ke halaman yang benar', async ({ page, isMobile })
   })
 
   const destinations = [
+    ['Tentang', '/about'],
     ['Tim', '/team'],
     ['Karya', '/projects'],
     ['Kontak', '/contact'],
   ]
-  if (!isMobile) destinations.unshift(['Tentang', '/about'])
 
   for (const [label, path] of destinations) {
     await nav.getByRole('link', { name: new RegExp('^' + label) }).click()

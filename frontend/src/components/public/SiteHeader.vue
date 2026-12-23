@@ -118,8 +118,6 @@ const memberCount = computed(() => props.members.length || null)
       <RouterLink
         :to="{ name: 'messages' }"
         class="iconbtn msg-icon"
-        :class="{ on: isActive('messages') }"
-        :aria-current="isActive('messages') ? 'page' : undefined"
         aria-label="Pesan saya"
         title="Pesan saya"
       >
@@ -128,7 +126,7 @@ const memberCount = computed(() => props.members.length || null)
       </RouterLink>
       <RouterLink
         :to="{ name: 'login' }"
-        class="iconbtn d-only"
+        class="iconbtn"
         :aria-label="global.nav.admin_label"
         title="Dashboard admin"
       >
@@ -390,12 +388,6 @@ a {
   .iconbtn {
     width: 44px;
     height: 44px;
-  }
-
-  /* Pesan saya hanya ada di header HP, jadi penanda halaman aktifnya di sini. */
-  .msg-icon.on {
-    background: var(--color-accent-lime);
-    color: var(--color-on-accent);
   }
 
   .logo {

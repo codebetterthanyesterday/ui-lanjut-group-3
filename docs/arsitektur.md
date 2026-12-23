@@ -15,7 +15,7 @@ Browser ──▶ Vue 3 (frontend/, port 5173) ──fetch JSON──▶ Laravel
 src/
 ├── assets/          tokens.css (token desain), base.css (reset & gaya dasar)
 ├── components/      komponen dasar yang dipakai ulang (AppButton, AppModal, UiState, ...)
-│   ├── public/      kerangka situs publik: SiteHeader, SiteDock, SiteMore, SiteFooter, PageBreadcrumb
+│   ├── public/      kerangka situs publik: SiteHeader, SiteDock, SiteFooter, PageBreadcrumb
 │   ├── admin/       komponen khusus dashboard
 │   └── home/        bagian-bagian halaman Beranda
 ├── composables/     state & logika bersama (useApi, useAuth, useProjects, useMembers, ...)

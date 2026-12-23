@@ -44,6 +44,11 @@
           "visible": true
         },
         {
+          "route": "about",
+          "label": "Tentang",
+          "visible": true
+        },
+        {
           "route": "team",
           "label": "Tim",
           "visible": true
