@@ -106,8 +106,7 @@ async function load() {
             ...published.data,
             ...profile,
             cv_url: profile.cv_media_id
-              ? (await apiFetch('/member/media')).data.find((m) => m.id === profile.cv_media_id)
-                  ?.url
+              ? (await apiFetch('/member/media/' + profile.cv_media_id)).data.url
               : null,
           },
         }

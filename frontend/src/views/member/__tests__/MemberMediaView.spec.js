@@ -70,7 +70,12 @@ beforeEach(() => {
       stored = stored.filter((item) => path !== '/member/media/' + item.id)
       return null
     }
-    return { data: [...stored] }
+    const type = options?.query?.type
+    return {
+      data: stored.filter(
+        (item) => !type || (type === 'pdf') === (item.mime_type === 'application/pdf'),
+      ),
+    }
   })
 })
 
@@ -115,13 +120,13 @@ describe('MemberMediaView', () => {
       image(),
       image(),
       new File(['x'], 'data.exe', { type: 'application/octet-stream' }),
-      new File([new Uint8Array(2 * 1024 * 1024 + 1)], 'huge.png', { type: 'image/png' }),
+      new File([new Uint8Array(2 * 1024 * 1024 + 1)], 'huge.pdf', { type: 'application/pdf' }),
       new File([], 'empty.pdf', { type: 'application/pdf' }),
     ])
     expect(wrapper.findAll('.queue-row')).toHaveLength(1)
     expect(wrapper.find('.problems').text()).toContain('sudah ada dalam antrean')
     expect(wrapper.find('.problems').text()).toContain('format tidak didukung')
-    expect(wrapper.find('.problems').text()).toContain('huge.png')
+    expect(wrapper.find('.problems').text()).toContain('huge.pdf')
     expect(wrapper.find('.problems').text()).toContain('empty.pdf')
   })
 
@@ -184,13 +189,13 @@ describe('MemberMediaView', () => {
     const list = apiFetch.getMockImplementation()
     const reject = (can_force, label) =>
       apiFetch.mockImplementation(async (path, options) => {
-        if (options?.method === 'DELETE' && !path.includes('force')) {
+        if (options?.method === 'DELETE' && !options.query.force) {
           throw {
             status: 409,
             payload: { message: 'Masih dipakai.', usages: [{ label }], can_force },
           }
         }
-        return list(path.replace('?force=1', ''), options)
+        return list(path, options)
       })
 
     reject(false, 'Foto Dina')
@@ -207,26 +212,69 @@ describe('MemberMediaView', () => {
     await flushPromises()
     await button('Tetap hapus').trigger('click')
     await flushPromises()
-    expect(apiFetch).toHaveBeenCalledWith('/member/media/1?force=1', { method: 'DELETE' })
+    expect(apiFetch).toHaveBeenCalledWith('/member/media/1', {
+      method: 'DELETE',
+      query: { force: 1 },
+    })
     expect(wrapper.findAll('.media-card')).toHaveLength(0)
   })
 
-  it('menyaring pustaka serta menghapus berkas setelah konfirmasi', async () => {
+  it('menyaring pustaka di server serta memindahkan berkas ke Tempat Sampah', async () => {
     stored = [record(1, 'foto.png', 'image/png'), record(2, 'cv.pdf', 'application/pdf')]
     await mountMedia()
     await wrapper.find('select[aria-label="Jenis media"]').setValue('pdf')
+    await flushPromises()
     expect(wrapper.findAll('.media-card')).toHaveLength(1)
     expect(wrapper.find('.media-card').text()).toContain('cv.pdf')
-    await wrapper.find('input[type=search]').setValue('foto')
-    expect(wrapper.text()).toContain('Tidak ada berkas yang cocok')
-    await wrapper.find('input[type=search]').setValue('')
     await wrapper.find('button[aria-label="Hapus cv.pdf"]').trigger('click')
-    expect(wrapper.find('[role=dialog]').text()).toContain('cv.pdf')
+    expect(wrapper.find('[role=dialog]').text()).toContain('bisa dipulihkan selama 30 hari')
     await wrapper.find('[role=dialog] .btn.danger').trigger('click')
     await flushPromises()
-    expect(apiFetch).toHaveBeenCalledWith('/member/media/2', { method: 'DELETE' })
+    expect(stored.map((item) => item.id)).toEqual([1])
     expect(wrapper.findAll('.media-card')).toHaveLength(0)
-    await wrapper.find('select[aria-label="Jenis media"]').setValue('all')
+    expect(wrapper.text()).toContain('Tidak ada berkas yang cocok')
+  })
+
+  it('Tempat Sampah: menampilkan sisa hari dan memulihkan berkas', async () => {
+    await mountMedia()
+    apiFetch.mockImplementation(async (path, options) => {
+      if (path.endsWith('/restore')) return {}
+      const item = { ...record(7, 'lama.png', 'image/png'), deleted_at: new Date().toISOString() }
+      return { data: options?.query?.trashed ? [item] : [] }
+    })
+    await button('Tempat Sampah').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('.media-card').text()).toContain('30 hari')
+    await wrapper.find('[aria-label="Pulihkan lama.png"]').trigger('click')
+    await flushPromises()
+    expect(apiFetch).toHaveBeenCalledWith('/member/media/7/restore', { method: 'POST' })
+    expect(wrapper.findAll('.media-card')).toHaveLength(0)
+  })
+
+  it('menghapus beberapa berkas sekaligus dan melaporkan yang masih dipakai', async () => {
+    stored = [record(1, 'a.png', 'image/png'), record(2, 'b.png', 'image/png')]
+    await mountMedia()
+    const base = apiFetch.getMockImplementation()
+    apiFetch.mockImplementation(async (path, options) => {
+      if (options?.method === 'DELETE' && path.endsWith('/2')) {
+        throw {
+          status: 409,
+          payload: {
+            message: 'Masih dipakai.',
+            usages: [{ label: 'Foto Dina' }],
+            can_force: false,
+          },
+        }
+      }
+      return base(path, options)
+    })
+    for (const box of wrapper.findAll('.pick input')) await box.setValue(true)
+    expect(wrapper.text()).toContain('2 dipilih')
+    await wrapper.find('.library-bar .btn.danger').trigger('click')
+    await wrapper.find('[role=dialog] .btn.danger').trigger('click')
+    await flushPromises()
     expect(wrapper.findAll('.media-card')).toHaveLength(1)
+    expect(wrapper.find('[role=dialog]').text()).toContain('Foto Dina')
+    expect(button('Tetap hapus')).toBeUndefined()
   })
 })

@@ -24,17 +24,41 @@ afterEach(() => {
 describe('Admin MediaView', () => {
   it('memuat pustaka dan mencari berdasarkan nama berkas atau teks alternatif', async () => {
     fetchMock.mockResolvedValue(json(200, { data: FILES }))
-    const wrapper = mount(MediaView)
+    const wrapper = mount(MediaView, { global: { stubs: { Teleport: true } } })
     await flushPromises()
-    expect(fetchMock.mock.calls[0][0]).toMatch(/\/admin\/media$/)
+    expect(fetchMock.mock.calls[0][0]).toMatch(/\/admin\/media\?page=1$/)
     expect(wrapper.findAll('.media-grid li')).toHaveLength(2)
 
+    vi.useFakeTimers()
+    fetchMock.mockResolvedValue(json(200, { data: [FILES[0]] }))
     await wrapper.find('input[type="search"]').setValue('gatra')
+    await vi.advanceTimersByTimeAsync(300)
+    vi.useRealTimers()
+    await flushPromises()
+    expect(fetchMock.mock.calls.at(-1)[0]).toContain('search=gatra')
     expect(wrapper.findAll('.media-grid li')).toHaveLength(1)
-    expect(wrapper.find('.media-grid img').attributes('alt')).toBe('Layar Gatra')
+    expect(wrapper.find('.media-grid li').text()).toContain('Layar Gatra')
+  })
 
-    await wrapper.find('input[type="search"]').setValue('tidak ada')
-    expect(wrapper.text()).toContain('Tidak ada berkas yang cocok.')
+  it('memuat halaman berikutnya dan menampilkan tempat pemakaian di detail', async () => {
+    const used = { ...FILES[0], mime_type: 'image/jpeg', size: 10 }
+    used.usages = [{ type: 'project', id: 3, label: 'Sampul proyek "Gatra"', scope: 'active' }]
+    fetchMock.mockResolvedValueOnce(json(200, { data: [used], meta: { total: 2, last_page: 2 } }))
+    const wrapper = mount(MediaView, {
+      global: { stubs: { Teleport: true, RouterLink: { template: '<a><slot /></a>' } } },
+    })
+    await flushPromises()
+    expect(wrapper.text()).toContain('2 berkas')
+
+    fetchMock.mockResolvedValueOnce(json(200, { data: FILES, meta: { total: 2, last_page: 2 } }))
+    const more = wrapper.findAll('button').find((b) => b.text() === 'Muat lebih banyak')
+    await more.trigger('click')
+    await flushPromises()
+    // Baris yang bergeser antarhalaman tidak tampil dua kali.
+    expect(wrapper.findAll('.media-grid li')).toHaveLength(2)
+
+    await wrapper.find('[aria-label="Buka detail sampul.jpg"]').trigger('click')
+    expect(wrapper.find('[role="dialog"]').text()).toContain('Sampul proyek "Gatra"')
   })
 
   it('menampilkan keadaan kosong dan gagal', async () => {

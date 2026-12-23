@@ -8,6 +8,10 @@
  * v-model: { id, url, alt } | null
  */
 import { ref } from 'vue'
+import ImageEditor from '@/components/media/ImageEditor.vue'
+import MediaPicker from '@/components/media/MediaPicker.vue'
+import { useImageEdit } from '@/composables/useImageEdit'
+import { fitForUpload } from '@/utils/imageCanvas'
 import AppButton from '@/components/AppButton.vue'
 import OrgLogo from '@/components/OrgLogo.vue'
 import { apiUpload } from '@/composables/useApi'
@@ -30,6 +34,24 @@ const loading = ref(false)
 const fileInput = ref(null)
 const localError = ref('')
 
+function use(media) {
+  localError.value = ''
+  model.value = { id: media.id, url: media.url, alt: media.alt_text ?? '' }
+}
+
+const picking = ref(false)
+const imageEdit = useImageEdit(props.endpoint, use)
+const { editing, busy: editBusy, error: editError } = imageEdit
+
+async function openEditor() {
+  localError.value = ''
+  try {
+    await imageEdit.open(model.value)
+  } catch (err) {
+    localError.value = err.message
+  }
+}
+
 async function onFile(event) {
   const file = event.target.files?.[0]
   event.target.value = ''
@@ -37,13 +59,13 @@ async function onFile(event) {
   localError.value = fileProblem(file)
   if (localError.value) return
   const body = new FormData()
-  body.append('file', file)
   const noun = props.noun.charAt(0).toUpperCase() + props.noun.slice(1)
   body.append('alt_text', props.org.trim() ? `${noun} ${props.org.trim()}` : props.label)
   loading.value = true
   try {
+    body.append('file', await fitForUpload(file))
     const { data: media } = await apiUpload(props.endpoint, body)
-    model.value = { id: media.id, url: media.url, alt: media.alt_text ?? '' }
+    use(media)
   } catch (err) {
     localError.value = uploadMessage(err)
   } finally {
@@ -77,6 +99,12 @@ async function onFile(event) {
         >
           {{ model ? `Ganti ${noun}` : `Unggah ${noun}` }}
         </AppButton>
+        <AppButton size="sm" variant="ghost" :disabled="loading" @click="picking = true">
+          Pilih dari Media
+        </AppButton>
+        <AppButton v-if="model?.id" size="sm" variant="ghost" icon="crop" @click="openEditor">
+          Edit
+        </AppButton>
         <AppButton
           v-if="model"
           type="button"
@@ -90,6 +118,23 @@ async function onFile(event) {
       </div>
       <span v-if="localError || error" class="err" role="alert">{{ localError || error }}</span>
     </div>
+    <MediaPicker
+      :open="picking"
+      :endpoint="endpoint"
+      :exclude="model?.id ? [model.id] : []"
+      @select="use"
+      @close="picking = false"
+    />
+    <ImageEditor
+      :open="Boolean(editing)"
+      :media="editing"
+      :endpoint="endpoint"
+      :ratio="1"
+      :busy="editBusy"
+      :error="editError"
+      @close="imageEdit.close"
+      @save="imageEdit.save"
+    />
   </div>
 </template>
 
