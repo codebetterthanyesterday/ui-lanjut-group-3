@@ -89,9 +89,12 @@ async function parseBody(response) {
 
 /**
  * Panggilan fetch mentah. Mengembalikan body JSON atau melempar ApiError.
- * Dipakai langsung bila tidak perlu state reaktif.
+ * Dipakai langsung bila tidak perlu state reaktif. `as: 'blob'` untuk isi berkas.
  */
-export async function apiFetch(path, { method = 'GET', body, query, headers = {}, signal } = {}) {
+export async function apiFetch(
+  path,
+  { method = 'GET', body, query, headers = {}, signal, as = 'json' } = {},
+) {
   const isFormData = typeof FormData !== 'undefined' && body instanceof FormData
   const finalHeaders = { Accept: 'application/json', ...headers }
   if (body !== undefined && !isFormData) finalHeaders['Content-Type'] = 'application/json'
@@ -107,6 +110,7 @@ export async function apiFetch(path, { method = 'GET', body, query, headers = {}
     throw new ApiError(0, STATUS_MESSAGES[0])
   }
 
+  if (response.ok && as === 'blob') return response.blob()
   const payload = await parseBody(response)
   if (response.ok) return payload
   throw failure(response.status, payload)
