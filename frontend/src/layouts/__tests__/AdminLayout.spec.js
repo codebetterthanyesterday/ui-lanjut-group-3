@@ -22,7 +22,17 @@ function crumbs(wrapper) {
 }
 
 beforeEach(() => {
+  // Jangan memanggil backend sungguhan: permintaan yang terlambat bisa terbawa ke tes berikutnya.
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response(null, { status: 503 })),
+  )
   useAuth().user.value = { id: 1, name: 'Fathin', email: 'admin@portofolio.test' }
+})
+
+afterEach(async () => {
+  await flushPromises()
+  vi.unstubAllGlobals()
 })
 
 describe('AdminLayout', () => {
