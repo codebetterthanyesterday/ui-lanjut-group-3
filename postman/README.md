@@ -56,7 +56,7 @@ Catatan: **Simpan pengaturan situs** mengganti seluruh pengaturan situs dengan i
 | 10 Admin Media | `GET/POST /admin/media` (unggah via form-data, contoh berkas di `fixtures/contoh-media.png`), `GET/PATCH/DELETE /admin/media/{id}`, `GET /admin/media/{id}/file`, `POST /admin/media/{id}/replace`, `POST /admin/media/{id}/restore`. `DELETE` pertama memindahkan ke Tempat Sampah, yang kedua menghapus permanen |
 | 11 Admin Kategori | `GET/POST /admin/categories`, `PATCH/DELETE /admin/categories/{id}` (ikon dari Media, E10-07) |
 | 12 Portal anggota (manual) | Autentikasi bersama, pengelolaan akun, draf, riwayat, proyek pribadi, media, unduhan dan pengajuan |
-| 13 Proyek tim (manual) | `GET/POST /member/team-projects`, `GET/PUT/DELETE /member/team-projects/{id}`, serta `changes`, `submission`, `members`, `membership`, dan `transfer` di bawahnya; `GET /admin/project-reviews`, `POST /admin/projects/{id}/review` |
+| 13 Proyek tim (manual) | `GET /member/categories`, `GET /member/colleagues`, `GET/POST /member/team-projects`, `GET/PUT/DELETE /member/team-projects/{id}`, serta `changes`, `submission`, `members`, `membership`, dan `transfer` di bawahnya; `GET /admin/project-reviews`, `POST /admin/projects/{id}/review` |
 | 99 Keluar | `POST /admin/logout` |
 
 ## Mencoba portal anggota
@@ -68,7 +68,7 @@ Folder 12 memuat 32 permintaan beserta contoh respons. Runner standar melewatiny
 3. **Baca profil dan versi** mengisi `portal_version` dan `portal_draft`. Ulangi setelah terbit, buang atau pulihkan. Unggah gambar untuk `portal_media` dan PDF untuk `portal_cv`. Jika tanpa berkas, gunakan nilai JSON null pada kedua kolom media. Uji hapus hanya dengan berkas bebas.
 4. Gunakan `portal_slug`, `portal_revision`, dan `portal_project` dari respons terkait. Pulihkan sebagai draf dan periksa profil terbit sebelum menerbitkan ulang. Buang database dan berkas uji setelah selesai.
 
-Folder 13 memuat 24 permintaan alur proyek dan dilewati runner standar dengan cara yang sama. Siapkan dua akun anggota aktif, isi `portal_member`, `portal_token`, `portal_member_2`, `portal_token_2`, dan `team_category` (ID kategori), login admin di folder 01, lalu jalankan berurutan.
+Folder 13 memuat 25 permintaan alur proyek dan dilewati runner standar dengan cara yang sama. Siapkan dua akun anggota aktif, isi `portal_member`, `portal_token`, `portal_member_2`, `portal_token_2`, dan `team_category` (ID kategori), login admin di folder 01, lalu jalankan berurutan.
 
 ## Aturan: setiap endpoint baru wajib masuk Postman
 

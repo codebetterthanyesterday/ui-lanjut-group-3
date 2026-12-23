@@ -36,7 +36,8 @@ Setiap proyek baru punya satu ketua. Proyek lama tetap dikelola admin sampai adm
 - Draf diubah langsung. Perubahan ketua atas proyek terbit disimpan di `projects.draft` dan baru menggantikan versi terbit setelah disetujui.
 - Isi terkunci bagi ketua selama pengajuan menunggu. Admin menyetujui atau mengembalikan dengan catatan. Admin yang langsung menerbitkan atau mengarsipkan proyek sekaligus menyelesaikan pengajuannya.
 - Setiap perubahan isi menaikkan `version`. Versi terbit sebelumnya disimpan di `project_revisions`. Ketua wajib mengirim `version` dan `draft_version`; admin boleh mengirim `version`.
-- Undangan ketua berstatus `invited`. Nama tampil publik hanya setelah `accepted`. Kontributor yang ditambahkan admin lewat editor langsung `accepted` sampai halaman konfirmasi tersedia.
+- Kontributor yang diundang ketua atau ditambahkan admin berstatus `invited`. Namanya tampil publik hanya setelah `accepted`. Admin bisa menambahkan anggota tanpa akun; karena tidak bisa menjawab, statusnya langsung `accepted`. Ketua hanya bisa mengundang anggota yang punya akun. Kontributor yang sudah tercantum sebelum aturan ini tidak perlu menjawab.
+- Ketua yang ditunjuk admin berlaku langsung. Serah terima dari ketua berlaku setelah penggantinya setuju, dan ketua baru bisa keluar setelah itu.
 - Perubahan tim, kontribusi, dan tampilan di profil berlaku langsung tanpa tinjauan.
 
 ### Langkah di panel
@@ -44,10 +45,10 @@ Setiap proyek baru punya satu ketua. Proyek lama tetap dikelola admin sampai adm
 1. Anggota membuka **Proyek saya → Proyek baru**. Judul cukup untuk menyimpan draf. Ringkasan, cerita, kategori, tahun, dan kontribusi ketua wajib sebelum **Ajukan**.
 2. Admin membuka pengajuan dari bagian **Menunggu tinjauan** di **Admin → Proyek**, lalu menyetujui atau mengembalikannya dengan catatan. Untuk proyek terbit, isi lama dan baru ditampilkan untuk tiap kolom yang berubah. Jumlah pengajuan yang menunggu tampil di **Ikhtisar**.
 3. Selama ditinjau, ketua hanya bisa membaca atau menarik pengajuan. Ketua meminta proyek terbit ditarik lewat menu titik tiga di editor.
+4. Ketua mengelola tim di bagian **Tim** pada editor: mengundang, membatalkan undangan, mengeluarkan kontributor, dan **Jadikan ketua**. Selama ditinjau, bagian ini tetap tersedia di bawah pratinjau.
+5. Undangan dan tawaran ketua tampil di **Ikhtisar** dan di urutan teratas **Proyek saya**. Kontributor menjawab, mengoreksi kontribusinya, dan keluar dari halaman proyek itu.
 
-Undangan kontributor dan serah terima ketua baru tersedia di API.
-
-Editor proyek admin mengirim `version`. Bila proyek berubah sejak editor dibuka, admin memilih memakai versi terbaru atau menimpanya. Editor juga memberi tahu bila ketua punya perubahan yang belum disetujui. Tim dan ketua hanya dikirim bila diubah, supaya perubahan dari anggota tidak tertimpa.
+Editor proyek admin mengirim `version`. Bila proyek berubah sejak editor dibuka, admin memilih memakai versi terbaru atau menimpanya. Editor juga memberi tahu bila ketua punya perubahan yang belum disetujui. Tim dan ketua hanya dikirim bila diubah, supaya perubahan dari anggota tidak tertimpa. `team_version` mendeteksi susunan tim atau kontribusi yang berubah; undangan yang diterima tidak dihitung sebagai perubahan.
 
 Migrasi `convert_project_proposals` mengubah usulan lama yang masih menunggu menjadi proyek berstatus ditinjau dengan pengusul sebagai ketua. Ringkasan usulan menjadi cerita proyek. Admin perlu mengembalikannya supaya ketua melengkapi isian lain. Usulan yang sudah dijawab tetap terbaca sebagai riwayat.
 
