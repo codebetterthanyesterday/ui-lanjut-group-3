@@ -75,18 +75,35 @@ async function expectNoSideScroll(page) {
   await expect.poll(extra).toBeLessThanOrEqual(0)
 }
 
-test('menu HP memuat Tentang, semua anggota, dan masuk admin', async ({ page }) => {
+test('Lainnya di dock memuat Tentang, semua anggota, dan masuk admin', async ({ page }) => {
   await setup(page)
   await page.goto('/')
-  await page.getByRole('button', { name: 'Menu', exact: true }).tap()
-  const menu = page.getByRole('dialog', { name: 'Menu' })
+  const dock = page.getByRole('navigation', { name: 'Navigasi bawah' })
+  await dock.getByRole('button', { name: 'Lainnya' }).tap()
+  const more = page.getByRole('dialog', { name: 'Lainnya' })
   for (const item of members)
-    await expect(menu.getByRole('link', { name: item.name })).toBeVisible()
-  await expect(menu.getByRole('link', { name: 'Masuk admin' })).toHaveAttribute('href', '/login')
+    await expect(more.getByRole('link', { name: item.name })).toBeVisible()
+  await expect(more.getByRole('link', { name: 'Masuk admin' })).toHaveAttribute('href', '/login')
 
-  await menu.getByRole('link', { name: 'Tentang' }).tap()
+  await more.getByRole('link', { name: 'Tentang' }).tap()
   await expect(page).toHaveURL('/about')
-  await expect(menu).toBeHidden()
+  await expect(more).toBeHidden()
+  await expect(dock.locator('.active')).toHaveText('Lainnya')
+})
+
+test('navigasi HP tidak dobel: tiap tujuan hanya punya satu tempat', async ({ page }) => {
+  await setup(page)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Lainnya' }).tap()
+  await expect(page.getByRole('dialog', { name: 'Lainnya' })).toBeVisible()
+  const targets = await page
+    .locator('.hdr a:visible, .dock a:visible, [role="dialog"] a:visible')
+    .evaluateAll((links) => links.map((a) => a.getAttribute('href')))
+  // Logo dan tab Beranda sama-sama ke "/": kebiasaan umum, bukan menu kedua.
+  const menu = targets.filter((href) => href !== '/')
+  expect(menu).toEqual([...new Set(menu)])
+  for (const path of ['/about', '/team', '/projects', '/contact', '/messages', '/login'])
+    expect(menu).toContain(path)
 })
 
 test('pita anggota: ketukan pertama membuka ringkasan, kedua membuka profil', async ({ page }) => {

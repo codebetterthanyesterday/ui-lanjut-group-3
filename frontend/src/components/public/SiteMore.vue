@@ -1,8 +1,8 @@
 <script setup>
 /**
- * Menu lengkap situs publik untuk HP dan tablet. Dock hanya memuat lima tab, jadi lembar ini
- * membawa sisanya yang di desktop ada di header: Tentang, daftar anggota, Pesan saya, dan masuk
- * admin. Props: open, items (menu header dari CMS), members, projectCount. Emit: close.
+ * Lembar "Lainnya" dari dock HP. Hanya memuat yang tidak ada di dock dan header HP, supaya
+ * tidak ada tautan yang dobel: sisa menu header (mis. Tentang), daftar anggota, masuk admin.
+ * Props: open, items, members, adminLabel. Emit: close.
  */
 import { RouterLink, useRoute } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
@@ -13,8 +13,6 @@ defineProps({
   open: { type: Boolean, default: false },
   items: { type: Array, default: () => [] },
   members: { type: Array, default: () => [] },
-  projectCount: { type: Number, default: null },
-  messageCount: { type: Number, default: 0 },
   adminLabel: { type: String, default: 'Masuk admin' },
 })
 defineEmits(['close'])
@@ -24,27 +22,22 @@ const isActive = (item) => item.match.includes(route.name)
 </script>
 
 <template>
-  <AppModal :open="open" title="Menu" @close="$emit('close')">
+  <AppModal :open="open" title="Lainnya" @close="$emit('close')">
     <!-- Klik tautan menutup lembar, termasuk bila tujuannya halaman yang sedang dibuka. -->
-    <div class="menu" @click="$event.target.closest('a') && $emit('close')">
-      <nav class="links" aria-label="Menu lengkap">
+    <div class="more" @click="$event.target.closest('a') && $emit('close')">
+      <nav v-if="items.length" class="links" aria-label="Tautan lain">
         <RouterLink
           v-for="item in items"
           :key="item.name"
           :to="{ name: item.name }"
           :class="{ active: isActive(item) }"
         >
-          {{ item.label
-          }}<sup v-if="item.name === 'team' && members.length">{{ members.length }}</sup
-          ><sup v-else-if="item.name === 'projects' && projectCount">{{ projectCount }}</sup>
-        </RouterLink>
-        <RouterLink :to="{ name: 'messages' }" :class="{ active: route.name === 'messages' }">
-          Pesan saya<sup v-if="messageCount">{{ messageCount }}</sup>
+          {{ item.label }}
         </RouterLink>
       </nav>
 
-      <section v-if="members.length" aria-labelledby="menu-members">
-        <h4 id="menu-members">Anggota</h4>
+      <section v-if="members.length" aria-labelledby="more-members">
+        <h4 id="more-members">Anggota</h4>
         <ul>
           <li v-for="m in members" :key="m.slug">
             <RouterLink :to="{ name: 'member-detail', params: { slug: m.slug } }" class="member">
@@ -70,13 +63,13 @@ const isActive = (item) => item.match.includes(route.name)
 </template>
 
 <style scoped>
-.menu {
+.more {
   display: grid;
   gap: var(--space-5);
   padding: 12px 24px 0;
 }
 
-.menu a {
+.more a {
   text-decoration: none;
 }
 
@@ -100,13 +93,6 @@ const isActive = (item) => item.match.includes(route.name)
   border-radius: var(--radius-md);
   background: var(--color-accent-lime);
   color: var(--color-on-accent);
-}
-
-.links sup {
-  align-self: flex-start;
-  margin: 8px 0 0 4px;
-  font-size: var(--text-xs);
-  letter-spacing: 0;
 }
 
 h4 {

@@ -1,27 +1,36 @@
 <script setup>
-import { computed } from 'vue'
+/**
+ * Satu-satunya navigasi HP: tab dari CMS (Dock HP) ditambah "Lainnya" untuk tautan yang belum
+ * punya tempat di dock. Pesan saya dan tema tetap di header, jadi tidak diulang di sini.
+ * Props: members (daftar cepat di lembar Lainnya).
+ */
+import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
-import { useMessages } from '@/composables/useMessages'
+import SiteMore from '@/components/public/SiteMore.vue'
 import { useSiteNav } from '@/composables/useSiteNav'
+
+defineProps({
+  members: { type: Array, default: () => [] },
+})
 
 const route = useRoute()
 
 // Label, urutan, dan tab yang tampil dari CMS. match = rute yang membuat tab aktif.
-const { dock: baseTabs } = useSiteNav()
-const { myMessageCount, repliedCount } = useMessages()
+const { global, header, dock: tabs } = useSiteNav()
 
-const tabs = computed(() => {
-  if (myMessageCount.value > 0 || route.name === 'messages') {
-    return [
-      ...baseTabs.value,
-      { name: 'messages', label: 'Pesan', icon: 'inbox', match: ['messages'] },
-    ]
-  }
-  return baseTabs.value
-})
+/** Tautan menu header yang tidak ada di dock, mis. Tentang. */
+const moreItems = computed(() =>
+  header.value.filter((item) => !tabs.value.some((tab) => tab.name === item.name)),
+)
+const inMore = computed(() => moreItems.value.some((item) => item.match.includes(route.name)))
+const isActive = (tab) => !inMore.value && tab.match.includes(route.name)
 
-const isActive = (tab) => tab.match.includes(route.name)
+const moreOpen = ref(false)
+watch(
+  () => route.fullPath,
+  () => (moreOpen.value = false),
+)
 </script>
 
 <template>
@@ -36,9 +45,27 @@ const isActive = (tab) => tab.match.includes(route.name)
     >
       <AppIcon :name="tab.icon" :size="21" />
       <span class="lb">{{ tab.label }}</span>
-      <span v-if="tab.name === 'messages' && repliedCount" class="bd">{{ repliedCount }}</span>
     </RouterLink>
+    <button
+      type="button"
+      :class="{ active: inMore }"
+      aria-label="Lainnya"
+      aria-haspopup="dialog"
+      :aria-expanded="moreOpen"
+      @click="moreOpen = true"
+    >
+      <AppIcon name="dots" :size="21" :stroke-width="3" />
+      <span class="lb">Lainnya</span>
+    </button>
   </nav>
+
+  <SiteMore
+    :open="moreOpen"
+    :items="moreItems"
+    :members="members"
+    :admin-label="global.nav.admin_label"
+    @close="moreOpen = false"
+  />
 </template>
 
 <style scoped>
@@ -64,7 +91,7 @@ const isActive = (tab) => tab.match.includes(route.name)
     max-width: calc(100% - 24px);
   }
 
-  .dock a {
+  .dock :is(a, button) {
     position: relative;
     display: flex;
     align-items: center;
@@ -76,6 +103,9 @@ const isActive = (tab) => tab.match.includes(route.name)
     font-size: var(--text-sm);
     white-space: nowrap;
     text-decoration: none;
+    border: 0;
+    background: none;
+    cursor: pointer;
     transition:
       background var(--duration-slow) var(--ease-out),
       color var(--duration-base),
@@ -83,10 +113,11 @@ const isActive = (tab) => tab.match.includes(route.name)
   }
 
   /* Label hanya muncul di tab aktif: pil melebar dengan animasi */
-  .dock a .lb {
+  .dock .lb {
     display: inline-block;
     max-width: 0;
     overflow: hidden;
+    text-overflow: ellipsis;
     opacity: 0;
     transition:
       max-width var(--duration-slow) var(--ease-out),
@@ -94,39 +125,24 @@ const isActive = (tab) => tab.match.includes(route.name)
       margin var(--duration-slow) var(--ease-out);
   }
 
-  .dock a.active {
+  .dock .active {
     background: var(--color-accent-lime);
     color: var(--color-on-accent);
     padding: 0 16px 0 14px;
   }
 
-  .dock a.active .lb {
+  .dock .active .lb {
     max-width: 90px;
     opacity: 1;
     margin-left: 8px;
   }
 
-  .dock a:not(.active) {
+  .dock :is(a, button):not(.active) {
     min-width: 47px;
   }
 
-  .dock a:active {
+  .dock :is(a, button):active {
     transform: scale(0.92);
-  }
-
-  .dock .bd {
-    position: absolute;
-    top: 6px;
-    right: 6px;
-    min-width: 16px;
-    height: 16px;
-    padding: 0 4px;
-    border-radius: 8px;
-    background: var(--color-accent-sage);
-    color: var(--color-on-accent);
-    font-size: 10px;
-    display: grid;
-    place-items: center;
   }
 }
 
@@ -136,16 +152,16 @@ const isActive = (tab) => tab.match.includes(route.name)
     gap: 2px;
   }
 
-  .dock a:not(.active) {
+  .dock :is(a, button):not(.active) {
     min-width: 44px;
     padding-inline: 11px;
   }
 
-  .dock a.active {
+  .dock .active {
     padding: 0 12px 0 11px;
   }
 
-  .dock a.active .lb {
+  .dock .active .lb {
     margin-left: 6px;
   }
 }
@@ -157,7 +173,7 @@ const isActive = (tab) => tab.match.includes(route.name)
     padding: 4px;
   }
 
-  .dock a {
+  .dock :is(a, button) {
     height: 44px;
   }
 }

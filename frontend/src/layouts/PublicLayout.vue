@@ -44,7 +44,7 @@ watch(() => route.fullPath, resetBreadcrumbLabel)
       </RouterView>
     </main>
 
-    <SiteDock />
+    <SiteDock :members="members" />
   </div>
 </template>
 

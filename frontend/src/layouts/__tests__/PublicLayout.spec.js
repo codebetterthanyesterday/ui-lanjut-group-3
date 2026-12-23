@@ -186,6 +186,18 @@ describe('PublicLayout', () => {
       expect(tabs[1].classes()).toContain('active')
     })
 
+    it('menu header yang tidak ada di dock pindah ke lembar Lainnya', async () => {
+      ;({ wrapper } = await mountAt('/team'))
+      const more = wrapper.find('nav.dock button')
+      expect(more.classes()).toContain('active')
+
+      await more.trigger('click')
+      const links = [...document.querySelectorAll('[role="dialog"] .links a')]
+
+      // Kontak sudah ada di dock; Tentang disembunyikan dari CMS.
+      expect(links.map((a) => a.textContent.trim())).toEqual(['Portofolio', 'Orang'])
+    })
+
     it('footer memakai identitas, judul kolom, dan hak cipta dari CMS', async () => {
       ;({ wrapper } = await mountAt('/'))
       const footer = wrapper.find('footer')
