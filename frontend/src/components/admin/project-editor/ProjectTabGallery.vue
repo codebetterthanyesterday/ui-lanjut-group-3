@@ -37,6 +37,7 @@ function updateGallery(value) {
 <style scoped>
 .tab-grid {
   display: grid;
-  gap: var(--space-4);
+  gap: 18px;
+  min-width: 0;
 }
 </style>

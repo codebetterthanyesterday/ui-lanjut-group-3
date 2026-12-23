@@ -12,14 +12,17 @@ const props = defineProps({
   withLevel: { type: Boolean, default: true },
   placeholder: { type: String, default: 'Contoh: Vue.js' },
   maxItems: { type: Number, default: 20 },
+  maxLength: { type: Number, default: 50 },
+  addLabel: { type: String, default: 'Nama skill baru' },
   errors: { type: Object, default: () => ({}) },
   errorPrefix: { type: String, default: 'skills' },
 })
 
 const emit = defineEmits(['update:modelValue'])
 
+// Skill baru mulai dari 80; tingkatnya langsung bisa digeser di barisnya.
+const DEFAULT_LEVEL = 80
 const draftName = ref('')
-const draftLevel = ref(80)
 const localNotice = ref('')
 
 function clampLevel(val) {
@@ -50,10 +53,9 @@ function addChip() {
     return
   }
 
-  const entry = props.withLevel ? { name, level: clampLevel(draftLevel.value) } : name
+  const entry = props.withLevel ? { name, level: DEFAULT_LEVEL } : name
   emit('update:modelValue', [...props.modelValue, entry])
   draftName.value = ''
-  draftLevel.value = 80
 }
 
 function move(index, delta) {
@@ -104,65 +106,68 @@ function errorFor(index) {
 
 <template>
   <div class="chip-input">
-    <div v-if="modelValue.length" class="chip-list">
-      <div
+    <ul v-if="modelValue.length" :class="withLevel ? 'skill-list' : 'chip-list'">
+      <li
         v-for="(item, index) in modelValue"
         :key="`${itemName(item)}-${index}`"
-        class="chip-item"
+        :class="withLevel ? 'skill-item' : 'chip-item'"
       >
-        <template v-if="editable">
-          <button
-            type="button"
-            class="rm"
-            :disabled="index === 0"
-            :aria-label="'Naikkan ' + itemName(item)"
-            @click="move(index, -1)"
-          >
-            ↑
-          </button>
-          <button
-            type="button"
-            class="rm"
-            :disabled="index === modelValue.length - 1"
-            :aria-label="'Turunkan ' + itemName(item)"
-            @click="move(index, 1)"
-          >
-            ↓
-          </button>
-          <input
-            class="skill-name"
-            maxlength="50"
-            :aria-label="'Nama skill ' + (index + 1)"
-            :value="itemName(item)"
-            @change="rename(index, $event)"
-            @keydown.enter.prevent="$event.target.blur()"
-          />
-        </template>
+        <input
+          v-if="editable"
+          class="skill-name"
+          maxlength="50"
+          :aria-label="'Nama skill ' + (index + 1)"
+          :value="itemName(item)"
+          @change="rename(index, $event)"
+          @keydown.enter.prevent="$event.target.blur()"
+        />
         <span v-else class="chip-name">{{ itemName(item) }}</span>
-        <label v-if="withLevel" class="level-wrap">
-          <span class="sr-only">Level {{ itemName(item) }}</span>
+        <span v-if="withLevel" class="level-wrap">
           <input
-            type="number"
+            type="range"
             min="0"
             max="100"
+            step="5"
             class="level-inp"
             :value="item.level ?? 80"
             :aria-label="`Level ${itemName(item)}`"
             @input="updateLevel(index, $event.target.value)"
           />
-          <span class="pct">%</span>
-        </label>
-        <button
-          type="button"
-          class="rm"
-          :aria-label="`Hapus ${itemName(item)}`"
-          @click="removeChip(index)"
-        >
-          <AppIcon name="x" :size="14" />
-        </button>
+          <output>{{ item.level ?? 80 }}</output>
+        </span>
+        <span class="item-acts">
+          <template v-if="editable">
+            <button
+              type="button"
+              class="rm"
+              :disabled="index === 0"
+              :aria-label="'Naikkan ' + itemName(item)"
+              @click="move(index, -1)"
+            >
+              <AppIcon name="chevU" :size="16" />
+            </button>
+            <button
+              type="button"
+              class="rm"
+              :disabled="index === modelValue.length - 1"
+              :aria-label="'Turunkan ' + itemName(item)"
+              @click="move(index, 1)"
+            >
+              <AppIcon name="chevD" :size="16" />
+            </button>
+          </template>
+          <button
+            type="button"
+            class="rm"
+            :aria-label="`Hapus ${itemName(item)}`"
+            @click="removeChip(index)"
+          >
+            <AppIcon name="x" :size="14" />
+          </button>
+        </span>
         <span v-if="errorFor(index)" class="chip-err">{{ errorFor(index) }}</span>
-      </div>
-    </div>
+      </li>
+    </ul>
 
     <div class="add-row">
       <input
@@ -170,27 +175,14 @@ function errorFor(index) {
         type="text"
         class="inp name-inp"
         :placeholder="placeholder"
-        maxlength="50"
-        aria-label="Nama skill baru"
+        :maxlength="maxLength"
+        :aria-label="addLabel"
         @keydown.enter.prevent="addChip"
       />
-      <label v-if="withLevel" class="add-level">
-        <span class="sr-only">Level skill baru</span>
-        <input
-          v-model.number="draftLevel"
-          type="number"
-          min="0"
-          max="100"
-          class="inp lvl-inp"
-          aria-label="Level skill baru"
-          @keydown.enter.prevent="addChip"
-        />
-        <span>/100</span>
-      </label>
       <AppButton variant="soft" size="sm" icon="plus" @click="addChip">Tambah</AppButton>
     </div>
 
-    <p v-if="localNotice" class="notice" role="status">{{ localNotice }}</p>
+    <p v-if="localNotice" class="add-note" role="status">{{ localNotice }}</p>
   </div>
 </template>
 
@@ -198,25 +190,15 @@ function errorFor(index) {
 .chip-input {
   display: grid;
   gap: var(--space-3);
+  min-width: 0;
 }
 
-.skill-name {
-  min-width: 0;
-  width: 7rem;
-  background: transparent;
-  border: none;
-  color: inherit;
-  font: inherit;
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.chip-item:has(.skill-name) {
-  max-width: 100%;
-}
-.chip-item .rm {
-  flex-shrink: 0;
-}
-.rm:disabled {
-  opacity: 0.4;
-}
+
 .chip-list {
   display: flex;
   flex-wrap: wrap;
@@ -226,91 +208,123 @@ function errorFor(index) {
 .chip-item {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 8px 6px 14px;
-  border-radius: var(--radius-pill);
-  border: 1.5px solid var(--color-line-strong);
-  background: var(--color-surface);
-  font-size: var(--text-sm);
-  font-weight: 700;
+  gap: 4px;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 0 4px 0 14px;
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-2);
+  font-weight: var(--weight-semibold);
+}
+
+.skill-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) auto;
+  align-items: center;
+  gap: 0 14px;
+  min-height: 48px;
+}
+
+.skill-item + .skill-item {
+  border-top: 1px solid var(--color-line);
+}
+
+.skill-item .chip-name,
+.skill-name {
+  font-weight: var(--weight-semibold);
+}
+
+.skill-name {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
 }
 
 .level-wrap {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 2px;
-  padding: 2px 8px;
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-2);
+  gap: 12px;
 }
 
 .level-inp {
-  width: 44px;
-  border: 0;
-  background: transparent;
-  text-align: right;
-  font-weight: 700;
-  font-size: var(--text-xs);
-  outline: none;
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--color-ink);
 }
 
-.pct {
-  font-size: 11px;
+output {
+  width: 28px;
   color: var(--color-muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.item-acts {
+  display: flex;
 }
 
 .rm {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  border: 0;
-  background: transparent;
-  color: var(--color-muted);
   display: grid;
+  flex: none;
   place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--color-muted);
   cursor: pointer;
 }
 
+.chip-item .rm {
+  width: 28px;
+  height: 28px;
+}
+
 .rm:hover {
-  background: var(--color-danger-bg);
-  color: var(--color-danger);
+  color: var(--color-ink);
+}
+
+.rm:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
 }
 
 .chip-err {
+  grid-column: 1 / -1;
   color: var(--color-danger);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .add-row {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
   align-items: center;
+  gap: var(--space-2);
 }
 
 .name-inp {
-  flex: 1 1 200px;
-  min-height: 44px !important;
+  flex: 1;
 }
 
-.add-level {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--text-xs);
-  font-weight: 700;
+.add-note {
   color: var(--color-muted);
+  font-size: var(--text-sm);
 }
 
-.lvl-inp {
-  width: 78px !important;
-  min-height: 44px !important;
-  text-align: center;
-}
+@media (max-width: 600px) {
+  .skill-item {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-block: 6px;
+  }
 
-.notice {
-  font-size: var(--text-xs);
-  font-weight: 700;
-  color: var(--color-muted);
+  .skill-item .level-wrap {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
 }
 </style>

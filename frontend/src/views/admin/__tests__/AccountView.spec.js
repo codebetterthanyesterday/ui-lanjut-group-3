@@ -42,12 +42,12 @@ describe('AccountView', () => {
 
   it('memisahkan profil dan keamanan menjadi dua bagian berlabel', () => {
     const wrapper = mount(AccountView)
-    const panels = wrapper.findAll('.account-grid > .account-panel')
-    expect(panels).toHaveLength(2)
-    expect(panels[0].attributes('aria-labelledby')).toBe('profile-title')
-    expect(panels[0].find('#profile-title').text()).toBe('Profil akun')
-    expect(panels[1].attributes('aria-labelledby')).toBe('security-title')
-    expect(panels[1].find('#security-title').text()).toBe('Ganti kata sandi')
+    const titles = wrapper.findAll('h2 button')
+    expect(titles.map((title) => title.find('.collapse-title').text())).toEqual([
+      'Profil akun',
+      'Kata sandi',
+    ])
+    expect(titles.map((title) => title.attributes('aria-expanded'))).toEqual(['true', 'true'])
   })
 
   it('validasi lokal: kolom kosong, sandi pendek, konfirmasi beda', async () => {

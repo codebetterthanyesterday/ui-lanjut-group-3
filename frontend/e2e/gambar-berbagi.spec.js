@@ -3,6 +3,7 @@ import { mockApi, seedSession, VALID_TOKEN } from './support/mock-api'
 import { mockMembers } from './support/mock-members'
 import { mockPages } from './support/mock-pages'
 import { mockProjects } from './support/mock-projects'
+import { openSection } from './support/panel.js'
 
 const meta = (page, selector) =>
   page.locator(`head meta[${selector}]`).evaluateAll((tags) => tags.map((t) => t.content))
@@ -20,6 +21,7 @@ test('gambar berbagi diisi di CMS lalu menjadi og:image halaman publik', async (
   await mockPages(page)
   await seedSession(page, VALID_TOKEN)
   await page.goto('/admin/pages/home')
+  await openSection(page, 'SEO')
 
   const field = page.locator('[data-path="seo.image"]')
   await field.getByLabel('Atau tempel URL gambar').fill('/og-default.png')

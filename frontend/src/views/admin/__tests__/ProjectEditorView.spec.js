@@ -25,6 +25,9 @@ async function mountEditor(path = '/admin/projects/new', id = null) {
   return { wrapper, router }
 }
 
+const openSections = (wrapper) =>
+  wrapper.findAll('.collapse.open .collapse-title').map((title) => title.text())
+
 let fetchMock
 
 beforeEach(() => {
@@ -42,7 +45,7 @@ afterEach(() => {
 })
 
 describe('ProjectEditorView', () => {
-  it('merender 5 tab dan berpindah antar tab Info, Cerita, Galeri, Tim, SEO', async () => {
+  it('merender 5 bagian; Buka semua dan Ciutkan semua mengatur seluruhnya', async () => {
     fetchMock
       .mockResolvedValueOnce(jsonResponse(200, { data: [] }))
       .mockResolvedValueOnce(jsonResponse(200, { data: [], meta: { total: 0 } }))
@@ -50,21 +53,29 @@ describe('ProjectEditorView', () => {
 
     const { wrapper } = await mountEditor()
 
-    const tabs = wrapper.findAll('.tab-btn')
-    expect(tabs.map((t) => t.text())).toEqual(['Info', 'Cerita', 'Galeri', 'Tim', 'SEO'])
+    expect(wrapper.findAll('.collapse-title').map((t) => t.text())).toEqual([
+      'Informasi',
+      'Cerita',
+      'Gambar',
+      'Tim',
+      'SEO',
+    ])
+    expect(openSections(wrapper)).toEqual(['Informasi'])
     expect(wrapper.find('input[placeholder*="Sistem Informasi"]').exists()).toBe(true)
 
-    await tabs[1].trigger('click')
     expect(wrapper.find('textarea[placeholder*="Ceritakan"]').exists()).toBe(true)
 
-    await tabs[2].trigger('click')
     expect(wrapper.text()).toContain('Tarik gambar ke sini')
 
-    await tabs[3].trigger('click')
     expect(wrapper.text()).toContain('Pilih anggota tim')
 
-    await tabs[4].trigger('click')
     expect(wrapper.text()).toContain('Pratinjau hasil pencarian')
+
+    const toggle = wrapper.find('.editor-tools .text-button')
+    await toggle.trigger('click')
+    expect(openSections(wrapper)).toHaveLength(5)
+    await toggle.trigger('click')
+    expect(openSections(wrapper)).toHaveLength(0)
   })
 
   it('menyimpan proyek baru dan mengarahkan ke daftar proyek', async () => {
@@ -72,7 +83,9 @@ describe('ProjectEditorView', () => {
       .mockResolvedValueOnce(jsonResponse(200, { data: [] }))
       .mockResolvedValueOnce(jsonResponse(200, { data: [], meta: { total: 0 } }))
       .mockResolvedValueOnce(jsonResponse(200, { data: [] })) // kategori (E10-07)
-      .mockResolvedValueOnce(jsonResponse(201, { data: { id: 15, slug: 'proyek-uji', title: 'Proyek Uji' } }))
+      .mockResolvedValueOnce(
+        jsonResponse(201, { data: { id: 15, slug: 'proyek-uji', title: 'Proyek Uji' } }),
+      )
 
     const { wrapper, router } = await mountEditor()
 
@@ -111,7 +124,9 @@ describe('ProjectEditorView', () => {
       .mockResolvedValueOnce(jsonResponse(200, { data: [], meta: { total: 0 } }))
       .mockResolvedValueOnce(jsonResponse(200, { data: [] })) // kategori (E10-07)
       .mockResolvedValueOnce(
-        jsonResponse(201, { data: { id: 20, slug: 'karya-baru', title: 'Karya Baru', status: 'published' } }),
+        jsonResponse(201, {
+          data: { id: 20, slug: 'karya-baru', title: 'Karya Baru', status: 'published' },
+        }),
       )
 
     const { wrapper, router } = await mountEditor()
@@ -128,7 +143,7 @@ describe('ProjectEditorView', () => {
     })
   })
 
-  it('galat 422 dari server memindahkan tab ke lokasi kolom yang salah', async () => {
+  it('galat 422 dari server membuka bagian yang berisi kolom yang salah', async () => {
     fetchMock
       .mockResolvedValueOnce(jsonResponse(200, { data: [] }))
       .mockResolvedValueOnce(jsonResponse(200, { data: [], meta: { total: 0 } }))
@@ -147,7 +162,7 @@ describe('ProjectEditorView', () => {
     await publishBtn.trigger('click')
     await flushPromises()
 
-    expect(wrapper.find('.tab-btn.active').text()).toBe('SEO')
+    expect(openSections(wrapper)).toContain('SEO')
     expect(wrapper.text()).toContain('Judul SEO terlalu panjang.')
   })
 
@@ -215,7 +230,6 @@ describe('ProjectEditorView', () => {
     const { wrapper } = await mountEditor('/admin/projects/5', '5')
     expect(wrapper.find('input[placeholder*="Sistem Informasi"]').element.value).toBe('Gatra Tiket')
 
-    await wrapper.findAll('.tab-btn')[2].trigger('click')
     expect(wrapper.find('.uploader .preview img').attributes('src')).toBe(project.cover.url)
     expect(wrapper.find('.uploader input[type="text"]').element.value).toBe('Layar Gatra')
   })
@@ -243,7 +257,6 @@ describe('ProjectEditorView', () => {
     })
 
     const { wrapper } = await mountEditor('/admin/projects/6', '6')
-    await wrapper.findAll('.tab-btn')[2].trigger('click')
     const captions = wrapper.findAll('.gallery-editor .caption input')
     expect(captions.map((c) => c.element.value)).toEqual(['Halaman masuk', ''])
 
@@ -258,5 +271,26 @@ describe('ProjectEditorView', () => {
       { media_id: 31, caption: 'Halaman masuk' },
     ])
   })
-})
 
+  it('teknologi dan poin sorotan disimpan sebagai teks, sesuai aturan API', async () => {
+    fetchMock.mockImplementation(async () => jsonResponse(200, { data: [], meta: { total: 0 } }))
+    const { wrapper } = await mountEditor()
+    await wrapper.find('input[placeholder*="Sistem Informasi"]').setValue('Karya Baru')
+    for (const [label, value] of [
+      ['Teknologi baru', 'Vue 3'],
+      ['Poin sorotan baru', 'Beli tiket dalam 3 langkah'],
+    ]) {
+      const input = wrapper.find(`input[aria-label="${label}"]`)
+      await input.setValue(value)
+      await input.trigger('keydown', { key: 'Enter' })
+    }
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+
+    const post = fetchMock.mock.calls.find(([, options]) => options?.method === 'POST')
+    expect(JSON.parse(post[1].body)).toMatchObject({
+      stack: ['Vue 3'],
+      highlights: ['Beli tiket dalam 3 langkah'],
+    })
+  })
+})

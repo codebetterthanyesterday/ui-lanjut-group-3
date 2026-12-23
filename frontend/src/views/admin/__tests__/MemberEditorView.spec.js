@@ -111,7 +111,7 @@ describe('MemberEditorView', () => {
 
     const { wrapper } = await mountEditor('/admin/members/5', '5')
     expect(wrapper.find('input[placeholder="Contoh: Junhaikal"]').element.value).toBe('Junhaikal')
-    expect(wrapper.find('.chip-item').text()).toContain('Laravel')
+    expect(wrapper.find('.skill-item').text()).toContain('Laravel')
     expect(wrapper.find('.rep-row').text()).toContain('Backend Developer')
 
     await wrapper.find('input[placeholder="Bandung"]').setValue('Jakarta')

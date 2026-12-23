@@ -7,10 +7,12 @@
  */
 import { computed, onMounted, reactive, ref } from 'vue'
 import AppButton from '@/components/AppButton.vue'
+import AppIcon from '@/components/AppIcon.vue'
 import AppModal from '@/components/AppModal.vue'
 import CategoryIcon from '@/components/CategoryIcon.vue'
 import FormField from '@/components/FormField.vue'
 import UiState from '@/components/UiState.vue'
+import ActionMenu from '@/components/admin/ActionMenu.vue'
 import AdminTable from '@/components/admin/AdminTable.vue'
 import LogoField from '@/components/admin/LogoField.vue'
 import { useCategories } from '@/composables/useCategories'
@@ -23,7 +25,7 @@ const { toast } = useToast()
 const columns = [
   { key: 'name', label: 'Kategori' },
   { key: 'slug', label: 'Slug' },
-  { key: 'project_count', label: 'Proyek' },
+  { key: 'project_count', label: 'Proyek', mobile: true },
   { key: 'actions', label: 'Aksi' },
 ]
 
@@ -96,66 +98,62 @@ onMounted(load)
 <template>
   <section class="page">
     <header class="ahead">
-      <div>
-        <small>Proyek</small>
-        <h1>Kategori</h1>
-        <p>Kelompokkan proyek dan beri ikon untuk filter di halaman Karya.</p>
-      </div>
-      <AppButton variant="accent" icon="plus" class="add" @click="openForm()">
-        Tambah kategori
-      </AppButton>
+      <h1>Kategori</h1>
+      <AppButton icon="plus" class="add" @click="openForm()">Tambah kategori</AppButton>
     </header>
 
-    <UiState
-      :loading="loading || (!loaded && !error)"
-      :error="error"
-      :empty="loaded && categories.length === 0"
-      :rows="4"
-      error-title="Gagal memuat kategori"
-      empty-title="Belum ada kategori"
-      empty-text="Tambahkan kategori pertama, lalu pilih di editor proyek."
-      empty-icon="tag"
-      @retry="load"
-    >
-      <template #empty-actions>
-        <AppButton icon="plus" @click="openForm()">Tambah kategori</AppButton>
-      </template>
+    <div class="leaf">
+      <UiState
+        :loading="loading || (!loaded && !error)"
+        :error="error"
+        :empty="loaded && categories.length === 0"
+        :rows="4"
+        error-title="Gagal memuat kategori"
+        empty-title="Belum ada kategori"
+        empty-text="Tambahkan kategori pertama, lalu pilih di editor proyek."
+        empty-icon="tag"
+        @retry="load"
+      >
+        <template #empty-actions>
+          <AppButton icon="plus" @click="openForm()">Tambah kategori</AppButton>
+        </template>
 
-      <AdminTable :columns="columns" :rows="categories" caption="Daftar kategori proyek">
-        <template #cell-name="{ row }">
-          <div class="name-cell">
-            <CategoryIcon :icon="row.icon" :name="row.name" :slug="row.slug" class="icon" />
-            <b>{{ row.name }}</b>
-          </div>
-        </template>
-        <template #cell-slug="{ row }">
-          <code>{{ row.slug }}</code>
-        </template>
-        <template #cell-project_count="{ row }"> {{ row.project_count ?? 0 }} proyek </template>
-        <template #cell-actions="{ row }">
-          <div class="acts">
-            <AppButton
-              size="sm"
-              variant="soft"
-              icon="edit"
-              :aria-label="`Ubah kategori ${row.name}`"
-              @click="openForm(row)"
-            >
-              Ubah
-            </AppButton>
-            <AppButton
-              size="sm"
-              variant="ghost"
-              icon="trash"
-              :aria-label="`Hapus kategori ${row.name}`"
-              @click="deleting = row"
-            >
-              Hapus
-            </AppButton>
-          </div>
-        </template>
-      </AdminTable>
-    </UiState>
+        <AdminTable :columns="columns" :rows="categories" caption="Daftar kategori proyek">
+          <template #cell-name="{ row }">
+            <div class="name-cell">
+              <CategoryIcon :icon="row.icon" :name="row.name" :slug="row.slug" class="icon" />
+              <b>{{ row.name }}</b>
+            </div>
+          </template>
+          <template #cell-slug="{ row }">
+            <code>{{ row.slug }}</code>
+          </template>
+          <template #cell-project_count="{ row }">
+            <span class="line-meta count">{{ row.project_count ?? 0 }} proyek</span>
+          </template>
+          <template #cell-actions="{ row }">
+            <ActionMenu :label="`Aksi ${row.name}`">
+              <button
+                type="button"
+                :aria-label="`Ubah kategori ${row.name}`"
+                @click="openForm(row)"
+              >
+                <AppIcon name="edit" :size="18" />Ubah
+              </button>
+              <hr />
+              <button
+                type="button"
+                class="danger"
+                :aria-label="`Hapus kategori ${row.name}`"
+                @click="deleting = row"
+              >
+                <AppIcon name="trash" :size="18" />Hapus
+              </button>
+            </ActionMenu>
+          </template>
+        </AdminTable>
+      </UiState>
+    </div>
 
     <AppModal
       :open="Boolean(editing)"
@@ -216,41 +214,10 @@ onMounted(load)
 </template>
 
 <style scoped>
-.ahead {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: var(--space-4);
-  flex-wrap: wrap;
-  padding-bottom: var(--space-4);
-  border-bottom: 1.5px solid var(--color-ink);
-  margin-bottom: var(--space-5);
-}
-
-.ahead small {
-  font-weight: 700;
-  color: var(--color-muted);
-}
-
-.ahead h1 {
-  font-size: clamp(36px, 5vw, 64px);
-  font-weight: var(--weight-black);
-  letter-spacing: -0.05em;
-  line-height: 0.92;
-  margin-top: 6px;
-}
-
-.ahead p {
-  color: var(--color-muted);
-  margin-top: var(--space-2);
-  font-weight: var(--weight-semibold);
-}
-
 .name-cell {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  min-width: 180px;
+  gap: 14px;
 }
 
 .name-cell .icon {
@@ -258,14 +225,8 @@ onMounted(load)
 }
 
 code {
-  font-size: var(--text-sm);
   color: var(--color-muted);
-}
-
-.acts {
-  display: flex;
-  gap: var(--space-2);
-  flex-wrap: wrap;
+  font-size: var(--text-sm);
 }
 
 .cat-form {
@@ -277,5 +238,11 @@ code {
 .hint {
   color: var(--color-muted);
   font-size: var(--text-sm);
+}
+
+@media (max-width: 860px) {
+  .count {
+    margin-left: 50px;
+  }
 }
 </style>

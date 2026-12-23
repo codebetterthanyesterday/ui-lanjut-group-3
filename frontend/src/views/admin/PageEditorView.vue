@@ -14,6 +14,9 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
+import ActionMenu from '@/components/admin/ActionMenu.vue'
+import CollapseSection from '@/components/admin/CollapseSection.vue'
+import EditorBar from '@/components/admin/EditorBar.vue'
 import AppModal from '@/components/AppModal.vue'
 import FormField from '@/components/FormField.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
@@ -22,14 +25,14 @@ import CmsField from '@/components/cms/CmsField.vue'
 import FieldSearch from '@/components/cms/FieldSearch.vue'
 import PagePreview from '@/components/cms/PagePreview.vue'
 import RevisionPanel from '@/components/cms/RevisionPanel.vue'
-import SectionOrder from '@/components/cms/SectionOrder.vue'
 import SeoPreview from '@/components/cms/SeoPreview.vue'
 import { fieldId } from '@/components/cms/fieldId'
 import { setBreadcrumbLabel } from '@/composables/useBreadcrumb'
 import { getPage } from '@/content'
 import { clone, getPath } from '@/content/diff'
-import { normalizeLayout } from '@/content/layout'
 import { usePageEditor } from '@/composables/usePageEditor'
+import { useSectionOrder } from '@/composables/useSectionOrder'
+import { useSections } from '@/composables/useSections'
 import { useToast } from '@/composables/useToast'
 
 const props = defineProps({
@@ -46,9 +49,6 @@ const {
   loading,
   saving,
   publishing,
-  discarding,
-  restoring,
-  scheduling,
   busy,
   error,
   saveError,
@@ -66,10 +66,34 @@ const status = computed(() => {
   return 'default'
 })
 
-// Seksi yang disembunyikan lewat Susunan seksi (E9-14) ditandai di judul fieldset-nya.
-const hiddenSections = computed(() =>
-  page.layout ? normalizeLayout(page.layout, form.value.layout).hidden : [],
+// ---- Susunan seksi (E9-14): urutan & tampil/sembunyi diatur langsung di barisnya ----
+const order = useSectionOrder(
+  page.layout ?? [],
+  () => form.value.layout,
+  (layout) => (form.value.layout = layout),
 )
+
+/** Seksi yang bisa diatur mengikuti urutan pilihan; sisanya tetap di tempat bawaannya. */
+const sectionNames = computed(() => {
+  const queue = [...order.layout.value.order]
+  return Object.keys(page.sections).map((name) => (order.isMovable(name) ? queue.shift() : name))
+})
+
+const { open, allOpen, reveal, toggleAll } = useSections(
+  Object.keys(page.sections),
+  Object.keys(page.sections).slice(0, 1),
+)
+const invalidSections = computed(
+  () => new Set(Object.keys(fieldErrors.value).map((key) => key.split('.')[0])),
+)
+
+/** Cuplikan isi seksi: judul atau labelnya bila ada, selain itu jumlah isiannya. */
+function summaryOf(name) {
+  if (order.isHidden(name)) return 'Disembunyikan'
+  const fields = form.value[name] ?? {}
+  const text = [fields.title_lead ?? fields.title, fields.title_thin].filter(Boolean).join(' ')
+  return text.replace(/[_*\s]+/g, ' ').trim() || `${Object.keys(fields).length} isian`
+}
 
 const errorCount = computed(() => Object.keys(fieldErrors.value).length)
 const canPublish = computed(() => hasDraft.value || dirty.value)
@@ -78,7 +102,10 @@ async function save() {
   if (busy.value) return false
   const ok = await editor.save()
   if (ok) toast('Draf disimpan. Pengunjung belum melihat perubahan ini.')
-  else toast('Periksa kembali isian yang ditandai.', { bad: true })
+  else {
+    reveal(...invalidSections.value)
+    toast('Periksa kembali isian yang ditandai.', { bad: true })
+  }
   return ok
 }
 
@@ -98,10 +125,15 @@ watch(showPreview, (open) => {
 const route = useRoute()
 const router = useRouter()
 const flashed = ref(null)
+// Tunggu bagian selesai membuka agar posisi gulirnya tepat (lihat CollapseSection).
+const UNFOLD_MS = 340
 
 async function focusField(path) {
   // Layar sempit: pratinjau menutupi form, jadi tutup dulu.
   if (!window.matchMedia?.(WIDE).matches) showPreview.value = false
+  const section = path.split('.')[0]
+  const wasOpen = open[section]
+  reveal(section)
   await nextTick()
   // Jalur paling spesifik dulu; bila isiannya tidak punya elemen sendiri (mis. label di
   // dalam isian menu), naik ke induknya: "nav.header.0.label" -> "nav.header".
@@ -111,7 +143,9 @@ async function focusField(path) {
   }
   const box = el?.closest('.cms-field')
   if (!box) return false
-  box.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  const scroll = () => box.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  if (wasOpen) scroll()
+  else setTimeout(scroll, UNFOLD_MS)
   const control = el.matches('input, textarea, select, button')
     ? el
     : el.querySelector('input, textarea, select, button')
@@ -153,8 +187,10 @@ async function publish() {
   confirm.value = null
   const ok = await editor.publish()
   if (ok) toast(`${page.label} diterbitkan. Pengunjung sekarang melihat versi ini.`)
-  else if (errorCount.value) toast('Periksa kembali isian yang ditandai.', { bad: true })
-  else toast(saveError.value?.message ?? 'Gagal menerbitkan.', { bad: true })
+  else if (errorCount.value) {
+    reveal(...invalidSections.value)
+    toast('Periksa kembali isian yang ditandai.', { bad: true })
+  } else toast(saveError.value?.message ?? 'Gagal menerbitkan.', { bad: true })
 }
 
 async function discard() {
@@ -262,6 +298,7 @@ async function schedule() {
   if (ok) {
     toast(`${page.label} dijadwalkan terbit ${SCHEDULE_DATE.format(scheduleDate.value)}.`)
   } else if (errorCount.value) {
+    reveal(...invalidSections.value)
     toast('Periksa kembali isian yang ditandai.', { bad: true })
   } else {
     toast(saveError.value?.message ?? 'Gagal menjadwalkan.', { bad: true })
@@ -332,15 +369,71 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section class="page editor">
-    <header class="ahead">
-      <div>
-        <small>Tampilan situs</small>
-        <h1>{{ page.label }}</h1>
-        <p>{{ page.description }}</p>
-      </div>
-      <StatusBadge kind="page" :status="status" />
-    </header>
+  <section class="page">
+    <EditorBar
+      :title="page.label"
+      :back="{ name: 'admin-pages' }"
+      back-label="Kembali ke daftar halaman"
+    >
+      <template #status>
+        <span v-if="errorCount" class="bad" role="alert">
+          {{ errorCount }} isian perlu diperbaiki.
+        </span>
+        <template v-else>
+          <StatusBadge kind="page" :status="status" />
+          <span v-if="dirty" class="note"> · Belum disimpan</span>
+        </template>
+      </template>
+      <ActionMenu label="Aksi lain">
+        <button type="button" class="open-history" :disabled="busy" @click="showHistory = true">
+          <AppIcon name="history" :size="18" />Riwayat
+        </button>
+        <button
+          type="button"
+          class="open-schedule"
+          :disabled="!canPublish || busy"
+          @click="openSchedule"
+        >
+          <AppIcon name="clock" :size="18" />{{ scheduledAt ? 'Ubah jadwal' : 'Jadwalkan' }}
+        </button>
+        <button v-if="page.layout && !order.isDefault.value" type="button" @click="order.reset">
+          <AppIcon name="refresh" :size="18" />Kembalikan susunan bawaan
+        </button>
+        <template v-if="hasDraft">
+          <hr />
+          <button type="button" class="danger" :disabled="busy" @click="confirm = 'discard'">
+            <AppIcon name="trash" :size="18" />Buang draf
+          </button>
+        </template>
+      </ActionMenu>
+      <button
+        v-if="!showPreview"
+        type="button"
+        class="iconbtn open-preview"
+        aria-label="Pratinjau"
+        title="Pratinjau"
+        @click="showPreview = true"
+      >
+        <AppIcon name="eye" />
+      </button>
+      <AppButton
+        type="submit"
+        form="page-form"
+        variant="soft"
+        :loading="saving"
+        :disabled="!dirty || busy"
+      >
+        Simpan draf
+      </AppButton>
+      <AppButton
+        icon="send"
+        :loading="publishing"
+        :disabled="!canPublish || busy"
+        @click="confirm = 'publish'"
+      >
+        Terbitkan
+      </AppButton>
+    </EditorBar>
 
     <UiState
       :loading="loading || (!record && !error)"
@@ -349,122 +442,113 @@ onBeforeUnmount(() => {
       error-title="Gagal memuat konten halaman"
       @retry="editor.load"
     >
+      <div v-if="scheduledAt && hasDraft" class="notice scheduled" role="status">
+        <span>Terbit otomatis {{ scheduledLabel }}</span>
+        <AppButton
+          size="sm"
+          variant="ghost"
+          class="cancel-schedule"
+          :disabled="busy"
+          @click="cancelSchedule"
+        >
+          Batalkan jadwal
+        </AppButton>
+      </div>
+
       <div class="workspace" :class="{ 'with-preview': showPreview }">
-        <form novalidate @submit.prevent="save">
-          <div class="bar">
-            <FieldSearch :sections="page.sections" />
-            <p v-if="errorCount" class="bad" role="alert">
-              {{ errorCount }} isian perlu diperbaiki.
-            </p>
-            <p v-else-if="dirty" class="note">Ada perubahan yang belum disimpan.</p>
-            <div v-if="scheduledAt && hasDraft" class="scheduled" role="status">
-              <AppIcon name="clock" :size="16" />
-              <span>Terbit otomatis {{ scheduledLabel }}</span>
-              <button
-                type="button"
-                class="cancel-schedule"
-                :disabled="busy"
-                @click="cancelSchedule"
-              >
-                Batalkan jadwal
-              </button>
-            </div>
-            <div class="actions">
-              <AppButton
-                v-if="!showPreview"
-                variant="ghost"
-                icon="monitor"
-                class="open-preview"
-                @click="showPreview = true"
-              >
-                Pratinjau
-              </AppButton>
-              <AppButton
-                variant="ghost"
-                icon="history"
-                class="open-history"
-                :loading="restoring"
-                :disabled="busy"
-                @click="showHistory = true"
-              >
-                Riwayat
-              </AppButton>
-              <AppButton
-                v-if="hasDraft"
-                variant="ghost"
-                icon="trash"
-                :disabled="busy"
-                :loading="discarding"
-                @click="confirm = 'discard'"
-              >
-                Buang draf
-              </AppButton>
-              <AppButton
-                type="submit"
-                variant="soft"
-                icon="check"
-                :loading="saving"
-                :disabled="!dirty || busy"
-              >
-                Simpan draf
-              </AppButton>
-              <AppButton
-                variant="ghost"
-                icon="clock"
-                class="open-schedule"
-                :loading="scheduling"
-                :disabled="!canPublish || busy"
-                @click="openSchedule"
-              >
-                {{ scheduledAt ? 'Ubah jadwal' : 'Jadwalkan' }}
-              </AppButton>
-              <AppButton
-                icon="send"
-                :loading="publishing"
-                :disabled="!canPublish || busy"
-                @click="confirm = 'publish'"
-              >
-                Terbitkan
-              </AppButton>
-            </div>
+        <form id="page-form" novalidate @submit.prevent="save">
+          <div class="editor-tools">
+            <FieldSearch :sections="page.sections" @go="focusField" />
+            <button type="button" class="text-button" @click="toggleAll">
+              {{ allOpen ? 'Ciutkan semua' : 'Buka semua' }}
+            </button>
           </div>
 
-          <fieldset v-if="page.layout" class="section layout" :disabled="busy">
-            <legend>Susunan seksi</legend>
-            <p class="hint">
-              Geser atau pakai tombol panah untuk mengurutkan. Seksi yang disembunyikan tetap
-              tersimpan dan bisa ditampilkan lagi.
-            </p>
-            <SectionOrder v-model="form.layout" :ids="page.layout" :sections="page.sections" />
-          </fieldset>
+          <div class="leaf">
+            <CollapseSection
+              v-for="name in sectionNames"
+              :key="name"
+              v-model:open="open[name]"
+              class="section"
+              :class="{
+                dragging: order.dragging.value === name,
+                over: order.over.value === name && order.dragging.value !== name,
+              }"
+              :data-section="name"
+              :title="page.sections[name].label"
+              :summary="summaryOf(name)"
+              :invalid="invalidSections.has(name)"
+              :muted="order.isHidden(name)"
+              @dragover="order.onDragOver($event, name)"
+              @drop.prevent="order.onDrop(name)"
+            >
+              <template v-if="order.isMovable(name)" #before>
+                <span
+                  class="grip"
+                  draggable="true"
+                  title="Seret untuk mengurutkan"
+                  @dragstart="order.onDragStart($event, name)"
+                  @dragend="order.onDragEnd"
+                >
+                  <AppIcon name="grip" :size="16" />
+                </span>
+              </template>
+              <template v-if="order.isMovable(name)" #after>
+                <div class="section-acts">
+                  <button
+                    type="button"
+                    class="iconbtn"
+                    role="switch"
+                    :aria-checked="!order.isHidden(name)"
+                    :aria-label="`Tampilkan ${page.sections[name].label}`"
+                    :title="order.isHidden(name) ? 'Tampilkan di situs' : 'Sembunyikan dari situs'"
+                    :disabled="busy"
+                    @click="order.toggle(name)"
+                  >
+                    <AppIcon :name="order.isHidden(name) ? 'eyeOff' : 'eye'" :size="18" />
+                  </button>
+                  <ActionMenu :label="`Urutan ${page.sections[name].label}`" :disabled="busy">
+                    <button
+                      type="button"
+                      :disabled="order.position(name) === 0"
+                      :aria-label="`Naikkan ${page.sections[name].label}`"
+                      @click="order.move(name, order.position(name) - 1)"
+                    >
+                      <AppIcon name="chevU" :size="18" />Naikkan
+                    </button>
+                    <button
+                      type="button"
+                      :disabled="order.position(name) === page.layout.length - 1"
+                      :aria-label="`Turunkan ${page.sections[name].label}`"
+                      @click="order.move(name, order.position(name) + 1)"
+                    >
+                      <AppIcon name="chevD" :size="18" />Turunkan
+                    </button>
+                  </ActionMenu>
+                </div>
+              </template>
 
-          <fieldset
-            v-for="(section, name) in page.sections"
-            :key="name"
-            class="section"
-            :disabled="busy"
-          >
-            <legend>
-              {{ section.label }}
-              <small v-if="hiddenSections.includes(name)" class="off">disembunyikan</small>
-            </legend>
-            <p v-if="section.hint" class="hint">{{ section.hint }}</p>
-            <CmsField
-              v-for="(field, fieldName) in section.fields"
-              :key="fieldName"
-              v-model="form[name][fieldName]"
-              :field="field"
-              :path="`${name}.${fieldName}`"
-              :default-value="defaults[name][fieldName]"
-              :errors="fieldErrors"
-            />
-            <SeoPreview
-              v-if="name === 'seo'"
-              :page-key="page.key"
-              :route="page.route"
-              :content="form"
-            />
-          </fieldset>
+              <fieldset class="fields" :disabled="busy">
+                <legend class="sr-only">{{ page.sections[name].label }}</legend>
+                <p v-if="page.sections[name].hint" class="hint">{{ page.sections[name].hint }}</p>
+                <CmsField
+                  v-for="(field, fieldName) in page.sections[name].fields"
+                  :key="fieldName"
+                  v-model="form[name][fieldName]"
+                  :field="field"
+                  :path="`${name}.${fieldName}`"
+                  :default-value="defaults[name][fieldName]"
+                  :errors="fieldErrors"
+                />
+                <SeoPreview
+                  v-if="name === 'seo'"
+                  :page-key="page.key"
+                  :route="page.route"
+                  :content="form"
+                />
+              </fieldset>
+            </CollapseSection>
+          </div>
         </form>
 
         <aside
@@ -608,12 +692,12 @@ onBeforeUnmount(() => {
 <style scoped>
 .workspace {
   display: grid;
-  gap: var(--space-5);
+  gap: 20px;
   align-items: start;
 }
 
 .workspace > form {
-  max-width: 52rem;
+  min-width: 0;
 }
 
 .preview-pane {
@@ -624,22 +708,19 @@ onBeforeUnmount(() => {
   background: var(--color-bg);
 }
 
-.preview-pane.fullscreen {
-  z-index: var(--z-modal);
-}
-
 @media (min-width: 1200px) {
   .workspace.with-preview {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
   }
 
   .preview-pane {
     position: sticky;
     inset: auto;
-    top: var(--space-4);
+    top: 92px;
     z-index: auto;
-    height: calc(100vh - 2 * var(--space-4));
+    height: calc(100vh - 112px);
     padding: 0;
+    background: none;
   }
 
   .preview-pane.fullscreen {
@@ -647,98 +728,52 @@ onBeforeUnmount(() => {
   }
 }
 
-.ahead {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding-bottom: var(--space-4);
-  border-bottom: 1.5px solid var(--color-ink);
-  margin-bottom: var(--space-5);
+.editor-bar :deep(.chip) {
+  font-size: inherit;
 }
 
-.ahead small {
-  font-weight: 700;
-  color: var(--color-muted);
+.bad {
+  color: var(--color-danger);
 }
 
-.ahead h1 {
-  font-size: clamp(32px, 4.5vw, 56px);
-  font-weight: var(--weight-black);
-  letter-spacing: -0.05em;
-  line-height: 0.92;
-  margin-top: 6px;
-}
-
-.ahead p {
-  color: var(--color-muted);
-  margin-top: var(--space-2);
-  font-weight: var(--weight-semibold);
-}
-
-form {
+/* Menyatukan baris seksi yang bisa diatur dengan yang tetap. */
+.grip {
   display: grid;
-  gap: var(--space-5);
-}
-
-.bar {
-  position: sticky;
-  top: 0;
-  z-index: var(--z-header);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3) 0;
-  background: var(--color-bg);
-}
-
-.bar > :first-child {
-  flex: 1 1 16rem;
-}
-
-.bar p {
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.note {
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 44px;
+  margin: 0 -14px 0 8px;
   color: var(--color-muted);
+  cursor: grab;
 }
 
-.scheduled {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  padding: 6px 6px 6px 12px;
-  border-radius: var(--radius-xl);
-  background: var(--color-accent-blue);
-  color: var(--palette-dark);
+.section.dragging {
+  opacity: 0.45;
+}
+
+.section.over {
+  box-shadow: inset 0 2px 0 var(--color-ink);
+}
+
+.section-acts {
+  display: flex;
+  flex: none;
+  padding-right: 10px;
+}
+
+.fields {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.hint {
+  color: var(--color-muted);
   font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-}
-
-.cancel-schedule {
-  padding: 4px 12px;
-  border: 1.5px solid currentColor;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-weight: var(--weight-bold);
-  cursor: pointer;
-}
-
-.cancel-schedule:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 
 .schedule-form {
@@ -753,28 +788,9 @@ form {
   font-weight: var(--weight-semibold);
 }
 
-.schedule-form .preview.bad {
-  color: var(--color-danger);
-}
-
-.bad {
-  color: var(--color-danger);
-}
-
-.section {
-  display: grid;
-  gap: var(--space-4);
-  min-width: 0;
-  margin: 0;
-  padding: var(--space-5);
-  border: 1.5px solid var(--color-line-strong);
-  border-radius: var(--radius-2xl);
-  background: var(--color-surface);
-}
-
 :deep(.cms-field.flash) {
+  border-radius: var(--radius-md);
   animation: flash 1.6s var(--ease-out);
-  border-radius: var(--radius-lg);
 }
 
 @keyframes flash {
@@ -787,32 +803,13 @@ form {
   }
 }
 
-legend .off {
-  margin-left: var(--space-2);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-semibold);
-  color: var(--color-muted);
-}
-
-legend {
-  padding: 0 var(--space-2);
-  font-size: var(--text-lg);
-  font-weight: var(--weight-bold);
-}
-
-.hint {
-  color: var(--color-muted);
-  font-size: var(--text-sm);
-}
-
-@media (max-width: 640px) {
-  .ahead {
-    flex-direction: column;
-    align-items: flex-start;
+@media (max-width: 860px) {
+  .grip {
+    display: none;
   }
 
-  .section {
-    padding: var(--space-4);
+  .editor-tools > .text-button {
+    flex: none;
   }
 }
 </style>

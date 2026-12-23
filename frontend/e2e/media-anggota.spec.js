@@ -42,9 +42,9 @@ test('pustaka anggota: drop, validasi, unggah, filter, hapus dan tema glass', as
   })
   await page.emulateMedia({ colorScheme: 'light' })
   await page.goto('/member/media')
-  await expect(page.getByRole('heading', { name: 'Media saya' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Media', exact: true })).toBeVisible()
   const mobile = page.viewportSize().width <= 900
-  const glass = page.locator(mobile ? '.admin-appbar' : '.admin-rail')
+  const glass = page.locator(mobile ? '.admin-dock' : '.admin-rail')
   await expect(glass).toHaveCSS('backdrop-filter', /blur/)
   const lightBackground = await glass.evaluate(
     (element) => getComputedStyle(element).backgroundColor,

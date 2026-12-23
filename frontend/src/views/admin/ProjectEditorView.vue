@@ -2,9 +2,13 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { onBeforeRouteLeave, useRouter } from 'vue-router'
 import AppButton from '@/components/AppButton.vue'
+import AppIcon from '@/components/AppIcon.vue'
 import AppModal from '@/components/AppModal.vue'
-import ProjectCard from '@/components/ProjectCard.vue'
+import ProjectArt from '@/components/ProjectArt.vue'
+import StatusBadge from '@/components/StatusBadge.vue'
 import UiState from '@/components/UiState.vue'
+import CollapseSection from '@/components/admin/CollapseSection.vue'
+import EditorBar from '@/components/admin/EditorBar.vue'
 import ProjectTabGallery from '@/components/admin/project-editor/ProjectTabGallery.vue'
 import ProjectTabInfo from '@/components/admin/project-editor/ProjectTabInfo.vue'
 import ProjectTabSeo from '@/components/admin/project-editor/ProjectTabSeo.vue'
@@ -13,6 +17,7 @@ import ProjectTabTeam from '@/components/admin/project-editor/ProjectTabTeam.vue
 import { useDraft } from '@/composables/useDraft'
 import { useMembers } from '@/composables/useMembers'
 import { useProjects } from '@/composables/useProjects'
+import { useSections } from '@/composables/useSections'
 import { useToast } from '@/composables/useToast'
 import { useCategories } from '@/composables/useCategories'
 
@@ -20,15 +25,15 @@ const props = defineProps({
   id: { type: String, default: null },
 })
 
-const TABS = [
-  { key: 'info', label: 'Info', component: ProjectTabInfo },
-  { key: 'story', label: 'Cerita', component: ProjectTabStory },
-  { key: 'gallery', label: 'Galeri', component: ProjectTabGallery },
-  { key: 'team', label: 'Tim', component: ProjectTabTeam },
-  { key: 'seo', label: 'SEO', component: ProjectTabSeo },
+const SECTIONS = [
+  { key: 'info', title: 'Informasi', component: ProjectTabInfo },
+  { key: 'story', title: 'Cerita', component: ProjectTabStory },
+  { key: 'gallery', title: 'Gambar', component: ProjectTabGallery },
+  { key: 'team', title: 'Tim', component: ProjectTabTeam },
+  { key: 'seo', title: 'SEO', component: ProjectTabSeo },
 ]
 
-const FIELD_TAB_MAP = {
+const FIELD_SECTION = {
   title: 'info',
   slug: 'info',
   summary: 'info',
@@ -64,8 +69,10 @@ const {
 const { members: availableMembers, fetchMembers } = useMembers()
 
 const isNew = computed(() => !props.id)
-const activeTabKey = ref('info')
-const activeTab = computed(() => TABS.find((t) => t.key === activeTabKey.value) ?? TABS[0])
+const { open, allOpen, reveal, toggleAll } = useSections(
+  SECTIONS.map((section) => section.key),
+  ['info'],
+)
 
 const form = reactive({
   title: '',
@@ -286,19 +293,31 @@ function buildPayload() {
   }
 }
 
-function focusFirstErrorTab() {
-  const firstKey = Object.keys(fieldErrors.value)[0]
-  if (!firstKey) return
-  const baseKey = firstKey.split('.')[0]
-  if (FIELD_TAB_MAP[baseKey]) {
-    activeTabKey.value = FIELD_TAB_MAP[baseKey]
-  }
-}
+/** Bagian yang memuat isian bermasalah; dipakai untuk menandai dan membukanya. */
+const invalidSections = computed(() => {
+  const fields = Object.keys(fieldErrors.value).map((key) => key.split('.')[0])
+  if (localErrors.title) fields.push('title')
+  return new Set(fields.map((field) => FIELD_SECTION[field]).filter(Boolean))
+})
+
+const count = (list, noun) => (list.length ? `${list.length} ${noun}` : '')
+const join = (...parts) => parts.filter(Boolean).join(' · ') || 'Belum diisi'
+
+/** Ringkasan isi tiap bagian saat tertutup. */
+const summaries = computed(() => ({
+  info: join(form.title.trim(), previewProject.value.category, form.year),
+  story: join(form.body.trim().slice(0, 80), form.stack.join(', ')),
+  gallery: join(form.coverMedia ? 'Sampul terpasang' : '', count(form.gallery, 'gambar galeri')),
+  team: join(form.members.map((member) => member.name).join(', ')),
+  seo: form.seo_title.trim() || form.seo_description.trim() || 'Mengikuti judul dan ringkasan',
+}))
+
+const showChecks = ref(false)
 
 async function submit(targetStatus = null) {
   localErrors.title = form.title.trim() ? '' : 'Judul proyek wajib diisi.'
   if (localErrors.title) {
-    activeTabKey.value = 'info'
+    reveal('info')
     return
   }
 
@@ -307,12 +326,11 @@ async function submit(targetStatus = null) {
   }
 
   const payload = buildPayload()
-  const saved = isNew.value
-    ? await createProject(payload)
-    : await updateProject(props.id, payload)
+  const saved = isNew.value ? await createProject(payload) : await updateProject(props.id, payload)
 
   if (!saved) {
-    focusFirstErrorTab()
+    reveal(...invalidSections.value)
+    toast(saveError.value?.message || 'Periksa kembali isian yang ditandai.', { bad: true })
     return
   }
 
@@ -330,94 +348,96 @@ async function submit(targetStatus = null) {
 </script>
 
 <template>
-  <section class="page editor-page">
-    <header class="editor-head">
-      <div>
-        <h1>{{ isNew ? 'Proyek Baru' : 'Ubah Proyek' }}</h1>
-        <p class="subtitle">Kelola informasi, cerita, media, tim, dan SEO proyek.</p>
-      </div>
-      <div class="head-actions">
-        <AppButton :to="{ name: 'admin-projects' }" variant="ghost">Kembali</AppButton>
-        <AppButton type="button" variant="soft" :loading="saving" @click="submit('draft')">
-          Simpan draf
-        </AppButton>
-        <AppButton type="button" :loading="saving" icon="check" @click="submit('published')">
-          Terbitkan
-        </AppButton>
-      </div>
-    </header>
+  <section class="page">
+    <EditorBar
+      :title="isNew ? 'Proyek baru' : form.title || 'Ubah proyek'"
+      :back="{ name: 'admin-projects' }"
+      back-label="Kembali ke daftar proyek"
+    >
+      <template #status>
+        <StatusBadge kind="project" :status="form.status" />
+        <span v-if="isDirty"> · Belum disimpan</span>
+      </template>
+      <AppButton variant="soft" :disabled="saving" @click="submit('draft')">Simpan draf</AppButton>
+      <AppButton :loading="saving" icon="check" @click="submit('published')">Terbitkan</AppButton>
+    </EditorBar>
 
     <UiState :loading="!isNew && loadingDetail" :error="detailError" @retry="loadInitial">
-      <div v-if="hasDraft" class="draft-banner" role="status">
-        <span>Ada draf otomatis yang belum disimpan. Lanjutkan draf?</span>
-        <div class="draft-actions">
-          <AppButton type="button" size="sm" variant="soft" @click="applyDraft">
-            Pulihkan draf
-          </AppButton>
-          <AppButton type="button" size="sm" variant="ghost" @click="discardDraft">
-            Buang
-          </AppButton>
-        </div>
+      <div v-if="hasDraft" class="notice draft-banner" role="status">
+        <span>Ada draf otomatis yang belum disimpan.</span>
+        <span>
+          <AppButton size="sm" variant="ghost" @click="discardDraft">Buang</AppButton>
+          <AppButton size="sm" variant="primary" @click="applyDraft">Pulihkan draf</AppButton>
+        </span>
       </div>
+      <p v-if="saveError && saveError.status !== 422" class="notice danger" role="alert">
+        {{ saveError.message }}
+      </p>
 
-      <div class="editor-layout">
-        <form class="editor-form" novalidate @submit.prevent="submit">
-          <p v-if="saveError && saveError.status !== 422" class="alert" role="alert">
-            {{ saveError.message }}
-          </p>
-
-          <nav class="tabs" aria-label="Bagian editor proyek">
-            <button
-              v-for="tab in TABS"
-              :key="tab.key"
-              type="button"
-              class="tab-btn"
-              :class="{ active: activeTabKey === tab.key }"
-              @click="activeTabKey = tab.key"
-            >
-              {{ tab.label }}
+      <div class="editor">
+        <form novalidate @submit.prevent="submit()">
+          <div class="editor-tools">
+            <span>{{ SECTIONS.length }} bagian</span>
+            <button type="button" class="text-button" @click="toggleAll">
+              {{ allOpen ? 'Ciutkan semua' : 'Buka semua' }}
             </button>
-          </nav>
-
-          <div class="tab-panel">
-            <component
-              :is="activeTab.component"
-              :model-value="form"
-              :categories="categories"
-              :available-members="availableMembers"
-              :error-for="errorFor"
-              @update:model-value="Object.assign(form, $event)"
-            />
+          </div>
+          <div class="leaf">
+            <CollapseSection
+              v-for="section in SECTIONS"
+              :key="section.key"
+              v-model:open="open[section.key]"
+              :title="section.title"
+              :summary="summaries[section.key]"
+              :invalid="invalidSections.has(section.key)"
+            >
+              <component
+                :is="section.component"
+                :model-value="form"
+                :categories="categories"
+                :available-members="availableMembers"
+                :error-for="errorFor"
+                @update:model-value="Object.assign(form, $event)"
+              />
+            </CollapseSection>
           </div>
         </form>
 
-        <aside class="preview-panel" aria-label="Pratinjau langsung kartu proyek">
-          <div class="preview-sticky">
-            <p class="preview-label">Pratinjau langsung</p>
-            <ProjectCard :project="previewProject" preview />
-
+        <aside class="editor-side" aria-label="Pratinjau langsung kartu proyek">
+          <div class="leaf preview-panel">
+            <div class="preview-art"><ProjectArt :project="previewProject" /></div>
+            <div class="preview-text">
+              <small>{{ previewProject.category }} · {{ previewProject.year }}</small>
+              <h2>{{ previewProject.title }}</h2>
+              <p>{{ previewProject.summary }}</p>
+            </div>
             <section class="completeness-card" aria-label="Skor kelengkapan konten">
               <div class="completeness-head">
-                <span>Kelengkapan konten</span>
+                <span>Kelengkapan</span>
                 <strong>{{ completenessScore }}%</strong>
               </div>
               <div
                 class="completeness-track"
                 role="progressbar"
+                aria-label="Kelengkapan konten"
                 :aria-valuenow="completenessScore"
                 aria-valuemin="0"
                 aria-valuemax="100"
               >
                 <div class="completeness-fill" :style="{ width: `${completenessScore}%` }" />
               </div>
-              <ul class="completeness-list">
-                <li
-                  v-for="item in completenessChecks"
-                  :key="item.key"
-                  :class="{ done: item.done }"
-                >
-                  <span aria-hidden="true">{{ item.done ? '✓' : '○' }}</span>
-                  <span>{{ item.label }}</span>
+              <button
+                type="button"
+                class="text-button"
+                :aria-expanded="showChecks"
+                @click="showChecks = !showChecks"
+              >
+                {{ showChecks ? 'Sembunyikan rincian' : 'Lihat yang belum diisi' }}
+              </button>
+              <ul v-show="showChecks" class="plain-list completeness-list">
+                <li v-for="item in completenessChecks" :key="item.key" :class="{ done: item.done }">
+                  <AppIcon :name="item.done ? 'check' : 'plus'" :size="14" />
+                  {{ item.label }}
                 </li>
               </ul>
             </section>
@@ -426,12 +446,10 @@ async function submit(targetStatus = null) {
       </div>
     </UiState>
 
-    <AppModal
-      :open="leaveModalOpen"
-      title="Perubahan belum disimpan"
-      @close="confirmLeave(false)"
-    >
-      <p>Perubahan pada proyek ini belum disimpan ke server. Yakin ingin meninggalkan halaman?</p>
+    <AppModal :open="leaveModalOpen" title="Perubahan belum disimpan" @close="confirmLeave(false)">
+      <p class="sb2">
+        Perubahan pada proyek ini belum disimpan ke server. Yakin ingin meninggalkan halaman?
+      </p>
       <template #footer>
         <AppButton type="button" variant="ghost" @click="confirmLeave(false)">
           Tetap di halaman
@@ -445,173 +463,79 @@ async function submit(targetStatus = null) {
 </template>
 
 <style scoped>
-.editor-page {
-  display: grid;
-  gap: var(--space-5);
-}
-
-.editor-head {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-4);
-}
-
-.editor-head h1 {
-  margin: 0;
-}
-
-.subtitle {
-  margin: var(--space-1) 0 0;
-  color: var(--color-muted);
-}
-
-.head-actions {
-  display: flex;
-  gap: var(--space-2);
-}
-
-.editor-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  gap: var(--space-5);
-  align-items: start;
-}
-
-.editor-form {
-  display: grid;
-  gap: var(--space-4);
+.editor-bar :deep(.chip) {
+  font-size: inherit;
 }
 
 .preview-panel {
+  overflow: hidden;
+}
+
+.preview-art {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+
+.preview-art :deep(:is(svg, img)) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.preview-text {
   min-width: 0;
+  padding: 18px 20px 20px;
+  overflow-wrap: anywhere;
 }
 
-.preview-sticky {
-  position: sticky;
-  top: var(--space-5);
-  display: grid;
-  gap: var(--space-3);
-}
-
-.preview-label {
-  margin: 0;
-  font-size: var(--text-xs);
-  font-weight: var(--weight-bold);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+.preview-text small {
   color: var(--color-muted);
+  font-size: var(--text-sm);
 }
 
-@media (max-width: 900px) {
-  .editor-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .preview-sticky {
-    position: static;
-  }
+.preview-text h2 {
+  margin-top: 4px;
+  font-size: 21px;
 }
 
-.tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  border-bottom: 1px solid var(--color-line);
-  padding-bottom: var(--space-3);
-}
-
-.tab-btn {
-  padding: 8px 16px;
-  border-radius: var(--radius-pill);
-  border: 1.5px solid var(--color-line-strong);
-  background: var(--color-surface);
-  color: var(--color-ink);
-  font-weight: var(--weight-bold);
-  cursor: pointer;
-  transition:
-    background-color var(--duration-fast) var(--ease-out),
-    border-color var(--duration-fast) var(--ease-out);
-}
-
-.tab-btn.active {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-  color: var(--color-on-primary);
-}
-
-.tab-panel {
-  padding: var(--space-5);
-  border-radius: var(--radius-xl);
-  border: 1px solid var(--color-line);
-  background: var(--color-surface);
-}
-
-.alert {
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-lg);
-  background: var(--color-danger-bg);
-  color: var(--color-danger);
-  font-weight: var(--weight-semibold);
-}
-
-.draft-banner {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-line-strong);
-  background: color-mix(in srgb, var(--color-accent-lime) 30%, var(--color-surface));
-  font-weight: var(--weight-semibold);
-}
-
-.draft-actions {
-  display: flex;
-  gap: var(--space-2);
+.preview-text p {
+  margin-top: var(--space-2);
 }
 
 .completeness-card {
-  display: grid;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  border-radius: var(--radius-xl);
-  border: 1px solid var(--color-line);
-  background: var(--color-surface);
+  padding: 14px 20px 16px;
+  border-top: 1px solid var(--color-line);
 }
 
 .completeness-head {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
-  font-size: var(--text-sm);
-  font-weight: var(--weight-bold);
+  margin-bottom: var(--space-2);
+  font-weight: var(--weight-semibold);
 }
 
 .completeness-track {
-  height: 8px;
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-2);
+  height: 6px;
+  margin-bottom: 10px;
   overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--panel-soft);
 }
 
 .completeness-fill {
   height: 100%;
-  background: var(--color-primary);
+  border-radius: inherit;
+  background: var(--color-ink);
   transition: width var(--duration-base) var(--ease-out);
 }
 
 .completeness-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: grid;
-  gap: 6px;
-  font-size: var(--text-xs);
-  color: var(--color-muted);
+  gap: 4px;
+  margin-top: 8px;
+  color: var(--color-ink);
+  font-size: var(--text-sm);
 }
 
 .completeness-list li {
@@ -621,7 +545,44 @@ async function submit(targetStatus = null) {
 }
 
 .completeness-list li.done {
-  color: var(--color-ink);
-  font-weight: var(--weight-semibold);
+  color: var(--color-muted);
+}
+
+@media (max-width: 1120px) {
+  .preview-panel {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr);
+  }
+
+  .preview-art {
+    grid-row: span 2;
+    aspect-ratio: auto;
+    min-height: 120px;
+  }
+}
+
+@media (max-width: 860px) {
+  .preview-panel {
+    grid-template-columns: 92px minmax(0, 1fr);
+  }
+
+  .preview-text {
+    padding: 12px 16px;
+  }
+
+  .preview-text h2 {
+    margin-top: 2px;
+    font-size: var(--text-md);
+  }
+
+  .preview-text p,
+  .completeness-card .text-button,
+  .completeness-list {
+    display: none;
+  }
+
+  .completeness-card {
+    padding: 10px 16px 4px;
+  }
 }
 </style>

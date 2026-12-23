@@ -88,7 +88,7 @@ Semua ada di `frontend/src/components/`. Baca komentar di atas tiap file untuk d
 | `MemberAvatar`  | Avatar generatif per anggota, `round` untuk versi bulat. |
 | `SkillBadge`    | Chip skill/teknologi. `tone`: kosong, blue, sage, lime, line. |
 | `AppIcon`       | Ikon garis. Nama yang tersedia ada di objek `PATHS`; tambahkan path baru di sana bila perlu. |
-| `ThemeToggle`   | Tombol tema sistem/terang/gelap (sudah ada di header dan rail admin). |
+| `ThemeToggle`   | Tombol tema sistem/terang/gelap di header publik. Di panel, tema dipilih lewat `ThemePicker` pada menu akun. |
 | `PageBreadcrumb` (publik), `AdminBreadcrumb` (admin) | Breadcrumb otomatis dari `meta.parent` pada rute. |
 
 Komponen yang masih harus dibuat (direncanakan di backlog) dan akan dipakai bersama:
@@ -103,6 +103,19 @@ Komponen yang masih harus dibuat (direncanakan di backlog) dan akan dipakai bers
 | `RepeaterField`| E5-07  | Editor proyek (highlights) |
 
 Buat komponen bersama ini cukup umum (data lewat props dan `v-model`, tampilan khusus lewat slot), lalu letakkan di `frontend/src/components/` (atau `components/admin/` bila hanya untuk dashboard). Bila tugasmu butuh komponen yang belum selesai, buat versi sederhana di branch-mu lalu koordinasikan dengan pemiliknya, atau buat branch dari branch pemiliknya.
+
+### Pola panel Admin dan Anggota
+
+Kedua panel memakai `layouts/DashboardLayout.vue` dan gaya bersama `assets/panel.css`. Aturannya:
+
+- **Kaca** hanya untuk lapisan yang mengambang: rail, dock, bilah editor, menu, dan dialog. Isi halaman memakai lembar polos (`.leaf`) supaya mudah dibaca.
+- **Menu**: tautan utama di rail. Akun, tema, tempat sampah, dan keluar ada di menu akun (desktop) atau "Lainnya" (HP).
+
+| Komponen (`components/admin/`) | Kegunaan |
+| ------------------------------ | -------- |
+| `CollapseSection` | Satu bagian buka-tutup. `v-model:open`, `title`, `summary` (tampil saat tertutup), `invalid`. Kelola banyak bagian dengan `useSections`; panggil `reveal(...)` untuk membuka bagian yang berisi galat. |
+| `EditorBar` | Bilah lengket editor: tombol kembali, judul, slot `status`, dan slot default untuk tombol simpan. |
+| `ActionMenu` | Menu titik tiga untuk aksi baris. `label` wajib diisi, isinya tombol atau tautan biasa. |
 
 ## Pola keadaan UI
 

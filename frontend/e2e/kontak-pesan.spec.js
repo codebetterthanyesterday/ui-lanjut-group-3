@@ -166,8 +166,8 @@ test.describe('Alur Kontak, Tiket, Pesan Saya, Kotak Pesan & Ikhtisar', () => {
     await page.route('**/api/admin/messages/**', handleAdminMessages)
 
     await page.goto('/admin')
-    await expect(page.getByText('1 pesan baru belum dibaca')).toBeVisible()
-    await expect(page.getByText('Komposisi proyek')).toBeVisible()
+    await expect(page.getByText('Menunggu balasan')).toBeVisible()
+    await expect(page.getByText('Proyek per kategori')).toBeVisible()
 
     const nav = page.getByRole('navigation', {
       name: isMobile ? 'Navigasi admin (HP)' : 'Navigasi admin',
@@ -175,18 +175,18 @@ test.describe('Alur Kontak, Tiket, Pesan Saya, Kotak Pesan & Ikhtisar', () => {
     await nav.getByRole('link', { name: /Pesan/ }).click()
     await expect(page).toHaveURL('/admin/messages')
 
-    await page.getByRole('option', { name: /Laras Wijaya/ }).click()
+    await page.locator('.msg-row', { hasText: 'Laras Wijaya' }).click()
 
-    const container = isMobile
-      ? page.getByRole('dialog', { name: 'Laras Wijaya' })
-      : page.getByLabel('Detail pesan')
+    const container = page.getByLabel('Detail pesan')
 
+    await container.getByText('Rincian pengirim').click()
     await expect(container.getByText('MSG-26-0001')).toBeVisible()
 
-    const replyBox = isMobile ? page.locator('#sheet-reply-body') : page.locator('#pane-reply-body')
-    await replyBox.fill('Halo Laras, kami siap berdiskusi minggu depan.')
+    await container.getByLabel('Balasan').fill('Halo Laras, kami siap berdiskusi minggu depan.')
     await container.getByRole('button', { name: 'Kirim balasan' }).click()
 
-    await expect(container.getByText('Halo Laras, kami siap berdiskusi minggu depan.')).toBeVisible()
+    await expect(
+      container.getByText('Halo Laras, kami siap berdiskusi minggu depan.'),
+    ).toBeVisible()
   })
 })

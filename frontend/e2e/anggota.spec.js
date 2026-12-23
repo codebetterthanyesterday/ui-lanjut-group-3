@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { VALID_TOKEN, seedSession } from './support/mock-api.js'
+import { menuAction, openSection } from './support/panel.js'
 
 const MEMBERS = [
   {
@@ -87,7 +88,9 @@ async function mockTeamApi(page) {
     if (method === 'GET' && path.startsWith('/members/')) {
       const slug = path.replace('/members/', '')
       const found = state.find((m) => m.slug === slug)
-      return found ? fulfill(200, { data: found }) : fulfill(404, { message: 'Anggota tidak ditemukan.' })
+      return found
+        ? fulfill(200, { data: found })
+        : fulfill(404, { message: 'Anggota tidak ditemukan.' })
     }
     if (method === 'GET' && path === '/projects') {
       return fulfill(200, { data: [], meta: { total: 0 } })
@@ -174,7 +177,7 @@ test.describe('Epic E5: Profil Anggota Tim', () => {
     await expect(page.locator('tbody tr')).toHaveCount(2)
     await expect(page.locator('tbody tr').first()).toContainText('Fathin Abrar')
 
-    await page.getByRole('button', { name: 'Naikkan urutan Yudi Pratama' }).click()
+    await menuAction(page, 'Aksi Yudi Pratama', 'Naikkan urutan')
     await expect(page.locator('tbody tr').first()).toContainText('Yudi Pratama')
 
     const toggle = page.getByRole('switch', { name: 'Ketersediaan Yudi Pratama' })
@@ -186,6 +189,7 @@ test.describe('Epic E5: Profil Anggota Tim', () => {
     await expect(page).toHaveURL(/\/admin\/members\/new$/)
 
     await page.getByLabel(/Nama lengkap/).fill('Junhaikal')
+    await openSection(page, 'Pengalaman')
     await page.getByRole('button', { name: 'Tambah pengalaman' }).click()
     await page.getByLabel(/Periode/).fill('2026')
     await page.getByLabel(/Jabatan/).fill('Backend Developer')
@@ -202,13 +206,17 @@ test.describe('Epic E5: Profil Anggota Tim', () => {
     await page.goto('/admin/members')
 
     await expect(page.locator('tbody tr')).toHaveCount(2)
-    await page.getByRole('button', { name: 'Hapus Yudi Pratama' }).click()
+    await menuAction(page, 'Aksi Yudi Pratama', 'Hapus')
     const dialog = page.getByRole('dialog', { name: 'Hapus anggota ini?' })
     await expect(dialog).toBeVisible()
     await dialog.getByRole('button', { name: 'Hapus', exact: true }).click()
 
     await expect(page.locator('tbody tr')).toHaveCount(1)
-    await page.getByRole('status').filter({ hasText: 'Yudi Pratama' }).getByRole('button', { name: 'Urungkan' }).click()
+    await page
+      .getByRole('status')
+      .filter({ hasText: 'Yudi Pratama' })
+      .getByRole('button', { name: 'Urungkan' })
+      .click()
     await expect(page.locator('tbody tr')).toHaveCount(2)
     await expect(page.locator('tbody tr').nth(1)).toContainText('Yudi Pratama')
 

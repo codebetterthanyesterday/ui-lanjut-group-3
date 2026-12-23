@@ -90,7 +90,7 @@ describe('MemberListView', () => {
     expect(wrapper.find('tbody tr').text()).toContain('Deopatria')
 
     await wrapper.find('input[type="search"]').setValue('')
-    await wrapper.find('select[aria-label="Filter ketersediaan"]').setValue('available')
+    await wrapper.findAll('[role="tab"]')[1].trigger('click')
     expect(wrapper.findAll('tbody tr')).toHaveLength(1)
     expect(wrapper.find('tbody tr').text()).toContain('Fathin Abrar')
   })
@@ -110,7 +110,9 @@ describe('MemberListView', () => {
     expect(fetchMock.mock.calls[1][0]).toMatch(/\/admin\/members\/2$/)
     expect(fetchMock.mock.calls[1][1].method).toBe('PATCH')
     expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({ is_available: true })
-    expect(wrapper.find('button[aria-label="Ketersediaan Deopatria"]').attributes('aria-checked')).toBe('true')
+    expect(
+      wrapper.find('button[aria-label="Ketersediaan Deopatria"]').attributes('aria-checked'),
+    ).toBe('true')
     expect(useToast().toasts.value[0].text).toContain('kini menerima proyek')
   })
 

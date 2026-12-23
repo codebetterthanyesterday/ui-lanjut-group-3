@@ -38,7 +38,10 @@ function patch(key, value) {
       <ChipInput
         :model-value="modelValue.highlights"
         placeholder="Tambah poin sorotan lalu tekan Enter"
-        :max="20"
+        add-label="Poin sorotan baru"
+        :max-length="255"
+        :with-level="false"
+        :max-items="20"
         @update:model-value="patch('highlights', $event)"
       />
     </FormField>
@@ -46,8 +49,10 @@ function patch(key, value) {
     <FormField label="Teknologi (Stack)" optional :error="errorFor('stack')">
       <ChipInput
         :model-value="modelValue.stack"
-        placeholder="Contoh: Vue 3, Laravel, SQLite"
-        :max="20"
+        placeholder="Contoh: Vue 3"
+        add-label="Teknologi baru"
+        :with-level="false"
+        :max-items="20"
         @update:model-value="patch('stack', $event)"
       />
     </FormField>
@@ -57,6 +62,7 @@ function patch(key, value) {
 <style scoped>
 .tab-grid {
   display: grid;
-  gap: var(--space-4);
+  gap: 18px;
+  min-width: 0;
 }
 </style>

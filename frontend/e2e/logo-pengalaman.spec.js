@@ -45,6 +45,8 @@ test('editor anggota: logo pengalaman dimuat ulang dan bisa dilepas sebelum disi
   await page.goto('/admin/members/1')
   await page.reload()
 
+  await page.getByRole('button', { name: 'Buka semua' }).click()
+  for (const row of await page.locator('.rep-toggle').all()) await row.click()
   const fields = page.locator('.logo-field')
   await expect(fields).toHaveCount(3)
   await expect(fields.nth(0).locator('img')).toHaveAttribute('src', /logo-gatra\.png$/)

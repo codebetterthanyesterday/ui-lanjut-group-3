@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import { mockApi, seedSession, VALID_TOKEN } from './support/mock-api'
 import { mockMembers } from './support/mock-members'
 import { mockProjects } from './support/mock-projects'
+import { menuAction } from './support/panel.js'
 
 const ICON = 'http://localhost:8000/storage/media/2026/12/logo-gatra.png'
 
@@ -96,13 +97,13 @@ test('admin Kategori: tambah dengan ikon dari unggahan, ubah, lalu hapus dengan 
     ICON,
   )
 
-  await page.getByRole('button', { name: 'Ubah kategori Web App' }).click()
+  await menuAction(page, 'Aksi Web App', 'Ubah')
   const edit = page.getByRole('dialog', { name: 'Ubah kategori' })
   await edit.getByLabel('Nama kategori').fill('Aplikasi Web')
   await edit.getByRole('button', { name: 'Simpan' }).click()
   await expect(page.locator('tbody')).toContainText('Aplikasi Web')
 
-  await page.getByRole('button', { name: 'Hapus kategori Aplikasi Web' }).click()
+  await menuAction(page, 'Aksi Aplikasi Web', 'Hapus')
   const confirm = page.getByRole('dialog', { name: /Hapus kategori/ })
   await expect(confirm).toContainText('2 proyek memakai kategori ini')
   await confirm.getByRole('button', { name: 'Hapus kategori' }).click()

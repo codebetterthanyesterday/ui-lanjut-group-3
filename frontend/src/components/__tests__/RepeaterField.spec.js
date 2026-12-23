@@ -55,7 +55,9 @@ describe('RepeaterField', () => {
     // Tombol naik pada baris pertama disabled, tombol turun memindahkan ke posisi 2
     const rows = wrapper.findAll('.rep-row')
     expect(rows[0].find('button[aria-label="Naikkan urutan"]').attributes('disabled')).toBeDefined()
-    expect(rows[2].find('button[aria-label="Turunkan urutan"]').attributes('disabled')).toBeDefined()
+    expect(
+      rows[2].find('button[aria-label="Turunkan urutan"]').attributes('disabled'),
+    ).toBeDefined()
 
     await rows[0].find('button[aria-label="Turunkan urutan"]').trigger('click')
     expect(wrapper.findAll('.rep-title').map((el) => el.text())).toEqual([
@@ -65,7 +67,10 @@ describe('RepeaterField', () => {
     ])
 
     // Naikkan baris terakhir ke tengah
-    await wrapper.findAll('.rep-row')[2].find('button[aria-label="Naikkan urutan"]').trigger('click')
+    await wrapper
+      .findAll('.rep-row')[2]
+      .find('button[aria-label="Naikkan urutan"]')
+      .trigger('click')
     expect(wrapper.findAll('.rep-title').map((el) => el.text())).toEqual([
       'Kedua',
       'Ketiga',
@@ -78,5 +83,26 @@ describe('RepeaterField', () => {
       'Kedua',
       'Pertama Diedit',
     ])
+  })
+
+  it('collapsible: baris tertutup menampilkan ringkasan dan terbuka bila isiannya galat', async () => {
+    const wrapper = mount(RepeaterField, {
+      props: {
+        modelValue: [
+          { _key: 'a', role: 'Desainer' },
+          { _key: 'b', role: '' },
+        ],
+        collapsible: true,
+        itemTitle: (item) => item.role || 'Pengalaman baru',
+        itemNote: () => '3’s Studio',
+        itemInvalid: (item) => !item.role,
+      },
+    })
+    const toggles = wrapper.findAll('.rep-toggle')
+    expect(toggles.map((toggle) => toggle.attributes('aria-expanded'))).toEqual(['false', 'true'])
+    expect(toggles[0].text()).toContain('3’s Studio')
+
+    await toggles[0].trigger('click')
+    expect(toggles[0].attributes('aria-expanded')).toBe('true')
   })
 })

@@ -26,13 +26,50 @@ beforeEach(() => {
 })
 
 describe('AdminLayout', () => {
-  it('rail dan dock berisi 5 menu utama', async () => {
+  it('rail memuat semua menu; dock memuat 4 menu utama dan Lainnya', async () => {
     const { wrapper } = await mountAt('/admin')
-    const rail = wrapper.findAll('.admin-rail .rail-nav:not(.secondary) a').map((a) => a.text())
+    const rail = wrapper.findAll('.admin-rail .rail-nav a').map((a) => a.text())
     const dock = wrapper.findAll('.admin-dock a').map((a) => a.attributes('aria-label'))
 
-    expect(rail).toEqual(['Ikhtisar', 'Proyek', 'Anggota', 'Pesan', 'Media'])
-    expect(dock).toEqual(rail)
+    expect(rail).toEqual([
+      'Ikhtisar',
+      'Pesan',
+      'Proyek',
+      'Kategori',
+      'Anggota',
+      'Media',
+      'Tampilan situs',
+    ])
+    expect(dock).toEqual(['Ikhtisar', 'Proyek', 'Anggota', 'Pesan'])
+    expect(wrapper.find('.admin-dock button').text()).toBe('Lainnya')
+  })
+
+  it('rail bisa diciutkan dan pilihannya diingat', async () => {
+    const { wrapper } = await mountAt('/admin')
+    await wrapper.find('button[aria-label="Ciutkan menu"]').trigger('click')
+    expect(wrapper.find('.admin-layout').classes()).toContain('mini')
+    expect(wrapper.findAll('.admin-rail .rail-nav a')).toHaveLength(7)
+    wrapper.unmount()
+
+    const { wrapper: next } = await mountAt('/admin')
+    expect(next.find('.admin-layout').classes()).toContain('mini')
+    await next.find('button[aria-label="Lebarkan menu"]').trigger('click')
+    expect(next.find('.admin-layout').classes()).not.toContain('mini')
+  })
+
+  it('Lainnya di HP membuka lembar berisi menu yang tidak muat di dock', async () => {
+    const { wrapper } = await mountAt('/admin')
+    await wrapper.find('.admin-dock button').trigger('click')
+    const sheet = document.body.querySelector('.more-list')
+    expect([...sheet.querySelectorAll('a')].map((a) => a.textContent.trim())).toEqual([
+      'Kategori',
+      'Media',
+      'Tampilan situs',
+      'Akun & keamanan',
+      'Tempat sampah',
+      'Lihat situs',
+    ])
+    expect(sheet.querySelector('.logout')).not.toBeNull()
   })
 
   it('menu Proyek tetap aktif di halaman editor proyek', async () => {
@@ -50,17 +87,12 @@ describe('AdminLayout', () => {
     // Avatar admin (E10-08): tanpa foto -> inisial nama.
     expect(wrapper.find('.me .admin-avatar .initials').attributes('data-initials')).toBe('F')
   })
-
-  it('app bar HP menampilkan judul halaman dari meta rute', async () => {
-    const { wrapper } = await mountAt('/admin/messages')
-    expect(wrapper.find('.appbar-title').text()).toBe('Pesan')
-  })
 })
 
 describe('breadcrumb dinamis', () => {
-  it('halaman utama: Admin / Ikhtisar', async () => {
+  it('tidak tampil di halaman utama karena menu sudah menandainya', async () => {
     const { wrapper } = await mountAt('/admin')
-    expect(crumbs(wrapper)).toEqual(['Admin', 'Ikhtisar'])
+    expect(crumbs(wrapper)).toEqual([])
   })
 
   it('halaman turunan memakai meta.parent: Admin / Proyek / Proyek Baru', async () => {
@@ -91,7 +123,7 @@ describe('breadcrumb dinamis', () => {
 })
 
 describe('MemberLayout menggunakan shell dashboard yang sama', () => {
-  it('memiliki lima menu pribadi, judul, breadcrumb dan tidak memanggil API admin', async () => {
+  it('memiliki menu pribadi dan tidak memanggil API admin', async () => {
     await flushPromises()
     useAuth().user.value = { id: 9, name: 'Dina', role: 'member', member_id: 5 }
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(
@@ -109,24 +141,26 @@ describe('MemberLayout menggunakan shell dashboard yang sama', () => {
     )
     try {
       const { wrapper, router } = await mountAt('/member')
-      const rail = wrapper.findAll('.admin-rail .rail-nav:not(.secondary) a').map((a) => a.text())
-      expect(rail).toEqual(['Ikhtisar', 'Proyek', 'Profil saya', 'Pratinjau', 'Media'])
-      expect(wrapper.findAll('.admin-dock a').map((a) => a.attributes('aria-label'))).toEqual(rail)
-      expect(crumbs(wrapper)).toEqual(['Anggota', 'Ikhtisar'])
+      const rail = wrapper.findAll('.admin-rail .rail-nav a').map((a) => a.text())
+      expect(rail).toEqual([
+        'Ikhtisar',
+        'Profil saya',
+        'Proyek saya',
+        'Media',
+        'Pratinjau',
+        'Riwayat',
+      ])
+      expect(wrapper.findAll('.admin-dock a')).toHaveLength(4)
       expect(wrapper.find('.me .who b').text()).toBe('Dina')
-      expect(wrapper.find('.appbar-title').text()).toBe('Ikhtisar')
       await vi.waitFor(() => expect(wrapper.find('.num').text()).toContain('50%'))
       expect(wrapper.findAll('a[href^="/admin"]')).toHaveLength(0)
-      expect(wrapper.find('.admin-appbar a[aria-label="Riwayat"]').attributes('href')).toBe(
-        '/member/history',
-      )
       expect(wrapper.find('.admin-appbar a[aria-label="Akun"]').attributes('href')).toBe(
         '/member/account',
       )
       await router.push('/member/preview')
       await flushPromises()
-      expect(wrapper.find('.admin-dock a.active').attributes('href')).toBe('/member/preview')
-      expect(crumbs(wrapper)).toEqual(['Anggota', 'Pratinjau'])
+      expect(wrapper.find('.rail-nav a.active').attributes('href')).toBe('/member/preview')
+      expect(wrapper.find('.admin-dock button').classes()).toContain('active')
       expect(fetchMock.mock.calls.filter(([url]) => String(url).includes('/admin/'))).toEqual([])
       wrapper.unmount()
     } finally {
@@ -137,7 +171,7 @@ describe('MemberLayout menggunakan shell dashboard yang sama', () => {
   it('menampilkan tautan kembali ke admin hanya pada akun admin tertaut', async () => {
     useAuth().user.value = { id: 1, name: 'Fathin', role: 'admin', member_id: 5 }
     const { wrapper } = await mountAt('/member/preview')
-    expect(wrapper.find('.rail-nav.secondary a[href="/admin"]').exists()).toBe(true)
+    expect(wrapper.find('.me a[href="/admin"]').exists()).toBe(true)
     wrapper.unmount()
   })
 })

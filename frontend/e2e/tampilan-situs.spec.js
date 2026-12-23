@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url'
 import { expect, test } from '@playwright/test'
 import { mockApi, seedSession, VALID_TOKEN } from './support/mock-api'
 import { mockPages } from './support/mock-pages'
+import { menuAction, openSection } from './support/panel.js'
 
 const record = (key, extra = {}) => ({
   key,
@@ -55,9 +56,10 @@ test('admin membuka Tampilan situs, mengubah Beranda, dan menyimpan draf', async
   })
 
   await page.goto('/admin')
-  const menu = isMobile
-    ? page.getByRole('banner')
-    : page.getByRole('navigation', { name: 'Tautan lain' })
+  if (isMobile) await page.getByRole('button', { name: 'Lainnya' }).click()
+  const menu = page.getByRole('navigation', {
+    name: isMobile ? 'Tautan lain' : 'Navigasi admin',
+  })
   await menu.getByRole('link', { name: 'Tampilan situs' }).click()
   await expect(page).toHaveURL('/admin/pages')
   await page.getByRole('link', { name: /Beranda/ }).click()
@@ -106,26 +108,26 @@ test('terbitkan, buang draf, dan peringatan saat meninggalkan editor', async ({ 
   await expect(dialog).toContainText('termasuk perubahan yang belum disimpan')
   await dialog.getByRole('button', { name: 'Terbitkan' }).click()
   await expect(page.getByText('Beranda diterbitkan.')).toBeVisible()
-  await expect(page.locator('.ahead').getByText('Terbit', { exact: true })).toBeVisible()
+  await expect(page.locator('.editor-bar').getByText('Terbit', { exact: true })).toBeVisible()
 
   // Simpan draf lalu buang: isian kembali ke versi terbit.
   await lede.fill('Draf yang akan dibuang.')
   await page.getByRole('button', { name: 'Simpan draf' }).click()
-  await expect(page.locator('.ahead').getByText('Ada draf belum terbit')).toBeVisible()
-  await page.getByRole('button', { name: 'Buang draf' }).click()
+  await expect(page.locator('.editor-bar').getByText('Ada draf belum terbit')).toBeVisible()
+  await menuAction(page, 'Aksi lain', 'Buang draf')
   await dialog.getByRole('button', { name: 'Buang draf' }).click()
   await expect(lede).toHaveValue('Versi terbit pertama.')
-  await expect(page.getByRole('button', { name: 'Buang draf' })).toHaveCount(0)
+  await expect(page.locator('.editor-bar').getByText('Terbit', { exact: true })).toBeVisible()
 
   // Perubahan belum disimpan: pindah halaman memunculkan dialog.
   await lede.fill('Belum disimpan.')
-  await page.getByRole('link', { name: 'Tampilan situs' }).first().click()
+  await page.getByRole('link', { name: 'Kembali ke daftar halaman' }).click()
   await expect(dialog).toContainText('Tinggalkan tanpa menyimpan?')
   await dialog.getByRole('button', { name: 'Tetap di sini' }).click()
   await expect(page).toHaveURL('/admin/pages/home')
   await expect(lede).toHaveValue('Belum disimpan.')
 
-  await page.getByRole('link', { name: 'Tampilan situs' }).first().click()
+  await page.getByRole('link', { name: 'Kembali ke daftar halaman' }).click()
   await dialog.getByRole('button', { name: 'Buang perubahan' }).click()
   await expect(page).toHaveURL('/admin/pages')
 
@@ -190,6 +192,7 @@ test('SEO halaman: pratinjau hasil pencarian lalu judul tab berubah setelah terb
   await mockPages(page)
 
   await page.goto('/admin/pages/team')
+  await openSection(page, 'SEO')
   const result = page.getByLabel('Pratinjau hasil pencarian')
   await expect(result).toContainText("Tim · 3's Studio")
 
@@ -222,13 +225,11 @@ test('susunan seksi Beranda: sembunyikan & urutkan, publik berubah setelah terbi
   await mockPages(page)
 
   await page.goto('/admin/pages/home')
-  const order = page.locator('.section-order')
-  await order.locator('.row', { hasText: 'Pita anggota' }).getByLabel('Tampil').uncheck()
-  for (let i = 0; i < 4; i++) {
-    await order.getByRole('button', { name: /Naikkan .*kontak/i }).click()
-  }
-  await expect(order.locator('.row .name').first()).toContainText(/kontak/i)
-  await expect(page.locator('legend', { hasText: 'Pita anggota' })).toContainText('disembunyikan')
+  await page.getByRole('switch', { name: 'Tampilkan Pita anggota' }).click()
+  for (let i = 0; i < 4; i++) await menuAction(page, 'Urutan Ajakan kontak', /Naikkan/)
+  // Hero tetap paling atas; Ajakan kontak menjadi seksi pertama yang bisa diatur.
+  await expect(page.locator('.collapse-title').nth(1)).toHaveText('Ajakan kontak')
+  await expect(page.locator('[data-section="members"]')).toContainText('Disembunyikan')
 
   await page.getByRole('button', { name: 'Terbitkan' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Terbitkan' }).click()
@@ -267,7 +268,7 @@ test('riwayat revisi: pulihkan versi lama ke draf lalu Urungkan', async ({ page 
   await publish('Versi pertama.')
   await publish('Versi kedua.')
 
-  await page.getByRole('button', { name: 'Riwayat' }).click()
+  await menuAction(page, 'Aksi lain', 'Riwayat')
   const panel = page.getByRole('dialog', { name: 'Riwayat revisi' })
   await expect(panel.locator('li')).toHaveCount(2)
   await expect(panel.locator('li').first()).toContainText('Sedang terbit')
@@ -275,11 +276,11 @@ test('riwayat revisi: pulihkan versi lama ke draf lalu Urungkan', async ({ page 
 
   await expect(panel).toHaveCount(0)
   await expect(lede).toHaveValue('Versi pertama.')
-  await expect(page.locator('.ahead').getByText('Ada draf belum terbit')).toBeVisible()
+  await expect(page.locator('.editor-bar').getByText('Ada draf belum terbit')).toBeVisible()
   await page.getByRole('button', { name: 'Urungkan' }).click()
   await expect(page.getByText('Pemulihan diurungkan.')).toBeVisible()
   await expect(lede).toHaveValue('Versi kedua.')
-  await expect(page.locator('.ahead').getByText('Terbit', { exact: true })).toBeVisible()
+  await expect(page.locator('.editor-bar').getByText('Terbit', { exact: true })).toBeVisible()
 
   // Pengunjung tetap melihat versi terbit terakhir.
   await page.goto('/')
@@ -310,7 +311,7 @@ test('bandingkan revisi: hanya isian yang berubah, pulihkan satu isian ke form',
   await publish('Versi pertama.')
   await publish('Versi kedua.')
 
-  await page.getByRole('button', { name: 'Riwayat' }).click()
+  await menuAction(page, 'Aksi lain', 'Riwayat')
   const panel = page.getByRole('dialog', { name: 'Riwayat revisi' })
   await panel.getByRole('button', { name: 'Bandingkan revisi 1 dengan draf sekarang' }).click()
   await expect(panel.getByRole('heading', { name: 'Revisi 1 vs draf sekarang' })).toBeVisible()
@@ -330,8 +331,8 @@ test('bandingkan revisi: hanya isian yang berubah, pulihkan satu isian ke form',
   await panel.getByRole('button', { name: 'Tutup riwayat' }).click()
   await expect(lede).toHaveValue('Versi pertama.')
   // Belum disimpan: hanya form yang berubah, status halaman tetap Terbit.
-  await expect(page.getByText('Ada perubahan yang belum disimpan.')).toBeVisible()
-  await expect(page.locator('.ahead').getByText('Terbit', { exact: true })).toBeVisible()
+  await expect(page.locator('.editor-bar').getByText('Belum disimpan')).toBeVisible()
+  await expect(page.locator('.editor-bar').getByText('Terbit', { exact: true })).toBeVisible()
 })
 
 test('jadwal terbit: draf terbit sendiri saat waktunya tiba, dan jadwal bisa dibatalkan', async ({
@@ -349,13 +350,13 @@ test('jadwal terbit: draf terbit sendiri saat waktunya tiba, dan jadwal bisa dib
 
   await page.goto('/admin/pages/home')
   const lede = page.getByLabel('Kalimat pembuka')
-  const status = page.locator('.ahead')
+  const status = page.locator('.editor-bar')
   const note = page.getByRole('status').filter({ hasText: 'Terbit otomatis' })
   const modal = page.getByRole('dialog', { name: 'Jadwalkan Beranda' })
 
   // Jadwalkan lalu batalkan.
   await lede.fill('Terbit sesuai jadwal.')
-  await page.getByRole('button', { name: 'Jadwalkan' }).click()
+  await menuAction(page, 'Aksi lain', 'Jadwalkan')
   await expect(modal.getByLabel('Tanggal dan jam terbit')).toHaveValue(/T\d\d:\d\d$/)
   await expect(modal.getByText(/^Terbit .*Desember 2026/)).toBeVisible()
   await modal.getByRole('button', { name: 'Jadwalkan' }).click()
@@ -369,7 +370,7 @@ test('jadwal terbit: draf terbit sendiri saat waktunya tiba, dan jadwal bisa dib
   await expect(note).toHaveCount(0)
 
   // Jadwalkan lagi (usulan awal: satu jam lagi), lalu majukan waktu melewati jadwal.
-  await page.getByRole('button', { name: 'Jadwalkan' }).click()
+  await menuAction(page, 'Aksi lain', 'Jadwalkan')
   await modal.getByRole('button', { name: 'Jadwalkan' }).click()
   await expect(status.getByText('Terjadwal')).toBeVisible()
   await expect(page).toHaveURL(/admin\/pages\/home/)
@@ -412,6 +413,7 @@ test('isian gambar: unggah lewat ImageUploader, tampil di pratinjau dan halaman 
   const store = await mockPages(page)
 
   await page.goto('/admin/pages/about')
+  await openSection(page, 'Foto tim')
   const field = page.locator('[data-path="team_photo.image"]')
   await field.getByLabel('Teks alternatif (alt text)').fill('Foto bersama tim')
   await field.locator('input[type="file"]').setInputFiles(PNG)

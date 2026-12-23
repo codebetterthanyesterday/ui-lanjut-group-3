@@ -80,7 +80,7 @@ afterEach(() => {
 })
 
 describe('Admin DashboardView', () => {
-  it('memuat ikhtisar dashboard: kartu metrik, komposisi, Perlu perhatian, pesan terbaru, aktivitas, dan ketersediaan', async () => {
+  it('memuat ikhtisar dashboard: kartu metrik, komposisi, pesan menunggu, aktivitas, dan ketersediaan', async () => {
     fetch.mockResolvedValue(json(200, DASHBOARD_DATA))
 
     const router = createRouter({ history: createMemoryHistory(), routes })
@@ -91,14 +91,11 @@ describe('Admin DashboardView', () => {
     await flushPromises()
 
     expect(wrapper.find('h1').text()).toBe('Ikhtisar')
-    expect(wrapper.text()).toContain('Halo, Rizki')
-    expect(wrapper.findAll('.nums .num')).toHaveLength(4)
-    expect(wrapper.text()).toContain('Komposisi proyek')
-    expect(wrapper.text()).toContain('Perlu perhatian')
-    expect(wrapper.text()).toContain('2 pesan baru belum dibaca')
-    expect(wrapper.text()).toContain('1 proyek masih berstatus draf')
+    expect(wrapper.findAll('.stats .num')).toHaveLength(4)
+    expect(wrapper.text()).toContain('Proyek per kategori')
+    expect(wrapper.text()).toContain('Menunggu balasan')
     expect(wrapper.text()).toContain('Pesan dari Laras Wijaya')
-    expect(wrapper.text()).toContain('Ketersediaan anggota')
+    expect(wrapper.text()).toContain('Ketersediaan tim')
     expect(useMessages().unreadCount.value).toBe(2)
   })
 
