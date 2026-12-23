@@ -165,6 +165,12 @@ const isActive = (tab) =>
   .dock a.active {
     padding: 0 10px 0 9px;
   }
+
+  /* Enam tab dengan label terpanjang (Tentang): tab lain menyempit, tidak keluar dari dock. */
+  .dock a:not(.active) {
+    min-width: 0;
+    flex: 0 1 44px;
+  }
 }
 
 /* HP mendatar: dock lebih tipis agar isi halaman tetap terlihat. */

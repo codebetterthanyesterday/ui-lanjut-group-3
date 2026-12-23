@@ -60,6 +60,7 @@ Semua token ada di [`frontend/src/assets/tokens.css`](../frontend/src/assets/tok
 | Tipografi  | `--text-xs` 13px sampai `--text-4xl` 56px, `--text-display`; `--weight-thin` 300, `-regular` 500, `-semibold` 600, `-bold` 800, `-black` 900 |
 | Radius     | `--radius-sm` 6px sampai `--radius-3xl` 30px, `--radius-pill`              |
 | Bayangan   | `--shadow-pop`, `--shadow-float`, `--shadow-sheet`, `--shadow-toast`       |
+| Kaca       | `--pane` (lembar), `--pane-bar` (header), `--pane-strong` (menu, dialog), `--pane-photo*` (di atas foto), `--pane-dark`, `--pane-edge`, `--pane-shine`, `--pane-shadow`, `--pane-blur` |
 | Gerak      | `--ease-out`, `--ease-spring`, `--duration-fast` 0.2s, `-base` 0.3s, `-slow` 0.45s |
 | Lapisan    | `--z-header`, `--z-dock`, `--z-wipe`, `--z-modal`, `--z-toast`             |
 
@@ -116,6 +117,15 @@ Kedua panel memakai `layouts/DashboardLayout.vue` dan gaya bersama `assets/panel
 | `CollapseSection` | Satu bagian buka-tutup. `v-model:open`, `title`, `summary` (tampil saat tertutup), `invalid`. Kelola banyak bagian dengan `useSections`; panggil `reveal(...)` untuk membuka bagian yang berisi galat. |
 | `EditorBar` | Bilah lengket editor: tombol kembali, judul, slot `status`, dan slot default untuk tombol simpan. |
 | `ActionMenu` | Menu titik tiga untuk aksi baris. `label` wajib diisi, isinya tombol atau tautan biasa. |
+
+### Kaca di situs publik
+
+Lapisan kaca situs publik ada di `assets/glass.css`, berlaku di dalam `.public-layout.glass`, dan menumpuk di atas gaya tiap komponen. Cahaya latarnya digambar `SiteAmbient`. Aturannya:
+
+- **Kaca** hanya untuk yang mengambang (header, dock, menu, dialog) atau yang menumpuk di atas gambar dan warna. Judul raksasa, garis tinta, dan teks panjang tetap di latar polos.
+- Tulis `-webkit-backdrop-filter` **sebelum** `backdrop-filter`. Bila terbalik, build produksi membuang properti yang baku dan blur hilang di Chrome.
+- Pengaturan "kurangi transparansi" mengganti kaca dengan warna solid lewat token `--pane*`, jadi jangan menulis warna kaca langsung.
+- `StepStairs` (cara kerja) dan `JourneyLine` (perjalanan) di halaman Tentang memakai `useWalk` untuk langkah aktif, tombol panah, dan putar otomatis sekali di desktop.
 
 ## Pola keadaan UI
 

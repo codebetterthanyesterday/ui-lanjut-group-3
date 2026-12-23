@@ -1,6 +1,8 @@
 <script setup>
 import PageBreadcrumb from '@/components/public/PageBreadcrumb.vue'
 import TeamPhoto from '@/components/public/TeamPhoto.vue'
+import JourneyLine from '@/components/about/JourneyLine.vue'
+import StepStairs from '@/components/about/StepStairs.vue'
 import ThinText from '@/components/ThinText.vue'
 import { computed } from 'vue'
 import { usePageContent } from '@/composables/usePageContent'
@@ -21,8 +23,6 @@ const SHAPES = {
   square: 'M8 8h40v40H8z',
   triangle: 'M28 4l24 44H4z',
 }
-// Kartu tahap ke-4 gelap, tiga lainnya pastel (seperti prototype)
-const STEP_CLASSES = ['lime', 'sage', 'blue', 'dark']
 </script>
 
 <template>
@@ -69,18 +69,7 @@ const STEP_CLASSES = ['lime', 'sage', 'blue', 'dark']
           </h2>
           <p v-if="about.steps.note" class="note">{{ about.steps.note }}</p>
         </div>
-        <ol class="steps">
-          <li
-            v-for="(s, i) in about.steps.items"
-            :key="i"
-            class="step"
-            :class="STEP_CLASSES[i % STEP_CLASSES.length]"
-          >
-            <b>{{ i + 1 }}</b>
-            <h3>{{ s.title }}</h3>
-            <p v-if="s.text">{{ s.text }}</p>
-          </li>
-        </ol>
+        <StepStairs :items="about.steps.items" />
       </section>
 
       <section v-else-if="id === 'timeline' && about.timeline.items.length" class="sec no-bottom">
@@ -92,13 +81,7 @@ const STEP_CLASSES = ['lime', 'sage', 'blue', 'dark']
             >
           </h2>
         </div>
-        <div class="years">
-          <div v-for="(t, i) in about.timeline.items" :key="i" class="yr-i">
-            <b>{{ t.year }}</b>
-            <h3>{{ t.title }}</h3>
-            <p v-if="t.text">{{ t.text }}</p>
-          </div>
-        </div>
+        <JourneyLine :items="about.timeline.items" />
       </section>
     </template>
   </div>
@@ -156,101 +139,6 @@ const STEP_CLASSES = ['lime', 'sage', 'blue', 'dark']
   font-size: 16.5px;
 }
 
-.steps {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  margin: 24px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.step {
-  border-radius: 24px;
-  padding: 22px;
-  min-height: 230px;
-  display: flex;
-  flex-direction: column;
-  color: var(--color-on-accent);
-  transition: transform 0.5s var(--ease-spring);
-}
-
-.step:hover {
-  transform: translateY(-6px) rotate(-1deg);
-}
-
-.step.lime {
-  background: var(--color-accent-lime);
-}
-
-.step.sage {
-  background: var(--color-accent-sage);
-}
-
-.step.blue {
-  background: var(--color-accent-blue);
-}
-
-.step.dark {
-  background: var(--palette-dark);
-  color: var(--palette-paper);
-}
-
-.step b {
-  font-size: 56px;
-  font-weight: var(--weight-black);
-  letter-spacing: -0.05em;
-  line-height: 1;
-}
-
-.step h3 {
-  font-size: 24px;
-  font-weight: var(--weight-bold);
-  margin-top: auto;
-}
-
-.step p {
-  color: var(--color-step-text);
-  font-size: 15.5px;
-  margin-top: 6px;
-}
-
-.step.dark p {
-  color: var(--color-art-grey);
-}
-
-.years {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: 24px;
-}
-
-.yr-i {
-  padding: 18px 18px 18px 0;
-  border-top: 1.5px solid var(--color-ink);
-}
-
-.yr-i + .yr-i {
-  padding-left: 18px;
-}
-
-.yr-i b {
-  font-size: clamp(40px, 5vw, 72px);
-  font-weight: var(--weight-black);
-  letter-spacing: -0.05em;
-  line-height: 1;
-}
-
-.yr-i h3 {
-  font-size: 19px;
-  margin-top: 10px;
-}
-
-.yr-i p {
-  color: var(--color-muted);
-  font-size: 15.5px;
-}
-
 @media (max-width: 900px) {
   .vals {
     grid-template-columns: 1fr;
@@ -260,18 +148,6 @@ const STEP_CLASSES = ['lime', 'sage', 'blue', 'dark']
     padding-left: 0;
     border-left: 0;
     border-top: 1px solid var(--color-line-strong);
-  }
-
-  .steps {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .years {
-    grid-template-columns: 1fr;
-  }
-
-  .yr-i + .yr-i {
-    padding-left: 0;
   }
 }
 </style>

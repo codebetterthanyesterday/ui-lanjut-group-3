@@ -1,0 +1,459 @@
+/* Lapisan kaca situs publik, menumpuk di atas gaya tiap komponen. Nilainya di tokens.css (--pane-*).
+   Tulis -webkit-backdrop-filter SEBELUM backdrop-filter: bila terbalik, minifier build membuang
+   yang baku dan blur hilang di Chrome.
+   Aturan: judul raksasa, garis tinta, dan teks panjang tetap di
+   atas latar polos; kaca hanya untuk yang mengambang atau menumpuk di atas gambar/warna. */
+/* ---------- Cahaya latar ---------- */
+.public-layout.glass .ambient {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.public-layout.glass .ambient i {
+  position: absolute;
+  border-radius: 50%;
+  transition: background 0.8s;
+  will-change: transform;
+}
+.public-layout.glass .ambient .main {
+  width: 76vmax;
+  height: 76vmax;
+  right: -26vmax;
+  top: -34vmax;
+  background: radial-gradient(
+    closest-side,
+    light-dark(
+      color-mix(in srgb, var(--page-tone) 95%, transparent),
+      color-mix(in srgb, var(--page-tone) 17%, transparent)
+    ),
+    transparent
+  );
+  transform: translate3d(
+    calc(var(--mx, 0) * -50px),
+    calc(var(--my, 0) * -50px + var(--sy, 0) * 0.05px),
+    0
+  );
+}
+.public-layout.glass .ambient .cool {
+  width: 66vmax;
+  height: 66vmax;
+  left: -28vmax;
+  top: 22vh;
+  background: radial-gradient(closest-side, var(--ambient-blue), transparent);
+  transform: translate3d(
+    calc(var(--mx, 0) * 70px),
+    calc(var(--my, 0) * 60px + var(--sy, 0) * -0.04px),
+    0
+  );
+}
+.public-layout.glass .ambient .soft {
+  width: 54vmax;
+  height: 54vmax;
+  right: -12vmax;
+  bottom: -30vmax;
+  background: radial-gradient(closest-side, var(--ambient-sage), transparent);
+  transform: translate3d(calc(var(--mx, 0) * -36px), calc(var(--my, 0) * 44px), 0);
+}
+
+/* ---------- Header: kapsul kaca setelah scroll ----------
+   Kaca di ::before supaya dropdown di dalamnya tetap bisa punya kaca sendiri. */
+.public-layout.glass .hdr.scrolled {
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.public-layout.glass .hdr .in {
+  position: relative;
+  isolation: isolate;
+}
+.public-layout.glass .hdr .in::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 8px calc(var(--gutter) - 22px);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--pane-edge);
+  background: var(--pane-bar);
+  -webkit-backdrop-filter: var(--pane-blur);
+  backdrop-filter: var(--pane-blur);
+  box-shadow: var(--pane-shine), var(--pane-shadow);
+  opacity: 0;
+  transform: scaleX(0.97);
+  transition:
+    opacity var(--duration-base),
+    transform var(--duration-slow) var(--ease-out);
+}
+.public-layout.glass .hdr.scrolled .in::before {
+  opacity: 1;
+  transform: none;
+}
+.public-layout.glass .dd-menu,
+body:has(.public-layout) .scrim > .sheet {
+  background: var(--pane-strong);
+  border: 1px solid var(--pane-edge);
+  -webkit-backdrop-filter: blur(28px) saturate(1.6);
+  backdrop-filter: blur(28px) saturate(1.6);
+  box-shadow: var(--pane-shine), var(--shadow-pop);
+}
+.public-layout.glass .dd-menu a:not(.dd-all):hover {
+  background: var(--pane-hover);
+}
+
+/* Dialog di atas tirai gelap: lebih pekat supaya tidak keabu-abuan. */
+body:has(.public-layout) .scrim > .sheet {
+  background: var(--pane-sheet);
+}
+
+/* ---------- Pita anggota: foto memenuhi pita, nama di pelat kaca ---------- */
+.public-layout.glass .b-photo {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.6s var(--ease-out);
+}
+.public-layout.glass .band.open .b-photo {
+  opacity: 1;
+}
+.public-layout.glass .b-photo .av {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+.public-layout.glass .b-photo img {
+  object-position: 50% 28%;
+  transform: scale(1.08);
+  transition:
+    opacity 0.3s,
+    transform 1.4s var(--ease-out);
+}
+.public-layout.glass .band.open .b-photo img {
+  transform: none;
+}
+.public-layout.glass .b-body {
+  inset: auto 16px 16px;
+  padding: 18px 20px;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  border-radius: var(--radius-2xl);
+  background: var(--pane-photo);
+  border: 1px solid var(--pane-photo-edge);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  backdrop-filter: blur(18px) saturate(1.5);
+}
+.public-layout.glass .b-body > div {
+  position: relative;
+  padding-right: 60px;
+}
+.public-layout.glass .b-body .role {
+  margin-top: 4px;
+}
+.public-layout.glass .b-body .go {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  translate: 0 -50%;
+  width: 46px;
+  height: 46px;
+  margin: 0;
+  border-radius: 50%;
+  justify-content: center;
+  gap: 0;
+  font-size: 0;
+  background: var(--palette-dark);
+  color: var(--palette-lime);
+}
+.public-layout.glass .b-body h3 {
+  font-size: clamp(24px, 2.1vw, 32px);
+}
+.public-layout.glass .band.open .b-no,
+.public-layout.glass .band.open .b-st {
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  height: 32px;
+  top: 16px;
+  border-radius: 99px;
+  background: var(--pane-photo);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.public-layout.glass .marquee {
+  background: var(--pane);
+  -webkit-backdrop-filter: var(--pane-blur);
+  backdrop-filter: var(--pane-blur);
+}
+
+/* ---------- Karya pilihan: karya melebar, teks di pelat kaca ---------- */
+.public-layout.glass .stack-card {
+  display: block;
+}
+.public-layout.glass .stack-card .tx {
+  position: relative;
+  z-index: 1;
+  width: 46%;
+  min-height: calc(min(560px, 72vh) - 32px);
+  margin: 16px;
+  padding: clamp(20px, 2.6vw, 34px);
+  border-radius: 20px;
+  border: 1px solid var(--pane-photo-edge);
+  background: color-mix(in srgb, var(--tone) 48%, var(--pane-photo-soft));
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  backdrop-filter: blur(22px) saturate(1.4);
+  box-shadow: var(--pane-photo-shine), var(--shadow-pop);
+}
+.public-layout.glass .stack-card .ar {
+  position: absolute;
+  inset: 0 0 0 34%;
+  margin: 0;
+  border-radius: 0;
+}
+.public-layout.glass .stack-card h3 {
+  font-size: clamp(36px, 4.6vw, 70px);
+}
+
+/* ---------- Ajakan kontak ---------- */
+.public-layout.glass .cta .ball {
+  opacity: 0.85;
+  right: 2%;
+  top: auto;
+  bottom: 7%;
+  width: min(44vw, 540px);
+  background: var(--orb-cta);
+}
+.public-layout.glass .cta .row {
+  padding: 18px 18px 18px 24px;
+  border-radius: 26px;
+  align-items: center;
+  border: 1px solid var(--pane-dark-edge);
+  background: var(--pane-dark);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  backdrop-filter: blur(24px) saturate(1.4);
+}
+.public-layout.glass .cta .row p {
+  color: var(--palette-paper);
+}
+
+/* ---------- Karya & Tim: bilah cari menempel, label di atas gambar ---------- */
+.public-layout.glass .page .tools {
+  position: sticky;
+  top: 84px;
+  z-index: 20;
+  margin-inline: -22px;
+  padding: 4px 26px;
+  border-radius: 30px;
+  border: 1px solid var(--pane-edge);
+  background: var(--pane);
+  -webkit-backdrop-filter: var(--pane-blur);
+  backdrop-filter: var(--pane-blur);
+  box-shadow: var(--pane-shine), var(--pane-shadow);
+}
+.public-layout.glass .page .tools .search {
+  border-bottom-color: transparent;
+}
+.public-layout.glass .chip-featured {
+  background: var(--pane-photo);
+  color: var(--palette-dark);
+  border: 1px solid var(--pane-photo-edge);
+  -webkit-backdrop-filter: blur(12px) saturate(1.5);
+  backdrop-filter: blur(12px) saturate(1.5);
+}
+.public-layout.glass .peek .pk {
+  position: absolute;
+  inset: auto 8px 8px;
+  border-radius: 14px;
+  background: var(--pane-photo);
+  color: var(--palette-dark);
+  border: 1px solid var(--pane-photo-edge);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  backdrop-filter: blur(14px) saturate(1.5);
+}
+.public-layout.glass .peek .pk b {
+  color: var(--palette-dark);
+}
+
+/* ---------- Detail proyek: spesifikasi di atas sampul ---------- */
+.public-layout.glass .hero-spec {
+  display: grid;
+  margin-top: 32px;
+}
+.public-layout.glass .hero-spec > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+  margin-top: 0;
+}
+.public-layout.glass .hero-spec .pspec {
+  z-index: 1;
+  align-self: end;
+  margin: 16px;
+  padding: 4px 22px;
+  border-radius: 22px;
+  border: 1px solid var(--pane-edge);
+  background: var(--pane-strong);
+  -webkit-backdrop-filter: var(--pane-blur);
+  backdrop-filter: var(--pane-blur);
+  box-shadow: var(--pane-shine), var(--pane-shadow);
+}
+
+/* ---------- Profil anggota: aksi di atas foto ---------- */
+@media (min-width: 961px) {
+  .public-layout.glass .pside .pic,
+  .public-layout.glass .pside .acts {
+    grid-area: 1 / 1;
+  }
+  .public-layout.glass .pside .acts {
+    z-index: 1;
+    align-self: end;
+    margin: 14px;
+    padding: 10px;
+    border-radius: 34px;
+    border: 1px solid var(--pane-photo-edge);
+    background: var(--pane-photo-soft);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5);
+    backdrop-filter: blur(18px) saturate(1.5);
+  }
+  .public-layout.glass .pside .acts {
+    display: flex;
+  }
+  .public-layout.glass .pside .acts .btn {
+    flex: 1;
+    width: auto;
+    padding-inline: 16px;
+  }
+  .public-layout.glass .pside .acts .btn.ghost {
+    flex: 0 0 52px;
+    padding: 0;
+    gap: 0;
+    font-size: 0;
+    color: var(--palette-dark);
+    border-color: var(--palette-dark);
+  }
+  .public-layout.glass .pside .acts .btn.ghost::before {
+    background: var(--palette-dark);
+  }
+  .public-layout.glass .pside .acts .btn.ghost:hover {
+    color: var(--palette-paper);
+  }
+}
+.public-layout.glass .pside .pic .chip {
+  background: var(--pane-photo);
+  color: var(--palette-dark);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.public-layout.glass .social-pill {
+  background: var(--pane);
+  border-color: var(--pane-edge);
+  box-shadow: var(--pane-shine), var(--pane-shadow);
+}
+
+/* ---------- Kontak: satu lembar kaca untuk surat ---------- */
+.public-layout.glass .page .letter {
+  margin: 40px -22px 0;
+  padding: clamp(20px, 3.4vw, 48px);
+  border-radius: clamp(26px, 3vw, 40px);
+  border: 1px solid var(--pane-edge);
+  background: var(--pane);
+  -webkit-backdrop-filter: blur(26px) saturate(1.5);
+  backdrop-filter: blur(26px) saturate(1.5);
+  box-shadow: var(--pane-shine), var(--pane-shadow);
+}
+.public-layout.glass .page .letter .sentence {
+  margin-top: 0;
+}
+.public-layout.glass .page .letter .chips button:not(.on),
+.public-layout.glass .page .letter .story-textarea {
+  background: var(--pane-field);
+}
+
+/* ---------- HP ---------- */
+@media (max-width: 900px) {
+  .public-layout.glass .hdr .in::before {
+    inset: 4px max(8px, env(safe-area-inset-right, 0px)) 4px
+      max(8px, env(safe-area-inset-left, 0px));
+  }
+  .public-layout.glass .dock {
+    background: var(--pane);
+    -webkit-backdrop-filter: blur(24px) saturate(1.7);
+    backdrop-filter: blur(24px) saturate(1.7);
+    /* Tepi lewat bayangan, bukan border, supaya lebar dock tidak berubah di HP 320px. */
+    box-shadow:
+      inset 0 0 0 1px var(--pane-edge),
+      var(--pane-shadow);
+  }
+  .public-layout.glass .dock a:not(.active) {
+    color: var(--color-ink);
+  }
+  .public-layout.glass .band.open {
+    height: 400px;
+  }
+  .public-layout.glass .b-body {
+    inset: auto 12px 12px;
+    padding: 16px;
+  }
+  .public-layout.glass .stack-card {
+    padding-top: 210px;
+  }
+  .public-layout.glass .stack-card .ar {
+    inset: 0 0 auto;
+    height: 290px;
+  }
+  .public-layout.glass .stack-card .tx {
+    width: auto;
+    min-height: 0;
+    margin: 0 12px 12px;
+  }
+  .public-layout.glass .stack-card h3 {
+    margin-top: 6px;
+  }
+  .public-layout.glass .page .tools {
+    position: static;
+    margin-inline: -8px;
+    padding: 4px 16px 10px;
+    border-radius: 24px;
+  }
+  .public-layout.glass .hero-spec {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .public-layout.glass .hero-spec .pspec {
+    position: relative;
+    align-self: stretch;
+    margin: -44px 0 0;
+    padding: 2px 16px;
+  }
+  .public-layout.glass .page .letter {
+    margin-inline: -8px;
+  }
+  .public-layout.glass .cta .row {
+    padding: 16px;
+  }
+  .public-layout.glass .cta .ball {
+    width: 230px;
+    right: -50px;
+    bottom: 90px;
+  }
+}
+
+/* ---------- Aksesibilitas ---------- */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --pane: var(--color-surface);
+    --pane-bar: var(--color-surface);
+    --pane-strong: var(--color-surface);
+    --pane-sheet: var(--color-surface);
+    --pane-photo: var(--palette-white);
+    --pane-photo-soft: var(--palette-white);
+    --pane-dark: var(--palette-dark);
+    --pane-blur: none;
+  }
+  .public-layout.glass .ambient {
+    display: none;
+  }
+}
