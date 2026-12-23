@@ -40,7 +40,7 @@ abstract class MemberRequest extends FormRequest
             'email' => ['nullable', 'email', 'max:255'],
             'is_available' => ['sometimes', 'boolean'],
             'sort_order' => ['sometimes', 'integer', 'min:0'],
-            'photo_media_id' => ['nullable', 'integer', 'min:1'],
+            'photo_media_id' => ['nullable', 'integer', 'exists:media,id'],
 
             'skills' => ['nullable', 'array', 'max:20'],
             'skills.*.name' => ['required', 'string', 'max:50'],

@@ -49,6 +49,19 @@ class MemberProfiles
         }
     }
 
+    /** Kosongkan media yang berkasnya sudah dihapus, supaya revisi lama tetap bisa dipulihkan. */
+    public static function withoutMissingMedia(array $data): array
+    {
+        $keep = fn ($id) => $id && Media::whereKey($id)->exists() ? $id : null;
+        $data['photo_media_id'] = $keep($data['photo_media_id'] ?? null);
+        $data['cv_media_id'] = $keep($data['cv_media_id'] ?? null);
+        foreach ($data['experiences'] ?? [] as $i => $row) {
+            $data['experiences'][$i]['logo_media_id'] = $keep($row['logo_media_id'] ?? null);
+        }
+
+        return $data;
+    }
+
     public static function apply(Member $member, array $data): void
     {
         DB::table('member_revisions')->insert(['member_id' => $member->id, 'user_id' => auth()->id(), 'profile' => json_encode(self::snapshot($member), JSON_THROW_ON_ERROR)]);

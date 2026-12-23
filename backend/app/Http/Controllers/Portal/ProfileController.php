@@ -126,7 +126,7 @@ class ProfileController
             abort_unless($row, 404);
             $data = json_decode($row->profile, true);
             // Berkas yang pernah dipasang admin boleh dipulihkan dari riwayat profil yang sama.
-            $m->draft = $data;
+            $m->draft = Profiles::withoutMissingMedia($data);
             $m->draft_base = $m->version;
             $m->draft_version++;
             $m->save();

@@ -7,6 +7,7 @@ use App\Models\Project;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
@@ -181,5 +182,29 @@ class PortalTest extends TestCase
         $other = User::factory()->create()->createToken('lain')->accessToken;
         $this->deleteJson('/api/auth/sessions/'.$other->id)->assertNotFound();
         $this->assertDatabaseHas('personal_access_tokens', ['id' => $other->id]);
+    }
+
+    public function test_media_di_riwayat_bisa_dihapus_dan_revisi_tetap_bisa_dipulihkan(): void
+    {
+        Storage::fake('local');
+        $m = $this->login();
+        $id = $this->postJson('/api/member/media', ['file' => UploadedFile::fake()->image('foto.png')])->assertCreated()->json('data.id');
+        $this->patchJson("/api/member/media/$id", ['alt_text' => 'Potret'])->assertOk()->assertJsonPath('data.alt_text', 'Potret');
+
+        foreach ([[1, 0, $id], [2, 2, null]] as [$version, $draft, $photo]) {
+            $this->putJson('/api/member/profile', ['version' => $version, 'draft_version' => $draft, 'profile' => ['photo_media_id' => $photo]])->assertOk();
+            $this->postJson('/api/member/profile/publish', ['version' => $version, 'draft_version' => $draft + 1])->assertOk();
+        }
+
+        $this->deleteJson("/api/member/media/$id")->assertConflict()->assertJsonPath('can_force', true);
+        $this->deleteJson("/api/member/media/$id?force=1")->assertNoContent();
+
+        $revision = DB::table('member_revisions')->where('member_id', $m->id)->latest('id')->value('id');
+        $this->postJson("/api/member/profile/revisions/$revision/restore", ['version' => 3, 'draft_version' => 4])->assertNoContent();
+        $this->getJson('/api/member/profile')->assertOk()->assertJsonPath('data.photo_media_id', null);
+        $this->postJson('/api/member/profile/publish', ['version' => 3, 'draft_version' => 5])->assertOk();
+
+        $this->login();
+        $this->patchJson("/api/member/media/$id", ['alt_text' => 'x'])->assertNotFound();
     }
 }

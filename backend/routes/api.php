@@ -84,8 +84,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::patch('/projects/reorder', [AdminProjectController::class, 'reorder'])->name('projects.reorder');
         Route::apiResource('projects', AdminProjectController::class);
         Route::apiResource('media', AdminMediaController::class)
-            ->only(['index', 'store', 'destroy'])
-            ->parameters(['media' => 'media']);
+            ->only(['index', 'store', 'update', 'destroy'])
+            ->parameters(['media' => 'media'])
+            ->middlewareFor('store', 'throttle:60,1,admin-upload:');
 
         // Ikhtisar dashboard, kotak pesan admin, dan tempat sampah (E6).
         Route::get('/dashboard', [DashboardController::class, 'show'])->name('dashboard');

@@ -92,7 +92,9 @@ class AdminAvatarTest extends TestCase
         $user = User::factory()->create(['avatar_media_id' => $media->id]);
         $headers = $this->login($user);
 
-        $this->deleteJson("/api/admin/media/{$media->id}", [], $headers)->assertNoContent();
+        // Media yang masih dipakai ditolak; bila barisnya hilang, avatar tetap aman (null).
+        $this->deleteJson("/api/admin/media/{$media->id}", [], $headers)->assertConflict();
+        $media->delete();
         $this->getJson('/api/admin/me', $headers)->assertJsonPath('data.avatar', null);
     }
 }
