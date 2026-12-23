@@ -1,9 +1,10 @@
 <script setup>
-import { ref, onMounted, computed } from 'vue'
+import { ref, onBeforeUnmount, onMounted, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { apiFetch } from '@/composables/useApi'
 import { useAuth } from '@/composables/useAuth'
 import { useSections } from '@/composables/useSections'
+import { useTouch } from '@/composables/useTouch'
 import { useToast } from '@/composables/useToast'
 import { deviceName } from '@/utils/deviceName'
 import FormField from '@/components/FormField.vue'
@@ -23,7 +24,7 @@ const page = route.name.slice(3)
 const data = ref(null),
   error = ref(''),
   busy = ref(false),
-  phone = ref(false)
+  phone = ref(useTouch() && window.innerWidth <= 860)
 const password = ref({}),
   proposal = ref({})
 const DATE = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' })
@@ -86,6 +87,30 @@ async function moveProject(from, to) {
 }
 
 const PROPOSAL_STATUS = { pending: 'Menunggu', accepted: 'Disetujui', rejected: 'Ditolak' }
+
+// ---- Pratinjau: halaman dirender pada lebar aslinya lalu diperkecil agar muat ----
+// Tanpa ini, "Desktop" di HP hanya menampilkan tata letak HP.
+const stage = ref(null)
+const stageSize = ref({ width: 0, height: 0 })
+const frameStyle = computed(() => {
+  const width = phone.value ? 390 : 1280
+  const scale = Math.min(1, (stageSize.value.width || width) / width)
+  return {
+    width: `${width}px`,
+    height: `${stageSize.value.height / scale}px`,
+    transform: `scale(${scale})`,
+  }
+})
+let observer = null
+watch(stage, (el) => {
+  observer?.disconnect()
+  if (!el || typeof ResizeObserver === 'undefined') return
+  observer = new ResizeObserver(([entry]) => {
+    stageSize.value = { width: entry.contentRect.width, height: entry.contentRect.height }
+  })
+  observer.observe(el)
+})
+onBeforeUnmount(() => observer?.disconnect())
 
 async function load() {
   error.value = ''
@@ -371,8 +396,8 @@ function restore(id) {
         </p>
       </div>
 
-      <div v-else-if="data && page === 'preview'" class="frame" :class="{ phone }">
-        <iframe title="Pratinjau profil" src="/member/preview/frame"></iframe>
+      <div v-else-if="data && page === 'preview'" ref="stage" class="frame" :class="{ phone }">
+        <iframe title="Pratinjau profil" src="/member/preview/frame" :style="frameStyle"></iframe>
       </div>
 
       <div v-else-if="data && page === 'account'" class="leaf">
@@ -512,6 +537,12 @@ function restore(id) {
   padding-right: 10px;
 }
 
+.project-head > .line {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+
 .flags {
   flex: none;
 }
@@ -563,9 +594,9 @@ function restore(id) {
 
 .frame iframe {
   display: block;
-  width: 100%;
-  height: 100%;
+  max-width: none;
   border: 0;
+  transform-origin: top left;
 }
 
 @media (max-width: 860px) {
@@ -573,8 +604,8 @@ function restore(id) {
     padding-inline: 18px;
   }
 
-  .flags {
-    display: none;
+  .project-head .line-text > b {
+    white-space: normal;
   }
 
   .frame {
