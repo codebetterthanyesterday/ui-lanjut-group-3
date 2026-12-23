@@ -118,8 +118,8 @@ function onEnter() {
   border-radius: var(--radius-xl);
   background: var(--glass-pop);
   box-shadow: var(--glass-shadow);
-  backdrop-filter: var(--glass-filter);
   -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
   list-style: none;
 }
 

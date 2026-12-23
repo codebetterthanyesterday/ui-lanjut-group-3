@@ -337,8 +337,8 @@ async function handleLogout() {
   border: 1px solid var(--glass-edge);
   border-radius: var(--radius-2xl);
   background: var(--glass-surface);
-  backdrop-filter: var(--glass-filter);
   -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
 }
 
 .rail-head {
@@ -603,8 +603,8 @@ async function handleLogout() {
     border-radius: var(--radius-2xl);
     background: var(--glass-pop);
     box-shadow: var(--glass-shadow);
-    backdrop-filter: var(--glass-filter);
     -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
   }
 
   /* Editor memakai tempat ini untuk tombol simpannya. */
@@ -668,7 +668,8 @@ async function handleLogout() {
   }
 
   .dock-bd {
-    left: 6px;
+    position: static;
+    padding-inline: 4px;
   }
 }
 
@@ -684,8 +685,8 @@ async function handleLogout() {
   .admin-rail,
   .admin-dock {
     background: var(--panel-field);
-    backdrop-filter: none;
     -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 </style>

@@ -149,8 +149,8 @@ const memberCount = computed(() => props.members.length || null)
 
 .hdr.scrolled {
   background: color-mix(in srgb, var(--color-bg) 80%, transparent);
-  backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
 }
 
 .in {
