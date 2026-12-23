@@ -56,6 +56,10 @@ abstract class ProjectRequest extends FormRequest
             'seo_title' => ['nullable', 'string', 'max:150'],
             'seo_description' => ['nullable', 'string', 'max:320'],
 
+            // Ketua proyek; null mengembalikan pengelolaan ke admin.
+            'lead_member_id' => ['nullable', 'integer', Rule::exists('members', 'id')->whereNull('deleted_at')],
+            'version' => ['sometimes', 'integer'],
+
             'members' => ['nullable', 'array', 'max:30'],
             'members.*.id' => ['required', 'integer', 'distinct', 'exists:members,id'],
             'members.*.contribution' => ['nullable', 'string', 'max:100'],
@@ -113,6 +117,7 @@ abstract class ProjectRequest extends FormRequest
             'stack.*' => 'nama teknologi',
             'seo_title' => 'judul SEO',
             'seo_description' => 'deskripsi SEO',
+            'lead_member_id' => 'ketua proyek',
             'members' => 'anggota tim',
             'members.*.id' => 'anggota',
             'members.*.contribution' => 'kontribusi anggota',

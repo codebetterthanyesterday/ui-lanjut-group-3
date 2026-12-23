@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\Admin\MessageController as AdminMessageController;
 use App\Http\Controllers\Api\Admin\PageContentController as AdminPageContentController;
 use App\Http\Controllers\Api\Admin\PageRevisionController;
 use App\Http\Controllers\Api\Admin\ProjectController as AdminProjectController;
+use App\Http\Controllers\Api\Admin\ProjectReviewController;
 use App\Http\Controllers\Api\Admin\TrashController;
 use App\Http\Controllers\Api\MemberController;
 use App\Http\Controllers\Api\MessageController;
@@ -83,6 +84,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->where(['category' => '[0-9]+']);
         Route::patch('/projects/reorder', [AdminProjectController::class, 'reorder'])->name('projects.reorder');
         Route::apiResource('projects', AdminProjectController::class);
+        Route::get('/project-reviews', [ProjectReviewController::class, 'index'])->name('project-reviews.index');
+        Route::post('/projects/{project}/review', [ProjectReviewController::class, 'decide'])
+            ->whereNumber('project')
+            ->name('projects.review');
         Route::prefix('media/{media}')->whereNumber('media')->name('media.')->group(function (): void {
             Route::get('/file', [AdminMediaController::class, 'file'])->name('file');
             Route::post('/replace', [AdminMediaController::class, 'replace'])->middleware('throttle:60,1,admin-upload:')->name('replace');
