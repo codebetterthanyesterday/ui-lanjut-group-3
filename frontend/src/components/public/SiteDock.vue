@@ -157,6 +157,18 @@ const isActive = (tab) =>
   }
 }
 
+/* HP terkecil (320px) dengan enam tab: ikon terakhir tetap di dalam dock. */
+@media (max-width: 340px) {
+  .dock {
+    padding-inline: 4px;
+  }
+
+  .dock a:not(.active) {
+    min-width: 0;
+    flex: 0 1 44px;
+  }
+}
+
 /* HP mendatar: dock lebih tipis agar isi halaman tetap terlihat. */
 @media (max-width: 900px) and (max-height: 480px) {
   .dock {
