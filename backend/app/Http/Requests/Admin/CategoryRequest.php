@@ -25,7 +25,7 @@ class CategoryRequest extends FormRequest
 
         return [
             'name' => [...$required, 'string', 'max:60', Rule::unique('categories', 'name')->ignore($category)],
-            'icon_media_id' => ['nullable', 'integer', 'exists:media,id'],
+            'icon_media_id' => ['nullable', 'integer', 'exists:media,id,deleted_at,NULL'],
             'sort_order' => ['sometimes', 'integer', 'min:0', 'max:65535'],
         ];
     }

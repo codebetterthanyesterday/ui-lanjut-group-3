@@ -90,13 +90,29 @@ class AdminMediaApiTest extends TestCase
         Sanctum::actingAs(User::factory()->create());
     }
 
-    public function test_media_bebas_dihapus_beserta_berkasnya(): void
+    public function test_media_bebas_masuk_tempat_sampah_lalu_bisa_dipulihkan_atau_dihapus_permanen(): void
     {
         $this->admin();
         $media = $this->media();
 
-        $this->deleteJson("/api/admin/media/{$media->id}")->assertNoContent();
+        $url = "/api/admin/media/{$media->id}";
+        $this->deleteJson($url)->assertNoContent();
 
+        Storage::disk('public')->assertExists($media->path);
+        $this->getJson('/api/admin/media')->assertJsonCount(0, 'data');
+        $this->getJson('/api/admin/media?trashed=1')->assertJsonCount(1, 'data');
+        $this->getJson('/api/admin/trash?type=media')
+            ->assertJsonPath('counts.media', 1)
+            ->assertJsonPath('data.0.title', 'foto.webp');
+        // Media di Tempat Sampah tidak bisa dipasang.
+        $member = Member::factory()->create();
+        $this->patchJson("/api/admin/members/{$member->id}", ['photo_media_id' => $media->id])->assertUnprocessable();
+
+        $this->postJson("{$url}/restore")->assertOk()->assertJsonPath('data.deleted_at', null);
+        $this->getJson('/api/admin/media')->assertJsonCount(1, 'data');
+
+        $this->deleteJson($url)->assertNoContent();
+        $this->deleteJson("/api/admin/trash/media/{$media->id}")->assertNoContent();
         Storage::disk('public')->assertMissing($media->path);
         $this->assertDatabaseMissing('media', ['id' => $media->id]);
     }
@@ -142,7 +158,95 @@ class AdminMediaApiTest extends TestCase
             ->assertJsonPath('can_force', true)
             ->assertJsonPath('usages.0.scope', 'history');
         $this->deleteJson("/api/admin/media/{$media->id}?force=1")->assertNoContent();
-        Storage::disk('public')->assertMissing($media->path);
+        $this->assertSoftDeleted($media);
+    }
+
+    public function test_tempat_sampah_dibersihkan_setelah_30_hari(): void
+    {
+        $this->admin();
+        [$old, $recent, $used] = [$this->media(), $this->media(), $this->media()];
+        // Versi lama yang dipulihkan memakai lagi media yang sudah dibuang.
+        PageContent::create(['key' => 'home', 'draft' => ['hero' => ['image' => ['url' => $used->url]]]]);
+        foreach ([[$old, 31], [$recent, 29], [$used, 31]] as [$media, $days]) {
+            $media->forceFill(['deleted_at' => now()->subDays($days)])->save();
+        }
+
+        $this->artisan('media:purge-trash')->assertSuccessful();
+
+        $this->assertDatabaseMissing('media', ['id' => $old->id]);
+        Storage::disk('public')->assertMissing($old->path);
+        $this->assertSoftDeleted($recent);
+        $this->assertNotSoftDeleted($used);
+    }
+
+    public function test_pustaka_bisa_dicari_disaring_diurutkan_dan_bertahap(): void
+    {
+        $this->admin();
+        $a = $this->media(['original_name' => 'b_sampul.jpg', 'alt_text' => null, 'size' => 10]);
+        $b = $this->media(['original_name' => 'a-logo.png', 'alt_text' => 'Logo 100%', 'size' => 99]);
+        Project::factory()->create(['title' => 'Gatra', 'cover_media_id' => $a->id]);
+        $private = $this->media();
+        $private->user_id = User::factory()->create()->id;
+        $private->save();
+
+        $ids = fn (string $query) => $this->getJson("/api/admin/media?{$query}")->assertOk()->json('data.*.id');
+        $this->assertSame([$b->id, $a->id], $ids(''));
+        $this->assertSame([$b->id, $a->id], $ids('sort=name'));
+        $this->assertSame([$a->id, $b->id], $ids('sort=oldest'));
+        $this->assertSame([$b->id, $a->id], $ids('sort=size'));
+        // Karakter % dan _ dicari apa adanya, bukan sebagai wildcard.
+        $this->assertSame([$b->id], $ids('search=100%25'));
+        $this->assertSame([$a->id], $ids('search=b_s'));
+        $this->assertSame([$a->id], $ids('usage=used'));
+        $this->assertSame([$b->id], $ids('usage=unused'));
+        $this->assertSame([$a->id], $ids('alt=missing'));
+        $this->assertSame([], $ids('type=pdf'));
+
+        $this->getJson('/api/admin/media?per_page=1&page=2')
+            ->assertJsonPath('data.0.id', $a->id)
+            ->assertJsonPath('data.0.usages.0.label', 'Sampul proyek "Gatra"')
+            ->assertJsonPath('meta.total', 2)
+            ->assertJsonPath('meta.last_page', 2);
+        $this->getJson('/api/admin/media?sort=acak')->assertUnprocessable();
+    }
+
+    public function test_ganti_berkas_mempertahankan_id_dan_memperbarui_url_di_halaman(): void
+    {
+        $this->admin();
+        $media = $this->media();
+        $oldPath = $media->path;
+        $page = PageContent::create(['key' => 'home', 'draft' => ['hero' => ['image' => ['url' => $media->url, 'alt' => 'Hero']]]]);
+        $page->publish(null);
+
+        $data = $this->postJson("/api/admin/media/{$media->id}/replace", ['file' => UploadedFile::fake()->image('baru.png', 30, 20)])
+            ->assertOk()
+            ->assertJsonPath('data.id', $media->id)
+            ->assertJsonPath('data.width', 30)
+            ->assertJsonPath('data.alt_text', 'Foto anggota')
+            ->json('data');
+
+        $this->assertNotSame($oldPath, $data['path']);
+        Storage::disk('public')->assertMissing($oldPath);
+        Storage::disk('public')->assertExists($data['path']);
+        $this->assertSame($data['url'], $page->fresh()->published['hero']['image']['url']);
+        $this->assertSame($data['url'], $page->revisions()->first()->content['hero']['image']['url']);
+
+        $this->postJson("/api/admin/media/{$media->id}/replace", ['file' => UploadedFile::fake()->createWithContent('a.png', 'rusak')])->assertUnprocessable();
+        Storage::disk('public')->assertExists($data['path']);
+    }
+
+    public function test_isi_berkas_lewat_api_hanya_untuk_pustaka_cms(): void
+    {
+        $this->admin();
+        $media = $this->media();
+        $this->get("/api/admin/media/{$media->id}/file")->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
+
+        $media->user_id = User::factory()->create()->id;
+        $media->save();
+        foreach (['', '/file'] as $path) {
+            $this->getJson("/api/admin/media/{$media->id}{$path}")->assertForbidden();
+        }
+        $this->postJson("/api/admin/media/{$media->id}/restore")->assertForbidden();
     }
 
     public function test_teks_alternatif_bisa_diubah(): void

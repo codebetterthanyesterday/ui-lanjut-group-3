@@ -45,7 +45,7 @@ abstract class ProjectRequest extends FormRequest
             'is_featured' => ['sometimes', 'boolean'],
             'sort_order' => ['sometimes', 'integer', 'min:0'],
             'tone' => [...$required, Rule::in(Project::TONES)],
-            'cover_media_id' => ['nullable', 'integer', 'exists:media,id'],
+            'cover_media_id' => ['nullable', 'integer', 'exists:media,id,deleted_at,NULL'],
 
             'highlights' => ['nullable', 'array', 'max:20'],
             'highlights.*' => ['required', 'string', 'max:255'],
@@ -62,7 +62,7 @@ abstract class ProjectRequest extends FormRequest
 
             // Galeri (E10-03): urutan = urutan array.
             'gallery' => ['nullable', 'array', 'max:20'],
-            'gallery.*.media_id' => ['required', 'integer', 'distinct', 'exists:media,id'],
+            'gallery.*.media_id' => ['required', 'integer', 'distinct', 'exists:media,id,deleted_at,NULL'],
             'gallery.*.caption' => ['nullable', 'string', 'max:160'],
         ];
     }

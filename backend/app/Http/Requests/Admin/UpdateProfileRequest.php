@@ -22,7 +22,7 @@ class UpdateProfileRequest extends FormRequest
     {
         return [
             'name' => ['sometimes', 'required', 'string', 'max:100'],
-            'avatar_media_id' => ['sometimes', 'nullable', 'integer', 'exists:media,id'],
+            'avatar_media_id' => ['sometimes', 'nullable', 'integer', 'exists:media,id,deleted_at,NULL'],
         ];
     }
 

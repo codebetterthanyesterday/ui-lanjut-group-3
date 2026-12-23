@@ -3,6 +3,8 @@
 namespace App\Support;
 
 use App\Models\Media;
+use App\Models\PageContent;
+use App\Models\PageRevision;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -21,6 +23,38 @@ class MediaFiles
 
     public static function store(UploadedFile $file, string $disk, string $directory, ?string $altText, ?int $userId = null): Media
     {
+        $media = new Media(['disk' => $disk, 'alt_text' => $altText]);
+        $media->user_id = $userId;
+
+        return self::write($media, $file, $directory);
+    }
+
+    /**
+     * Ganti isi berkas tanpa mengganti id, jadi semua yang memakainya ikut berubah.
+     * Jalurnya baru supaya browser tidak menampilkan versi lama dari cache.
+     */
+    public static function replace(Media $media, UploadedFile $file): Media
+    {
+        if (($file->getMimeType() === 'application/pdf') !== ($media->mime_type === 'application/pdf')) {
+            self::reject('Jenis berkas pengganti harus sama: gambar dengan gambar, PDF dengan PDF.');
+        }
+        $old = $media->path;
+        self::write($media, $file, dirname($old), function () use ($media, $old): void {
+            if (! $media->user_id) {
+                self::renameInPages($old, $media->path);
+            }
+        });
+        // Data sudah menunjuk berkas baru; berkas lama yang tertinggal tidak merusak apa pun.
+        if (! Storage::disk($media->disk)->delete($old)) {
+            report(new RuntimeException("Berkas lama {$old} gagal dihapus."));
+        }
+
+        return $media;
+    }
+
+    private static function write(Media $media, UploadedFile $file, string $directory, ?callable $after = null): Media
+    {
+        $disk = $media->disk;
         $mime = $file->getMimeType() ?: 'application/octet-stream';
         $isImage = str_starts_with($mime, 'image/');
         [$contents, $width, $height] = $isImage
@@ -33,18 +67,17 @@ class MediaFiles
         }
 
         try {
-            $media = new Media([
-                'disk' => $disk,
-                'path' => $path,
-                'original_name' => mb_substr($file->getClientOriginalName(), 0, 255),
-                'mime_type' => $mime,
-                'size' => strlen($contents),
-                'alt_text' => $altText,
-                'width' => $width,
-                'height' => $height,
-            ]);
-            $media->user_id = $userId;
-            $media->save();
+            DB::transaction(function () use ($media, $file, $path, $mime, $contents, $width, $height, $after): void {
+                $media->fill([
+                    'path' => $path,
+                    'original_name' => mb_substr($file->getClientOriginalName(), 0, 255),
+                    'mime_type' => $mime,
+                    'size' => strlen($contents),
+                    'width' => $width,
+                    'height' => $height,
+                ])->save();
+                $after && $after();
+            });
         } catch (Throwable $e) {
             Storage::disk($disk)->delete($path);
             throw $e;
@@ -53,33 +86,87 @@ class MediaFiles
         return $media;
     }
 
+    /** Konten halaman menyimpan URL, jadi jalurnya ikut diganti di versi terbit, draf, dan riwayat. */
+    private static function renameInPages(string $old, string $new): void
+    {
+        $rename = function (?array $content) use ($old, $new): ?array {
+            if ($content) {
+                array_walk_recursive($content, function (&$value) use ($old, $new): void {
+                    if (is_string($value)) {
+                        $value = str_replace('/'.$old, '/'.$new, $value);
+                    }
+                });
+            }
+
+            return $content;
+        };
+        foreach (PageContent::all() as $page) {
+            $page->timestamps = false;
+            $page->published = $rename($page->published);
+            $page->draft = $rename($page->draft);
+            $page->save();
+        }
+        foreach (PageRevision::all() as $revision) {
+            $revision->timestamps = false;
+            $revision->content = $rename($revision->content);
+            $revision->save();
+        }
+    }
+
     /**
-     * Hapus media yang tidak dipakai. Media yang hanya tersisa di riwayat boleh dihapus
+     * Pindahkan media yang tidak dipakai ke Tempat Sampah. Yang hanya tersisa di riwayat boleh
      * bila $force (pemakai sudah diperingatkan); yang masih aktif dipakai selalu ditolak 409.
      */
-    public static function delete(Media $media, bool $force = false): void
+    public static function trash(Media $media, bool $force = false): void
     {
         DB::transaction(function () use ($media, $force): void {
             $media = Media::lockForUpdate()->findOrFail($media->id);
-            $usages = MediaUsage::for($media);
-            $active = array_filter($usages, fn (array $usage) => $usage['scope'] === MediaUsage::ACTIVE);
-
-            if ($active || ($usages && ! $force)) {
-                abort(response()->json([
-                    'message' => $active
-                        ? 'Media masih digunakan. Lepas dulu dari tempat pemakaiannya.'
-                        : 'Media masih tercatat di riwayat. Versi lama akan tampil tanpa berkas ini.',
-                    'usages' => $usages,
-                    'can_force' => ! $active,
-                ], 409));
-            }
-
+            self::ensureUnused($media, $force);
             $media->delete();
+        });
+    }
+
+    /** Hapus permanen media di Tempat Sampah beserta berkasnya. */
+    public static function purge(Media $media): void
+    {
+        DB::transaction(function () use ($media): void {
+            // Versi lama yang dipulihkan bisa saja memakainya lagi.
+            self::ensureUnused($media, true);
+            $media->forceDelete();
             $storage = Storage::disk($media->disk);
             if ($storage->exists($media->path) && ! $storage->delete($media->path)) {
                 throw new RuntimeException('Berkas media gagal dihapus dari penyimpanan.');
             }
         });
+    }
+
+    /** Buang isi Tempat Sampah yang sudah lewat batas. Yang ternyata dipakai lagi dipulihkan. */
+    public static function purgeExpired(): int
+    {
+        $expired = Media::onlyTrashed()->where('deleted_at', '<', now()->subDays(Media::TRASH_DAYS))->get();
+        $usages = MediaUsage::map($expired);
+        foreach ($expired as $media) {
+            in_array(MediaUsage::ACTIVE, array_column($usages[$media->id], 'scope'), true)
+                ? $media->restore()
+                : self::purge($media);
+        }
+
+        return $expired->count();
+    }
+
+    private static function ensureUnused(Media $media, bool $force): void
+    {
+        $usages = MediaUsage::for($media);
+        $active = array_filter($usages, fn (array $usage) => $usage['scope'] === MediaUsage::ACTIVE);
+        if ($active || ($usages && ! $force)) {
+            abort(response()->json([
+                'message' => $active
+                    ? 'Media masih digunakan. Lepas dulu dari tempat pemakaiannya.'
+                    : 'Media masih tercatat di riwayat. Versi lama akan tampil tanpa berkas ini setelah dihapus permanen.',
+                'usages' => $usages,
+                'can_force' => ! $active,
+            ], 409));
+        }
     }
 
     /**

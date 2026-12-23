@@ -3,11 +3,17 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 
 class Media extends Model
 {
+    use SoftDeletes;
+
+    /** Lama media berada di Tempat Sampah sebelum berkasnya dihapus permanen. */
+    public const TRASH_DAYS = 30;
+
     protected $table = 'media';
 
     protected $fillable = [

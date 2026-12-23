@@ -207,4 +207,23 @@ class PortalTest extends TestCase
         $this->login();
         $this->patchJson("/api/member/media/$id", ['alt_text' => 'x'])->assertNotFound();
     }
+
+    public function test_pustaka_pribadi_hanya_untuk_pemiliknya(): void
+    {
+        Storage::fake('local');
+        $this->login();
+        $id = $this->postJson('/api/member/media', ['file' => UploadedFile::fake()->image('foto.png')])->assertCreated()->json('data.id');
+        $this->get("/api/member/media/$id/file")->assertOk();
+        $this->postJson("/api/member/media/$id/replace", ['file' => UploadedFile::fake()->createWithContent('cv.pdf', "%PDF-1.4\n%%EOF")])->assertUnprocessable();
+        $this->postJson("/api/member/media/$id/replace", ['file' => UploadedFile::fake()->image('baru.png', 9, 9)])->assertOk()->assertJsonPath('data.width', 9);
+        $this->deleteJson("/api/member/media/$id")->assertNoContent();
+
+        $this->login();
+        foreach (['', '/file'] as $path) {
+            $this->getJson("/api/member/media/$id$path")->assertNotFound();
+        }
+        $this->postJson("/api/member/media/$id/restore")->assertForbidden();
+        $this->deleteJson("/api/member/media/$id")->assertForbidden();
+        $this->getJson('/api/member/media?trashed=1')->assertJsonCount(0, 'data');
+    }
 }

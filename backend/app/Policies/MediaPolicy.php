@@ -7,12 +7,7 @@ use App\Models\User;
 
 class MediaPolicy
 {
-    public function delete(User $user, Media $media): bool
-    {
-        return $media->user_id === $user->id;
-    }
-
-    public function update(User $user, Media $media): bool
+    public function manage(User $user, Media $media): bool
     {
         return $media->user_id === $user->id;
     }

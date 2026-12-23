@@ -26,6 +26,9 @@ class MediaResource extends JsonResource
             'width' => $this->width,
             'height' => $this->height,
             'created_at' => $this->created_at?->toIso8601String(),
+            'deleted_at' => $this->deleted_at?->toIso8601String(),
+            // Hanya ada di pustaka dan detail: [{type, id, label, scope}].
+            'usages' => $this->when($this->usages !== null, $this->usages),
         ];
     }
 }
