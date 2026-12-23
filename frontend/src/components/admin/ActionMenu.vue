@@ -111,8 +111,8 @@ defineExpose({ close })
   background: var(--glass-pop);
   color: var(--color-ink);
   box-shadow: var(--glass-shadow);
-  backdrop-filter: var(--glass-filter);
   -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
   opacity: 0;
 }
 
@@ -124,8 +124,8 @@ defineExpose({ close })
 @media (prefers-reduced-transparency: reduce) {
   .action-menu {
     background: var(--panel-field);
-    backdrop-filter: none;
     -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 </style>
