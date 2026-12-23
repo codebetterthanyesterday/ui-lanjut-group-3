@@ -61,14 +61,14 @@ Catatan: **Simpan pengaturan situs** mengganti seluruh pengaturan situs dengan i
 
 ## Mencoba portal anggota
 
-Folder 12 memuat 34 permintaan beserta contoh respons. Runner standar melewatinya agar tidak mengirim undangan, mengubah sandi, atau menerbitkan profil. Gunakan database sementara, setel variabel environment lokal `portal_manual` ke `yes`, lalu kirim satu per satu. Hapus variabel ini setelah selesai. Jangan simpan token atau kata sandi dalam ekspor bersama.
+Folder 12 memuat 32 permintaan beserta contoh respons. Runner standar melewatinya agar tidak mengirim undangan, mengubah sandi, atau menerbitkan profil. Gunakan database sementara, setel variabel environment lokal `portal_manual` ke `yes`, lalu kirim satu per satu. Hapus variabel ini setelah selesai. Jangan simpan token atau kata sandi dalam ekspor bersama.
 
 1. Login admin melalui folder 01. Isi `portal_member` dengan ID profil tanpa akun, lalu isi `portal_email`, `portal_password` dan `portal_password_new`. Kirim undangan. Salin token dari tautan aktivasi ke `portal_invite`. Gunakan `portal_reset` untuk token pemulihan.
 2. Aktivasi lalu masuk melalui folder 12. Login menyimpan `portal_token` terpisah dari token admin. Gunakan `portal_session` untuk ID sesi kedua jika menguji pencabutan sesi.
 3. **Baca profil dan versi** mengisi `portal_version` dan `portal_draft`. Ulangi setelah terbit, buang atau pulihkan. Unggah gambar untuk `portal_media` dan PDF untuk `portal_cv`. Jika tanpa berkas, gunakan nilai JSON null pada kedua kolom media. Uji hapus hanya dengan berkas bebas.
-4. Gunakan `portal_slug`, `portal_revision`, `portal_project` dan `portal_proposal` dari respons terkait. Pulihkan sebagai draf dan periksa profil terbit sebelum menerbitkan ulang. Buang database dan berkas uji setelah selesai.
+4. Gunakan `portal_slug`, `portal_revision`, dan `portal_project` dari respons terkait. Pulihkan sebagai draf dan periksa profil terbit sebelum menerbitkan ulang. Buang database dan berkas uji setelah selesai.
 
-Folder 13 memuat 23 permintaan alur proyek dan dilewati runner standar dengan cara yang sama. Siapkan dua akun anggota aktif, isi `portal_member`, `portal_token`, `portal_member_2`, `portal_token_2`, dan `team_category` (ID kategori), login admin di folder 01, lalu jalankan berurutan.
+Folder 13 memuat 24 permintaan alur proyek dan dilewati runner standar dengan cara yang sama. Siapkan dua akun anggota aktif, isi `portal_member`, `portal_token`, `portal_member_2`, `portal_token_2`, dan `team_category` (ID kategori), login admin di folder 01, lalu jalankan berurutan.
 
 ## Aturan: setiap endpoint baru wajib masuk Postman
 

@@ -13,19 +13,19 @@ Buka **Admin → Anggota → Ubah → Kelola akses anggota**. Periksa email logi
 
 Admin yang juga anggota dapat memasukkan email login admin sendiri pada profilnya dan memilih **Hubungkan akun admin saya**. Satu akun hanya dapat terhubung dengan satu profil. Gunakan **Portal saya** untuk berpindah dari CMS ke portal. Akses admin tetap tersedia melalui `/admin/login`.
 
-Di panel yang sama, admin dapat menonaktifkan atau mengaktifkan kembali akun anggota, mencabut sesi, mengirim tautan pemulihan, meninjau pengajuan proyek dan melihat aktivitas. Menonaktifkan akun membatalkan sesi dan mempertahankan profil publik. Menghapus profil dari CMS menghilangkannya dari situs dan mencabut sesi anggota. Akun admin yang memiliki profil tetap dapat mengelola CMS.
+Di panel yang sama, admin dapat menonaktifkan atau mengaktifkan kembali akun anggota, mencabut sesi, mengirim tautan pemulihan dan melihat aktivitas. Menonaktifkan akun membatalkan sesi dan mempertahankan profil publik. Menghapus profil dari CMS menghilangkannya dari situs dan mencabut sesi anggota. Akun admin yang memiliki profil tetap dapat mengelola CMS.
 
 ## Mengelola portofolio
 
 - **Profil saya** memuat draf terakhir atau data terbit. Perubahan valid tersimpan setelah jeda 1,2 detik. Periksa indikator penyimpanan sebelum meninggalkan editor. Gunakan tombol panah untuk mengurutkan keahlian dan pengalaman. Perubahan slug mengganti alamat publik.
 - **Media** menerima JPG, PNG, WebP dan PDF hingga 2 MB per berkas. Pilih foto, logo dan CV dari editor. Pastikan CV layak dibagikan sebelum menerbitkan. Menghapus pilihan CV menghentikan unduhan publik setelah publikasi. Berkas yang dipakai profil, draf atau revisi tetap disimpan.
 - **Pratinjau** memperlihatkan versi yang tersimpan dengan pilihan layar penuh atau bingkai ponsel. **Terbitkan** memperbarui profil publik dan menyimpan versi sebelumnya ke **Riwayat**. Pemulihan mengganti draf. Tinjau dan terbitkan lagi jika sudah sesuai.
-- **Proyek** langsung menyimpan kontribusi, visibilitas di profil, unggulan pribadi dan urutan. Keanggotaan pada proyek bersama tetap ada. Admin dapat menerima atau menolak usulan. Setelah diterima, admin membuat entri proyek lewat editor proyek dan memilih kontributornya.
+- **Proyek** langsung menyimpan kontribusi, visibilitas di profil, unggulan pribadi dan urutan. Pengaturan ini ada di bagian **Tampilan di profil** pada halaman **Proyek saya**, di bawah daftar semua proyek dengan statusnya.
 - **Akun** menyediakan penggantian sandi dan pencabutan sesi lain. Gunakan **Lupa kata sandi** pada halaman login jika diperlukan. Tautan reset bawaan berlaku 60 menit.
 
 ## Proses bisnis proyek
 
-Setiap proyek baru punya satu ketua. Proyek lama tetap dikelola admin sampai admin menunjuk ketuanya lewat `lead_member_id`. Aturan di bawah baru tersedia di API; panel masih memakai formulir usulan sampai tampilannya diganti.
+Setiap proyek baru punya satu ketua. Proyek lama tetap dikelola admin sampai admin menunjuk ketuanya lewat `lead_member_id`.
 
 | Peran | Boleh |
 | --- | --- |
@@ -38,6 +38,16 @@ Setiap proyek baru punya satu ketua. Proyek lama tetap dikelola admin sampai adm
 - Setiap perubahan isi menaikkan `version`. Versi terbit sebelumnya disimpan di `project_revisions`. Ketua wajib mengirim `version` dan `draft_version`; admin boleh mengirim `version`.
 - Undangan ketua berstatus `invited`. Nama tampil publik hanya setelah `accepted`. Kontributor yang ditambahkan admin lewat editor langsung `accepted` sampai halaman konfirmasi tersedia.
 - Perubahan tim, kontribusi, dan tampilan di profil berlaku langsung tanpa tinjauan.
+
+### Langkah di panel
+
+1. Anggota membuka **Proyek saya → Proyek baru**. Judul cukup untuk menyimpan draf. Ringkasan, cerita, kategori, tahun, dan kontribusi ketua wajib sebelum **Ajukan**.
+2. Admin membuka pengajuan dari bagian **Menunggu tinjauan** di **Admin → Proyek**, lalu menyetujui atau mengembalikannya dengan catatan. Untuk proyek terbit, isi lama dan baru ditampilkan untuk tiap kolom yang berubah.
+3. Selama ditinjau, ketua hanya bisa membaca atau menarik pengajuan. Ketua meminta proyek terbit ditarik lewat menu titik tiga di editor.
+
+Undangan kontributor dan serah terima ketua baru tersedia di API.
+
+Migrasi `convert_project_proposals` mengubah usulan lama yang masih menunggu menjadi proyek berstatus ditinjau dengan pengusul sebagai ketua. Ringkasan usulan menjadi cerita proyek. Admin perlu mengembalikannya supaya ketua melengkapi isian lain. Usulan yang sudah dijawab tetap terbaca sebagai riwayat.
 
 Aturan akses ada di `ProjectPolicy`, sedangkan penerbitan dan riwayat ada di `ProjectWorkflow`. Uji dengan `php vendor/bin/phpunit --filter TeamProjectTest`.
 
