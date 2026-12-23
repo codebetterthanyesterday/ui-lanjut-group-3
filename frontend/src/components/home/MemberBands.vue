@@ -26,6 +26,8 @@ onMounted(() => {
   if (canHover) open.value = 0
 })
 
+/* Layar sentuh: ketukan pertama membuka pita, ketukan kedua membuka profil. Dipasang di fase
+   capture karena RouterLink sudah berpindah halaman sebelum handler klik biasa dijalankan. */
 function onTap(event, index) {
   if (!canHover && open.value !== index) {
     event.preventDefault()
@@ -49,7 +51,7 @@ const number = (i) => String(i + 1).padStart(2, '0')
       :style="{ background: TONES[m.tone] ?? TONES.blue }"
       @mouseenter="canHover && (open = i)"
       @focus="canHover && (open = i)"
-      @click="onTap($event, i)"
+      @click.capture="onTap($event, i)"
     >
       <span class="art-shape"></span>
       <span class="b-no">{{ number(i) }}</span>

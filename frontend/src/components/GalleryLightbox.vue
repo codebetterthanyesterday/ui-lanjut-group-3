@@ -156,7 +156,9 @@ onBeforeUnmount(() => {
   z-index: var(--z-modal);
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
-  padding: var(--space-4) clamp(var(--space-3), 6vw, var(--space-8)) var(--space-5);
+  padding: calc(var(--space-4) + env(safe-area-inset-top, 0px))
+    max(clamp(var(--space-3), 6vw, var(--space-8)), env(safe-area-inset-right, 0px)) var(--space-5)
+    max(clamp(var(--space-3), 6vw, var(--space-8)), env(safe-area-inset-left, 0px));
   /* Gelap di kedua tema supaya fokus ke gambar. */
   background: var(--palette-dark);
   color: var(--palette-paper);
@@ -242,12 +244,12 @@ figcaption {
 @media (max-width: 640px) {
   .nav {
     top: auto;
-    bottom: var(--space-4);
+    bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
     translate: none;
   }
 
   .lightbox {
-    padding-bottom: calc(var(--space-8) + var(--space-3));
+    padding-bottom: calc(var(--space-8) + var(--space-3) + env(safe-area-inset-bottom, 0px));
   }
 }
 

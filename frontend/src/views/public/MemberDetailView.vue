@@ -230,6 +230,9 @@ onBeforeUnmount(() => {
             >
               {{ contactLabel }}
             </AppButton>
+            <AppButton v-if="member.cv_url" :href="member.cv_url" variant="soft" icon="download">
+              Unduh CV
+            </AppButton>
           </div>
 
           <div class="spec">
@@ -883,8 +886,12 @@ onBeforeUnmount(() => {
     margin-top: var(--space-5);
   }
 
+  .m-acts {
+    flex-wrap: wrap;
+  }
+
   .m-acts :deep(.btn) {
-    flex: 1;
+    flex: 1 1 140px;
   }
 
   .tabs {

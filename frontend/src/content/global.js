@@ -24,7 +24,7 @@ export default {
     }),
     nav: section('Navigasi', {
       header: nav('Menu header', ['about', 'team', 'projects', 'contact']),
-      dock: nav('Dock HP', ['home', 'team', 'projects', 'contact']),
+      dock: nav('Dock HP', ['home', 'about', 'team', 'projects', 'contact']),
       admin_label: text('Label tombol admin', 24),
     }),
     footer: section('Footer', {
@@ -66,6 +66,7 @@ export default {
       ],
       dock: [
         { route: 'home', label: 'Beranda', visible: true },
+        { route: 'about', label: 'Tentang', visible: true },
         { route: 'team', label: 'Tim', visible: true },
         { route: 'projects', label: 'Karya', visible: true },
         { route: 'contact', label: 'Kontak', visible: true },

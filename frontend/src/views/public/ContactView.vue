@@ -678,6 +678,22 @@ onBeforeUnmount(() => {
     line-height: 2.35;
   }
 
+  .sentence .slot {
+    max-width: 100%;
+    margin: 0;
+  }
+
+  /* Bidang sentuh lebih tinggi; garis bawahnya tetap sebaris dengan teks. */
+  .sentence input,
+  .sentence select {
+    padding-block: 6px 2px;
+    text-overflow: ellipsis;
+  }
+
+  .cancel {
+    min-height: 44px;
+  }
+
   .story {
     grid-template-columns: 1fr;
   }

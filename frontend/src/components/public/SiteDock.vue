@@ -21,7 +21,11 @@ const tabs = computed(() => {
   return baseTabs.value
 })
 
-const isActive = (tab) => tab.match.includes(route.name)
+// Tab milik rute itu sendiri menang atas tab induk: di /about hanya Tentang yang menyala.
+// Beranda baru mewakili Tentang bila pengelola menyembunyikan Tentang dari dock.
+const isActive = (tab) =>
+  tab.name === route.name ||
+  (tab.match.includes(route.name) && !tabs.value.some((t) => t.name === route.name))
 </script>
 
 <template>
@@ -87,6 +91,7 @@ const isActive = (tab) => tab.match.includes(route.name)
     display: inline-block;
     max-width: 0;
     overflow: hidden;
+    text-overflow: ellipsis;
     opacity: 0;
     transition:
       max-width var(--duration-slow) var(--ease-out),
@@ -106,6 +111,10 @@ const isActive = (tab) => tab.match.includes(route.name)
     margin-left: 8px;
   }
 
+  .dock a:not(.active) {
+    min-width: 47px;
+  }
+
   .dock a:active {
     transform: scale(0.92);
   }
@@ -123,6 +132,50 @@ const isActive = (tab) => tab.match.includes(route.name)
     font-size: 10px;
     display: grid;
     place-items: center;
+  }
+}
+
+/* HP sempit: enam tab (saat ada tiket Pesan) tetap muat dengan merapatkan jarak. */
+@media (max-width: 400px) {
+  .dock {
+    gap: 0;
+  }
+
+  .dock a:not(.active) {
+    width: 47px;
+    min-width: 40px;
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  .dock a.active {
+    padding: 0 12px 0 11px;
+  }
+
+  .dock a.active .lb {
+    margin-left: 6px;
+  }
+}
+
+@media (max-width: 340px) {
+  .dock {
+    padding: 5px;
+  }
+
+  .dock a.active {
+    padding: 0 10px 0 9px;
+  }
+}
+
+/* HP mendatar: dock lebih tipis agar isi halaman tetap terlihat. */
+@media (max-width: 900px) and (max-height: 480px) {
+  .dock {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 6px);
+    padding: 4px;
+  }
+
+  .dock a {
+    height: 44px;
   }
 }
 </style>

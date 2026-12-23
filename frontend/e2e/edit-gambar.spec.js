@@ -132,3 +132,39 @@ test('foto besar diperkecil sebelum diunggah', async ({ page }) => {
   expect(bytes).toBeGreaterThan(0)
   expect(bytes).toBeLessThanOrEqual(2 * 1024 * 1024)
 })
+
+test('foto 24 megapiksel diolah di bawah batas kanvas iPhone', async ({ page }) => {
+  await page.goto('/login')
+  const result = await page.evaluate(async () => {
+    const { renderEdit } = await import('/src/utils/imageCanvas.js')
+    const photo = document.createElement('canvas')
+    photo.width = 5712
+    photo.height = 4284
+    const ctx = photo.getContext('2d')
+    ctx.fillStyle = '#f00'
+    ctx.fillRect(0, 0, 2856, 4284)
+    ctx.fillStyle = '#00f'
+    ctx.fillRect(2856, 0, 2856, 4284)
+
+    const made = []
+    const create = document.createElement.bind(document)
+    document.createElement = (tag) => {
+      const el = create(tag)
+      if (tag === 'canvas') made.push(el)
+      return el
+    }
+    // Potongan tepat di garis tengah: kiri merah, kanan biru.
+    const out = renderEdit(photo, { crop: { x: 2756, y: 100, w: 200, h: 200 } })
+    const color = (x) => [...out.getContext('2d').getImageData(x, 100, 1, 1).data].join()
+    return {
+      largest: Math.max(...made.map((c) => c.width * c.height)),
+      size: [out.width, out.height],
+      left: color(60),
+      right: color(140),
+    }
+  })
+  expect(result.largest).toBeLessThanOrEqual(4096 * 4096)
+  expect(result.size).toEqual([200, 200])
+  expect(result.left).toBe('255,0,0,255')
+  expect(result.right).toBe('0,0,255,255')
+})

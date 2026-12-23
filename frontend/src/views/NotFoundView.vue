@@ -30,6 +30,15 @@ const text = computed(() => splitText(message.value.text, 'alamat'))
   padding-block: 4rem;
 }
 
+h1 {
+  font-size: clamp(1.6rem, 7vw, 2rem);
+  text-wrap: balance;
+}
+
+.not-found code {
+  overflow-wrap: anywhere;
+}
+
 .not-found p:not(.code) {
   margin-bottom: var(--space-5);
 }

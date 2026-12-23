@@ -13,6 +13,7 @@ import AdminTable from '@/components/admin/AdminTable.vue'
 import FilterBar from '@/components/admin/FilterBar.vue'
 import { useProjects } from '@/composables/useProjects'
 import { useToast } from '@/composables/useToast'
+import { useTouch } from '@/composables/useTouch'
 
 const DEFAULT_SORT = 'featured'
 const UNDO_DELAY_MS = 6000
@@ -22,6 +23,7 @@ const STATUS_LABELS = {
   archived: 'Arsip',
 }
 
+const touch = useTouch()
 const route = useRoute()
 const router = useRouter()
 const { toast } = useToast()
@@ -414,6 +416,10 @@ onMounted(load)
                 />
               </button>
             </ActionMenu>
+            <!-- HP: kolom Kategori dan Tahun tidak muat, jadi ikut di baris status. -->
+            <span class="line-meta row-meta">
+              {{ [row.category, row.year].filter(Boolean).join(' · ') }}
+            </span>
           </template>
 
           <template #cell-actions="{ row, index }">
@@ -478,7 +484,11 @@ onMounted(load)
         </AdminTable>
 
         <p v-if="canReorderFeatured" class="leaf-note reorder-hint">
-          Seret proyek berbintang untuk mengatur urutannya di beranda.
+          {{
+            touch
+              ? 'Ketuk ⋯ pada proyek berbintang untuk mengatur urutannya di beranda.'
+              : 'Seret proyek berbintang untuk mengatur urutannya di beranda.'
+          }}
         </p>
 
         <nav v-if="meta && meta.last_page > 1" class="pager" aria-label="Paginasi proyek">
@@ -574,6 +584,10 @@ onMounted(load)
   align-items: center;
 }
 
+.row-meta {
+  display: none;
+}
+
 .star.on :deep(path) {
   fill: var(--color-accent-lime);
 }
@@ -607,8 +621,14 @@ onMounted(load)
     margin-left: 64px;
   }
 
-  .star {
-    display: none;
+  .row-meta {
+    display: inline;
+    margin-left: 2px;
+  }
+
+  /* Aksi di atas, bintang di bawahnya: judul tetap punya ruang. */
+  .acts {
+    flex-direction: column-reverse;
   }
 
   .pager {

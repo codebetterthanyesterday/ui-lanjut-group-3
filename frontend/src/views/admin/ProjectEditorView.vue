@@ -575,9 +575,7 @@ async function submit(targetStatus = null) {
     font-size: var(--text-md);
   }
 
-  .preview-text p,
-  .completeness-card .text-button,
-  .completeness-list {
+  .preview-text p {
     display: none;
   }
 

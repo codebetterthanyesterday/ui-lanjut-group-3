@@ -149,8 +149,8 @@ const memberCount = computed(() => props.members.length || null)
 
 .hdr.scrolled {
   background: color-mix(in srgb, var(--color-bg) 80%, transparent);
-  backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
 }
 
 .in {
@@ -367,8 +367,11 @@ a {
     gap: 6px;
   }
 
+  /* block, bukan flex: elipsis judul panjang hanya jalan di kotak blok. */
   .ttl {
+    display: block;
     flex: 1;
+    min-width: 0;
     font-weight: var(--weight-bold);
     font-size: 18px;
     letter-spacing: -0.02em;
@@ -380,6 +383,24 @@ a {
 
   .iconbtn.m-only {
     display: grid;
+  }
+
+  .iconbtn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .logo {
+    min-width: 44px;
+    min-height: 44px;
+    margin-right: -10px;
+  }
+}
+
+/* HP mendatar: layar hanya setinggi ±390px, jadi bilahnya ikut bergulir. */
+@media (max-width: 900px) and (max-height: 480px) {
+  .hdr {
+    position: relative;
   }
 }
 </style>

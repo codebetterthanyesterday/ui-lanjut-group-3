@@ -41,8 +41,8 @@ defineProps({
   border-radius: var(--radius-xl);
   background: var(--glass-surface);
   box-shadow: var(--glass-shadow);
-  backdrop-filter: var(--glass-filter);
   -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
 }
 
 .editor-bar-text {
@@ -81,8 +81,8 @@ h1 {
     top: 8px;
     margin: 0 -6px 16px;
     background: light-dark(rgb(250 250 253 / 0.95), rgb(38 40 44 / 0.96));
-    backdrop-filter: none;
     -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 
   .editor-bar-actions {
@@ -94,8 +94,8 @@ h1 {
     border-radius: var(--radius-2xl);
     background: var(--glass-pop);
     box-shadow: var(--glass-shadow);
-    backdrop-filter: var(--glass-filter);
     -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
   }
 
   .editor-bar-actions :deep(.btn) {
@@ -105,12 +105,47 @@ h1 {
   }
 }
 
+/* HP mendatar: aksi di pojok kanan bawah saja, tidak selebar layar. */
+@media (max-width: 860px) and (max-height: 480px) {
+  .editor-bar {
+    position: static;
+  }
+
+  .editor-bar-actions {
+    left: auto;
+    bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+    padding: 4px;
+  }
+}
+
+/* HP kecil (320px): empat aksi tetap muat dalam satu baris. */
+@media (max-width: 359px) {
+  .editor-bar-actions {
+    gap: 2px;
+    padding: 6px;
+  }
+
+  .editor-bar-actions :deep(.iconbtn) {
+    width: 40px;
+  }
+
+  .editor-bar-actions :deep(.btn) {
+    min-width: 0;
+    padding-inline: 8px;
+    font-size: var(--text-sm);
+  }
+
+  .editor-bar-actions :deep(.btn > svg) {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-transparency: reduce) {
   .editor-bar,
   .editor-bar-actions {
     background: var(--panel-field);
-    backdrop-filter: none;
     -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 </style>

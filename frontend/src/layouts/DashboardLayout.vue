@@ -317,6 +317,7 @@ async function handleLogout() {
   display: grid;
   grid-template-columns: 264px minmax(0, 1fr);
   min-height: 100vh;
+  min-height: 100dvh;
   transition: grid-template-columns 0.35s var(--ease-out);
 }
 
@@ -336,8 +337,8 @@ async function handleLogout() {
   border: 1px solid var(--glass-edge);
   border-radius: var(--radius-2xl);
   background: var(--glass-surface);
-  backdrop-filter: var(--glass-filter);
   -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
 }
 
 .rail-head {
@@ -572,7 +573,8 @@ async function handleLogout() {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: calc(env(safe-area-inset-top, 0px) + 10px) 16px 0 18px;
+    padding: calc(env(safe-area-inset-top, 0px) + 10px) max(16px, env(safe-area-inset-right, 0px)) 0
+      max(18px, env(safe-area-inset-left, 0px));
   }
 
   .account-btn {
@@ -584,7 +586,8 @@ async function handleLogout() {
   }
 
   .admin-pane {
-    padding: 14px 16px calc(env(safe-area-inset-bottom, 0px) + 120px);
+    padding: 14px max(16px, env(safe-area-inset-right, 0px))
+      calc(env(safe-area-inset-bottom, 0px) + 120px) max(16px, env(safe-area-inset-left, 0px));
   }
 
   .admin-dock {
@@ -600,8 +603,8 @@ async function handleLogout() {
     border-radius: var(--radius-2xl);
     background: var(--glass-pop);
     box-shadow: var(--glass-shadow);
-    backdrop-filter: var(--glass-filter);
     -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
   }
 
   /* Editor memakai tempat ini untuk tombol simpannya. */
@@ -648,6 +651,28 @@ async function handleLogout() {
   }
 }
 
+/* HP mendatar: ikon dan label sebaris supaya dock tidak memakan tinggi layar. */
+@media (max-width: 860px) and (max-height: 480px) {
+  .admin-dock {
+    bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+    max-width: 620px;
+    padding: 4px;
+  }
+
+  .admin-dock > * {
+    grid-auto-flow: column;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    height: 44px;
+  }
+
+  .dock-bd {
+    position: static;
+    padding-inline: 4px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .admin-layout,
   .rail-fold,
@@ -660,8 +685,8 @@ async function handleLogout() {
   .admin-rail,
   .admin-dock {
     background: var(--panel-field);
-    backdrop-filter: none;
     -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 </style>

@@ -29,11 +29,12 @@ import MediaDetail from './MediaDetail.vue'
 import { useImageEdit } from '@/composables/useImageEdit'
 import { useMediaLibrary } from '@/composables/useMediaLibrary'
 import { fitForUpload } from '@/utils/imageCanvas'
+import { useTouch } from '@/composables/useTouch'
 
 const props = defineProps({
   endpoint: { type: String, required: true },
   pdf: { type: Boolean, default: false },
-  hint: { type: String, default: 'Pilih atau seret berkas untuk memulai.' },
+  hint: { type: String, default: 'Pilih berkas untuk memulai.' },
 })
 
 const accepted = computed(() => (props.pdf ? [...IMAGE_TYPES, PDF_TYPE] : IMAGE_TYPES))
@@ -378,6 +379,12 @@ onBeforeUnmount(() => {
   queue.value.forEach(release)
 })
 
+const touch = useTouch()
+const dropTitle = computed(() => {
+  if (touch) return 'Pilih berkas dari perangkat'
+  return dragging.value ? 'Lepaskan berkas di sini' : 'Seret berkas ke sini'
+})
+
 const statusLabel = {
   ready: 'Siap diunggah',
   uploading: 'Mengunggah…',
@@ -402,10 +409,11 @@ const statusLabel = {
       @dragover.prevent="over"
       @dragleave.prevent="leave"
       @drop.prevent="drop"
+      @click="touch && !uploading && !deleting && $event.target !== picker && picker?.click()"
     >
       <AppIcon name="upload" :size="22" />
       <div class="line-text">
-        <b>{{ dragging ? 'Lepaskan berkas di sini' : 'Seret berkas ke sini' }}</b>
+        <b>{{ dropTitle }}</b>
         <small id="upload-formats"
           >{{ pdf ? 'JPG, PNG, WebP, atau PDF maksimal 2 MB.' : 'JPG, PNG, atau WebP.' }} Foto besar
           diperkecil otomatis.</small
@@ -926,6 +934,12 @@ const statusLabel = {
   opacity: 0.45;
   cursor: not-allowed;
 }
+@media (max-width: 860px) {
+  .dropzone small {
+    white-space: normal;
+  }
+}
+
 @media (max-width: 600px) {
   .queue-panel {
     padding: var(--space-3);

@@ -4,6 +4,12 @@ import { MAX_BYTES } from './mediaFiles'
 /** Sisi terpanjang hasil olahan. Cukup tajam untuk layar retina selebar halaman. */
 export const MAX_SIDE = 2560
 
+/**
+ * Batas sisi kanvas kerja. iOS menolak kanvas di atas 16.777.216 piksel (4096 x 4096) dan
+ * menghasilkan gambar kosong, padahal foto iPhone bisa 24 atau 48 megapiksel.
+ */
+export const MAX_CANVAS_SIDE = 4096
+
 /** Orientasi kamera (EXIF) langsung diterapkan. */
 export function decodeImage(blob) {
   return createImageBitmap(blob, { imageOrientation: 'from-image' })
@@ -46,12 +52,24 @@ export function toneTable(brightness, contrast) {
 
 /** Hasil akhir editor. ctx.filter tidak dipakai karena belum didukung semua Safari. */
 export function renderEdit(source, { crop, brightness = 1, contrast = 1, ...orientation }) {
-  const oriented = orient(source, orientation)
+  const oriented = orient(source, orientation, MAX_CANVAS_SIDE)
+  // crop memakai ukuran asli; ratio menyesuaikannya bila kanvas kerja diperkecil.
+  const ratio = Math.min(1, MAX_CANVAS_SIDE / Math.max(source.width, source.height))
   const scale = Math.min(1, MAX_SIDE / Math.max(crop.w, crop.h))
   const canvas = makeCanvas(crop.w * scale, crop.h * scale)
   const ctx = canvas.getContext('2d')
   ctx.imageSmoothingQuality = 'high'
-  ctx.drawImage(oriented, crop.x, crop.y, crop.w, crop.h, 0, 0, canvas.width, canvas.height)
+  ctx.drawImage(
+    oriented,
+    crop.x * ratio,
+    crop.y * ratio,
+    crop.w * ratio,
+    crop.h * ratio,
+    0,
+    0,
+    canvas.width,
+    canvas.height,
+  )
 
   if (brightness !== 1 || contrast !== 1) {
     const table = toneTable(brightness, contrast)

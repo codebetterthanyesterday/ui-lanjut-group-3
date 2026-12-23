@@ -692,6 +692,7 @@ onBeforeUnmount(() => {
 <style scoped>
 .workspace {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
   align-items: start;
 }
@@ -706,6 +707,15 @@ onBeforeUnmount(() => {
   z-index: var(--z-modal);
   padding: var(--space-3);
   background: var(--color-bg);
+}
+
+@media (max-width: 1199px) {
+  .preview-pane {
+    padding: calc(var(--space-3) + env(safe-area-inset-top, 0px))
+      calc(var(--space-3) + env(safe-area-inset-right, 0px))
+      calc(var(--space-3) + env(safe-area-inset-bottom, 0px))
+      calc(var(--space-3) + env(safe-area-inset-left, 0px));
+  }
 }
 
 @media (min-width: 1200px) {

@@ -238,12 +238,16 @@ onUnmounted(() => {
   line-height: 1.45;
 }
 
+/* appearance: none agar Safari memakai bentuk pil yang sama, bukan tombol bawaan sistem. */
 .sort-ctl select {
+  appearance: none;
   height: 38px;
-  padding: 0 var(--space-3);
+  padding: 0 36px 0 16px;
   border: 1.5px solid var(--color-line-strong);
   border-radius: var(--radius-pill);
-  background: var(--color-surface);
+  background: var(--color-surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23888' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")
+    no-repeat right 13px center;
   color: var(--color-ink);
   font-size: var(--text-sm);
   font-weight: var(--weight-bold);
@@ -340,6 +344,14 @@ onUnmounted(() => {
   color: var(--palette-lime);
   display: block;
   font-size: 15px;
+}
+
+/* 16px: di bawah itu Safari iOS dan iPadOS memperbesar halaman saat pilihan disentuh. */
+@media (max-width: 900px), (pointer: coarse) {
+  .psub select {
+    min-height: 44px;
+    font-size: var(--text-base);
+  }
 }
 
 @media (max-width: 900px) {

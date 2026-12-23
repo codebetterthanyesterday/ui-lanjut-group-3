@@ -96,8 +96,8 @@ onUnmounted(() => setLocked(false))
   inset: 0;
   z-index: var(--z-modal);
   background: var(--color-scrim);
-  backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   display: grid;
   place-items: center;
   padding: 20px;

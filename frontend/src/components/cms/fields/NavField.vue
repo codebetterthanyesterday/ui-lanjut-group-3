@@ -149,4 +149,27 @@ function restore(route) {
 .missing .chip {
   cursor: pointer;
 }
+
+/* HP: nama rute dan aksi di baris atas, kolom label selebar layar di bawahnya. */
+@media (max-width: 600px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 0 var(--space-3);
+    padding-bottom: var(--space-3);
+  }
+
+  .row + .row {
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--color-line);
+  }
+
+  .row .inp {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  .show {
+    min-height: 44px;
+  }
+}
 </style>
