@@ -764,6 +764,46 @@ body:has(.admin-layout) .scrim .sb2 {
   }
 }
 
+/* ---------- Layar sentuh: bidang ketuk seukuran jari ---------- */
+@media (pointer: coarse) {
+  .admin-layout .iconbtn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .admin-layout .text-button,
+  .admin-layout .leaf-head a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .admin-layout .filters.filters.filters button,
+  body:has(.admin-layout) .btn.btn.sm {
+    min-height: 44px;
+  }
+
+  :is(.action-menu, .more-list) > :is(a, button) {
+    min-height: 48px;
+  }
+
+  body:has(.admin-layout) input[type='range'] {
+    height: 36px;
+  }
+
+  body:has(.admin-layout) input[type='checkbox'] {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* Sakelar tetap 44×26; bidang ketuknya diperluas ke atas dan bawah. */
+  .admin-layout .switch::before {
+    content: '';
+    position: absolute;
+    inset: -9px 0;
+  }
+}
+
 @media (prefers-reduced-transparency: reduce) {
   .admin-layout::before {
     display: none;

@@ -455,6 +455,13 @@ onMounted(() => fetchAdminMessages())
   display: none;
 }
 
+@media (pointer: coarse) {
+  .sender summary {
+    min-height: 44px;
+    align-content: center;
+  }
+}
+
 .sender summary:hover {
   color: var(--color-ink);
 }

@@ -316,6 +316,19 @@ output {
   font-size: var(--text-sm);
 }
 
+@media (pointer: coarse) {
+  .rm,
+  .chip-item .rm {
+    width: 40px;
+    height: 40px;
+  }
+
+  .chip-item {
+    min-height: 40px;
+    padding-right: 0;
+  }
+}
+
 @media (max-width: 600px) {
   .skill-item {
     grid-template-columns: minmax(0, 1fr) auto;

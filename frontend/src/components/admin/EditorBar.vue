@@ -105,6 +105,41 @@ h1 {
   }
 }
 
+/* HP mendatar: aksi di pojok kanan bawah saja, tidak selebar layar. */
+@media (max-width: 860px) and (max-height: 480px) {
+  .editor-bar {
+    position: static;
+  }
+
+  .editor-bar-actions {
+    left: auto;
+    bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+    padding: 4px;
+  }
+}
+
+/* HP kecil (320px): empat aksi tetap muat dalam satu baris. */
+@media (max-width: 359px) {
+  .editor-bar-actions {
+    gap: 2px;
+    padding: 6px;
+  }
+
+  .editor-bar-actions :deep(.iconbtn) {
+    width: 40px;
+  }
+
+  .editor-bar-actions :deep(.btn) {
+    min-width: 0;
+    padding-inline: 8px;
+    font-size: var(--text-sm);
+  }
+
+  .editor-bar-actions :deep(.btn > svg) {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-transparency: reduce) {
   .editor-bar,
   .editor-bar-actions {

@@ -320,6 +320,15 @@ async function submit() {
   }
 }
 
+@media (pointer: coarse) {
+  .back,
+  .forgot {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+  }
+}
+
 @media (max-width: 600px) {
   .form-heading {
     margin-bottom: var(--space-2);

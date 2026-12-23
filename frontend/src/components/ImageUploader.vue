@@ -19,7 +19,9 @@ import { apiFetch, apiUpload } from '@/composables/useApi'
 import { useImageEdit } from '@/composables/useImageEdit'
 import { fitForUpload } from '@/utils/imageCanvas'
 import { IMAGE_TYPES, fileProblem, previewUrl, uploadMessage } from '@/utils/mediaFiles'
+import { useTouch } from '@/composables/useTouch'
 
+const touch = useTouch()
 const props = defineProps({
   endpoint: { type: String, default: '/admin/media' },
   modelValue: { type: Object, default: null },
@@ -261,7 +263,9 @@ onBeforeUnmount(() => {
 
       <button v-else type="button" class="drop-trigger" @click="fileInput?.click()">
         <AppIcon name="upload" />
-        <span class="drop-title">Tarik gambar ke sini atau klik untuk memilih</span>
+        <span class="drop-title">{{
+          touch ? 'Ketuk untuk memilih gambar' : 'Tarik gambar ke sini atau klik untuk memilih'
+        }}</span>
         <span class="drop-hint">{{ hint }}</span>
       </button>
 

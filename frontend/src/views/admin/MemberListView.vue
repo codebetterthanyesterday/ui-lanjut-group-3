@@ -12,7 +12,9 @@ import AdminTable from '@/components/admin/AdminTable.vue'
 import FilterBar from '@/components/admin/FilterBar.vue'
 import { MEMBER_ROLES, useMembers } from '@/composables/useMembers'
 import { useToast } from '@/composables/useToast'
+import { useTouch } from '@/composables/useTouch'
 
+const touch = useTouch()
 const UNDO_DELAY_MS = 6000
 const ROLE_LABELS = Object.fromEntries(MEMBER_ROLES.map((r) => [r.value, r.label]))
 
@@ -342,7 +344,11 @@ onMounted(load)
           </AdminTable>
 
           <p v-if="canReorder" class="leaf-note reorder-hint">
-            Seret baris untuk mengatur urutan tampil di halaman Tim.
+            {{
+              touch
+                ? 'Ketuk ⋯ pada anggota untuk mengatur urutan tampil di halaman Tim.'
+                : 'Seret baris untuk mengatur urutan tampil di halaman Tim.'
+            }}
           </p>
         </template>
       </UiState>
