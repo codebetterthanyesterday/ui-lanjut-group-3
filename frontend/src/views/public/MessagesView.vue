@@ -325,7 +325,25 @@ onMounted(fetchMyMessages)
   transform: translateX(-16px);
 }
 
+@media (max-width: 900px) {
+  /* 16px: di bawah itu Safari iOS memperbesar halaman saat kolom disentuh. */
+  .lookup input {
+    height: 40px;
+    font-size: var(--text-base);
+  }
+}
+
 @media (max-width: 700px) {
+  .psub-acts,
+  .lookup {
+    width: 100%;
+  }
+
+  .lookup input {
+    flex: 1;
+    min-width: 0;
+  }
+
   .psub p {
     font-size: 17px;
   }
@@ -335,7 +353,7 @@ onMounted(fetchMyMessages)
   }
 
   .ticket {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     -webkit-mask:
       radial-gradient(circle 14px at 0 calc(100% - 92px), #0000 98%, #000) left / 51% 100%
         no-repeat,
@@ -351,6 +369,23 @@ onMounted(fetchMyMessages)
     align-items: center;
     height: 92px;
     padding: 16px 20px;
+  }
+}
+
+/* HP kecil: referensi, tanggal, dan cap status tetap muat dalam satu baris. */
+@media (max-width: 380px) {
+  .ticket .stub {
+    gap: 8px;
+    padding-inline: 14px;
+  }
+
+  .ticket .stub b {
+    font-size: 15px;
+  }
+
+  .stamp {
+    padding: 5px 8px;
+    font-size: 13px;
   }
 }
 </style>

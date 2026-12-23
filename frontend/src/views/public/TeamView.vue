@@ -347,6 +347,11 @@ onUnmounted(() => {
     font-size: 17px;
   }
 
+  .psub select {
+    min-height: 44px;
+    font-size: var(--text-base);
+  }
+
   .search {
     flex-basis: 100%;
   }
