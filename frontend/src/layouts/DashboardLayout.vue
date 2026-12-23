@@ -668,7 +668,8 @@ async function handleLogout() {
   }
 
   .dock-bd {
-    left: 6px;
+    position: static;
+    padding-inline: 4px;
   }
 }
 

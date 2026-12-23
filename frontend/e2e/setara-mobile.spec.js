@@ -156,3 +156,17 @@ for (const width of [320, 360, 768]) {
     await expectNoSideScroll(page)
   })
 }
+
+test('dock enam tab tetap di dalam pilnya di HP 320px', async ({ page }) => {
+  await setup(page)
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto('/messages')
+  const dock = page.locator('.dock')
+  await expect(dock.locator('.active')).toHaveText('Pesan')
+  const overflow = () =>
+    dock.evaluate((el) => {
+      const last = el.lastElementChild.getBoundingClientRect()
+      return Math.round(last.right - el.getBoundingClientRect().right)
+    })
+  await expect.poll(overflow).toBeLessThan(0)
+})

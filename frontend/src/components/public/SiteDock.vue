@@ -157,12 +157,16 @@ const isActive = (tab) =>
   }
 }
 
-/* HP terkecil (320px) dengan enam tab: ikon terakhir tetap di dalam dock. */
 @media (max-width: 340px) {
   .dock {
-    padding-inline: 4px;
+    padding: 5px;
   }
 
+  .dock a.active {
+    padding: 0 10px 0 9px;
+  }
+
+  /* Enam tab dengan label terpanjang (Tentang): tab lain menyempit, tidak keluar dari dock. */
   .dock a:not(.active) {
     min-width: 0;
     flex: 0 1 44px;

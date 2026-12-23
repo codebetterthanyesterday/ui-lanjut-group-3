@@ -380,10 +380,12 @@ body:has(.public-layout) .scrim > .sheet {
   }
   .public-layout.glass .dock {
     background: var(--pane);
-    border: 1px solid var(--pane-edge);
     -webkit-backdrop-filter: blur(24px) saturate(1.7);
     backdrop-filter: blur(24px) saturate(1.7);
-    box-shadow: var(--pane-shine), var(--pane-shadow);
+    /* Tepi lewat bayangan, bukan border, supaya lebar dock tidak berubah di HP 320px. */
+    box-shadow:
+      inset 0 0 0 1px var(--pane-edge),
+      var(--pane-shadow);
   }
   .public-layout.glass .dock a:not(.active) {
     color: var(--color-ink);
