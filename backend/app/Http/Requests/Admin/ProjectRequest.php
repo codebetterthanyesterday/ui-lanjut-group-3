@@ -59,6 +59,7 @@ abstract class ProjectRequest extends FormRequest
             // Ketua proyek; null mengembalikan pengelolaan ke admin.
             'lead_member_id' => ['nullable', 'integer', Rule::exists('members', 'id')->whereNull('deleted_at')],
             'version' => ['sometimes', 'integer'],
+            'team_version' => ['sometimes', 'nullable', 'string'],
 
             'members' => ['nullable', 'array', 'max:30'],
             'members.*.id' => ['required', 'integer', 'distinct', 'exists:members,id'],

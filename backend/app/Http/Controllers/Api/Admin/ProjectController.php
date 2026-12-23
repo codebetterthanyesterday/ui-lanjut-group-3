@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreProjectRequest;
 use App\Http\Requests\Admin\UpdateProjectRequest;
 use App\Http\Resources\ProjectResource;
+use App\Models\Member;
 use App\Models\Project;
 use App\Support\ProjectWorkflow;
 use Illuminate\Http\JsonResponse;
@@ -81,7 +82,7 @@ class ProjectController extends Controller
     public function store(StoreProjectRequest $request): JsonResponse
     {
         $project = DB::transaction(function () use ($request) {
-            $data = $request->safe()->except(['members', 'gallery', 'lead_member_id', 'version']);
+            $data = $request->safe()->except(['members', 'gallery', 'lead_member_id', 'version', 'team_version']);
             $data['status'] ??= Project::STATUS_DRAFT;
             $data['sort_order'] ??= (int) Project::max('sort_order') + 1;
 
@@ -112,8 +113,10 @@ class ProjectController extends Controller
             // Klien lama yang tidak mengirim versi tidak mendapat pemeriksaan bentrok.
             abort_if($request->filled('version') && $request->integer('version') !== $project->version, 409, 'Proyek berubah. Muat ulang sebelum menyimpan.');
 
+            abort_if($request->filled('team_version') && $request->validated('team_version') !== ProjectWorkflow::teamVersion($project), 409, 'Tim proyek berubah. Muat ulang sebelum menyimpan.');
+
             ProjectWorkflow::change($project, function () use ($request, $project) {
-                $project->update($request->safe()->except(['members', 'gallery', 'lead_member_id', 'version']));
+                $project->update($request->safe()->except(['members', 'gallery', 'lead_member_id', 'version', 'team_version']));
                 if ($request->has('gallery')) {
                     ProjectWorkflow::syncGallery($project, $request->validated('gallery'));
                 }
@@ -168,15 +171,29 @@ class ProjectController extends Controller
         return response()->noContent();
     }
 
-    /** Sinkronkan anggota proyek lewat pivot project_member dengan kontribusi & urutan. */
+    /**
+     * Sinkronkan anggota proyek lewat pivot project_member dengan kontribusi & urutan.
+     * Anggota baru yang punya akun harus menerima undangan dulu. Jawaban yang sudah ada dipertahankan.
+     */
     private function syncMembers(Project $project, ?array $members): void
     {
+        $current = $project->members()->get()->pluck('pivot.status', 'id');
+        $accounts = Member::whereKey(array_column($members ?? [], 'id'))->pluck('user_id', 'id');
         $pivot = [];
         foreach ($members ?? [] as $i => $member) {
             $pivot[$member['id']] = [
                 'contribution' => $member['contribution'] ?? null,
                 'sort_order' => $i,
+                'status' => match (true) {
+                    in_array($current->get($member['id']), [Project::MEMBER_ACCEPTED, Project::MEMBER_INVITED], true) => $current[$member['id']],
+                    $accounts[$member['id']] === null, $accounts[$member['id']] === auth()->id() => Project::MEMBER_ACCEPTED,
+                    default => Project::MEMBER_INVITED,
+                },
             ];
+        }
+        // Yang menolak tidak tampil di editor admin, tetapi ketua masih perlu melihat jawabannya.
+        foreach ($current->diffKeys($pivot)->filter(fn ($status) => $status === Project::MEMBER_DECLINED) as $id => $status) {
+            $pivot[$id] = ['status' => $status];
         }
 
         if ($project->lead_member_id && $project->lead && ! isset($pivot[$project->lead_member_id])) {
@@ -192,6 +209,7 @@ class ProjectController extends Controller
 
     private function detail(Project $project): ProjectResource
     {
-        return new ProjectResource($project->fresh()->load([...self::RELATIONS, 'gallery']));
+        return (new ProjectResource($project->fresh()->load([...self::RELATIONS, 'gallery'])))
+            ->withTeamVersion();
     }
 }

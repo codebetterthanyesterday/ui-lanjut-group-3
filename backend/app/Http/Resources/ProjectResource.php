@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Models\Project;
+use App\Support\ProjectWorkflow;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -11,6 +12,16 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 class ProjectResource extends JsonResource
 {
+    private ?string $teamVersion = null;
+
+    /** Hanya untuk detail admin; daftar tidak memerlukannya. */
+    public function withTeamVersion(): static
+    {
+        $this->teamVersion = ProjectWorkflow::teamVersion($this->resource);
+
+        return $this;
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -46,6 +57,7 @@ class ProjectResource extends JsonResource
                 'category_id' => $this->category_id,
                 'status' => $this->status,
                 'version' => $this->version,
+                'team_version' => $this->when($this->teamVersion !== null, $this->teamVersion),
                 'draft_version' => $this->draft_version,
                 'has_changes' => $this->draft !== null,
                 'lead' => $this->whenLoaded('lead', fn () => $this->lead?->only(['id', 'slug', 'name'])),

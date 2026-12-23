@@ -119,12 +119,18 @@ class TeamProjectController
         });
     }
 
+    /** Anggota yang bisa diundang: mereka yang punya akun untuk menjawab. */
+    public function colleagues(Request $request)
+    {
+        return ['data' => Member::whereNotNull('user_id')->whereKeyNot($request->user()->member->id)->orderBy('name')->get(['id', 'name', 'role'])];
+    }
+
     public function invite(Request $request, int $id)
     {
         $data = $request->validate([
-            'member_id' => ['required', 'integer', Rule::exists('members', 'id')->whereNull('deleted_at')],
+            'member_id' => ['required', 'integer', Rule::exists('members', 'id')->whereNull('deleted_at')->whereNotNull('user_id')],
             'contribution' => 'nullable|string|max:100',
-        ]);
+        ], ['member_id.exists' => 'Anggota ini belum punya akun untuk menerima undangan.']);
 
         return $this->managed($id, function (Project $project) use ($data) {
             $current = $project->members()->find($data['member_id']);

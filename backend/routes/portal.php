@@ -42,6 +42,7 @@ Route::prefix('member')->middleware(['auth:sanctum', PortalAccess::class.':membe
     Route::get('projects', [PortfolioController::class, 'projects']);
     Route::patch('projects/{id}', [PortfolioController::class, 'update']);
     Route::get('categories', [CategoryController::class, 'index']);
+    Route::get('colleagues', [TeamProjectController::class, 'colleagues']);
     Route::prefix('team-projects')->controller(TeamProjectController::class)->group(function () {
         Route::get('/', 'index');
         Route::post('/', 'store')->middleware('throttle:20,1,portal-project:');
