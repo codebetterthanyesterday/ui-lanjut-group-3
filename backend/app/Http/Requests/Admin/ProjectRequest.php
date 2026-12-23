@@ -45,7 +45,7 @@ abstract class ProjectRequest extends FormRequest
             'is_featured' => ['sometimes', 'boolean'],
             'sort_order' => ['sometimes', 'integer', 'min:0'],
             'tone' => [...$required, Rule::in(Project::TONES)],
-            'cover_media_id' => ['nullable', 'integer', 'min:1'],
+            'cover_media_id' => ['nullable', 'integer', 'exists:media,id'],
 
             'highlights' => ['nullable', 'array', 'max:20'],
             'highlights.*' => ['required', 'string', 'max:255'],

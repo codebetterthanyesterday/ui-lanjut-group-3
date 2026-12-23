@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Portal;
 use App\Http\Resources\MediaResource;
 use App\Models\Media;
 use App\Models\Member;
+use App\Support\MediaFiles;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -57,32 +58,23 @@ class PortfolioController
     public function upload(Request $request)
     {
         $data = $request->validate(['file' => 'required|file|mimes:jpeg,jpg,png,webp,pdf|max:2048', 'alt_text' => 'nullable|string|max:255']);
-        $file = $data['file'];
-        $dim = @getimagesize($file->getRealPath());
-        abort_unless($file->getMimeType() === 'application/pdf' || $dim, 422, 'Berkas rusak.');
-        $path = $file->store('portfolio', 'local');
-        abort_unless($path, 500);
-        $media = new Media(['disk' => 'local', 'path' => $path, 'original_name' => $file->getClientOriginalName(), 'mime_type' => $file->getMimeType(), 'size' => $file->getSize(), 'width' => $dim[0] ?? null, 'height' => $dim[1] ?? null, 'alt_text' => $data['alt_text'] ?? null]);
-        $media->user_id = $request->user()->id;
-        $media->save();
+        $media = MediaFiles::store($data['file'], 'local', 'portfolio', $data['alt_text'] ?? null, $request->user()->id);
 
         return new MediaResource($media);
     }
 
-    public function destroy(Media $media)
+    public function describe(Request $request, Media $media)
+    {
+        Gate::authorize('update', $media);
+        $media->update($request->validate(['alt_text' => 'present|nullable|string|max:255']));
+
+        return new MediaResource($media);
+    }
+
+    public function destroy(Request $request, Media $media)
     {
         Gate::authorize('delete', $media);
-        $id = $media->id;
-        $used = DB::table('members')->where('photo_media_id', $id)->orWhere('cv_media_id', $id)->exists() || DB::table('member_experiences')->where('logo_media_id', $id)->exists();
-        foreach (DB::table('members')->whereNotNull('draft')->pluck('draft')->merge(DB::table('member_revisions')->pluck('profile')) as $json) {
-            $data = json_decode($json, true);
-            if (in_array($id, [$data['photo_media_id'] ?? null, $data['cv_media_id'] ?? null, ...array_column($data['experiences'] ?? [], 'logo_media_id')])) {
-                $used = true;
-            }
-        }
-        abort_if($used, 409, 'Media masih digunakan profil, draf atau revisi.');
-        $media->delete();
-        Storage::disk($media->disk)->delete($media->path);
+        MediaFiles::delete($media, $request->boolean('force'));
 
         return response()->noContent();
     }

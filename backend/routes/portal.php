@@ -42,5 +42,6 @@ Route::prefix('member')->middleware(['auth:sanctum', PortalAccess::class.':membe
     Route::post('proposals', [PortfolioController::class, 'propose'])->middleware('throttle:10,1,portal-propose:');
     Route::get('media', [PortfolioController::class, 'index']);
     Route::post('media', [PortfolioController::class, 'upload'])->middleware('throttle:30,1,portal-upload:');
+    Route::patch('media/{media}', [PortfolioController::class, 'describe']);
     Route::delete('media/{media}', [PortfolioController::class, 'destroy']);
 });

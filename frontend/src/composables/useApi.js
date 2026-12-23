@@ -11,7 +11,9 @@ const STATUS_MESSAGES = {
   403: 'Anda tidak punya akses ke data ini.',
   404: 'Data tidak ditemukan.',
   409: 'Data sudah berubah. Muat ulang dan periksa versi terbaru.',
+  413: 'Berkas terlalu besar untuk server.',
   422: 'Periksa kembali isian yang ditandai.',
+  429: 'Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.',
   500: 'Terjadi kesalahan pada server. Coba beberapa saat lagi.',
 }
 
@@ -107,8 +109,11 @@ export async function apiFetch(path, { method = 'GET', body, query, headers = {}
 
   const payload = await parseBody(response)
   if (response.ok) return payload
+  throw failure(response.status, payload)
+}
 
-  const status = response.status
+/** Ubah respons gagal menjadi ApiError; 401 juga mengakhiri sesi. */
+function failure(status, payload) {
   if (status === 401) {
     setAuthToken(null)
     unauthorizedHandler?.()
@@ -117,7 +122,44 @@ export async function apiFetch(path, { method = 'GET', body, query, headers = {}
   const fallback = STATUS_MESSAGES[status] ?? (status >= 500 ? STATUS_MESSAGES[500] : null)
   const message =
     (status === 422 ? payload?.message : null) || fallback || `Permintaan gagal (${status}).`
-  throw new ApiError(status, message, fieldErrors, payload)
+  return new ApiError(status, message, fieldErrors, payload)
+}
+
+/**
+ * Unggah FormData dengan progres asli. Memakai XMLHttpRequest karena fetch tidak
+ * melaporkan progres kirim. Galatnya sama dengan apiFetch; batal lewat `signal`.
+ *
+ * @param {(percent: number) => void} [onProgress] 0-100 dari byte yang sudah terkirim
+ */
+export function apiUpload(path, body, { onProgress, signal } = {}) {
+  return new Promise((resolve, reject) => {
+    const aborted = () => reject(new DOMException('Unggahan dibatalkan.', 'AbortError'))
+    if (signal?.aborted) return aborted()
+
+    const xhr = new XMLHttpRequest()
+    const cancel = () => xhr.abort()
+    signal?.addEventListener('abort', cancel, { once: true })
+    xhr.open('POST', buildUrl(path))
+    xhr.setRequestHeader('Accept', 'application/json')
+    if (authToken.value) xhr.setRequestHeader('Authorization', `Bearer ${authToken.value}`)
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable) onProgress?.(Math.round((event.loaded / event.total) * 100))
+    }
+    xhr.onabort = aborted
+    xhr.onerror = () => reject(new ApiError(0, STATUS_MESSAGES[0]))
+    xhr.onload = () => {
+      let payload = xhr.responseText || null
+      try {
+        payload = JSON.parse(payload)
+      } catch {
+        // Bukan JSON: biarkan teks apa adanya.
+      }
+      if (xhr.status >= 200 && xhr.status < 300) resolve(payload)
+      else reject(failure(xhr.status, payload))
+    }
+    xhr.onloadend = () => signal?.removeEventListener('abort', cancel)
+    xhr.send(body)
+  })
 }
 
 /**

@@ -124,7 +124,8 @@ class ProjectGalleryApiTest extends TestCase
         $project = Project::factory()->create(['title' => 'Arsip Galeri']);
         $project->gallery()->attach([$a->id => ['sort_order' => 0], $b->id => ['sort_order' => 1]]);
 
-        $this->deleteJson("/api/admin/media/{$a->id}", [], $this->headers)->assertNoContent();
+        $this->deleteJson("/api/admin/media/{$a->id}", [], $this->headers)->assertConflict();
+        $a->delete();
         $this->getJson('/api/projects/arsip-galeri')
             ->assertJsonCount(1, 'data.gallery')
             ->assertJsonPath('data.gallery.0.id', $b->id);

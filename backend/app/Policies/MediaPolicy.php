@@ -11,4 +11,9 @@ class MediaPolicy
     {
         return $media->user_id === $user->id;
     }
+
+    public function update(User $user, Media $media): bool
+    {
+        return $media->user_id === $user->id;
+    }
 }

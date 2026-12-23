@@ -99,7 +99,8 @@ class MemberExperienceLogoApiTest extends TestCase
             'experiences' => $this->experiences($logo->id),
         ], $this->headers)->assertOk();
 
-        $this->deleteJson("/api/admin/media/{$logo->id}", [], $this->headers)->assertNoContent();
+        $this->deleteJson("/api/admin/media/{$logo->id}", [], $this->headers)->assertConflict();
+        $logo->delete();
         $this->getJson('/api/members/rafi')
             ->assertJsonPath('data.experiences.0.logo', null)
             ->assertJsonPath('data.experiences.0.org', 'Gatra Studio');
