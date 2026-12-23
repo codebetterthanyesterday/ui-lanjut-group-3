@@ -1,10 +1,9 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
 import LogoMark from '@/components/LogoMark.vue'
 import MemberAvatar from '@/components/MemberAvatar.vue'
-import SiteMenu from '@/components/public/SiteMenu.vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 import { useClock } from '@/composables/useClock'
 import { useMessages } from '@/composables/useMessages'
@@ -27,11 +26,6 @@ const route = useRoute()
 const { time } = useClock()
 const { scrolled } = useScrolled()
 const teamOpen = ref(false)
-const menuOpen = ref(false)
-watch(
-  () => route.fullPath,
-  () => (menuOpen.value = false),
-)
 
 /** Rute induk (meta.parent) -> tombol Kembali di HP. */
 const parent = computed(() => route.meta.parent ?? null)
@@ -124,6 +118,8 @@ const memberCount = computed(() => props.members.length || null)
       <RouterLink
         :to="{ name: 'messages' }"
         class="iconbtn msg-icon"
+        :class="{ on: isActive('messages') }"
+        :aria-current="isActive('messages') ? 'page' : undefined"
         aria-label="Pesan saya"
         title="Pesan saya"
       >
@@ -138,27 +134,7 @@ const memberCount = computed(() => props.members.length || null)
       >
         <AppIcon name="user" />
       </RouterLink>
-      <button
-        type="button"
-        class="iconbtn m-only"
-        aria-label="Menu"
-        aria-haspopup="dialog"
-        :aria-expanded="menuOpen"
-        @click="menuOpen = true"
-      >
-        <AppIcon name="menu" />
-      </button>
     </div>
-
-    <SiteMenu
-      :open="menuOpen"
-      :items="header"
-      :members="members"
-      :project-count="projectCount"
-      :message-count="myMessageCount"
-      :admin-label="global.nav.admin_label"
-      @close="menuOpen = false"
-    />
   </header>
 </template>
 
@@ -414,6 +390,12 @@ a {
   .iconbtn {
     width: 44px;
     height: 44px;
+  }
+
+  /* Pesan saya hanya ada di header HP, jadi penanda halaman aktifnya di sini. */
+  .msg-icon.on {
+    background: var(--color-accent-lime);
+    color: var(--color-on-accent);
   }
 
   .logo {
