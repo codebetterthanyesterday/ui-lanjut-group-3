@@ -298,7 +298,7 @@ function restore(id) {
                     :id="id"
                     v-model="p.contribution"
                     class="inp"
-                    maxlength="255"
+                    maxlength="100"
                     placeholder="Contoh: Frontend dan integrasi API"
                   />
                 </FormField>
