@@ -10,10 +10,8 @@
 import { ref } from 'vue'
 import AppButton from '@/components/AppButton.vue'
 import OrgLogo from '@/components/OrgLogo.vue'
-import { useApi } from '@/composables/useApi'
-
-const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml']
-const MAX_BYTES = 2 * 1024 * 1024
+import { apiUpload } from '@/composables/useApi'
+import { IMAGE_TYPES, fileProblem, uploadMessage } from '@/utils/mediaFiles'
 
 const props = defineProps({
   endpoint: { type: String, default: '/admin/media' },
@@ -28,7 +26,7 @@ const props = defineProps({
 })
 const model = defineModel({ type: Object, default: null })
 
-const { post, loading } = useApi()
+const loading = ref(false)
 const fileInput = ref(null)
 const localError = ref('')
 
@@ -36,26 +34,21 @@ async function onFile(event) {
   const file = event.target.files?.[0]
   event.target.value = ''
   if (!file) return
-  localError.value = ''
-  if (!ALLOWED_TYPES.includes(file.type)) {
-    localError.value = `Format ${props.noun} harus JPG, PNG, WebP, atau SVG.`
-    return
-  }
-  if (file.size > MAX_BYTES) {
-    localError.value = `Ukuran ${props.noun} maksimal 2 MB.`
-    return
-  }
+  localError.value = fileProblem(file)
+  if (localError.value) return
   const body = new FormData()
   body.append('file', file)
   const noun = props.noun.charAt(0).toUpperCase() + props.noun.slice(1)
   body.append('alt_text', props.org.trim() ? `${noun} ${props.org.trim()}` : props.label)
-  const response = await post(props.endpoint, body)
-  const media = response?.data
-  if (!media?.id) {
-    localError.value = `Gagal mengunggah ${props.noun}. Coba lagi.`
-    return
+  loading.value = true
+  try {
+    const { data: media } = await apiUpload(props.endpoint, body)
+    model.value = { id: media.id, url: media.url, alt: media.alt_text ?? '' }
+  } catch (err) {
+    localError.value = uploadMessage(err)
+  } finally {
+    loading.value = false
   }
-  model.value = { id: media.id, url: media.url, alt: media.alt_text ?? '' }
 }
 </script>
 
@@ -70,7 +63,7 @@ async function onFile(event) {
         <input
           ref="fileInput"
           type="file"
-          accept="image/jpeg,image/png,image/webp,image/svg+xml"
+          :accept="IMAGE_TYPES.join(',')"
           class="sr-only"
           :aria-label="`Unggah ${noun} ${org || 'organisasi'}`"
           @change="onFile"

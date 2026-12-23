@@ -1,10 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createRouter, createMemoryHistory } from 'vue-router'
-import { apiFetch } from '@/composables/useApi'
+import { apiFetch, apiUpload } from '@/composables/useApi'
 import MemberMediaView from '../MemberMediaView.vue'
 
-vi.mock('@/composables/useApi', () => ({ apiFetch: vi.fn(), authToken: { value: 'member-token' } }))
+vi.mock('@/composables/useApi', () => ({
+  apiFetch: vi.fn(),
+  apiUpload: vi.fn(),
+  authToken: { value: 'member-token' },
+}))
 vi.mock('@/composables/useToast', () => ({ useToast: () => ({ toast: vi.fn() }) }))
 
 const record = (id, name, type) => ({
@@ -52,6 +56,9 @@ beforeEach(() => {
   vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:preview')
   vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
   apiFetch.mockReset()
+  apiUpload.mockReset()
+  // Unggahan diteruskan ke tiruan apiFetch supaya satu tempat meniru server.
+  apiUpload.mockImplementation((path, body) => apiFetch(path, { method: 'POST', body }))
   apiFetch.mockImplementation(async (path, options) => {
     if (options?.method === 'POST') {
       const file = options.body.get('file')
@@ -153,6 +160,55 @@ describe('MemberMediaView', () => {
         .filter(([, opt]) => opt?.method === 'POST')
         .map(([, opt]) => opt.body.get('file').name),
     ).toEqual(['foto.png', 'cv.pdf', 'cv.pdf'])
+  })
+
+  it('membatalkan unggahan mengembalikan berkas ke antrean', async () => {
+    await mountMedia()
+    apiUpload.mockImplementation(
+      (path, body, { signal }) =>
+        new Promise((resolve, reject) =>
+          signal.addEventListener('abort', () => reject(new DOMException('', 'AbortError'))),
+        ),
+    )
+    await drop([image(), pdf()])
+    await button('Unggah 2 berkas').trigger('click')
+    await button('Batalkan unggahan').trigger('click')
+    await flushPromises()
+    expect(apiUpload).toHaveBeenCalledTimes(1)
+    expect(wrapper.findAll('.queue-row.ready')).toHaveLength(2)
+  })
+
+  it('menampilkan pemakaian saat ditolak, dan meminta konfirmasi untuk riwayat', async () => {
+    stored = [record(1, 'foto.png', 'image/png')]
+    await mountMedia()
+    const list = apiFetch.getMockImplementation()
+    const reject = (can_force, label) =>
+      apiFetch.mockImplementation(async (path, options) => {
+        if (options?.method === 'DELETE' && !path.includes('force')) {
+          throw {
+            status: 409,
+            payload: { message: 'Masih dipakai.', usages: [{ label }], can_force },
+          }
+        }
+        return list(path.replace('?force=1', ''), options)
+      })
+
+    reject(false, 'Foto Dina')
+    await wrapper.find('button[aria-label="Hapus foto.png"]').trigger('click')
+    await wrapper.find('[role=dialog] .btn.danger').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('[role=dialog]').text()).toContain('Foto Dina')
+    expect(wrapper.find('[role=dialog] .btn.danger').exists()).toBe(false)
+    await button('Tutup').trigger('click')
+
+    reject(true, 'Riwayat profil Dina')
+    await wrapper.find('button[aria-label="Hapus foto.png"]').trigger('click')
+    await wrapper.find('[role=dialog] .btn.danger').trigger('click')
+    await flushPromises()
+    await button('Tetap hapus').trigger('click')
+    await flushPromises()
+    expect(apiFetch).toHaveBeenCalledWith('/member/media/1?force=1', { method: 'DELETE' })
+    expect(wrapper.findAll('.media-card')).toHaveLength(0)
   })
 
   it('menyaring pustaka serta menghapus berkas setelah konfirmasi', async () => {

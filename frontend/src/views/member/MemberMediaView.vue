@@ -1,16 +1,16 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { onBeforeRouteLeave } from 'vue-router'
-import { apiFetch, authToken } from '@/composables/useApi'
+import { apiFetch, apiUpload, authToken } from '@/composables/useApi'
 import { useToast } from '@/composables/useToast'
+import { IMAGE_TYPES, PDF_TYPE, fileProblem, previewUrl, uploadMessage } from '@/utils/mediaFiles'
 import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import AppModal from '@/components/AppModal.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import UiState from '@/components/UiState.vue'
 
-const MAX_SIZE = 2 * 1024 * 1024
-const ACCEPTED = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf']
+const ACCEPTED = [...IMAGE_TYPES, PDF_TYPE]
 const { toast } = useToast()
 const picker = ref(null)
 const queue = ref([])
@@ -25,9 +25,12 @@ const search = ref('')
 const filter = ref('all')
 const deleteTarget = ref(null)
 const deleting = ref(false)
+/** Jawaban 409 server: { message, usages, can_force }. */
+const conflict = ref(null)
 let nextId = 0
 let disposed = false
 let loadVersion = 0
+let controller = null
 
 const pending = computed(() =>
   queue.value.filter((item) => ['ready', 'failed'].includes(item.status)),
@@ -86,12 +89,9 @@ function addFiles(selection) {
   const seen = new Set(queue.value.map((item) => signature(item.file)))
   for (const file of selection) {
     const label = file.name
-    if (!(ACCEPTED.includes(file.type) || (!file.type && /\.(jpe?g|png|webp|pdf)$/i.test(label)))) {
-      problems.value.push(`${label}: format tidak didukung.`)
-      continue
-    }
-    if (!file.size || file.size > MAX_SIZE) {
-      problems.value.push(`${label}: ukuran harus lebih dari 0 dan maksimal 2 MB.`)
+    const problem = fileProblem(file, { pdf: true })
+    if (problem) {
+      problems.value.push(`${label}: ${problem}`)
       continue
     }
     if (seen.has(signature(file))) {
@@ -105,8 +105,9 @@ function addFiles(selection) {
       id: ++nextId,
       file,
       image,
-      preview: image && typeof URL.createObjectURL === 'function' ? URL.createObjectURL(file) : '',
+      preview: image ? previewUrl(file) : '',
       status: 'ready',
+      progress: 0,
       message: '',
     })
   }
@@ -158,6 +159,7 @@ async function uploadAll() {
   if (uploading.value || deleting.value || !pending.value.length) return
   const batch = [...pending.value]
   uploading.value = true
+  controller = new AbortController()
   dragDepth.value = 0
   for (const item of batch) {
     item.status = 'ready'
@@ -168,10 +170,14 @@ async function uploadAll() {
     for (const item of batch) {
       if (disposed) break
       item.status = 'uploading'
+      item.progress = 0
       const body = new FormData()
       body.append('file', item.file)
       try {
-        const result = await apiFetch('/member/media', { method: 'POST', body })
+        const result = await apiUpload('/member/media', body, {
+          signal: controller.signal,
+          onProgress: (percent) => (item.progress = percent),
+        })
         if (disposed) break
         item.status = 'done'
         successes++
@@ -180,8 +186,13 @@ async function uploadAll() {
         }
       } catch (err) {
         if (disposed) break
+        if (err.name === 'AbortError') {
+          // Dibatalkan pemakai: berkas ini dan sisanya kembali menunggu di antrean.
+          item.status = 'ready'
+          break
+        }
         item.status = 'failed'
-        item.message = err.fieldErrors?.file || err.payload?.message || err.message
+        item.message = uploadMessage(err)
         // Sesi tidak lagi valid: jangan mengirim antrean sisanya.
         if (err.status === 401) break
       }
@@ -197,24 +208,33 @@ async function uploadAll() {
   }
 }
 
+function cancelUpload() {
+  controller?.abort()
+}
+
 async function confirmDelete() {
   if (!deleteTarget.value || deleting.value || uploading.value) return
   const id = deleteTarget.value.id
   deleting.value = true
   try {
-    await apiFetch('/member/media/' + id, { method: 'DELETE' })
+    const force = conflict.value?.can_force ? '?force=1' : ''
+    await apiFetch('/member/media/' + id + force, { method: 'DELETE' })
     files.value = files.value.filter((file) => file.id !== id)
+    conflict.value = null
     deleteTarget.value = null
     toast('Berkas dihapus')
   } catch (err) {
-    toast(err.payload?.message || err.message, { bad: true })
+    if (err.status === 409 && err.payload?.usages) conflict.value = err.payload
+    else toast(err.payload?.message || err.message, { bad: true })
   } finally {
     deleting.value = false
   }
 }
 
 function closeDelete() {
-  if (!deleting.value) deleteTarget.value = null
+  if (deleting.value) return
+  deleteTarget.value = null
+  conflict.value = null
 }
 
 onBeforeRouteLeave(() => {
@@ -225,6 +245,7 @@ onBeforeRouteLeave(() => {
 })
 onBeforeUnmount(() => {
   disposed = true
+  controller?.abort()
   queue.value.forEach(release)
 })
 
@@ -316,7 +337,11 @@ const statusLabel = {
               class="upload-spinner"
               aria-hidden="true"
             ></span>
-            {{ statusLabel[item.status] }}
+            {{
+              item.status === 'uploading' && item.progress < 100
+                ? `Mengunggah ${item.progress}%`
+                : statusLabel[item.status]
+            }}
           </span>
           <button
             type="button"
@@ -329,6 +354,9 @@ const statusLabel = {
           </button>
         </li>
       </ul>
+      <AppButton v-if="uploading" variant="ghost" @click="cancelUpload"
+        >Batalkan unggahan</AppButton
+      >
       <AppButton
         v-if="pending.length || uploading"
         icon="upload"
@@ -413,14 +441,27 @@ const statusLabel = {
     </section>
 
     <AppModal :open="Boolean(deleteTarget)" title="Hapus berkas ini?" @close="closeDelete">
-      <p class="sb2">
+      <div v-if="conflict" role="alert">
+        <p class="sb2">{{ conflict.message }}</p>
+        <ul class="usages">
+          <li v-for="usage in conflict.usages" :key="usage.label">{{ usage.label }}</li>
+        </ul>
+      </div>
+      <p v-else class="sb2">
         Berkas <strong>{{ deleteTarget?.original_name }}</strong> akan dihapus permanen. Berkas yang
-        masih digunakan profil, draf, atau revisi tidak dapat dihapus.
+        masih dipakai profil atau draf tidak dapat dihapus.
       </p>
       <template #footer>
-        <AppButton variant="ghost" :disabled="deleting" @click="closeDelete">Batal</AppButton>
-        <AppButton variant="danger" icon="trash" :loading="deleting" @click="confirmDelete"
-          >Hapus</AppButton
+        <AppButton variant="ghost" :disabled="deleting" @click="closeDelete">{{
+          conflict && !conflict.can_force ? 'Tutup' : 'Batal'
+        }}</AppButton>
+        <AppButton
+          v-if="!conflict || conflict.can_force"
+          variant="danger"
+          icon="trash"
+          :loading="deleting"
+          @click="confirmDelete"
+          >{{ conflict ? 'Tetap hapus' : 'Hapus' }}</AppButton
         >
       </template>
     </AppModal>
@@ -455,6 +496,10 @@ const statusLabel = {
   border-radius: var(--radius-lg);
   background: var(--color-danger-bg);
   color: var(--color-danger);
+}
+.usages {
+  margin: var(--space-3) 0 0;
+  padding-left: var(--space-5);
 }
 .muted {
   color: var(--color-muted);

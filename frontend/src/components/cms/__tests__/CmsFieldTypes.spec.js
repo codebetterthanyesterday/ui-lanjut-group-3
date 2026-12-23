@@ -117,10 +117,10 @@ describe('isian gambar (ImageUploader, E9-22)', () => {
     expect(model.value).toEqual({ url: 'https://contoh.test/b.jpg', alt: 'Foto bersama' })
   })
 
-  it('Hapus hanya mengosongkan URL dan tidak menghapus berkas di Media', async () => {
+  it('Lepas hanya mengosongkan URL dan tidak menghapus berkas di Media', async () => {
     const { wrapper, model } = mountField(image('Foto'), { url: '/storage/media/a.png', alt: 'A' })
     fetch.mockClear()
-    const remove = wrapper.findAll('.uploader button').find((b) => b.text() === 'Hapus')
+    const remove = wrapper.findAll('.uploader button').find((b) => b.text() === 'Lepas')
     await remove.trigger('click')
     await flushPromises()
     expect(fetch).not.toHaveBeenCalled()

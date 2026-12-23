@@ -1,12 +1,18 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+/**
+ * Isian satu gambar: unggah, ganti, lepas, dan teks alternatif.
+ * - "Lepas" hanya mengosongkan isian. Berkas tetap ada di Media karena bisa dipakai di tempat lain.
+ * - Teks alternatif milik gambar yang sudah tersimpan (punya id) langsung dikirim ke server
+ *   saat kolomnya ditinggalkan.
+ *
+ * v-model: { id, url, alt_text } | null
+ */
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import AppButton from './AppButton.vue'
 import AppIcon from './AppIcon.vue'
 import FormField from './FormField.vue'
-import { useApi } from '@/composables/useApi'
-
-const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp']
-const MAX_BYTES = 2 * 1024 * 1024
+import { apiFetch, apiUpload } from '@/composables/useApi'
+import { IMAGE_TYPES, fileProblem, previewUrl, uploadMessage } from '@/utils/mediaFiles'
 
 const props = defineProps({
   endpoint: { type: String, default: '/admin/media' },
@@ -18,102 +24,78 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue', 'uploaded', 'removed'])
 
-const { post, del, loading } = useApi()
-
 const fileInput = ref(null)
 const dragging = ref(false)
+const uploading = ref(false)
 const progress = ref(0)
 const localError = ref('')
+const altStatus = ref('')
 const altText = ref(props.modelValue?.alt_text ?? '')
 const localPreviewUrl = ref('')
+/** Berkas yang gagal terkirim, disimpan untuk "Coba lagi". */
+const failedFile = ref(null)
+let controller = null
+let savedAlt = altText.value
 
 watch(
   () => props.modelValue,
-  (next) => {
-    if (next?.alt_text !== undefined) {
-      altText.value = next.alt_text
-    }
-    if (!next) {
-      localPreviewUrl.value = ''
+  (next, previous) => {
+    if (next?.alt_text !== undefined) altText.value = next.alt_text ?? ''
+    if (next?.id !== previous?.id) {
+      savedAlt = altText.value
+      altStatus.value = ''
     }
   },
-  { deep: true },
 )
 
 const previewSrc = computed(() => localPreviewUrl.value || props.modelValue?.url || '')
 const displayedError = computed(() => localError.value || props.error)
 
-function validateFile(file) {
-  if (!file) return 'Pilih berkas gambar terlebih dahulu.'
-  if (!ALLOWED_TYPES.includes(file.type)) {
-    return 'Format gambar harus JPG, PNG, atau WebP.'
-  }
-  if (file.size > MAX_BYTES) {
-    return 'Ukuran gambar maksimal 2 MB.'
-  }
-  return ''
-}
-
-function validateAlt() {
-  if (!altText.value.trim()) {
-    return 'Teks alternatif (alt text) wajib diisi untuk aksesibilitas.'
-  }
-  return ''
-}
-
-function createPreviewUrl(file) {
-  if (typeof URL.createObjectURL !== 'function') return ''
-  try {
-    return URL.createObjectURL(file)
-  } catch {
-    return ''
-  }
+function setPreview(url) {
+  if (localPreviewUrl.value) URL.revokeObjectURL?.(localPreviewUrl.value)
+  localPreviewUrl.value = url
 }
 
 async function handleFile(file) {
-  localError.value = ''
-  const fileErr = validateFile(file)
-  if (fileErr) {
-    localError.value = fileErr
-    return
+  if (uploading.value) return
+  failedFile.value = null
+  localError.value = fileProblem(file)
+  if (!localError.value && !altText.value.trim()) {
+    localError.value = 'Teks alternatif (alt text) wajib diisi untuk aksesibilitas.'
   }
-  const altErr = validateAlt()
-  if (altErr) {
-    localError.value = altErr
-    return
-  }
+  if (localError.value) return
 
-  localPreviewUrl.value = createPreviewUrl(file)
-  progress.value = 30
+  setPreview(previewUrl(file))
+  progress.value = 0
+  uploading.value = true
+  controller = new AbortController()
 
   const body = new FormData()
   body.append('file', file)
   body.append('alt_text', altText.value.trim())
-
-  const timer = setInterval(() => {
-    if (progress.value < 85) progress.value += 15
-  }, 120)
-
-  const response = await post(props.endpoint, body)
-  clearInterval(timer)
-
-  if (!response) {
-    progress.value = 0
-    localPreviewUrl.value = ''
-    localError.value = 'Gagal mengunggah gambar. Coba lagi.'
-    return
+  try {
+    const { data: media } = await apiUpload(props.endpoint, body, {
+      signal: controller.signal,
+      onProgress: (percent) => (progress.value = percent),
+    })
+    const value = {
+      id: media.id,
+      url: media.url,
+      alt_text: media.alt_text ?? altText.value.trim(),
+    }
+    emit('update:modelValue', value)
+    emit('uploaded', value)
+  } catch (err) {
+    if (err?.name !== 'AbortError') {
+      localError.value = uploadMessage(err)
+      // 422 berarti berkasnya sendiri ditolak, mengirim ulang tidak akan membantu.
+      if (err.status !== 422) failedFile.value = file
+    }
+  } finally {
+    setPreview('')
+    uploading.value = false
+    controller = null
   }
-
-  progress.value = 100
-  const media = response.data ?? response
-  localPreviewUrl.value = media.url ?? localPreviewUrl.value
-  const value = {
-    id: media.id,
-    url: media.url,
-    alt_text: media.alt_text ?? altText.value.trim(),
-  }
-  emit('update:modelValue', value)
-  emit('uploaded', value)
 }
 
 function onFileChange(event) {
@@ -129,28 +111,49 @@ function onDrop(event) {
 }
 
 function onAltInput() {
-  if (localError.value && altText.value.trim()) {
-    localError.value = ''
-  }
+  altStatus.value = ''
+  if (localError.value && altText.value.trim() && !failedFile.value) localError.value = ''
   if (props.modelValue) {
-    emit('update:modelValue', {
-      ...props.modelValue,
-      alt_text: altText.value,
-    })
+    emit('update:modelValue', { ...props.modelValue, alt_text: altText.value })
   }
 }
 
-async function removeImage() {
-  const currentId = props.modelValue?.id
-  if (currentId && props.endpoint === '/admin/media') {
-    await del(`/admin/media/${currentId}`)
+async function saveAlt() {
+  const id = props.modelValue?.id
+  const text = altText.value.trim()
+  if (!id || uploading.value || text === savedAlt.trim()) return
+  if (!text) {
+    localError.value = 'Teks alternatif (alt text) wajib diisi untuk aksesibilitas.'
+    return
   }
-  localPreviewUrl.value = ''
-  progress.value = 0
+  altStatus.value = 'Menyimpan teks alternatif…'
+  try {
+    await apiFetch(`${props.endpoint}/${id}`, { method: 'PATCH', body: { alt_text: text } })
+    if (props.modelValue?.id !== id) return
+    savedAlt = text
+    altStatus.value = 'Teks alternatif tersimpan.'
+  } catch (err) {
+    altStatus.value = ''
+    localError.value = `Teks alternatif belum tersimpan. ${err.message}`
+  }
+}
+
+function cancelUpload() {
+  controller?.abort()
+}
+
+function detach() {
+  const currentId = props.modelValue?.id ?? null
+  failedFile.value = null
   localError.value = ''
   emit('update:modelValue', null)
-  emit('removed', currentId ?? null)
+  emit('removed', currentId)
 }
+
+onBeforeUnmount(() => {
+  controller?.abort()
+  setPreview('')
+})
 </script>
 
 <template>
@@ -171,8 +174,20 @@ async function removeImage() {
         :aria-invalid="invalid"
         :aria-describedby="describedBy"
         @input="onAltInput"
+        @change="saveAlt"
       />
     </FormField>
+    <p v-if="altStatus" class="alt-status" role="status">{{ altStatus }}</p>
+    <AppButton
+      v-if="failedFile && !uploading"
+      class="retry"
+      size="sm"
+      variant="soft"
+      icon="refresh"
+      @click="handleFile(failedFile)"
+    >
+      Coba lagi
+    </AppButton>
 
     <div
       class="dropzone"
@@ -186,19 +201,28 @@ async function removeImage() {
       <input
         ref="fileInput"
         type="file"
-        accept="image/jpeg,image/png,image/webp"
+        :accept="IMAGE_TYPES.join(',')"
         class="sr-only"
+        tabindex="-1"
+        :aria-label="`Pilih berkas untuk ${label}`"
+        :disabled="uploading"
         @change="onFileChange"
       />
 
       <div v-if="previewSrc" class="preview">
         <img :src="previewSrc" :alt="altText || label" />
-        <div class="preview-actions">
+        <div v-if="!uploading" class="preview-actions">
           <AppButton type="button" size="sm" variant="soft" @click="fileInput?.click()">
             Ganti gambar
           </AppButton>
-          <AppButton type="button" size="sm" variant="danger" @click="removeImage">
-            Hapus
+          <AppButton
+            type="button"
+            size="sm"
+            variant="ghost"
+            title="Berkas tetap tersimpan di Media"
+            @click="detach"
+          >
+            Lepas
           </AppButton>
         </div>
       </div>
@@ -209,15 +233,10 @@ async function removeImage() {
         <span class="drop-hint">{{ hint }}</span>
       </button>
 
-      <div
-        v-if="loading || (progress > 0 && progress < 100)"
-        class="progress-wrap"
-        role="progressbar"
-        :aria-valuenow="progress"
-        aria-valuemin="0"
-        aria-valuemax="100"
-      >
-        <div class="progress-bar" :style="{ width: `${progress}%` }" />
+      <div v-if="uploading" class="uploading">
+        <progress :value="progress" max="100" aria-label="Progres unggahan"></progress>
+        <span>{{ progress < 100 ? `${progress}%` : 'Memproses…' }}</span>
+        <AppButton size="sm" variant="ghost" @click="cancelUpload">Batal</AppButton>
       </div>
     </div>
   </div>
@@ -288,14 +307,26 @@ async function removeImage() {
   gap: var(--space-2);
 }
 
-.progress-wrap {
-  height: 6px;
-  background: var(--color-surface-2);
+.uploading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-3) var(--space-3);
+  font-size: var(--text-sm);
 }
 
-.progress-bar {
-  height: 100%;
-  background: var(--color-primary);
-  transition: width var(--duration-fast) var(--ease-out);
+.uploading progress {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--color-primary);
+}
+
+.alt-status {
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+}
+
+.retry {
+  justify-self: start;
 }
 </style>

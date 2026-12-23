@@ -10,6 +10,8 @@ function jsonResponse(status, body) {
   })
 }
 
+const button = (wrapper, text) => wrapper.findAll('button').find((b) => b.text() === text)
+
 let fetchMock
 
 beforeEach(() => {
@@ -75,25 +77,80 @@ describe('ImageUploader', () => {
       url: '/storage/media/cover.png',
       alt_text: 'Tampilan dashboard',
     })
-    expect(wrapper.find('img').attributes('src')).toBe('/storage/media/cover.png')
   })
 
-  it('menghapus gambar memanggil DELETE /api/admin/media/{id} dan mengosongkan model', async () => {
-    fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }))
+  it('Lepas hanya mengosongkan isian, berkas di Media tidak dihapus', async () => {
+    const wrapper = mount(ImageUploader, {
+      props: { modelValue: { id: 9, url: '/storage/media/cover.png', alt_text: 'Sampul' } },
+    })
+    await button(wrapper, 'Lepas').trigger('click')
+    await flushPromises()
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(wrapper.emitted('update:modelValue').at(-1)[0]).toBeNull()
+  })
 
+  it('menyimpan perubahan teks alternatif ke server saat kolom ditinggalkan', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(200, { data: { id: 9, alt_text: 'Baru' } }))
     const wrapper = mount(ImageUploader, {
       props: {
-        modelValue: { id: 9, url: '/storage/media/cover.png', alt_text: 'Sampul' },
+        modelValue: { id: 9, url: '/a.png', alt_text: 'Lama' },
+        'onUpdate:modelValue': (modelValue) => wrapper.setProps({ modelValue }),
       },
     })
+    const input = wrapper.find('input[type="text"]')
+    await input.trigger('change')
+    expect(fetchMock).not.toHaveBeenCalled()
 
-    const delBtn = wrapper.findAll('button').find((b) => b.text().includes('Hapus'))
-    await delBtn.trigger('click')
+    // setValue mengirim input lalu change, seperti pemakai yang meninggalkan kolom.
+    await input.setValue('Baru')
     await flushPromises()
-
     expect(fetchMock).toHaveBeenCalledTimes(1)
-    expect(fetchMock.mock.calls[0][0]).toMatch(/\/admin\/media\/9$/)
-    expect(fetchMock.mock.calls[0][1].method).toBe('DELETE')
-    expect(wrapper.emitted('update:modelValue').at(-1)[0]).toBeNull()
+    const [url, options] = fetchMock.mock.calls[0]
+    expect(url).toMatch(/\/admin\/media\/9$/)
+    expect(options.method).toBe('PATCH')
+    expect(JSON.parse(options.body)).toEqual({ alt_text: 'Baru' })
+    expect(wrapper.text()).toContain('Teks alternatif tersimpan')
+  })
+
+  it('menampilkan pesan server lalu mencoba lagi dengan berkas yang sama', async () => {
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(503, { message: 'Server sibuk.' }))
+      .mockResolvedValueOnce(jsonResponse(201, { data: { id: 3, url: '/b.png', alt_text: 'A' } }))
+    const wrapper = mount(ImageUploader, { props: { modelValue: null } })
+    await wrapper.find('input[type="text"]').setValue('A')
+    const file = new File(['x'], 'b.png', { type: 'image/png' })
+    await wrapper.find('.dropzone').trigger('drop', { dataTransfer: { files: [file] } })
+    await flushPromises()
+    expect(wrapper.find('[role="alert"]').text()).toBe('Server sibuk.')
+
+    await button(wrapper, 'Coba lagi').trigger('click')
+    await flushPromises()
+    expect(wrapper.emitted('uploaded')[0][0].id).toBe(3)
+  })
+
+  it('berkas yang ditolak server (422) menampilkan alasannya tanpa tombol Coba lagi', async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse(422, { message: 'x', errors: { file: ['Gambar rusak.'] } }),
+    )
+    const wrapper = mount(ImageUploader)
+    await wrapper.find('input[type="text"]').setValue('A')
+    const file = new File(['x'], 'b.png', { type: 'image/png' })
+    await wrapper.find('.dropzone').trigger('drop', { dataTransfer: { files: [file] } })
+    await flushPromises()
+    expect(wrapper.find('[role="alert"]').text()).toBe('Gambar rusak.')
+    expect(button(wrapper, 'Coba lagi')).toBeUndefined()
+  })
+
+  it('Batal menghentikan unggahan tanpa mengubah isian', async () => {
+    fetchMock.mockReturnValue(new Promise(() => {}))
+    const wrapper = mount(ImageUploader)
+    await wrapper.find('input[type="text"]').setValue('A')
+    const file = new File(['x'], 'b.png', { type: 'image/png' })
+    await wrapper.find('.dropzone').trigger('drop', { dataTransfer: { files: [file] } })
+    await button(wrapper, 'Batal').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('progress').exists()).toBe(false)
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined()
   })
 })

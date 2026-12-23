@@ -108,7 +108,7 @@ describe('LogoField', () => {
   it('menolak format/ukuran salah tanpa mengunggah; Lepas mengosongkan tanpa menghapus Media', async () => {
     const wrapper = mountField({ id: 3, url: '/m/3.png', alt: '' })
     await pick(wrapper, new File(['x'], 'logo.gif', { type: 'image/gif' }))
-    expect(wrapper.find('[role="alert"]').text()).toContain('Format logo')
+    expect(wrapper.find('[role="alert"]').text()).toContain('Format gambar')
     expect(fetchMock).not.toHaveBeenCalled()
 
     await wrapper.find('[aria-label="Lepas logo Gatra Studio"]').trigger('click')
