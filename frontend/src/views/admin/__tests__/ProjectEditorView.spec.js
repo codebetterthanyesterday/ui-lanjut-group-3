@@ -404,6 +404,44 @@ describe('ProjectEditorView', () => {
       expect(state.puts[1].version).toBe(4)
     })
 
+    it.each([
+      ['draft', ['Simpan draf', 'Terbitkan'], ['Arsipkan']],
+      ['published', ['Simpan perubahan'], ['Kembalikan ke draf', 'Arsipkan']],
+      ['archived', ['Simpan', 'Terbitkan'], ['Kembalikan ke draf']],
+    ])('status %s menentukan tombol dan menu di bilah', async (status, actions, menu) => {
+      const { wrapper } = await open({ ...project, status })
+      const bar = wrapper.find('.editor-bar-actions')
+      const inMenu = bar.findAll('.action-menu button').map((b) => b.text())
+      const all = bar.findAll('button').map((b) => b.text())
+      expect(inMenu).toEqual(menu)
+      expect(all.filter((text) => text && !inMenu.includes(text))).toEqual(actions)
+      expect(wrapper.text()).not.toContain('Status publikasi')
+    })
+
+    it('menyimpan proyek terbit tidak mengirim status, jadi tidak ditarik dari situs', async () => {
+      const { wrapper, state } = await open()
+      await press(wrapper, 'Simpan perubahan')
+      expect(state.puts).toHaveLength(1)
+      expect(state.puts[0]).not.toHaveProperty('status')
+    })
+
+    it.each([
+      ['Kembalikan ke draf', 'draft'],
+      ['Arsipkan', 'archived'],
+    ])('%s mengirim status %s', async (label, status) => {
+      const { wrapper, state } = await open()
+      await press(wrapper, label)
+      expect(state.puts[0].status).toBe(status)
+    })
+
+    it('bentrok saat mengarsipkan: menimpa tetap mengarsipkan', async () => {
+      const { wrapper, state } = await open(project, [jsonResponse(409, { message: 'Berubah' })])
+      await press(wrapper, 'Arsipkan')
+      state.current = { ...project, version: 4 }
+      await press(wrapper, 'Timpa dengan isianku')
+      expect(state.puts[1]).toMatchObject({ status: 'archived', version: 4 })
+    })
+
     it('memberi tahu perubahan ketua yang menunggu dan menautkan ke tinjauannya', async () => {
       const { wrapper } = await open({ ...project, has_changes: true, pending_review: 'publish' })
       expect(wrapper.text()).toContain('Ketua punya perubahan yang belum disetujui')

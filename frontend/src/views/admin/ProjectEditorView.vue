@@ -7,6 +7,7 @@ import AppModal from '@/components/AppModal.vue'
 import ProjectArt from '@/components/ProjectArt.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
 import UiState from '@/components/UiState.vue'
+import ActionMenu from '@/components/admin/ActionMenu.vue'
 import CollapseSection from '@/components/admin/CollapseSection.vue'
 import EditorBar from '@/components/admin/EditorBar.vue'
 import ProjectTabGallery from '@/components/admin/project-editor/ProjectTabGallery.vue'
@@ -43,7 +44,6 @@ const FIELD_SECTION = {
   year: 'info',
   client: 'info',
   tone: 'info',
-  status: 'info',
   body: 'story',
   highlights: 'story',
   stack: 'story',
@@ -85,7 +85,6 @@ const form = reactive({
   category_id: null,
   year: new Date().getFullYear(),
   client: '',
-  status: 'draft',
   is_featured: false,
   tone: 'blue',
   coverMedia: null,
@@ -208,6 +207,8 @@ function errorFor(field) {
 }
 
 const server = ref(null)
+/** Status di server. Hanya berubah lewat aksi Terbitkan, Kembalikan ke draf, atau Arsipkan. */
+const status = computed(() => server.value?.status ?? 'draft')
 const savedTeam = ref('')
 
 function hydrateForm(project) {
@@ -219,7 +220,6 @@ function hydrateForm(project) {
   form.category_id = project.category_id ?? null
   form.year = project.year ?? new Date().getFullYear()
   form.client = project.client ?? ''
-  form.status = project.status ?? 'draft'
   form.is_featured = Boolean(project.featured ?? project.is_featured)
   form.tone = project.tone ?? 'blue'
   // Sampul dari relasi `cover` (E10-01); dulu cover_url tidak pernah dikirim API sehingga kosong.
@@ -308,7 +308,6 @@ function buildPayload() {
     category_id: form.category_id || null,
     year: form.year ? Number(form.year) : null,
     client: form.client.trim() || null,
-    status: form.status,
     is_featured: Boolean(form.is_featured),
     tone: form.tone,
     cover_media_id: form.coverMedia?.id ?? null,
@@ -359,6 +358,8 @@ const leadNotice = computed(() => {
 // ---- Bentrok: proyek berubah di server sejak dibuka di sini ----
 const stale = computed(() => !isNew.value && saveError.value?.status === 409)
 const resolving = ref(false)
+/** Status tujuan dari simpan terakhir, supaya "Timpa" mengulang aksi yang sama. */
+let lastTarget = null
 
 async function reloadServer() {
   clearDraft()
@@ -372,7 +373,7 @@ async function overwrite() {
     const { data } = await apiFetch(`/admin/projects/${encodeURIComponent(props.id)}`)
     form.version = data.version
     form.team_version = data.team_version
-    await submit()
+    await submit(lastTarget)
   } catch (err) {
     toast(err.message, { bad: true })
   } finally {
@@ -380,18 +381,22 @@ async function overwrite() {
   }
 }
 
-async function submit(targetStatus = null) {
+const SAVED_AS = {
+  published: 'Proyek berhasil diterbitkan.',
+  draft: 'Proyek dikembalikan ke draf dan tidak tampil di situs.',
+  archived: 'Proyek diarsipkan dan tidak tampil di situs.',
+}
+
+/** Tanpa `target`, status tidak dikirim sehingga proyek terbit tetap terbit. */
+async function submit(target = null) {
   localErrors.title = form.title.trim() ? '' : 'Judul proyek wajib diisi.'
   if (localErrors.title) {
     reveal('info')
     return
   }
 
-  if (typeof targetStatus === 'string') {
-    form.status = targetStatus
-  }
-
-  const payload = buildPayload()
+  lastTarget = target
+  const payload = { ...buildPayload(), ...(target ? { status: target } : {}) }
   const saved = isNew.value ? await createProject(payload) : await updateProject(props.id, payload)
 
   if (!saved) {
@@ -402,13 +407,10 @@ async function submit(targetStatus = null) {
 
   clearDraft()
   allowLeave.value = true
-  const msg =
-    form.status === 'published'
-      ? 'Proyek berhasil diterbitkan.'
-      : isNew.value
-        ? 'Draf proyek disimpan.'
-        : 'Perubahan proyek disimpan.'
-  toast(msg)
+  toast(
+    SAVED_AS[target] ??
+      (status.value === 'draft' ? 'Draf proyek disimpan.' : 'Perubahan proyek disimpan.'),
+  )
   router.push({ name: 'admin-projects' })
 }
 </script>
@@ -421,11 +423,30 @@ async function submit(targetStatus = null) {
       back-label="Kembali ke daftar proyek"
     >
       <template #status>
-        <StatusBadge kind="project" :status="form.status" />
+        <StatusBadge kind="project" :status="status" />
         <span v-if="isDirty"> · Belum disimpan</span>
       </template>
-      <AppButton variant="soft" :disabled="saving" @click="submit('draft')">Simpan draf</AppButton>
-      <AppButton :loading="saving" icon="check" @click="submit('published')">Terbitkan</AppButton>
+      <template v-if="isNew || server">
+        <ActionMenu v-if="!isNew" label="Aksi lain" :disabled="saving">
+          <button v-if="status !== 'draft'" type="button" @click="submit('draft')">
+            <AppIcon name="refresh" :size="18" />Kembalikan ke draf
+          </button>
+          <button v-if="status !== 'archived'" type="button" @click="submit('archived')">
+            <AppIcon name="archive" :size="18" />Arsipkan
+          </button>
+        </ActionMenu>
+        <AppButton v-if="status === 'published'" icon="check" :loading="saving" @click="submit()">
+          Simpan perubahan
+        </AppButton>
+        <template v-else>
+          <AppButton variant="soft" :disabled="saving" @click="submit()">
+            {{ status === 'draft' ? 'Simpan draf' : 'Simpan' }}
+          </AppButton>
+          <AppButton icon="check" :loading="saving" @click="submit('published')">
+            Terbitkan
+          </AppButton>
+        </template>
+      </template>
     </EditorBar>
 
     <UiState :loading="!isNew && loadingDetail" :error="detailError" @retry="loadInitial">

@@ -5,7 +5,7 @@ const props = defineProps({
   modelValue: { type: Object, required: true },
   categories: { type: Array, default: () => [] },
   errorFor: { type: Function, required: true },
-  /** Panel anggota: slug, status, dan unggulan hanya diatur admin. */
+  /** Panel anggota: slug dan unggulan hanya diatur admin. */
   personal: { type: Boolean, default: false },
 })
 
@@ -156,35 +156,14 @@ function patch(key, value) {
       </FormField>
     </div>
 
-    <div v-if="!personal" class="row-2">
-      <FormField
-        v-slot="{ id, invalid, describedBy }"
-        label="Status publikasi"
-        :error="errorFor('status')"
-      >
-        <select
-          :id="id"
-          :value="modelValue.status"
-          class="inp"
-          :aria-invalid="invalid"
-          :aria-describedby="describedBy"
-          @change="patch('status', $event.target.value)"
-        >
-          <option value="draft">Draf</option>
-          <option value="published">Terbit</option>
-          <option value="archived">Arsip</option>
-        </select>
-      </FormField>
-
-      <label class="check-box">
-        <input
-          :checked="modelValue.is_featured"
-          type="checkbox"
-          @change="patch('is_featured', $event.target.checked)"
-        />
-        <span>Jadikan karya unggulan (Pilihan)</span>
-      </label>
-    </div>
+    <label v-if="!personal" class="check-box">
+      <input
+        :checked="modelValue.is_featured"
+        type="checkbox"
+        @change="patch('is_featured', $event.target.checked)"
+      />
+      <span>Jadikan karya unggulan (Pilihan)</span>
+    </label>
   </div>
 </template>
 
