@@ -1,5 +1,4 @@
 import {
-  THIN_HINT,
   TONE_OPTIONS,
   heading,
   image,
@@ -9,6 +8,7 @@ import {
   select,
   text,
   textarea,
+  thinText,
 } from './fields'
 
 export const SHAPE_OPTIONS = [
@@ -26,7 +26,7 @@ export default {
   sections: {
     intro: section('Pembuka', {
       ...heading(),
-      manifesto: textarea('Manifesto', 500, { hint: THIN_HINT }),
+      manifesto: thinText('Manifesto', 500, { hint: 'Pilih kata, lalu tekan Huruf tipis.' }),
     }),
     values: section('Nilai', {
       ...heading(),

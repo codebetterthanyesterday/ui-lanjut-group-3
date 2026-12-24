@@ -2,11 +2,9 @@
 // Teks di halaman tidak perlu ditandai satu per satu: setiap teks dari CMS dicari
 // jalurnya ("hero.lede", "flow.items.0.title") berdasarkan isinya.
 
-/** Samakan teks untuk dibandingkan: buang penanda _tipis_ dan semua spasi. */
+/** Samakan teks untuk dibandingkan: buang semua spasi dan garis bawah (penanda _tipis_). */
 export function normalizeText(text) {
-  return String(text ?? '')
-    .replace(/_([^_]+)_/g, '$1')
-    .replace(/\s+/g, '')
+  return String(text ?? '').replace(/[_\u2060\s]+/g, '')
 }
 
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')

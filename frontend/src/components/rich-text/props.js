@@ -14,10 +14,10 @@ export const editorProps = {
   /** Daftar judul untuk tombol "Pakai kerangka", yang hanya tampil selama isi masih kosong. */
   outline: { type: Array, default: () => [] },
   disabled: { type: Boolean, default: false },
-  /** `full` untuk cerita panjang, `compact` untuk isian singkat. */
+  /** `full` untuk cerita panjang, `compact` untuk isian singkat, `thin` untuk teks CMS _tipis_. */
   mode: {
     type: String,
     default: 'full',
-    validator: (value) => ['full', 'compact'].includes(value),
+    validator: (value) => ['full', 'compact', 'thin'].includes(value),
   },
 }

@@ -6,16 +6,19 @@ import '@/assets/rich-text.css'
 import AppButton from '@/components/AppButton.vue'
 import { createExtensions, mapPastedHeadings, normalizeLink, toMarkdown } from './markdown'
 import { editorProps } from './props'
+import { isThin, thinDocument, thinExtensions, toThinText, toggleThin } from './thin'
 
 const props = defineProps(editorProps)
 const emit = defineEmits(['update:modelValue'])
 
 const full = props.mode === 'full'
+const thin = props.mode === 'thin'
+const write = thin ? toThinText : toMarkdown
 const autoId = useId()
 const areaId = computed(() => props.id || `rich-text-${autoId}`)
 
 // Ikon toolbar ditulis di sini, bukan di AppIcon, supaya tidak ikut terunduh di halaman publik.
-const TOOLS = [
+const MARKDOWN_TOOLS = [
   {
     name: 'h2',
     label: 'Judul',
@@ -113,6 +116,19 @@ const TOOLS = [
   },
 ].filter((tool) => full || !tool.full)
 
+const THIN_TOOLS = [
+  {
+    name: 'thin',
+    label: 'Huruf tipis',
+    text: 'Huruf tipis',
+    active: ['thin'],
+    on: isThin,
+    run: toggleThin,
+  },
+]
+
+const TOOLS = thin ? THIN_TOOLS : MARKDOWN_TOOLS
+
 const editor = shallowRef(null)
 const revision = ref(0)
 const length = ref(0)
@@ -158,7 +174,7 @@ function load(value) {
   discard()
   source = value
   const next = new Editor({
-    extensions: createExtensions(full),
+    extensions: thin ? thinExtensions() : createExtensions(full),
     editable: !props.disabled,
     editorProps: areaProps(),
     onUpdate: changed,
@@ -167,10 +183,13 @@ function load(value) {
   next
     .chain()
     .setMeta('addToHistory', false)
-    .setContent(value, { contentType: 'markdown', emitUpdate: false })
+    .setContent(thin ? thinDocument(value) : value, {
+      contentType: thin ? 'json' : 'markdown',
+      emitUpdate: false,
+    })
     .setTextSelection(0)
     .run()
-  baseline = current = toMarkdown(next)
+  baseline = current = write(next)
   length.value = count(value)
   sent = value
   linkOpen.value = false
@@ -178,7 +197,7 @@ function load(value) {
 }
 
 function changed({ editor: instance }) {
-  const markdown = toMarkdown(instance)
+  const markdown = write(instance)
   if (markdown === current) return
   current = markdown
   sent = markdown === baseline ? source : markdown
@@ -187,7 +206,8 @@ function changed({ editor: instance }) {
 }
 
 const isActive = (tool) =>
-  revision.value >= 0 && Boolean(tool.active && editor.value?.isActive(...tool.active))
+  revision.value >= 0 &&
+  Boolean(tool.on ? tool.on(editor.value) : tool.active && editor.value?.isActive(...tool.active))
 const isDisabled = (tool) =>
   revision.value >= 0 && (props.disabled || Boolean(tool.can && !tool.can(editor.value)))
 const isEmpty = computed(() => {
@@ -203,7 +223,7 @@ const isEmpty = computed(() => {
 function use(tool) {
   if (isDisabled(tool)) return
   if (tool.name === 'link') toggleLink()
-  else tool.run(editor.value.chain().focus()).run()
+  else tool.run(editor.value.chain().focus(), editor.value).run()
 }
 
 /** Isi kerangka sebagai satu perubahan biasa, jadi bisa dibatalkan dengan Urungkan. */
@@ -322,7 +342,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="editor-box" :class="{ invalid, disabled, compact: !full }">
+  <div class="editor-box" :class="{ invalid, disabled, compact: !full, 'one-line': thin }">
     <div
       ref="toolbar"
       class="toolbar"
@@ -335,7 +355,7 @@ onBeforeUnmount(() => {
         v-for="(tool, i) in TOOLS"
         :key="tool.name"
         type="button"
-        :class="{ on: isActive(tool) }"
+        :class="{ on: isActive(tool), wide: thin }"
         :title="tool.label"
         :aria-label="tool.label"
         :aria-pressed="tool.active ? isActive(tool) : undefined"
@@ -476,6 +496,11 @@ onBeforeUnmount(() => {
   cursor: not-allowed;
 }
 
+.toolbar button.wide {
+  width: auto;
+  padding-inline: 14px;
+}
+
 .toolbar svg {
   fill: none;
   stroke: currentColor;
@@ -550,6 +575,15 @@ onBeforeUnmount(() => {
 
 .compact :deep(.area) {
   min-height: 110px;
+}
+
+/* Beda tebalnya sama dengan di situs, supaya kata tipis mudah dikenali. */
+.one-line :deep(.area) {
+  font-weight: 700;
+}
+
+.one-line :deep(.thin) {
+  color: var(--color-muted);
 }
 
 .outline {
