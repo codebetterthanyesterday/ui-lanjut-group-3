@@ -89,6 +89,8 @@ Semua ada di `frontend/src/components/`. Baca komentar di atas tiap file untuk d
 | `MemberAvatar`  | Avatar generatif per anggota, `round` untuk versi bulat. |
 | `SkillBadge`    | Chip skill/teknologi. `tone`: kosong, blue, sage, lime, line. |
 | `AppIcon`       | Ikon garis. Nama yang tersedia ada di objek `PATHS`; tambahkan path baru di sana bila perlu. |
+| `RichTextEditor` | Editor teks berformat, `v-model` berupa Markdown. `mode="full"` untuk cerita panjang, `"compact"` untuk teks pendek. Pasang di slot `FormField` (`v-bind` seluruh slot props). Tiptap dimuat malas, jadi jangan impor `rich-text/EditorCore.vue` langsung. |
+| `RichText`      | Menampilkan kolom `*_html` dari API lewat prop `html`; `text` dipakai bila HTML tidak ada. Jangan pernah mengisi `html` dengan ketikan pengguna. |
 | `ThemeToggle`   | Tombol tema sistem/terang/gelap di header publik. Di panel, tema dipilih lewat `ThemePicker` pada menu akun. |
 | `PageBreadcrumb` (publik), `AdminBreadcrumb` (admin) | Breadcrumb otomatis dari `meta.parent` pada rute. |
 
