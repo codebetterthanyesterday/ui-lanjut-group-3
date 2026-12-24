@@ -23,7 +23,7 @@ const hasError = computed(() => Boolean(props.error))
 
 <template>
   <div class="field" :class="{ bad: hasError }">
-    <label :for="inputId">
+    <label :id="`${inputId}-label`" :for="inputId">
       <span>
         {{ label }}<span v-if="required" class="req" aria-hidden="true"> *</span>
       </span>
