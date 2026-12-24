@@ -169,5 +169,14 @@ class RichTextApiTest extends TestCase
         $this->postJson('/api/member/profile/publish', ['version' => 1, 'draft_version' => 1])->assertOk();
         $this->getJson("/api/members/$member->slug")->assertJsonPath('data.about_html', '<p><strong>Draf</strong></p>');
         $this->assertNothingStored();
+
+        // Riwayat memuat isi sebelum terbit; yang dipulihkan teks aslinya, bukan hasil tampilnya.
+        $versions = $this->getJson('/api/member/profile')->json('data');
+        $revision = $this->getJson('/api/member/profile/revisions')->json('0.id');
+        $this->postJson("/api/member/profile/revisions/$revision/restore", ['version' => $versions['version'], 'draft_version' => $versions['draft_version']])->assertNoContent();
+        $this->getJson('/api/member/profile')
+            ->assertJsonPath('data.about', 'Terbit')
+            ->assertJsonPath('data.experiences.0.description', "satu\ndua");
+        $this->assertNothingStored();
     }
 }

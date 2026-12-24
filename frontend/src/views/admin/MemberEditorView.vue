@@ -15,12 +15,14 @@ import EditorBar from '@/components/admin/EditorBar.vue'
 import ActionMenu from '@/components/admin/ActionMenu.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import RepeaterField from '@/components/RepeaterField.vue'
+import RichTextEditor from '@/components/RichTextEditor.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
 import UiState from '@/components/UiState.vue'
 import { setBreadcrumbLabel, resetBreadcrumbLabel } from '@/composables/useBreadcrumb'
 import { MEMBER_ROLES, MEMBER_TONES, useMembers } from '@/composables/useMembers'
 import { useSections } from '@/composables/useSections'
 import { useToast } from '@/composables/useToast'
+import { plainText } from '@/utils/richText'
 
 const props = defineProps({
   personal: { type: Boolean, default: false },
@@ -178,6 +180,8 @@ async function load() {
 watch(
   () => form.role_key,
   (nextKeyVal, prevKeyVal) => {
+    // Isi dari server bukan pilihan pengguna, jadi perannya tidak ikut diganti.
+    if (!isDirty.value) return
     const prevDefault = MEMBER_ROLES.find((r) => r.value === prevKeyVal)?.defaultRole
     const nextDefault = MEMBER_ROLES.find((r) => r.value === nextKeyVal)?.defaultRole
     if (nextDefault && (!form.role.trim() || form.role === prevDefault)) {
@@ -194,6 +198,16 @@ function mergedErrors() {
 
 function errorFor(key) {
   return mergedErrors()[key] || ''
+}
+
+// Galat pengalaman bernomor urut saat diperiksa. Urutan itu dicatat supaya galatnya tetap
+// menempel pada pengalaman yang sama setelah baris digeser atau dihapus.
+const checkedRows = ref([])
+const checkedIndex = (item) => checkedRows.value.indexOf(item._key)
+const rowError = (item, field) => errorFor(`experiences.${checkedIndex(item)}.${field}`)
+function isRemovedRow(key) {
+  const row = key.match(/^experiences\.(\d+)\./)?.[1]
+  return row && !form.experiences.some((item) => item._key === checkedRows.value[row])
 }
 
 // ---- Bagian buka-tutup ----
@@ -216,7 +230,7 @@ const invalidSections = computed(
   () =>
     new Set(
       Object.entries(mergedErrors())
-        .filter(([, message]) => message)
+        .filter(([key, message]) => message && !isRemovedRow(key))
         .map(([key]) => SECTION_OF[key.split('.')[0]] ?? 'identity'),
     ),
 )
@@ -234,7 +248,7 @@ const summaries = computed(() => ({
     `Pita ${MEMBER_TONES.find((tone) => tone.value === form.tone)?.label ?? ''}`,
     form.is_available ? 'Menerima proyek' : 'Sibuk',
   ].join(' · '),
-  story: form.bio.trim() || form.about.trim() || 'Belum diisi',
+  story: form.bio.trim() || plainText(form.about) || 'Belum diisi',
   skills: names(form.skills.map((skill) => skill.name)) || 'Belum diisi',
   experiences:
     names(form.experiences.map((item) => item.title || 'Tanpa jabatan')) || 'Belum diisi',
@@ -264,6 +278,7 @@ function validateLocal() {
     if (!String(exp.org ?? '').trim()) errs[`experiences.${i}.org`] = 'Organisasi wajib diisi.'
   })
 
+  checkedRows.value = form.experiences.map((exp) => exp._key)
   localErrors.value = errs
   reveal(...invalidSections.value)
   return Object.keys(errs).length === 0
@@ -698,15 +713,15 @@ onBeforeUnmount(() => {
 
                 <FormField label="Tentang" optional :error="errorFor('about')">
                   <template #default="{ id: fid, invalid, describedBy }">
-                    <textarea
+                    <RichTextEditor
                       :id="fid"
                       v-model="form.about"
-                      class="inp"
+                      mode="compact"
                       placeholder="Ceritakan pendekatan kerja dan fokus peranmu di tim"
-                      maxlength="5000"
-                      :aria-invalid="invalid"
-                      :aria-describedby="describedBy"
-                    ></textarea>
+                      :max-length="5000"
+                      :invalid="invalid"
+                      :described-by="describedBy"
+                    />
                   </template>
                 </FormField>
               </CollapseSection>
@@ -735,15 +750,11 @@ onBeforeUnmount(() => {
                   empty-text="Belum ada pengalaman. Klik Tambah pengalaman untuk mengisi."
                   :item-title="(exp, i) => exp.title?.trim() || `Pengalaman ${i + 1}`"
                   :item-note="(exp) => [exp.org, exp.period].filter(Boolean).join(' · ')"
-                  :item-invalid="(exp, i) => hasErrorIn(`experiences.${i}.`)"
+                  :item-invalid="(exp) => hasErrorIn(`experiences.${checkedIndex(exp)}.`)"
                 >
-                  <template #default="{ item, index, update }">
+                  <template #default="{ item, update }">
                     <div class="f2">
-                      <FormField
-                        label="Periode"
-                        required
-                        :error="errorFor(`experiences.${index}.period`)"
-                      >
+                      <FormField label="Periode" required :error="rowError(item, 'period')">
                         <template #default="{ id: fid, invalid, describedBy }">
                           <input
                             :id="fid"
@@ -758,11 +769,7 @@ onBeforeUnmount(() => {
                         </template>
                       </FormField>
 
-                      <FormField
-                        label="Jabatan / Peran"
-                        required
-                        :error="errorFor(`experiences.${index}.title`)"
-                      >
+                      <FormField label="Jabatan / Peran" required :error="rowError(item, 'title')">
                         <template #default="{ id: fid, invalid, describedBy }">
                           <input
                             :id="fid"
@@ -783,15 +790,11 @@ onBeforeUnmount(() => {
                       :model-value="item.logo"
                       :org="item.org"
                       :tone="form.tone"
-                      :error="errorFor(`experiences.${index}.logo_media_id`)"
+                      :error="rowError(item, 'logo_media_id')"
                       @update:model-value="update({ logo: $event })"
                     />
 
-                    <FormField
-                      label="Organisasi / Proyek"
-                      required
-                      :error="errorFor(`experiences.${index}.org`)"
-                    >
+                    <FormField label="Organisasi / Proyek" required :error="rowError(item, 'org')">
                       <template #default="{ id: fid, invalid, describedBy }">
                         <input
                           :id="fid"
@@ -806,22 +809,18 @@ onBeforeUnmount(() => {
                       </template>
                     </FormField>
 
-                    <FormField
-                      label="Deskripsi"
-                      optional
-                      :error="errorFor(`experiences.${index}.description`)"
-                    >
+                    <FormField label="Deskripsi" optional :error="rowError(item, 'description')">
                       <template #default="{ id: fid, invalid, describedBy }">
-                        <textarea
+                        <RichTextEditor
                           :id="fid"
-                          class="inp"
-                          :value="item.description"
+                          :model-value="item.description"
+                          mode="compact"
                           placeholder="Ringkasan kontribusi atau pencapaian"
-                          maxlength="2000"
-                          :aria-invalid="invalid"
-                          :aria-describedby="describedBy"
-                          @input="update({ description: $event.target.value })"
-                        ></textarea>
+                          :max-length="2000"
+                          :invalid="invalid"
+                          :described-by="describedBy"
+                          @update:model-value="update({ description: $event })"
+                        />
                       </template>
                     </FormField>
                   </template>

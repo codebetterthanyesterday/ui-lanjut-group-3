@@ -38,12 +38,12 @@ function jsonResponse(status, body) {
   })
 }
 
-async function mountEditor(path = '/admin/members/new', id = null) {
+async function mountEditor(path = '/admin/members/new', id = null, props = {}) {
   const router = createRouter({ history: createMemoryHistory(), routes })
   router.push(path)
   await router.isReady()
   const wrapper = mount(MemberEditorView, {
-    props: { id },
+    props: { id, ...props },
     global: { plugins: [router] },
   })
   await flushPromises()
@@ -221,5 +221,86 @@ describe('MemberEditorView', () => {
     await wrapper.find('form').trigger('submit')
     await flushPromises()
     expect(JSON.parse(fetchMock.mock.calls[2][1].body).experiences[0].logo_media_id).toBeNull()
+  })
+
+  describe('richtext (E14-04)', () => {
+    const row = (n, description) => ({
+      id: n,
+      period: '2026',
+      title: `Kerja ${n}`,
+      org: 'Tim',
+      description,
+    })
+    const DATA = {
+      ...EXISTING,
+      // Judul peran sama dengan bawaan form, tetapi kelompoknya lain: tidak boleh ikut diganti.
+      role: 'Frontend Developer',
+      about: '* satu\n* dua\n\n__tebal__',
+      experiences: [row(1, '* a\n* b'), row(2, 'baris\nbaru'), row(3, '## Judul lama')],
+      version: 1,
+      draft_version: 0,
+    }
+    const areas = (wrapper) => wrapper.findAll('.rep-row [role=textbox]')
+    const texts = (wrapper) => areas(wrapper).map((area) => area.text())
+    const act = (wrapper, i, label) =>
+      wrapper.findAll('.rep-row')[i].find(`[aria-label="${label}"]`).trigger('click')
+    const paste = (area, html) => area.element.editor.commands.insertContentAt(0, html)
+
+    async function openMember(props) {
+      const result = await mountEditor('/admin/members/5', '5', props)
+      await vi.waitFor(() => expect(areas(result.wrapper)).toHaveLength(3))
+      return result.wrapper
+    }
+
+    it('membuka anggota di Admin tidak mengubah status', async () => {
+      fetchMock.mockImplementation(async () => jsonResponse(200, { data: DATA }))
+      const wrapper = await openMember()
+      expect(texts(wrapper)[2]).toBe('## Judul lama')
+      expect(wrapper.text()).toContain('Tersimpan')
+      expect(wrapper.text()).not.toContain('Belum disimpan')
+      expect(new Set(areas(wrapper).map((area) => area.attributes('id'))).size).toBe(3)
+    })
+
+    it('membuka Profil saya tidak menyimpan draf, mengubah isi baru menyimpannya', async () => {
+      fetchMock.mockImplementation(async () => jsonResponse(200, { data: DATA, draft_version: 1 }))
+      const wrapper = await openMember({ personal: true })
+      const puts = () => fetchMock.mock.calls.filter(([, init]) => init?.method === 'PUT')
+      await new Promise((resolve) => setTimeout(resolve, 1500))
+      expect(puts()).toHaveLength(0)
+
+      paste(areas(wrapper)[1], '<p><strong>API</strong></p>')
+      await vi.waitFor(() => expect(puts()).toHaveLength(1), { timeout: 3000 })
+      const { profile } = JSON.parse(puts()[0][1].body)
+      expect(profile.about).toBe(DATA.about)
+      expect(profile.experiences[0].description).toBe('* a\n* b')
+      expect(profile.experiences[1].description).toContain('**API**')
+    })
+
+    it('menggeser dan menghapus pengalaman membawa isi serta galatnya', async () => {
+      fetchMock.mockImplementation(async (url, init) =>
+        init?.method === 'PUT'
+          ? jsonResponse(422, {
+              message: 'Periksa',
+              errors: { 'experiences.1.description': ['Terlalu panjang.'] },
+            })
+          : jsonResponse(200, { data: DATA }),
+      )
+      const wrapper = await openMember()
+      paste(areas(wrapper)[1], '<p>baru</p>')
+      await wrapper.find('form').trigger('submit')
+      await flushPromises()
+      const invalid = () => areas(wrapper).map((area) => area.attributes('aria-invalid'))
+      expect(invalid()).toEqual(['false', 'true', 'false'])
+
+      const edited = texts(wrapper)[1]
+      await act(wrapper, 1, 'Naikkan urutan')
+      expect(texts(wrapper)).toEqual([edited, 'ab', '## Judul lama'])
+      expect(invalid()).toEqual(['true', 'false', 'false'])
+
+      await act(wrapper, 0, 'Hapus baris')
+      expect(texts(wrapper)).toEqual(['ab', '## Judul lama'])
+      expect(invalid()).toEqual(['false', 'false'])
+      expect(wrapper.text()).not.toContain('Perlu diperbaiki')
+    })
   })
 })
