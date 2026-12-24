@@ -195,6 +195,10 @@ Proyek (`ProjectResource`):
 
 `project_count`, `experiences`, `projects`, dan `members` hanya muncul di endpoint yang memuatnya (detail).
 
+### Isian Markdown dan HTML aman
+
+`body` proyek, `about` anggota, dan `description` pengalaman disimpan sebagai Markdown. Respons detail juga membawa `body_html`, `about_html`, dan `description_html` hasil `App\Support\RichText`, dan hanya kolom itu yang boleh dipasang lewat `v-html`. HTML mentah di-escape, gambar dibuang, dan tautan dibatasi ke http, https, mailto, serta alamat di situs sendiri. Kolom HTML tidak ada di daftar, tidak pernah disimpan ke draf atau riwayat, dan diabaikan bila ikut dikirim saat menyimpan.
+
 ## Autentikasi
 
 1. `LoginView` memanggil `useAuth().login({ email, password })` → `POST /api/admin/login`.
