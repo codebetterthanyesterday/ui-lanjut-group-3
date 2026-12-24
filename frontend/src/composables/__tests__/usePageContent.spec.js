@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises } from '@vue/test-utils'
 import {
+  PREVIEW_ESCAPE,
   PREVIEW_MESSAGE,
   PREVIEW_READY,
   PREVIEW_THEME,
@@ -181,6 +182,18 @@ describe('mode pratinjau', () => {
 
     expect(win.addEventListener).toHaveBeenCalledWith('message', expect.any(Function))
     expect(parent.postMessage).toHaveBeenCalledWith({ type: PREVIEW_READY }, origin)
+    // Esc diteruskan ke editor, kecuali dialog halaman itu sendiri sedang terbuka.
+    const onKeydown = win.addEventListener.mock.calls.find(([type]) => type === 'keydown')[1]
+    const escapes = () =>
+      parent.postMessage.mock.calls.filter(([data]) => data.type === PREVIEW_ESCAPE).length
+    onKeydown({ key: 'a' })
+    expect(escapes()).toBe(0)
+    onKeydown({ key: 'Escape' })
+    expect(escapes()).toBe(1)
+    document.body.innerHTML = '<div aria-modal="true"></div>'
+    onKeydown({ key: 'Escape' })
+    expect(escapes()).toBe(1)
+    document.body.innerHTML = ''
     // Klik-untuk-ubah (E9-19) ikut aktif: gaya sorotan dipasang, lalu dilepas saat berhenti.
     expect(document.querySelector('style[data-cms-preview]')).not.toBeNull()
     stop()

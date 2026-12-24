@@ -15,6 +15,7 @@ import { startClickToEdit } from '@/composables/clickToEdit'
 export const PREVIEW_MESSAGE = 'cms:preview'
 export const PREVIEW_READY = 'cms:preview-ready'
 export const PREVIEW_THEME = 'cms:preview-theme'
+export const PREVIEW_ESCAPE = 'cms:preview-escape'
 export { PREVIEW_FOCUS } from '@/composables/clickToEdit'
 const PREVIEW_THEMES = ['light', 'dark']
 
@@ -174,11 +175,19 @@ export function startPreviewListener(win = window) {
   if (!detectPreviewMode(win)) return () => {}
 
   const onMessage = (event) => receivePreviewMessage(event, win)
+  // Esc di dalam iframe diteruskan ke editor (keluar dari layar penuh), kecuali sedang
+  // dipakai menutup dialog milik halaman itu sendiri.
+  const onKeydown = (event) => {
+    if (event.key !== 'Escape' || win.document.querySelector('[aria-modal="true"]')) return
+    win.parent.postMessage({ type: PREVIEW_ESCAPE }, win.location.origin)
+  }
   win.addEventListener('message', onMessage)
+  win.addEventListener('keydown', onKeydown, true)
   const stopFocus = startClickToEdit(win, previewContents)
   win.parent.postMessage({ type: PREVIEW_READY }, win.location.origin)
   return () => {
     win.removeEventListener('message', onMessage)
+    win.removeEventListener('keydown', onKeydown, true)
     stopFocus()
   }
 }

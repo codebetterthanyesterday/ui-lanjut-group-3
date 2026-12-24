@@ -7,12 +7,15 @@
  * Klik teks di pratinjau (E9-19) memancarkan focus-field { key, path } ke editor.
  * Layar penuh (E9-23): overlay CSS di dalam aplikasi (bukan Fullscreen API) supaya juga jalan
  * di HP/iOS. Iframe tidak dipindah, jadi isi pratinjau tidak dimuat ulang.
+ * Di layar lebar, layar penuh langsung memakai ukuran Desktop selebar layar; ukuran
+ * sebelumnya kembali saat keluar.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
 import { apiFetch } from '@/composables/useApi'
 import {
+  PREVIEW_ESCAPE,
   PREVIEW_FOCUS,
   PREVIEW_MESSAGE,
   PREVIEW_READY,
@@ -64,14 +67,19 @@ const src = computed(() => {
   return `${path}?preview`
 })
 
-const scale = computed(() => {
+// Desktop minimal 1280px (diperkecil bila panel sempit), tetapi mengikuti layar yang lebih lebar.
+const frameWidth = computed(() => {
   const { width } = DEVICES[device.value]
+  return device.value === 'desktop' ? Math.max(width, stageSize.value.width) : width
+})
+
+const scale = computed(() => {
   if (!stageSize.value.width) return 1
-  return Math.min(1, stageSize.value.width / width)
+  return Math.min(1, stageSize.value.width / frameWidth.value)
 })
 
 const frameStyle = computed(() => ({
-  width: `${DEVICES[device.value].width}px`,
+  width: `${frameWidth.value}px`,
   height: `${stageSize.value.height / scale.value}px`,
   transform: `scale(${scale.value})`,
 }))
@@ -107,6 +115,11 @@ function onMessage(event) {
     }
     return
   }
+  // Fokus ada di dalam iframe, jadi keydown tidak sampai ke jendela editor.
+  if (type === PREVIEW_ESCAPE) {
+    setFullscreen(false)
+    return
+  }
   if (type !== PREVIEW_READY) return
   ready.value = true
   sendTheme()
@@ -114,7 +127,9 @@ function onMessage(event) {
 }
 
 // ---- Layar penuh (E9-23) ----
+const WIDE = '(min-width: 1200px)'
 let previousOverflow = ''
+let previousDevice = 'mobile'
 
 function onFullscreenKey(event) {
   if (event.key !== 'Escape') return
@@ -131,9 +146,12 @@ async function setFullscreen(on, { restoreFocus = true } = {}) {
   if (on) {
     previousOverflow = root.style.overflow
     root.style.overflow = 'hidden'
+    previousDevice = device.value
+    if (window.matchMedia?.(WIDE).matches) device.value = 'desktop'
     window.addEventListener('keydown', onFullscreenKey, true)
   } else {
     root.style.overflow = previousOverflow
+    device.value = previousDevice
     window.removeEventListener('keydown', onFullscreenKey, true)
   }
   if (on || restoreFocus) {

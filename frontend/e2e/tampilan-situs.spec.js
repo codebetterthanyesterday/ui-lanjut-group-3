@@ -522,13 +522,26 @@ test('pratinjau layar penuh: menutupi layar, ganti ukuran, Esc kembali, klik tek
   expect(topmost).toBe(true)
   await expect(frame.getByText('Terlihat di layar penuh.')).toBeVisible()
 
-  // Mode Desktop diskalakan agar muat di area yang lebih besar.
-  await overlay.getByRole('button', { name: 'Desktop' }).click()
+  // Layar lebar langsung memakai Desktop; di HP dipilih lewat tombol.
+  const desktop = overlay.getByRole('button', { name: 'Desktop' })
+  if (isMobile) await desktop.click()
+  await expect(desktop).toHaveAttribute('aria-pressed', 'true')
+  // Halaman memenuhi area pratinjau: diperkecil di layar sempit, melebar di layar besar.
   const iframe = overlay.locator('iframe')
-  await expect(iframe).toHaveAttribute('style', /width: 1280px/)
-  const frameBox = await iframe.boundingBox()
-  expect(frameBox.width).toBeLessThanOrEqual(viewport.width)
+  const fills = async () => {
+    const stage = await overlay.locator('.stage').boundingBox()
+    const inner = await iframe.boundingBox()
+    return Math.abs(stage.width - inner.width) < 5
+  }
+  await expect.poll(fills).toBe(true)
+  if (!isMobile) {
+    await page.setViewportSize({ width: 1920, height: 1080 })
+    await expect.poll(fills).toBe(true)
+    await page.setViewportSize(viewport)
+  }
 
+  // Esc tetap jalan walau fokus sudah pindah ke dalam iframe.
+  await iframe.evaluate((el) => el.contentWindow.focus())
   await page.keyboard.press('Escape')
   await expect(overlay).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Layar penuh', exact: true })).toBeFocused()
