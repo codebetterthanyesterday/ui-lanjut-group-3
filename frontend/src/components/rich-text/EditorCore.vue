@@ -237,8 +237,10 @@ function insertOutline() {
     .chain()
     .insertContentAt({ from: 0, to: editor.value.state.doc.content.size }, content)
     .setTextSelection(firstLine)
-    .focus()
     .run()
+  // Fokus sesudah isinya terpasang. Di Android, fokus di rantai yang sama membuat huruf pertama
+  // masuk ke judul, bukan ke paragraf di bawahnya.
+  editor.value.view.focus()
 }
 
 /* ---------- Toolbar: satu perhentian Tab, panah untuk berpindah ---------- */

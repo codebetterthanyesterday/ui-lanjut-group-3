@@ -94,6 +94,16 @@ Semua ada di `frontend/src/components/`. Baca komentar di atas tiap file untuk d
 | `ThemeToggle`   | Tombol tema sistem/terang/gelap di header publik. Di panel, tema dipilih lewat `ThemePicker` pada menu akun. |
 | `PageBreadcrumb` (publik), `AdminBreadcrumb` (admin) | Breadcrumb otomatis dari `meta.parent` pada rute. |
 
+**Format richtext per mode**
+
+| Mode | Format | Dipakai di |
+| ---- | ------ | ---------- |
+| `full` | Judul, subjudul, tebal, miring, tautan, daftar, daftar bernomor, kutipan, kode, garis pemisah | Cerita proyek |
+| `compact` | Tebal, miring, tautan, daftar, daftar bernomor | Tentang dan deskripsi pengalaman |
+| `thin` | Huruf tipis | Manifesto (lewat jenis isian `thinText` di `content/fields.js`) |
+
+Toolbar adalah satu perhentian Tab: Shift+Tab dari area tulis masuk ke toolbar, panah kiri dan kanan berpindah tombol, Enter menjalankannya.
+
 Komponen yang masih harus dibuat (direncanakan di backlog) dan akan dipakai bersama:
 
 | Komponen       | Tugas  | Dipakai juga oleh |
