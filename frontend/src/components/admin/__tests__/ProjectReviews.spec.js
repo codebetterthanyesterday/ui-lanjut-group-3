@@ -80,4 +80,25 @@ describe('ProjectReviews', () => {
     await press(wrapper, 'Setujui')
     expect(wrapper.text()).toContain('Ringkasan wajib diisi.')
   })
+
+  it('menampilkan cerita berformat, dan Markdown-nya bila tampilannya sama', async () => {
+    const story = (before, content) => ({ ...review, before, content })
+    const wrapper = await render({
+      data: [
+        story(
+          { body: 'Lama', body_html: '<p>Lama</p>' },
+          { body: '**A**', body_html: '<p><b>A</b></p>' },
+        ),
+        story({ body: '* a', body_html: '<ul></ul>' }, { body: '- a', body_html: '<ul></ul>' }),
+      ],
+    })
+    const [first, second] = wrapper.findAll('button.line')
+    await first.trigger('click')
+    expect(wrapper.find('.after .rich-text b').text()).toBe('A')
+    expect(wrapper.text()).not.toContain('**')
+    await second.trigger('click')
+    expect(wrapper.find('dt').text()).toContain('Tampilannya sama')
+    expect(wrapper.find('.before').text()).toContain('* a')
+    expect(wrapper.find('.after').text()).toContain('- a')
+  })
 })

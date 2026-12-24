@@ -5,6 +5,7 @@ import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import AppModal from '@/components/AppModal.vue'
 import FormField from '@/components/FormField.vue'
+import RichText from '@/components/RichText.vue'
 import MediaImage from '@/components/MediaImage.vue'
 import { apiFetch } from '@/composables/useApi'
 import { useToast } from '@/composables/useToast'
@@ -65,13 +66,15 @@ function show(review) {
 }
 
 /** Nilai kolom sebagai gambar atau teks yang bisa dibaca admin. */
-function display(field, value) {
+function display(field, side) {
+  const value = side[field]
   const { images, categories } = current.value
   if (field === 'cover_media_id') return { images: value ? [{ ...images[value] }] : [] }
   if (field === 'gallery')
     return { images: (value ?? []).map((g) => ({ ...images[g.media_id], caption: g.caption })) }
   if (field === 'category_id') return { text: categories[value] }
   if (field === 'tone') return { text: TONES[value] }
+  if (field === 'body') return { text: value, html: side.body_html }
   return { text: Array.isArray(value) ? value.join(', ') : value }
 }
 
@@ -80,11 +83,12 @@ const rows = computed(() => {
   if (!review || review.kind === 'archive') return []
   return Object.keys(LABELS)
     .filter((field) => field in review.content)
-    .map((field) => ({
-      label: LABELS[field],
-      after: display(field, review.content[field]),
-      before: field in review.before ? display(field, review.before[field]) : null,
-    }))
+    .map((field) => {
+      const after = display(field, review.content)
+      const before = field in review.before ? display(field, review.before) : null
+      const same = Boolean(before?.html) && before.html === after.html
+      return { label: LABELS[field], after, before, same }
+    })
     .filter(({ before, after }) => before || after.text || after.images?.length)
 })
 
@@ -157,7 +161,12 @@ async function decide(action) {
         </p>
         <dl v-if="rows.length" class="content">
           <div v-for="row in rows" :key="row.label" :class="{ compare: row.before }">
-            <dt>{{ row.label }}</dt>
+            <dt>
+              {{ row.label }}
+              <small v-if="row.same">
+                Tampilannya sama, hanya penulisan Markdown-nya yang berbeda.
+              </small>
+            </dt>
             <dd
               v-for="(side, key) in { before: row.before, after: row.after }"
               v-show="side"
@@ -172,6 +181,7 @@ async function decide(action) {
                     <small v-if="image.caption">{{ image.caption }}</small>
                   </li>
                 </ul>
+                <RichText v-else-if="side.html && !row.same" :html="side.html" />
                 <span v-else>{{ side.text || 'Kosong' }}</span>
               </template>
             </dd>
@@ -229,16 +239,27 @@ dt {
   font-weight: 700;
 }
 
+dt small {
+  font-weight: var(--weight-regular);
+}
+
 dd {
   margin: 4px 0 0;
   overflow-wrap: anywhere;
   white-space: pre-line;
 }
 
+dt small,
 dd small {
   display: block;
   color: var(--color-muted);
   font-size: var(--text-sm);
+}
+
+@media (max-width: 699px) {
+  dd.before + dd.after {
+    margin-top: var(--space-4);
+  }
 }
 
 /* Layar lebar: isi lama dan baru bersebelahan. */

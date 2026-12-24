@@ -30,6 +30,12 @@ class RichText
         return trim(self::converter()->convert($markdown)->getContent()) ?: null;
     }
 
+    /** Judul saja, misalnya kerangka yang belum diisi, belum dihitung sebagai isi. Sama dengan hasContent di frontend. */
+    public static function hasContent(?string $markdown): bool
+    {
+        return filled(preg_replace('/^ {0,3}#{1,6}(\s.*)?$/m', '', $markdown ?? ''));
+    }
+
     /** Tambahkan pasangan `{kolom}_html` untuk kolom Markdown yang ada di data. */
     public static function append(array $data, string $field): array
     {

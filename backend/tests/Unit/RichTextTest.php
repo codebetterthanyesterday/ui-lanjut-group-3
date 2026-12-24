@@ -36,6 +36,30 @@ class RichTextTest extends TestCase
         $this->assertSame($html, RichText::toHtml($markdown));
     }
 
+    /** Contoh yang sama dipakai test editor (markdown.spec.js), supaya yang ditulis dan yang tampil tetap sama. */
+    public static function parity(): array
+    {
+        $cases = json_decode(file_get_contents(__DIR__.'/../Fixtures/rich-text.json'), true);
+
+        return array_combine(array_column($cases, 'nama'), array_map(fn ($c) => [$c['markdown'], $c['html']], $cases));
+    }
+
+    #[DataProvider('parity')]
+    public function test_hasil_editor_tampil_sama(string $markdown, string $html): void
+    {
+        $this->assertSame($html, RichText::toHtml($markdown));
+    }
+
+    public function test_judul_saja_belum_dihitung_sebagai_isi(): void
+    {
+        foreach ([null, '', "  \n", "## Latar belakang\n\n## Hasil", "#\r\n### a"] as $empty) {
+            $this->assertFalse(RichText::hasContent($empty));
+        }
+        foreach (['Cerita', "## Hasil\n\nAda", '#tagar', '\# a', "## a\n- b"] as $filled) {
+            $this->assertTrue(RichText::hasContent($filled));
+        }
+    }
+
     public function test_isi_kosong_menjadi_null(): void
     {
         foreach ([null, '', "  \n ", '[a]: https://example.com'] as $kosong) {

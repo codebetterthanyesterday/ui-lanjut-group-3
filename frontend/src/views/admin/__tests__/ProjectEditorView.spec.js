@@ -63,7 +63,7 @@ describe('ProjectEditorView', () => {
     expect(openSections(wrapper)).toEqual(['Informasi'])
     expect(wrapper.find('input[placeholder*="Sistem Informasi"]').exists()).toBe(true)
 
-    expect(wrapper.find('textarea[placeholder*="Ceritakan"]').exists()).toBe(true)
+    expect(wrapper.findComponent({ name: 'RichTextEditor' }).props('maxLength')).toBe(20000)
 
     expect(wrapper.text()).toContain('Tarik gambar ke sini')
 
@@ -76,6 +76,19 @@ describe('ProjectEditorView', () => {
     expect(openSections(wrapper)).toHaveLength(5)
     await toggle.trigger('click')
     expect(openSections(wrapper)).toHaveLength(0)
+  })
+
+  it('membuka proyek tidak membuat draf otomatis atau status belum disimpan', async () => {
+    const data = { id: 7, title: 'Pantau', body: '* satu\n* dua', version: 1 }
+    fetchMock.mockImplementation(async (url) =>
+      jsonResponse(200, { data: url.endsWith('projects/7') ? data : [] }),
+    )
+    const { wrapper } = await mountEditor('/admin/projects/7', '7')
+    await vi.waitFor(() => expect(wrapper.find('[role=textbox] li').text()).toBe('satu'))
+    expect(wrapper.text()).not.toContain('Belum disimpan')
+    expect(localStorage.getItem('portofolio.project.draft.7')).toBeNull()
+    await wrapper.find('input[placeholder*="Sistem Informasi"]').setValue('Pantau Kebun')
+    expect(localStorage.getItem('portofolio.project.draft.7')).toContain('Pantau Kebun')
   })
 
   it('menyimpan proyek baru dan mengarahkan ke daftar proyek', async () => {

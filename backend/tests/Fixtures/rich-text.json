@@ -1,0 +1,72 @@
+[
+    {
+        "nama": "tebal berakhir titik dua lalu huruf",
+        "markdown": "**Catatan:**&#105;si",
+        "html": "<p><strong>Catatan:</strong>isi</p>"
+    },
+    {
+        "nama": "huruf lalu tebal berawal kurung",
+        "markdown": "&#97;**(b)** c",
+        "html": "<p>a<strong>(b)</strong> c</p>"
+    },
+    {
+        "nama": "miring berakhir tanda seru lalu huruf",
+        "markdown": "*Awas!*&#74;angan",
+        "html": "<p><em>Awas!</em>Jangan</p>"
+    },
+    {
+        "nama": "tebal menempel ke miring",
+        "markdown": "**satu**&#8288;*dua*",
+        "html": "<p><strong>satu</strong>⁠<em>dua</em></p>"
+    },
+    {
+        "nama": "tebal dan miring bertindihan",
+        "markdown": "*satu* **_dua_ tiga**",
+        "html": "<p><em>satu</em> <strong><em>dua</em> tiga</strong></p>"
+    },
+    {
+        "nama": "blok kode berisi tiga backtick",
+        "markdown": "````\n```js\nx\n```\n````",
+        "html": "<pre><code>```js\nx\n```\n</code></pre>"
+    },
+    {
+        "nama": "kode sebaris berisi backtick",
+        "markdown": "``a`b``",
+        "html": "<p><code>a`b</code></p>"
+    },
+    {
+        "nama": "baris baru di butir bernomor",
+        "markdown": "1. satu  \n   dua\n2. tiga",
+        "html": "<ol>\n<li>satu<br />\ndua</li>\n<li>tiga</li>\n</ol>"
+    },
+    {
+        "nama": "daftar di dalam daftar",
+        "markdown": "- satu\n  1. dua\n  2. tiga",
+        "html": "<ul>\n<li>satu\n<ol>\n<li>dua</li>\n<li>tiga</li>\n</ol>\n</li>\n</ul>"
+    },
+    {
+        "nama": "blok kode di awal butir",
+        "markdown": "- ```\n  a\n\n  b\n  ```\n- c",
+        "html": "<ul>\n<li>\n<pre><code>a\n\nb\n</code></pre>\n</li>\n<li>c</li>\n</ul>"
+    },
+    {
+        "nama": "judul berakhir tanda pagar",
+        "markdown": "## Bahasa \\#",
+        "html": "<h2>Bahasa #</h2>"
+    },
+    {
+        "nama": "tanda yang diketik",
+        "markdown": "\\# bukan judul, 2 \\* 3, a_b, \\_c\\_, R&D, \\<b>",
+        "html": "<p># bukan judul, 2 * 3, a_b, _c_, R&amp;D, &lt;b&gt;</p>"
+    },
+    {
+        "nama": "awal baris mirip daftar",
+        "markdown": "1\\. satu  \n\\- dua  \n\\> tiga",
+        "html": "<p>1. satu<br />\n- dua<br />\n&gt; tiga</p>"
+    },
+    {
+        "nama": "kutipan dua paragraf",
+        "markdown": "> satu\n>\n> dua",
+        "html": "<blockquote>\n<p>satu</p>\n<p>dua</p>\n</blockquote>"
+    }
+]

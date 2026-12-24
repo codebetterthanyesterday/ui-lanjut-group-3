@@ -11,6 +11,8 @@ export const editorProps = {
   placeholder: { type: String, default: '' },
   /** Batas panjang Markdown, sama dengan aturan `max` di backend. 0 berarti tanpa penghitung. */
   maxLength: { type: Number, default: 0 },
+  /** Daftar judul untuk tombol "Pakai kerangka", yang hanya tampil selama isi masih kosong. */
+  outline: { type: Array, default: () => [] },
   disabled: { type: Boolean, default: false },
   /** `full` untuk cerita panjang, `compact` untuk isian singkat. */
   mode: {
