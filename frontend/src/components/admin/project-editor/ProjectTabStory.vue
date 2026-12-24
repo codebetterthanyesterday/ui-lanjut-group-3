@@ -1,6 +1,9 @@
 <script setup>
 import ChipInput from '@/components/ChipInput.vue'
 import FormField from '@/components/FormField.vue'
+import RichTextEditor from '@/components/RichTextEditor.vue'
+
+const OUTLINE = ['Latar belakang', 'Tantangan', 'Solusi', 'Hasil']
 
 const props = defineProps({
   modelValue: { type: Object, required: true },
@@ -20,19 +23,19 @@ function patch(key, value) {
   <div class="tab-grid">
     <FormField
       v-slot="{ id, invalid, describedBy }"
-      label="Cerita proyek (Markdown)"
+      label="Cerita proyek"
       :optional="!personal"
       :error="errorFor('body')"
     >
-      <textarea
+      <RichTextEditor
         :id="id"
-        :value="modelValue.body"
-        class="inp"
-        rows="8"
+        :model-value="modelValue.body"
         placeholder="Ceritakan latar belakang, tantangan, dan solusi proyek ini..."
-        :aria-invalid="invalid"
-        :aria-describedby="describedBy"
-        @input="patch('body', $event.target.value)"
+        :max-length="20000"
+        :outline="OUTLINE"
+        :invalid="invalid"
+        :described-by="describedBy"
+        @update:model-value="patch('body', $event)"
       />
     </FormField>
 

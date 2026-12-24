@@ -163,6 +163,9 @@ class ProjectWorkflow
                 $errors[$field] = "$label wajib diisi sebelum diajukan.";
             }
         }
+        if (! isset($errors['body']) && ! RichText::hasContent($content['body'])) {
+            $errors['body'] = 'Cerita proyek baru berisi judul. Lengkapi isinya sebelum diajukan.';
+        }
         if (blank($project->members()->find($project->lead_member_id)?->pivot->contribution)) {
             $errors['contribution'] = 'Kontribusi ketua wajib diisi sebelum diajukan.';
         }

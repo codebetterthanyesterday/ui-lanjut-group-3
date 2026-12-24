@@ -129,6 +129,15 @@ class TeamProjectTest extends TestCase
         $this->assertSoftDeleted('projects', ['id' => $id]);
     }
 
+    public function test_outline_without_text_cannot_be_submitted(): void
+    {
+        $lead = $this->member();
+        $id = $this->draft($lead, ['body' => "## Latar belakang\n\n## Hasil"]);
+        $this->postJson(self::URL."/$id/submission", $this->versions($id))->assertJsonValidationErrors(['body' => 'baru berisi judul']);
+        $this->putJson(self::URL."/$id", ['body' => "## Hasil\n\nPanen tercatat."] + $this->versions($id))->assertOk();
+        $this->postJson(self::URL."/$id/submission", $this->versions($id))->assertOk();
+    }
+
     public function test_admin_returns_with_note_then_approves(): void
     {
         $lead = $this->member();

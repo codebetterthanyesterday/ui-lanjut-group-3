@@ -1,3 +1,5 @@
+import { hasContent } from '@/utils/richText'
+
 /** Keadaan proyek dari sudut pandang timnya, gabungan status terbit dan tinjauan. */
 export function projectState(project) {
   if (project.my_status === 'invited') return 'invited'
@@ -24,6 +26,6 @@ export function missingFields(form) {
     ['body', 'Cerita proyek'],
     ['contribution', 'Kontribusi saya'],
   ]
-    .filter(([key]) => !String(form[key] ?? '').trim())
+    .filter(([key]) => (key === 'body' ? !hasContent(form.body) : !String(form[key] ?? '').trim()))
     .map(([, label]) => label)
 }

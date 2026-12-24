@@ -1,3 +1,4 @@
+import cases from '../../../../../backend/tests/Fixtures/rich-text.json'
 import { afterEach, describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/vue-3'
 import { createExtensions, mapPastedHeadings, normalizeLink, toMarkdown } from '../markdown'
@@ -199,4 +200,19 @@ describe('normalizeLink', () => {
     'https://',
     '/projects',
   ])('menolak "%s"', (input) => expect(normalizeLink(input)).toBe(''))
+})
+
+describe('Kesamaan dengan konverter di backend', () => {
+  it.each(cases)('$nama', ({ markdown, html }) => {
+    open(markdown)
+    expect(toMarkdown(editor)).toBe(markdown)
+    const text = (source) => {
+      const box = document.createElement('div')
+      box.innerHTML = source
+      return [...box.querySelectorAll('strong, em, code, h2, li, blockquote')].map(
+        (el) => el.tagName + el.textContent.replace(/\s+/g, ''),
+      )
+    }
+    expect(text(editor.getHTML())).toEqual(text(html))
+  })
 })

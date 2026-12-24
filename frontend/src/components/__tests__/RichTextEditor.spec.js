@@ -54,6 +54,20 @@ describe('RichTextEditor', () => {
     expect(button('Blok kode').attributes('aria-pressed')).toBe('false')
   })
 
+  it('kerangka hanya ditawarkan saat kosong dan bisa diurungkan', async () => {
+    await open({ modelValue: '', outline: ['Tantangan', 'Hasil'] })
+    const outline = () => wrapper.find('.outline')
+    await outline().trigger('click')
+    expect(emitted()).toEqual(['## Tantangan\n\n## Hasil'])
+    expect(outline().exists()).toBe(false)
+    tiptap().commands.insertContent('Isi')
+    expect(emitted().at(-1)).toBe('## Tantangan\n\nIsi\n\n## Hasil')
+    while (tiptap().can().undo()) tiptap().commands.undo()
+    await nextTick()
+    expect(emitted().at(-1)).toBe('')
+    expect(outline().exists()).toBe(true)
+  })
+
   it('Urungkan tidak kembali ke isi sebelum nilai diganti dari luar', async () => {
     await open({ modelValue: 'lama' })
     tiptap().commands.insertContentAt(1, 'X')

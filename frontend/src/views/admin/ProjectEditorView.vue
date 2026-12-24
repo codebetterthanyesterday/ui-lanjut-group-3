@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { RouterLink, onBeforeRouteLeave, useRouter } from 'vue-router'
 import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
@@ -18,6 +18,7 @@ import { apiFetch } from '@/composables/useApi'
 import { useDraft } from '@/composables/useDraft'
 import { useMembers } from '@/composables/useMembers'
 import { useProjects } from '@/composables/useProjects'
+import { hasContent, plainText } from '@/utils/richText'
 import { useSections } from '@/composables/useSections'
 import { useToast } from '@/composables/useToast'
 import { useCategories } from '@/composables/useCategories'
@@ -184,7 +185,7 @@ const previewProject = computed(() => {
 const completenessChecks = computed(() => [
   { key: 'title', label: 'Judul proyek', done: Boolean(form.title.trim()) },
   { key: 'summary', label: 'Ringkasan singkat', done: Boolean(form.summary.trim()) },
-  { key: 'body', label: 'Cerita proyek', done: Boolean(form.body.trim()) },
+  { key: 'body', label: 'Cerita proyek', done: hasContent(form.body) },
   { key: 'cover', label: 'Gambar sampul', done: Boolean(form.coverMedia?.id) },
   { key: 'stack', label: 'Teknologi (stack)', done: form.stack.length > 0 },
   { key: 'highlights', label: 'Poin sorotan', done: form.highlights.length > 0 },
@@ -266,6 +267,8 @@ async function loadInitial() {
     const payload = await fetchAdminProject(props.id)
     // API mengembalikan { data: proyek }; dulu seluruh payload yang diisi ke form sehingga kosong.
     hydrateForm(payload?.data ?? payload)
+    // Pengamat draf baru berjalan pada tick berikutnya; isi dari server bukan perubahan pengguna.
+    await nextTick()
     resume()
   }
   markClean()
@@ -333,7 +336,7 @@ const join = (...parts) => parts.filter(Boolean).join(' · ') || 'Belum diisi'
 /** Ringkasan isi tiap bagian saat tertutup. */
 const summaries = computed(() => ({
   info: join(form.title.trim(), previewProject.value.category, form.year),
-  story: join(form.body.trim().slice(0, 80), form.stack.join(', ')),
+  story: join(plainText(form.body).slice(0, 80), form.stack.join(', ')),
   gallery: join(form.coverMedia ? 'Sampul terpasang' : '', count(form.gallery, 'gambar galeri')),
   team: join(form.members.map((member) => member.name).join(', ')),
   seo: form.seo_title.trim() || form.seo_description.trim() || 'Mengikuti judul dan ringkasan',

@@ -9,6 +9,7 @@ import ProjectGallery from '@/components/public/ProjectGallery.vue'
 import { setRouteImage } from '@/router/title'
 import CategoryIcon from '@/components/CategoryIcon.vue'
 import MediaImage from '@/components/MediaImage.vue'
+import RichText from '@/components/RichText.vue'
 import ProjectArt from '@/components/ProjectArt.vue'
 import ProjectCard from '@/components/ProjectCard.vue'
 import SkeletonBlock from '@/components/SkeletonBlock.vue'
@@ -190,9 +191,7 @@ onBeforeUnmount(resetBreadcrumbLabel)
         </div>
 
         <div class="pd-main">
-          <div v-if="project.body" class="story">
-            <p>{{ project.body }}</p>
-          </div>
+          <RichText class="story" :html="project.body_html" :text="project.body" />
 
           <ul v-if="project.highlights?.length" class="hl">
             <li v-for="item in project.highlights" :key="item">
@@ -405,10 +404,8 @@ onBeforeUnmount(resetBreadcrumbLabel)
   color: var(--color-muted);
 }
 
-.story p {
+.story {
   font-size: 19px;
-  line-height: 1.65;
-  white-space: pre-line;
 }
 
 .hl {

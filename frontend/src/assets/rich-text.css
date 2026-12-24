@@ -5,6 +5,7 @@
 .rich-text {
   line-height: 1.65;
   overflow-wrap: anywhere;
+  white-space: normal;
 }
 
 .rich-text > * + * {

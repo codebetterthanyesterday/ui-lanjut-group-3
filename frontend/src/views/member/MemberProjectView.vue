@@ -27,6 +27,7 @@ import { useLeaveGuard } from '@/composables/useLeaveGuard'
 import { useSections } from '@/composables/useSections'
 import { useToast } from '@/composables/useToast'
 import { useTouch } from '@/composables/useTouch'
+import { plainText } from '@/utils/richText'
 import { isReturned, missingFields, projectState } from '@/utils/teamProject'
 
 const props = defineProps({ id: { type: String, required: true } })
@@ -359,7 +360,7 @@ const summaries = computed(() => ({
     categories.value.find((c) => c.id === form.category_id)?.name,
     form.year,
   ),
-  story: join(form.body.trim().slice(0, 80), form.stack.join(', ')),
+  story: join(plainText(form.body).slice(0, 80), form.stack.join(', ')),
   gallery: join(
     form.coverMedia && 'Sampul terpasang',
     form.gallery.length && `${form.gallery.length} gambar galeri`,

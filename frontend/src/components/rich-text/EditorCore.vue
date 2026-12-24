@@ -206,6 +206,21 @@ function use(tool) {
   else tool.run(editor.value.chain().focus()).run()
 }
 
+/** Isi kerangka sebagai satu perubahan biasa, jadi bisa dibatalkan dengan Urungkan. */
+function insertOutline() {
+  const content = props.outline.flatMap((text) => [
+    { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text }] },
+    { type: 'paragraph' },
+  ])
+  const firstLine = props.outline[0].length + 3
+  editor.value
+    .chain()
+    .insertContentAt({ from: 0, to: editor.value.state.doc.content.size }, content)
+    .setTextSelection(firstLine)
+    .focus()
+    .run()
+}
+
 /* ---------- Toolbar: satu perhentian Tab, panah untuk berpindah ---------- */
 const toolbar = ref(null)
 const focused = ref(0)
@@ -372,6 +387,15 @@ onBeforeUnmount(() => {
     <div class="body">
       <p v-if="placeholder && isEmpty" class="hint" aria-hidden="true">{{ placeholder }}</p>
       <EditorContent :editor="editor" />
+      <AppButton
+        v-if="full && outline.length && isEmpty && !disabled"
+        class="outline"
+        size="sm"
+        variant="soft"
+        @click="insertOutline"
+      >
+        Pakai kerangka
+      </AppButton>
     </div>
 
     <p v-if="maxLength" class="count" :class="{ over: length > maxLength }">
@@ -522,6 +546,12 @@ onBeforeUnmount(() => {
   overflow-y: auto;
   outline: none;
   white-space: pre-wrap;
+}
+
+.outline {
+  position: absolute;
+  bottom: var(--space-3);
+  left: var(--space-4);
 }
 
 .count {
