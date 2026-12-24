@@ -1,0 +1,105 @@
+/*
+ * Tampilan teks berformat, dipakai RichText (situs) dan area edit RichTextEditor (panel)
+ * supaya yang ditulis terlihat sama dengan yang terbit.
+ */
+.rich-text {
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.rich-text > * + * {
+  margin-top: 0.9em;
+}
+
+.rich-text :is(h2, h3) {
+  line-height: 1.2;
+}
+
+.rich-text h2 {
+  font-size: 1.5em;
+}
+
+.rich-text h3 {
+  font-size: 1.2em;
+}
+
+.rich-text > * + :is(h2, h3) {
+  margin-top: 1.5em;
+}
+
+.rich-text > :is(h2, h3) + * {
+  margin-top: 0.5em;
+}
+
+.rich-text strong {
+  font-weight: var(--weight-bold);
+}
+
+.rich-text a {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.rich-text a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.rich-text :is(ul, ol) {
+  margin-bottom: 0;
+  padding-left: 1.4em;
+}
+
+.rich-text li :is(ul, ol) {
+  margin-top: 0;
+}
+
+.rich-text li + li,
+.rich-text li > p + p {
+  margin-top: 0.35em;
+}
+
+.rich-text li::marker {
+  color: var(--color-muted);
+}
+
+.rich-text blockquote {
+  margin-inline: 0;
+  margin-bottom: 0;
+  padding: 2px 0 2px 1em;
+  border-left: 3px solid var(--color-accent-sage);
+  color: var(--color-muted);
+}
+
+.rich-text blockquote > * + * {
+  margin-top: 0.6em;
+}
+
+.rich-text :is(code, pre) {
+  background: var(--color-surface-2);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88em;
+}
+
+.rich-text code {
+  padding: 0.15em 0.4em;
+  border-radius: var(--radius-sm);
+}
+
+.rich-text pre {
+  margin-bottom: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  overflow-x: auto;
+}
+
+.rich-text pre code {
+  padding: 0;
+  background: none;
+  font-size: inherit;
+}
+
+.rich-text hr {
+  margin-block: 1.6em;
+  border: 0;
+  border-top: 1px solid var(--color-line-strong);
+}
