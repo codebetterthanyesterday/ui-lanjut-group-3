@@ -584,6 +584,23 @@ describe('PageEditorView', () => {
     })
   })
 
+  it('?field= menunggu editor huruf tipis selesai dimuat, tanpa status belum disimpan', async () => {
+    route(() => json(200, { data: record('about') }))
+    Element.prototype.scrollIntoView = vi.fn()
+    const { wrapper } = await mountView(
+      PageEditorView,
+      '/admin/pages/about?field=intro.manifesto',
+      { pageKey: 'about' },
+    )
+    const box = () => wrapper.find('[data-path="intro.manifesto"]')
+    await vi.waitFor(() => {
+      expect(box().find('[role=textbox]').exists()).toBe(true)
+      expect(document.activeElement).toBe(box().find('[role=textbox]').element)
+    })
+    expect(box().classes()).toContain('flash')
+    expect(wrapper.text()).not.toContain('Belum disimpan')
+  })
+
   it('pencarian isian memfokuskan isian yang dipilih', async () => {
     route(() => json(200, { data: record('home') }))
     const { wrapper } = await mountView(PageEditorView, '/admin/pages/home', { pageKey: 'home' })

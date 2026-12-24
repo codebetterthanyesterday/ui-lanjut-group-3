@@ -4,6 +4,8 @@
 
 export const text = (label, max, opts = {}) => ({ type: 'text', label, max, ...opts })
 export const textarea = (label, max, opts = {}) => ({ type: 'textarea', label, max, ...opts })
+/** Satu paragraf dengan tombol Huruf tipis; tersimpan sebagai teks berpenanda _kata_ (thin.js). */
+export const thinText = (label, max, opts = {}) => ({ type: 'thin', label, max, ...opts })
 export const number = (label, min, max, opts = {}) => ({ type: 'number', label, min, max, ...opts })
 export const email = (label, opts = {}) => ({ type: 'email', label, max: 254, ...opts })
 export const url = (label, opts = {}) => ({ type: 'url', label, max: 500, ...opts })
@@ -45,8 +47,6 @@ export const heading = () => ({
   title: text('Judul', 40),
   title_thin: text('Judul baris tipis', 40),
 })
-
-export const THIN_HINT = 'Apit kata dengan _garis bawah_ untuk huruf tipis.'
 
 /** Gambar berbagi / Open Graph (E10-04): tampil saat tautan dibagikan ke WhatsApp, X, dsb. */
 export const SEO_IMAGE_HINT =

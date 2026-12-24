@@ -2,17 +2,13 @@
 // Teks dari CMS dengan penanda _kata_ untuk huruf tipis ala prototype.
 // Dirender sebagai teks biasa (bukan v-html), jadi aman dari HTML sisipan.
 import { computed } from 'vue'
+import { parseThin } from '@/content/thin'
 
 const props = defineProps({
   text: { type: String, default: '' },
 })
 
-const parts = computed(() =>
-  props.text
-    .split(/_([^_]+)_/)
-    .map((value, i) => ({ value, thin: i % 2 === 1 }))
-    .filter((part) => part.value),
-)
+const parts = computed(() => parseThin(props.text))
 </script>
 
 <template>

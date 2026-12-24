@@ -9,12 +9,14 @@ import SelectField from './SelectField.vue'
 import TagsField from './TagsField.vue'
 import TextField from './TextField.vue'
 import TextareaField from './TextareaField.vue'
+import ThinField from './ThinField.vue'
 
 export const FIELD_COMPONENTS = {
   text: TextField,
   email: TextField,
   url: TextField,
   textarea: TextareaField,
+  thin: ThinField,
   number: NumberField,
   select: SelectField,
   tags: TagsField,
@@ -25,4 +27,4 @@ export const FIELD_COMPONENTS = {
 }
 
 /** Jenis yang nilainya teks, sehingga punya penghitung karakter. */
-export const TEXT_TYPES = ['text', 'textarea', 'email', 'url']
+export const TEXT_TYPES = ['text', 'textarea', 'thin', 'email', 'url']

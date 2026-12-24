@@ -17,6 +17,7 @@ const BACKEND_KEYS = [
 const FIELD_TYPES = [
   'text',
   'textarea',
+  'thin',
   'number',
   'email',
   'url',
@@ -38,6 +39,7 @@ function problems(field, value, path) {
   switch (field.type) {
     case 'text':
     case 'textarea':
+    case 'thin':
     case 'email':
     case 'url':
       if (typeof value !== 'string') out.push(`${path}: harus teks`)

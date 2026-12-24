@@ -146,13 +146,17 @@ async function focusField(path) {
   const scroll = () => box.scrollIntoView({ behavior: 'smooth', block: 'center' })
   if (wasOpen) scroll()
   else setTimeout(scroll, UNFOLD_MS)
-  const control = el.matches('input, textarea, select, button')
-    ? el
-    : el.querySelector('input, textarea, select, button')
-  control?.focus({ preventScroll: true })
   flashed.value?.classList.remove('flash')
   box.classList.add('flash')
   flashed.value = box
+  // Editor teks diunduh terpisah; tunggu sampai kerangka pemuatannya diganti isian aslinya.
+  while (box.isConnected && box.querySelector('[aria-busy="true"]')) {
+    await new Promise((resolve) => setTimeout(resolve, 50))
+  }
+  const target = document.getElementById(el.id)
+  const CONTROL = 'input, textarea, select, button, [role="textbox"]'
+  const control = target?.matches(CONTROL) ? target : target?.querySelector(CONTROL)
+  control?.focus({ preventScroll: true })
   return true
 }
 
