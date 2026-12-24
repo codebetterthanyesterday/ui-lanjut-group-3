@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
-import { seedSession, VALID_TOKEN } from './support/mock-api.js'
+import { mockApi, seedSession, VALID_TOKEN } from './support/mock-api.js'
+import { mockMembers } from './support/mock-members.js'
+import { mockProjects, PROJECTS } from './support/mock-projects.js'
 import { menuAction } from './support/panel.js'
 
 test('proyek draf hanya ada di CMS lalu muncul di katalog setelah diterbitkan', async ({
@@ -63,4 +65,30 @@ test('proyek draf hanya ada di CMS lalu muncul di katalog setelah diterbitkan', 
 
   await page.goto('/projects')
   await expect(page.locator('a.work', { hasText: project.title })).toBeVisible()
+})
+
+test('editor: menyimpan proyek terbit tidak mengubah statusnya, mengarsipkan lewat menu', async ({
+  page,
+}) => {
+  const saves = []
+  await seedSession(page, VALID_TOKEN)
+  await mockApi(page)
+  await mockMembers(page)
+  await mockProjects(page)
+  await page.route('**/api/admin/projects/1', (route) => {
+    if (route.request().method() !== 'PUT') return route.fallback()
+    saves.push(route.request().postDataJSON())
+    return route.fulfill({ json: { data: PROJECTS[0] } })
+  })
+
+  await page.goto('/admin/projects/1')
+  await expect(page.getByRole('button', { name: 'Terbitkan' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Simpan perubahan' }).click()
+  await expect(page).toHaveURL(/\/admin\/projects$/)
+  expect(saves[0]).not.toHaveProperty('status')
+
+  await page.goto('/admin/projects/1')
+  await menuAction(page, 'Aksi lain', 'Arsipkan')
+  await expect(page.getByText('Proyek diarsipkan dan tidak tampil di situs.')).toBeVisible()
+  expect(saves[1].status).toBe('archived')
 })

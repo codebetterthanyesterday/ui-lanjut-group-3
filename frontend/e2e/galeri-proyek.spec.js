@@ -119,7 +119,7 @@ test('editor proyek: galeri dimuat, ditambah dari Media, diurutkan, lalu disimpa
   await press('Pindahkan gambar 5 ke atas')
   await press('Hapus gambar 3 dari galeri')
 
-  await page.getByRole('button', { name: 'Simpan draf' }).click()
+  await page.getByRole('button', { name: 'Simpan perubahan' }).click()
   await expect
     .poll(() => saved?.gallery)
     .toEqual([
