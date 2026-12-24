@@ -14,6 +14,7 @@ import { usePageContent } from '@/composables/usePageContent'
 import { fillText } from '@/content/text'
 import { setRouteImage } from '@/router/title'
 import OrgLogo from '@/components/OrgLogo.vue'
+import RichText from '@/components/RichText.vue'
 
 const { content: global } = usePageContent('global')
 const { content } = usePageContent('member-detail')
@@ -288,7 +289,7 @@ onBeforeUnmount(() => {
               <!-- Tab Tentang -->
               <div v-if="tab === 0" key="about" role="tabpanel">
                 <div v-if="member.about" class="blk">
-                  <p>{{ member.about }}</p>
+                  <RichText class="about" :html="member.about_html" :text="member.about" />
                 </div>
 
                 <div v-if="skillsList.length" class="blk">
@@ -355,7 +356,11 @@ onBeforeUnmount(() => {
                       <div>
                         <h3>{{ exp.title }}</h3>
                         <div class="org">{{ exp.org }}</div>
-                        <p v-if="exp.description">{{ exp.description }}</p>
+                        <RichText
+                          class="exp-text"
+                          :html="exp.description_html"
+                          :text="exp.description"
+                        />
                       </div>
                     </div>
                   </div>
@@ -638,7 +643,7 @@ onBeforeUnmount(() => {
   margin-top: 40px;
 }
 
-.blk p {
+.about {
   font-size: var(--text-md);
   line-height: 1.6;
   max-width: 60ch;
@@ -762,9 +767,10 @@ onBeforeUnmount(() => {
   font-weight: 700;
 }
 
-.tl-i p {
+.exp-text {
   color: var(--color-muted);
   margin-top: 6px;
+  line-height: inherit;
 }
 
 .pside {

@@ -164,4 +164,28 @@ describe('MemberDetailView', () => {
 
     expect(wrapper.find('h1.pname').text()).toContain('Fathin')
   })
+
+  it('Tentang dan deskripsi pengalaman tampil berformat, atau teks polos sebagai cadangan (E14-04)', async () => {
+    const [experience] = DETAIL.experiences
+    const data = {
+      ...DETAIL,
+      about: '**Fokus**',
+      about_html: '<p><strong>Fokus</strong></p>',
+      experiences: [
+        { ...experience, description: '- API', description_html: '<ul><li>API</li></ul>' },
+        { ...experience, id: 2, description: 'satu\ndua' },
+      ],
+    }
+    fetchMock.mockImplementation(async () => jsonResponse(200, { data }))
+    const { wrapper } = await mountDetail()
+    await flushPromises()
+    expect(wrapper.find('.about strong').text()).toBe('Fokus')
+
+    const other = await mountDetail('/team/fathin?tab=experiences')
+    await flushPromises()
+    const [formatted, plain] = other.wrapper.findAll('.exp-text')
+    expect(formatted.find('li').text()).toBe('API')
+    expect(plain.classes()).toContain('plain')
+    expect(plain.element.textContent).toBe('satu\ndua')
+  })
 })

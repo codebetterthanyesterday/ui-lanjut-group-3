@@ -322,7 +322,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="editor-box" :class="{ invalid, disabled }">
+  <div class="editor-box" :class="{ invalid, disabled, compact: !full }">
     <div
       ref="toolbar"
       class="toolbar"
@@ -546,6 +546,10 @@ onBeforeUnmount(() => {
   overflow-y: auto;
   outline: none;
   white-space: pre-wrap;
+}
+
+.compact :deep(.area) {
+  min-height: 110px;
 }
 
 .outline {
