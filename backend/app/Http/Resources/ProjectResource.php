@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use App\Models\Project;
 use App\Support\ProjectWorkflow;
+use App\Support\RichText;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -35,6 +36,8 @@ class ProjectResource extends JsonResource
             'title' => $this->title,
             'summary' => $this->summary,
             'body' => $this->body,
+            // HTML aman untuk tampil (E14-01), hanya di detail seperti galeri.
+            'body_html' => $this->whenLoaded('gallery', fn () => RichText::toHtml($this->body)),
             'category' => $this->category?->name,
             'category_slug' => $this->category?->slug,
             // Ikon kategori (E10-07): {id, url, alt, width, height} atau null.

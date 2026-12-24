@@ -8,7 +8,9 @@ use App\Models\Media;
 use App\Models\Member;
 use App\Models\Project;
 use App\Support\MemberProfiles as Profiles;
+use App\Support\RichText;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -37,10 +39,12 @@ class ProfileController
         $m = $this->mine();
         $data = $m->draft ?? Profiles::snapshot($m);
         $data['experiences'] ??= [];
+        $data['about_html'] = RichText::toHtml($data['about'] ?? null);
         $data['available'] = $data['is_available'];
         $data['photo'] = Media::find($data['photo_media_id'])?->toImage();
         foreach ($data['experiences'] as &$e) {
             $e['logo'] = Media::find($e['logo_media_id'] ?? null)?->toImage();
+            $e['description_html'] = RichText::toHtml($e['description'] ?? null);
         }
 
         return ['data' => $data + ['version' => $m->version, 'draft_version' => $m->draft_version, 'conflict' => $m->draft_base !== null && $m->draft_base !== $m->version, 'has_draft' => $m->draft !== null]];
@@ -73,6 +77,10 @@ class ProfileController
             Profiles::check($m);
             abort_if($m->draft_base !== null && $m->draft_base !== $m->version && ! $request->boolean('rebase'), 409, 'Profil terbit berubah. Tinjau kembali draf.');
             $input = $request->validate(['profile' => 'required|array'])['profile'];
+            // Kolom turunan dari respons show() boleh ikut terkirim, tetapi tidak disimpan.
+            if (is_array($input['experiences'] ?? null)) {
+                $input['experiences'] = array_map(fn ($row) => is_array($row) ? Arr::except($row, ['logo', 'description_html']) : $row, $input['experiences']);
+            }
             $m->draft = $this->validated($m, $input + ($m->draft ?? Profiles::snapshot($m)));
             $m->draft_base = $m->version;
             $m->draft_version++;

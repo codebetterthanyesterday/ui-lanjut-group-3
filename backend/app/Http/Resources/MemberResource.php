@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Support\RichText;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -25,6 +26,8 @@ class MemberResource extends JsonResource
             'role_key' => $this->role_key,
             'bio' => $this->bio,
             'about' => $this->about,
+            // HTML aman untuk tampil (E14-01), hanya di detail seperti pengalaman.
+            'about_html' => $this->whenLoaded('experiences', fn () => RichText::toHtml($this->about)),
             'city' => $this->city,
             'email' => $this->email,
             'tone' => $this->tone,
@@ -42,6 +45,7 @@ class MemberResource extends JsonResource
                 'title' => $exp->title,
                 'org' => $exp->org,
                 'description' => $exp->description,
+                'description_html' => RichText::toHtml($exp->description),
                 // Logo organisasi (E10-06): {id, url, alt, width, height} atau null.
                 'logo' => $exp->logo?->toImage($exp->org),
                 ...($request->is('api/admin/*') ? ['logo_media_id' => $exp->logo_media_id] : []),

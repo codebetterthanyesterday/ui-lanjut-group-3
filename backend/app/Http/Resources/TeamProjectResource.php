@@ -6,12 +6,16 @@ use App\Models\Category;
 use App\Models\Media;
 use App\Models\Project;
 use App\Support\ProjectWorkflow;
+use App\Support\RichText;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /** Proyek dari sudut pandang timnya: isi yang sedang dikerjakan, tinjauan, dan keanggotaan. */
 class TeamProjectResource extends JsonResource
 {
+    /** Daftar tidak memerlukan HTML cerita; pratinjau di detail memakainya. */
+    private bool $detail = false;
+
     /**
      * @return array<string, mixed>
      */
@@ -29,6 +33,7 @@ class TeamProjectResource extends JsonResource
             'slug' => $this->slug,
             'status' => $this->status,
             ...$content,
+            'body_html' => $this->when($this->detail, fn () => RichText::toHtml($content['body'] ?? null)),
             'category' => $category?->name,
             'category_slug' => $category?->slug,
             'category_icon' => $category?->icon?->toImage($category->name),
@@ -74,6 +79,9 @@ class TeamProjectResource extends JsonResource
 
     public static function fresh(Project $project): self
     {
-        return new self(Project::with(self::relations())->findOrFail($project->id));
+        $resource = new self(Project::with(self::relations())->findOrFail($project->id));
+        $resource->detail = true;
+
+        return $resource;
     }
 }

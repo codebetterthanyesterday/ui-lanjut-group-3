@@ -8,6 +8,7 @@ use App\Models\Media;
 use App\Models\Project;
 use App\Models\ProjectReview;
 use App\Support\ProjectWorkflow as Workflow;
+use App\Support\RichText;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -44,9 +45,9 @@ class ProjectReviewController extends Controller
                     'lead' => $project->lead?->only(['id', 'slug', 'name']),
                     'conflict' => $project->draft_base !== null && $project->draft_base !== $project->version,
                     // Hanya kolom yang berbeda dari versi terbit; kosong untuk terbit pertama.
-                    'before' => (object) $before,
+                    'before' => (object) RichText::append($before, 'body'),
                     'changes' => (object) $changes,
-                    'content' => (object) $content,
+                    'content' => (object) RichText::append($content, 'body'),
                     'images' => (object) Media::findMany(array_filter($mediaIds))->mapWithKeys(fn (Media $m) => [$m->id => $m->toImage($project->title)])->all(),
                     'categories' => (object) Category::findMany(array_filter(array_column($sides, 'category_id')))->pluck('name', 'id')->all(),
                 ];
