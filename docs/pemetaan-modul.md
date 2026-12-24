@@ -27,7 +27,7 @@ Saat menyelesaikan tugas, perbarui baris yang bersangkutan (hapus tanda *(belum)
 | `scrollBehavior` dan transisi antarhalaman | `router/transition.js`, `components/PageWipe.vue` | E2-07 |
 | Tab bertingkat di profil anggota | *(belum)* `/team/:slug` tab Karya / Pengalaman | E5-05 |
 | Filter tersimpan di `route.query` | *(belum)* CMS daftar proyek | E3-07 |
-| `onBeforeRouteLeave` | *(belum)* peringatan perubahan belum disimpan | E4-08 |
+| `onBeforeRouteLeave` | Peringatan perubahan belum disimpan di `views/admin/ProjectEditorView.vue` dan `PageEditorView.vue` | E4-08 |
 
 ## Modul 2: Layout & Visual Hierarchy
 
@@ -52,8 +52,10 @@ Saat menyelesaikan tugas, perbarui baris yang bersangkutan (hapus tanda *(belum)
 | Emit + named slot | `components/AppModal.vue` (event `close`, slot `head` dan `footer`) | E2-03 |
 | Slot berlapis untuk keadaan UI | `components/UiState.vue` (slot `loading`, `error`, `empty`, `empty-actions`) | E2-04 |
 | Komponen presentasional dari data | `StatusBadge.vue`, `SkillBadge.vue`, `ProjectArt.vue`, `MemberAvatar.vue` | E2-03, E2-05 |
-| `v-model` pada komponen | *(belum)* `FormField`, `ImageUploader`, `ChipInput`, `RepeaterField`, `FilterBar` | E4-01, E4-04, E5-06, E5-07, E3-07 |
-| `<component :is>` | *(belum)* tab editor proyek (Info, Cerita, Galeri, Tim, SEO) | E4-03 |
+| `v-model` pada komponen | `components/ImageUploader.vue`, `ChipInput.vue`, `RepeaterField.vue`, `RichTextEditor.vue`, dan isian CMS di `components/cms/fields/` | E4-04, E5-06, E5-07, E14-02 |
+| Satu komponen, beberapa mode lewat props | `components/RichTextEditor.vue`: `full` untuk cerita proyek, `compact` untuk profil anggota, `thin` untuk manifesto | E14-02 s.d. E14-05 |
+| Komponen dimuat malas (`defineAsyncComponent`) | `components/RichTextEditor.vue` memuat `rich-text/EditorCore.vue` saat editor dibuka, jadi halaman publik tidak ikut mengunduh Tiptap | E14-02 |
+| `<component :is>` | Bagian editor proyek (Informasi, Cerita, Gambar, Tim, SEO) di `views/admin/ProjectEditorView.vue`; jenis isian CMS di `components/cms/CmsField.vue` | E4-03, E14-05 |
 | Komponen tabel dengan slot sel | *(belum)* `AdminTable` | E3-07 |
 
 ## Modul 4: State & Interaksi (composable)
@@ -65,7 +67,8 @@ Saat menyelesaikan tugas, perbarui baris yang bersangkutan (hapus tanda *(belum)
 | `watch` ke localStorage | `useTheme.js` (tema tersimpan) | E2-01 |
 | `computed` untuk data turunan | `useProjects.js`, `useMembers.js` | E1-04 |
 | `computed` filter/urut + CRUD | *(belum)* `useProjects`, `useMembers` versi lengkap | E3-03, E5-03 |
-| `watch` deep + draf otomatis | *(belum)* `useDraft` | E4-07 |
+| `watch` deep + draf otomatis | `composables/useDraft.js`; membuka editor tanpa mengubah isi tidak membuat draf | E4-07, E14-03 |
+| Data turunan dari teks | `content/thin.js`: penanda `_kata_` dibaca situs (`ThinText.vue`) dan editor lewat fungsi yang sama | E14-05 |
 | Hitungan belum dibaca untuk badge | *(belum)* `useMessages` | E6-05 |
 | Konfirmasi hapus + Urungkan | *(belum)* hapus proyek dan anggota | E3-09, E7-11 |
 
@@ -78,8 +81,9 @@ Saat menyelesaikan tugas, perbarui baris yang bersangkutan (hapus tanda *(belum)
 | Konfirmasi keluar lewat modal | `layouts/AdminLayout.vue` + `AppModal` | E2-03 |
 | Transisi arah maju/mundur | `router/transition.js` | E2-07 |
 | Form kontak berbentuk kalimat → tiket sukses | *(belum)* `views/public/ContactView.vue` | E6-02, E6-03 |
-| Proyek baru → isi → pratinjau → terbitkan | *(belum)* editor proyek | E4-06 |
-| Peringatan meninggalkan form | *(belum)* | E4-08 |
+| Proyek baru → isi → pratinjau → ajukan → tinjau → terbit | `views/member/MemberProjectView.vue`, `components/admin/ProjectReviews.vue`; diuji di `e2e/richtext.spec.js` dan `e2e/proyek-anggota.spec.js` | E4-06, E14-03, E14-06 |
+| Kerangka cerita dan pengajuan yang ditahan | Tombol **Pakai kerangka**; cerita yang baru berisi judul belum bisa diajukan | E14-03 |
+| Peringatan meninggalkan form | `views/admin/ProjectEditorView.vue`, `PageEditorView.vue` | E4-08 |
 
 ## Modul 6: Integrasi API
 
@@ -89,6 +93,7 @@ Saat menyelesaikan tugas, perbarui baris yang bersangkutan (hapus tanda *(belum)
 | Empat keadaan UI | `components/UiState.vue`, dipakai di `TeamView`, `ProjectsView`, Beranda | E2-04 |
 | REST API Laravel + API Resource | `backend/app/Http/Controllers/Api/*`, `app/Http/Resources/*` | E3-02, E5-02 |
 | Form Request (422 berbahasa Indonesia) | `backend/app/Http/Requests/Admin/*` | E1-05, E5-02 |
+| Data turunan di API Resource | `backend/app/Support/RichText.php` mengubah Markdown menjadi HTML aman (`body_html`, `about_html`, `description_html`), ditampilkan `components/RichText.vue` | E14-01, E14-03, E14-04 |
 | Autentikasi token Sanctum | `backend/app/Http/Controllers/Api/Admin/AuthController.php` | E1-05 |
 | 404 untuk data tidak ada | `GET /api/projects/{slug}`, `/api/members/{slug}` | E3-02, E5-02 |
 | POST / PATCH / DELETE dari Vue | *(belum)* CMS proyek, anggota, pesan | E3-06, E5-06, E6-04 |

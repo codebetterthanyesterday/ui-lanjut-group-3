@@ -9,6 +9,14 @@ Rubrik menilai dua jenis test: **unit test** dan **functional test**. Backend ju
 | Feature test API | PHPUnit (Laravel)            | `backend/tests/Feature/*Test.php`        | `php artisan test` |
 | Uji API terdokumentasi | Postman + Newman         | `postman/*.json`                         | `npx newman run postman/3s-studio-api.postman_collection.json -e postman/lokal.postman_environment.json` |
 
+Jumlah per 24 Desember 2026 (E14-06):
+
+| Suite | Hasil |
+| ----- | ----- |
+| Vitest | 744 test di 96 berkas |
+| Playwright | 168 test di 24 berkas: 154 lulus, 14 dilewati karena khusus desktop atau khusus HP |
+| PHPUnit | 292 test, 1.643 assertion |
+
 ## Unit test (Vitest)
 
 ```sh
@@ -70,6 +78,14 @@ Setiap test berjalan dua kali: `desktop` (1280×800) dan `mobile` (Pixel 7). Gun
 - `e2e/transisi.spec.js` meniru API publik (`/members`, `/projects`) langsung di dalam file test.
 
 Untuk fitur baru, tambahkan endpoint tiruan yang kamu butuhkan. Jika endpoint itu juga berguna untuk anggota lain (mis. data anggota dan proyek publik), tambahkan di `e2e/support/` agar bisa dipakai bersama. Ikuti bentuk JSON di [arsitektur.md](arsitektur.md).
+
+### Menguji richtext
+
+`e2e/richtext.spec.js` mencakup cerita proyek, tinjauan admin, profil anggota, manifesto, halaman publik, dan toolbar lewat keyboard.
+
+HTML tiruannya diambil dari `backend/tests/Fixtures/rich-text.json`. Berkas yang sama diuji `RichTextTest` (konverter PHP) dan `markdown.spec.js` (editor), jadi yang ditulis, dikirim API, dan tampil di situs dijaga tetap sama. Untuk contoh baru, tambahkan `nama`, `markdown` persis seperti tulisan editor, dan `html` hasil konverter.
+
+Saat mengetik di editor, pastikan kursor sudah berada di tempatnya (fungsi `caretIn`) sebelum memanggil `page.keyboard.type`.
 
 Tips menulis E2E:
 

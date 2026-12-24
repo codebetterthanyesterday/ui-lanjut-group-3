@@ -17,7 +17,7 @@ Di panel yang sama, admin dapat menonaktifkan atau mengaktifkan kembali akun ang
 
 ## Mengelola portofolio
 
-- **Profil saya** memuat draf terakhir atau data terbit. Perubahan valid tersimpan setelah jeda 1,2 detik. Periksa indikator penyimpanan sebelum meninggalkan editor. Gunakan tombol panah untuk mengurutkan keahlian dan pengalaman. Perubahan slug mengganti alamat publik.
+- **Profil saya** memuat draf terakhir atau data terbit. Perubahan valid tersimpan setelah jeda 1,2 detik. Periksa indikator penyimpanan sebelum meninggalkan editor. Gunakan tombol panah untuk mengurutkan keahlian dan pengalaman. Perubahan slug mengganti alamat publik. **Tentang** dan deskripsi pengalaman bisa diberi tebal, miring, tautan, dan daftar.
 - **Media** menerima JPG, PNG, WebP dan PDF hingga 2 MB per berkas. Pilih foto, logo dan CV dari editor. Pastikan CV layak dibagikan sebelum menerbitkan. Menghapus pilihan CV menghentikan unduhan publik setelah publikasi. Berkas yang dipakai profil, draf atau revisi tetap disimpan.
 - **Pratinjau** memperlihatkan versi yang tersimpan dengan pilihan layar penuh atau bingkai ponsel. **Terbitkan** memperbarui profil publik dan menyimpan versi sebelumnya ke **Riwayat**. Pemulihan mengganti draf. Tinjau dan terbitkan lagi jika sudah sesuai.
 - **Proyek** langsung menyimpan kontribusi, visibilitas di profil, unggulan pribadi dan urutan. Pengaturan ini ada di bagian **Tampilan di profil** pada halaman **Proyek saya**, di bawah daftar semua proyek dengan statusnya.
@@ -42,8 +42,8 @@ Setiap proyek baru punya satu ketua. Proyek lama tetap dikelola admin sampai adm
 
 ### Langkah di panel
 
-1. Anggota membuka **Proyek saya → Proyek baru**. Judul cukup untuk menyimpan draf. Ringkasan, cerita, kategori, tahun, dan kontribusi ketua wajib sebelum **Ajukan**.
-2. Admin membuka pengajuan dari bagian **Menunggu tinjauan** di **Admin → Proyek**, lalu menyetujui atau mengembalikannya dengan catatan. Untuk proyek terbit, isi lama dan baru ditampilkan untuk tiap kolom yang berubah. Jumlah pengajuan yang menunggu tampil di **Ikhtisar**.
+1. Anggota membuka **Proyek saya → Proyek baru**. Judul cukup untuk menyimpan draf. Ringkasan, cerita, kategori, tahun, dan kontribusi ketua wajib sebelum **Ajukan**. **Pakai kerangka** mengisi cerita dengan empat judul; cerita yang baru berisi judul belum bisa diajukan.
+2. Admin membuka pengajuan dari bagian **Menunggu tinjauan** di **Admin → Proyek**, lalu menyetujui atau mengembalikannya dengan catatan. Untuk proyek terbit, isi lama dan baru ditampilkan untuk tiap kolom yang berubah. Cerita tampil berformat; bila tampilannya sama dan hanya Markdown-nya yang berbeda, ada keterangannya. Jumlah pengajuan yang menunggu tampil di **Ikhtisar**.
 3. Selama ditinjau, ketua hanya bisa membaca atau menarik pengajuan. Ketua meminta proyek terbit ditarik lewat menu titik tiga di editor.
 4. Ketua mengelola tim di bagian **Tim** pada editor: mengundang, membatalkan undangan, mengeluarkan kontributor, dan **Jadikan ketua**. Selama ditinjau, bagian ini tetap tersedia di bawah pratinjau.
 5. Undangan dan tawaran ketua tampil di **Ikhtisar** dan di urutan teratas **Proyek saya**. Kontributor menjawab, mengoreksi kontribusinya, dan keluar dari halaman proyek itu.

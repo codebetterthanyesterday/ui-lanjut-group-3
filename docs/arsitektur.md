@@ -199,6 +199,8 @@ Proyek (`ProjectResource`):
 
 `body` proyek, `about` anggota, dan `description` pengalaman disimpan sebagai Markdown. Respons detail juga membawa `body_html`, `about_html`, dan `description_html` hasil `App\Support\RichText`, dan hanya kolom itu yang boleh dipasang lewat `v-html`. HTML mentah di-escape, gambar dibuang, dan tautan dibatasi ke http, https, mailto, serta alamat di situs sendiri. Kolom HTML tidak ada di daftar, tidak pernah disimpan ke draf atau riwayat, dan diabaikan bila ikut dikirim saat menyimpan.
 
+Di frontend, `RichTextEditor` membaca dan menulis Markdown, sedangkan `RichText` menampilkan kolom HTML dengan teks polos sebagai cadangan. Tiptap hanya dimuat saat editor dibuka. Manifesto di halaman Tentang bukan Markdown: isinya teks polos dengan penanda `_kata_` untuk huruf tipis, dibaca dan ditulis lewat `content/thin.js`.
+
 ## Autentikasi
 
 1. `LoginView` memanggil `useAuth().login({ email, password })` → `POST /api/admin/login`.

@@ -68,5 +68,25 @@
         "nama": "kutipan dua paragraf",
         "markdown": "> satu\n>\n> dua",
         "html": "<blockquote>\n<p>satu</p>\n<p>dua</p>\n</blockquote>"
+    },
+    {
+        "nama": "cerita proyek",
+        "markdown": "## Latar belakang\n\nWarga mencatat panen di **buku tulis**.\n\n## Tantangan\n\n- Sinyal lemah\n- Buku mudah hilang\n\n## Solusi\n\nCatatan tersimpan di HP.\n\n## Hasil\n\nPanen tercatat tiap minggu.",
+        "html": "<h2>Latar belakang</h2>\n<p>Warga mencatat panen di <strong>buku tulis</strong>.</p>\n<h2>Tantangan</h2>\n<ul>\n<li>Sinyal lemah</li>\n<li>Buku mudah hilang</li>\n</ul>\n<h2>Solusi</h2>\n<p>Catatan tersimpan di HP.</p>\n<h2>Hasil</h2>\n<p>Panen tercatat tiap minggu.</p>"
+    },
+    {
+        "nama": "teks lama berbaris",
+        "markdown": "Baris satu  \nbaris dua\n\nParagraf dua.",
+        "html": "<p>Baris satu<br />\nbaris dua</p>\n<p>Paragraf dua.</p>"
+    },
+    {
+        "nama": "tentang anggota",
+        "markdown": "Saya menjaga **fondasi aplikasi**:\n\n- Router\n- Sistem desain",
+        "html": "<p>Saya menjaga <strong>fondasi aplikasi</strong>:</p>\n<ul>\n<li>Router</li>\n<li>Sistem desain</li>\n</ul>"
+    },
+    {
+        "nama": "daftar pendek",
+        "markdown": "- Vue\n- Laravel",
+        "html": "<ul>\n<li>Vue</li>\n<li>Laravel</li>\n</ul>"
     }
 ]
