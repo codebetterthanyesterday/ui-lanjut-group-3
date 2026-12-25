@@ -54,6 +54,24 @@
   --color-art-grey: #bdbdc4;
   --color-art-grey-dark: #777777;
 
+  /* Simbol logo (LogoMark.vue): sisi pita, versi terang dan gelap */
+  --logo-blue-a: light-dark(#d3daee, #c9d2e6);
+  --logo-blue-b: light-dark(#dde3f3, #dbe1f1);
+  --logo-back-a: light-dark(#4f6b56, #27352b);
+  --logo-back-b: light-dark(#a9d0b0, #a3c0ab);
+  --logo-front-a: light-dark(#c3e6bd, #b4d8b2);
+  --logo-front-b: light-dark(#e0f0c4, #d6e8c8);
+  --logo-fold-a: light-dark(#dcebb4, #b9c793);
+  --logo-fold-b: light-dark(#dfe5a4, #8f966a);
+  --logo-lime-a: light-dark(#e6ecc4, #dfe2b4);
+  --logo-lime-b: light-dark(#f2f2c4, #f0efbd);
+  --logo-lime-c: light-dark(#dcd98b, #d2cf86);
+  --logo-glass-a: light-dark(#dfe2ea, #1c1d20);
+  --logo-glass-b: light-dark(#7d858c, #0e0f10);
+  --logo-base-a: light-dark(#d9dcde, #454543);
+  --logo-base-b: light-dark(#59605f, #1b1b1a);
+  --logo-edge: #ffffff;
+
   /* Titik ketersediaan anggota */
   --color-status-on: #5aa36a;
   --color-status-off: #c9a227;
