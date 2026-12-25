@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-138 -55 1250 1250">
+  <style>.blue-a{stop-color:#c9d2e6}.blue-b{stop-color:#dbe1f1}.back-a{stop-color:#27352b}.back-b{stop-color:#a3c0ab}.front-a{stop-color:#b4d8b2}.front-b{stop-color:#d6e8c8}.fold-a{stop-color:#b9c793}.fold-b{stop-color:#8f966a}.lime-a{stop-color:#dfe2b4}.lime-b{stop-color:#f0efbd}.lime-c{stop-color:#d2cf86}.glass-a{stop-color:#1c1d20}.glass-b{stop-color:#0e0f10}.base-a{stop-color:#454543}.base-b{stop-color:#1b1b1a}.edge{stroke:#ffffff;stroke-opacity:.75}</style>
+  <rect x="-138" y="-55" width="1250" height="1250" rx="280" fill="#171717" />
+  <defs>
+    <linearGradient id="blue" gradientUnits="userSpaceOnUse" x1="57" y1="420" x2="700" y2="110">
+      <stop offset="0" class="blue-a" />
+      <stop offset="0.6" class="blue-b" />
+      <stop offset="1" class="blue-a" />
+    </linearGradient>
+    <linearGradient id="back" gradientUnits="userSpaceOnUse" x1="600" y1="270" x2="730" y2="500">
+      <stop offset="0" class="back-a" />
+      <stop offset="0.85" class="back-b" />
+    </linearGradient>
+    <linearGradient id="front" gradientUnits="userSpaceOnUse" x1="425" y1="470" x2="850" y2="670">
+      <stop offset="0" class="front-a" />
+      <stop offset="1" class="front-b" />
+    </linearGradient>
+    <linearGradient id="fold" gradientUnits="userSpaceOnUse" x1="780" y1="640" x2="900" y2="850">
+      <stop offset="0" class="fold-a" />
+      <stop offset="1" class="fold-b" />
+    </linearGradient>
+    <linearGradient id="lime" gradientUnits="userSpaceOnUse" x1="60" y1="900" x2="780" y2="800">
+      <stop offset="0" class="lime-a" />
+      <stop offset="0.45" class="lime-b" />
+      <stop offset="1" class="lime-c" />
+    </linearGradient>
+    <linearGradient id="glass" gradientUnits="userSpaceOnUse" x1="230" y1="560" x2="400" y2="380">
+      <stop offset="0" class="glass-a" />
+      <stop offset="1" class="glass-b" />
+    </linearGradient>
+    <linearGradient id="base" gradientUnits="userSpaceOnUse" x1="250" y1="790" x2="540" y2="680">
+      <stop offset="0" class="base-a" />
+      <stop offset="1" class="base-b" />
+    </linearGradient>
+  </defs>
+  <path fill="url(#glass)" d="M115 480 425 350V628Z" />
+  <path fill="url(#base)" d="M125 747 425 613 645 727 430 822Q395 834 355 824Z" />
+  <path fill="url(#back)" d="M425 350 812 192 885 228Q930 252 930 300V378Q930 428 885 448L705 522 425 420Z" />
+  <path fill="url(#blue)" d="M57 300Q57 256 97 235L465 46Q505 25 545 46L812 187V202L140 474Q108 487 82 467 57 447 57 410Z" />
+  <path fill="url(#lime)" d="M43 835Q43 790 80 763 108 742 145 754L355 824Q395 836 430 822L640 725 912 857Q900 872 880 882L445 1102Q405 1121 365 1102L88 962Q43 938 43 890Z" />
+  <path fill="url(#front)" d="M425 405 875 586Q930 609 930 665V815Q930 840 912 857L425 625Z" />
+  <path fill="url(#fold)" d="M640 725 890 593Q930 616 930 665V815Q930 840 912 857Z" />
+  <path
+    class="edge"
+    fill="none"
+    stroke-width="6"
+    stroke-linecap="round"
+    d="M97 237 465 48Q505 27 545 48L812 189M145 755 355 825Q395 837 430 823L640 726M427 408 875 588"
+  />
+</svg>

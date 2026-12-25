@@ -9,6 +9,7 @@ import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import AppModal from '@/components/AppModal.vue'
+import LogoMark from '@/components/LogoMark.vue'
 import ActionMenu from '@/components/admin/ActionMenu.vue'
 import AdminAvatar from '@/components/admin/AdminAvatar.vue'
 import AdminBreadcrumb from '@/components/admin/AdminBreadcrumb.vue'
@@ -152,7 +153,10 @@ async function handleLogout() {
     <aside class="admin-rail" :aria-label="`Menu ${roleLabel}`">
       <div class="rail-head">
         <RouterLink v-if="!mini" :to="{ name: root }" class="brand">
-          3’s Studio <small>{{ personal ? 'Anggota' : 'Admin' }}</small>
+          <LogoMark />
+          <span
+            >3’s Studio <small>{{ personal ? 'Anggota' : 'Admin' }}</small></span
+          >
         </RouterLink>
         <button
           type="button"
@@ -241,7 +245,10 @@ async function handleLogout() {
     <!-- HP: app bar atas -->
     <header class="admin-appbar">
       <RouterLink :to="{ name: root }" class="brand">
-        3’s Studio <small>{{ personal ? 'Anggota' : 'Admin' }}</small>
+        <LogoMark />
+        <span
+          >3’s Studio <small>{{ personal ? 'Anggota' : 'Admin' }}</small></span
+        >
       </RouterLink>
       <RouterLink :to="{ name: account }" class="account-btn" aria-label="Akun">
         <AdminAvatar :user="user" :size="36" />
@@ -360,6 +367,10 @@ async function handleLogout() {
 }
 
 .brand {
+  --logo-size: 28px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
   overflow: hidden;
   font-size: 17px;
   font-weight: var(--weight-bold);

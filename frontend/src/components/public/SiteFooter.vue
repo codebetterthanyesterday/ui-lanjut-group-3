@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
+import LogoMark from '@/components/LogoMark.vue'
 import { useSiteNav } from '@/composables/useSiteNav'
 
 const { global, labels } = useSiteNav()
@@ -25,7 +26,8 @@ const socialLinks = computed(() =>
   <footer class="site">
     <div class="wrap">
       <div class="cols">
-        <div>
+        <div class="brand-col">
+          <LogoMark />
           <p class="tagline">{{ global.identity.tagline }}</p>
         </div>
         <div>
@@ -73,7 +75,12 @@ const socialLinks = computed(() =>
   padding-top: 36px;
 }
 
+.brand-col {
+  --logo-size: 56px;
+}
+
 .tagline {
+  margin-top: 16px;
   font-size: clamp(22px, 2.4vw, 30px);
   font-weight: 700;
   letter-spacing: var(--tracking-tight);
