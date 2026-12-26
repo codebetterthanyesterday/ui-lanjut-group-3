@@ -17,6 +17,8 @@ use Illuminate\Validation\Rule;
  */
 class MessageController extends Controller
 {
+    private const ALREADY_REPLIED = 'Pesan ini sudah dibalas. Muat ulang untuk melihat balasannya.';
+
     /** GET /api/admin/messages */
     public function index(Request $request): AnonymousResourceCollection
     {
@@ -77,16 +79,18 @@ class MessageController extends Controller
         return new MessageResource($message->load('toMember'));
     }
 
-    /** POST /api/admin/messages/{message}/reply */
+    /** POST /api/admin/messages/{message}/reply: hanya sekali, balasan yang sudah terkirim tidak ditimpa. */
     public function reply(ReplyMessageRequest $request, Message $message): MessageResource
     {
         $now = now();
-        $message->update([
+        // Syaratnya ikut di kueri supaya dua balasan yang datang bersamaan tidak saling menimpa.
+        $saved = Message::whereKey($message->id)->whereNull('reply')->update([
             'reply' => $request->validated('reply'),
             'status' => Message::STATUS_REPLIED,
             'read_at' => $message->read_at ?? $now,
             'replied_at' => $now,
         ]);
+        abort_if($saved === 0, 409, self::ALREADY_REPLIED);
 
         return new MessageResource($message->fresh()->load('toMember'));
     }
@@ -95,6 +99,7 @@ class MessageController extends Controller
     public function updateStatus(UpdateMessageStatusRequest $request, Message $message): MessageResource
     {
         $status = $request->validated('status');
+        abort_if($message->reply !== null && $status !== Message::STATUS_REPLIED, 409, self::ALREADY_REPLIED);
 
         $payload = ['status' => $status];
         if ($status === Message::STATUS_READ) {

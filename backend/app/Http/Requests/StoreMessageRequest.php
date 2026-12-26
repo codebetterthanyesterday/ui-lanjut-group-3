@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Models\Member;
 use App\Models\Message;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -60,6 +61,12 @@ class StoreMessageRequest extends FormRequest
                 'nullable',
                 'integer',
                 Rule::exists('members', 'id')->whereNull('deleted_at'),
+                // Pilihan yang penuh sudah nonaktif di form; permintaan langsung ke API tetap ditolak.
+                function (string $attribute, mixed $value, Closure $fail): void {
+                    if (Member::whereKey($value)->where('is_available', false)->exists()) {
+                        $fail('Anggota ini sedang tidak menerima proyek. Pilih anggota lain atau kirim ke tim.');
+                    }
+                },
             ],
             'name' => ['required', 'string', 'min:3', 'max:120'],
             'email' => ['required', 'string', 'email', 'max:160'],

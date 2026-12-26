@@ -82,6 +82,21 @@ class PublicMessageApiTest extends TestCase
             ->assertJsonValidationErrors(['to_member_id', 'email', 'phone', 'need', 'body']);
     }
 
+    public function test_store_rejects_member_who_is_not_available(): void
+    {
+        $member = Member::factory()->create(['slug' => 'yudi', 'is_available' => false]);
+
+        foreach ([['to_member_id' => $member->id], ['to' => 'yudi']] as $target) {
+            $this->postJson('/api/messages', $this->validPayload($target))
+                ->assertUnprocessable()
+                ->assertJsonPath(
+                    'errors.to_member_id.0',
+                    'Anggota ini sedang tidak menerima proyek. Pilih anggota lain atau kirim ke tim.',
+                );
+        }
+        $this->assertDatabaseCount('messages', 0);
+    }
+
     public function test_visitor_can_lookup_message_by_reference(): void
     {
         $member = Member::factory()->create(['name' => 'Rizki', 'slug' => 'rizki']);
