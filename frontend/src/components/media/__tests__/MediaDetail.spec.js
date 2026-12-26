@@ -27,7 +27,8 @@ const mountDetail = (props = {}) =>
     props: { media, endpoint: '/admin/media', ...props },
     global: { stubs: { Teleport: true, RouterLink: link } },
   })
-const button = (wrapper, text) => wrapper.findAll('button').find((b) => b.text() === text)
+const button = (wrapper, text) =>
+  wrapper.findAll('.btn').find((b) => b.find('.lbl').text() === text)
 
 describe('MediaDetail', () => {
   beforeEach(() => vi.resetAllMocks())
@@ -48,7 +49,7 @@ describe('MediaDetail', () => {
 
   it('menyimpan teks alternatif dan menampilkan galat kolom', async () => {
     const wrapper = mountDetail()
-    expect(button(wrapper, 'Simpan teks').attributes('disabled')).toBeDefined()
+    expect(button(wrapper, 'Simpan teks').attributes('aria-disabled')).toBe('true')
     await wrapper.find('.alt input').setValue('  Foto tim ')
     apiFetch.mockRejectedValueOnce({
       message: 'Gagal',
@@ -67,6 +68,24 @@ describe('MediaDetail', () => {
       body: { alt_text: 'Foto tim' },
     })
     expect(wrapper.emitted('updated')).toEqual([[saved]])
+  })
+
+  it('hanya tombol yang ditekan berputar, aksi lain dan dialog terkunci sampai selesai', async () => {
+    const wrapper = mountDetail()
+    let finish
+    apiFetch.mockReturnValueOnce(new Promise((resolve) => (finish = resolve)))
+    await wrapper.find('.alt input').setValue('Foto tim')
+    await wrapper.find('form.alt').trigger('submit')
+    await wrapper.find('form.alt').trigger('submit')
+    expect(apiFetch).toHaveBeenCalledTimes(1)
+    expect(button(wrapper, 'Simpan teks').attributes('aria-busy')).toBe('true')
+    expect(button(wrapper, 'Ganti berkas').attributes('aria-busy')).toBeUndefined()
+    expect(button(wrapper, 'Ganti berkas').element.disabled).toBe(true)
+    expect(wrapper.find('.form-lock').element.disabled).toBe(true)
+
+    finish({ data: { ...media, alt_text: 'Foto tim' } })
+    await flushPromises()
+    expect(button(wrapper, 'Ganti berkas').element.disabled).toBe(false)
   })
 
   it('ganti berkas memakai id yang sama dan menolak jenis yang salah', async () => {
