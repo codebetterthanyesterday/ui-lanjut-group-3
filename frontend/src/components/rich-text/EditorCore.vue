@@ -447,7 +447,12 @@ onBeforeUnmount(() => {
 }
 
 .editor-box.disabled {
-  opacity: 0.6;
+  background: var(--disabled-bg);
+}
+
+.editor-box.disabled :deep(.area) {
+  color: var(--disabled-ink);
+  cursor: not-allowed;
 }
 
 .toolbar {
@@ -494,7 +499,7 @@ onBeforeUnmount(() => {
 
 .toolbar button[aria-disabled] {
   background: none;
-  opacity: 0.35;
+  color: var(--disabled-icon);
   cursor: not-allowed;
 }
 

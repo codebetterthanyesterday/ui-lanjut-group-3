@@ -99,6 +99,12 @@
   --panel-field: light-dark(var(--palette-white), #1a1b1d);
   --panel-hover: light-dark(rgb(33 33 33 / 0.045), rgb(246 245 250 / 0.06));
   --panel-soft: light-dark(#e9e9ef, #34363a);
+
+  /* Kendali nonaktif di semua halaman. Teks minimal 4,5:1 dan ikon 3:1 di kedua tema. */
+  --disabled-bg: var(--panel-soft);
+  --disabled-ink: var(--color-muted);
+  --disabled-icon: light-dark(#8a8a92, #7c7c84);
+
   --glass-surface: light-dark(rgb(255 255 255 / 0.52), rgb(40 42 46 / 0.55));
   --glass-pop: light-dark(rgb(255 255 255 / 0.82), rgb(44 46 50 / 0.86));
   --glass-edge: light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.12));

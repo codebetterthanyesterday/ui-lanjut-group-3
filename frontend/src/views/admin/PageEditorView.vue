@@ -13,12 +13,14 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 import AppButton from '@/components/AppButton.vue'
+import BaseButton from '@/components/BaseButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import ActionMenu from '@/components/admin/ActionMenu.vue'
 import CollapseSection from '@/components/admin/CollapseSection.vue'
 import EditorBar from '@/components/admin/EditorBar.vue'
 import AppModal from '@/components/AppModal.vue'
 import FormField from '@/components/FormField.vue'
+import FormLock from '@/components/FormLock.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
 import UiState from '@/components/UiState.vue'
 import CmsField from '@/components/cms/CmsField.vue'
@@ -30,7 +32,9 @@ import { fieldId } from '@/components/cms/fieldId'
 import { setBreadcrumbLabel } from '@/composables/useBreadcrumb'
 import { getPage } from '@/content'
 import { clone, getPath } from '@/content/diff'
+import { useFormState } from '@/composables/useFormState'
 import { usePageEditor } from '@/composables/usePageEditor'
+import { providePendingUploads } from '@/composables/usePendingUploads'
 import { useSectionOrder } from '@/composables/useSectionOrder'
 import { useSections } from '@/composables/useSections'
 import { useToast } from '@/composables/useToast'
@@ -47,9 +51,6 @@ const {
   record,
   form,
   loading,
-  saving,
-  publishing,
-  busy,
   error,
   saveError,
   fieldErrors,
@@ -58,6 +59,9 @@ const {
   scheduledAt,
 } = editor
 const { toast } = useToast()
+// Terbitkan dan Jadwalkan menyimpan draf dulu; `running` menandai tombol yang benar-benar ditekan.
+const { submitting: busy, isRunning, run, saveReason } = useFormState({ dirty })
+const { uploading } = providePendingUploads()
 
 const status = computed(() => {
   if (hasDraft.value && scheduledAt.value) return 'scheduled'
@@ -97,15 +101,35 @@ function summaryOf(name) {
 
 const errorCount = computed(() => Object.keys(fieldErrors.value).length)
 const canPublish = computed(() => hasDraft.value || dirty.value)
+const uploadReason = computed(() =>
+  uploading.value ? 'Tunggu sampai gambar selesai diunggah.' : '',
+)
+const saveBlock = computed(() => uploadReason.value || saveReason.value)
+const publishBlock = computed(
+  () => uploadReason.value || (canPublish.value ? '' : 'Belum ada perubahan untuk diterbitkan.'),
+)
+const scheduleBlock = computed(
+  () => uploadReason.value || (canPublish.value ? '' : 'Belum ada perubahan untuk dijadwalkan.'),
+)
 
-async function save() {
-  if (busy.value) return false
-  const ok = await editor.save()
-  if (ok) toast('Draf disimpan. Pengunjung belum melihat perubahan ini.')
-  else {
+/** Galat isian ditunjukkan di tempatnya; galat lain (jaringan, server) disampaikan apa adanya. */
+function reportFailure(fallback) {
+  if (errorCount.value) {
     reveal(...invalidSections.value)
     toast('Periksa kembali isian yang ditandai.', { bad: true })
+  } else toast(saveError.value?.message ?? fallback, { bad: true })
+}
+
+async function save() {
+  // Lewat Enter di dalam form, alasannya tetap perlu disampaikan.
+  if (saveBlock.value) {
+    toast(saveBlock.value)
+    return false
   }
+  const ok = await run('save', editor.save)
+  if (ok === undefined) return false
+  if (ok) toast('Draf disimpan. Pengunjung belum melihat perubahan ini.')
+  else reportFailure('Gagal menyimpan draf.')
   return ok
 }
 
@@ -189,17 +213,14 @@ const confirm = ref(null) // 'publish' | 'discard' | 'schedule' | null
 
 async function publish() {
   confirm.value = null
-  const ok = await editor.publish()
+  const ok = await run('publish', editor.publish)
   if (ok) toast(`${page.label} diterbitkan. Pengunjung sekarang melihat versi ini.`)
-  else if (errorCount.value) {
-    reveal(...invalidSections.value)
-    toast('Periksa kembali isian yang ditandai.', { bad: true })
-  } else toast(saveError.value?.message ?? 'Gagal menerbitkan.', { bad: true })
+  else reportFailure('Gagal menerbitkan.')
 }
 
 async function discard() {
   confirm.value = null
-  const ok = await editor.discard()
+  const ok = await run('discard', editor.discard)
   if (ok) toast('Draf dibuang. Isian kembali ke versi yang sedang terbit.')
   else toast(saveError.value?.message ?? 'Gagal membuang draf.', { bad: true })
 }
@@ -220,7 +241,9 @@ function askRestore(revision) {
 async function restoreRevision(revision) {
   pendingRestore.value = null
   showHistory.value = false
-  const { ok, previous } = await editor.restore(revision.id)
+  const result = await run('restore', () => editor.restore(revision.id))
+  if (!result) return
+  const { ok, previous } = result
   if (!ok) {
     toast(saveError.value?.message ?? 'Gagal memulihkan revisi.', { bad: true })
     return
@@ -233,7 +256,11 @@ async function restoreRevision(revision) {
 }
 
 async function undoRestore(previous) {
-  const ok = await editor.restoreDraft(previous)
+  if (busy.value) {
+    toast('Tunggu proses sebelumnya selesai, lalu pulihkan lagi dari Riwayat.', { bad: true })
+    return
+  }
+  const ok = await run('restore', () => editor.restoreDraft(previous))
   if (ok) toast('Pemulihan diurungkan. Draf kembali seperti sebelumnya.')
   else toast(saveError.value?.message ?? 'Gagal mengurungkan pemulihan.', { bad: true })
 }
@@ -296,21 +323,19 @@ function openSchedule() {
 
 async function schedule() {
   scheduleNow.value = Date.now()
-  if (scheduleError.value) return
+  if (scheduleError.value) {
+    document.getElementById('schedule-at')?.focus()
+    return
+  }
   confirm.value = null
-  const ok = await editor.schedule(scheduleDate.value.toISOString())
+  const ok = await run('schedule', () => editor.schedule(scheduleDate.value.toISOString()))
   if (ok) {
     toast(`${page.label} dijadwalkan terbit ${SCHEDULE_DATE.format(scheduleDate.value)}.`)
-  } else if (errorCount.value) {
-    reveal(...invalidSections.value)
-    toast('Periksa kembali isian yang ditandai.', { bad: true })
-  } else {
-    toast(saveError.value?.message ?? 'Gagal menjadwalkan.', { bad: true })
-  }
+  } else reportFailure('Gagal menjadwalkan.')
 }
 
 async function cancelSchedule() {
-  const ok = await editor.cancelSchedule()
+  const ok = await run('cancel-schedule', editor.cancelSchedule)
   if (ok) toast('Jadwal terbit dibatalkan. Draf tetap tersimpan.')
   else toast(saveError.value?.message ?? 'Gagal membatalkan jadwal.', { bad: true })
 }
@@ -388,24 +413,28 @@ onBeforeUnmount(() => {
           <span v-if="dirty" class="note"> · Belum disimpan</span>
         </template>
       </template>
-      <ActionMenu label="Aksi lain">
-        <button type="button" class="open-history" :disabled="busy" @click="showHistory = true">
+      <ActionMenu
+        label="Aksi lain"
+        :busy="isRunning('discard') || isRunning('restore') || isRunning('schedule')"
+        :disabled="busy || !record"
+      >
+        <button type="button" class="open-history" @click="showHistory = true">
           <AppIcon name="history" :size="18" />Riwayat
         </button>
-        <button
-          type="button"
+        <BaseButton
           class="open-schedule"
-          :disabled="!canPublish || busy"
+          :disabled="Boolean(scheduleBlock)"
+          :disabled-reason="scheduleBlock"
           @click="openSchedule"
         >
           <AppIcon name="clock" :size="18" />{{ scheduledAt ? 'Ubah jadwal' : 'Jadwalkan' }}
-        </button>
+        </BaseButton>
         <button v-if="page.layout && !order.isDefault.value" type="button" @click="order.reset">
           <AppIcon name="refresh" :size="18" />Kembalikan susunan bawaan
         </button>
         <template v-if="hasDraft">
           <hr />
-          <button type="button" class="danger" :disabled="busy" @click="confirm = 'discard'">
+          <button type="button" class="danger" @click="confirm = 'discard'">
             <AppIcon name="trash" :size="18" />Buang draf
           </button>
         </template>
@@ -424,15 +453,17 @@ onBeforeUnmount(() => {
         type="submit"
         form="page-form"
         variant="soft"
-        :loading="saving"
-        :disabled="!dirty || busy"
+        :loading="isRunning('save')"
+        :disabled="busy || !record || Boolean(saveBlock)"
+        :disabled-reason="record ? saveBlock : ''"
       >
         Simpan draf
       </AppButton>
       <AppButton
         icon="send"
-        :loading="publishing"
-        :disabled="!canPublish || busy"
+        :loading="isRunning('publish')"
+        :disabled="busy || !record || Boolean(publishBlock)"
+        :disabled-reason="record ? publishBlock : ''"
         @click="confirm = 'publish'"
       >
         Terbitkan
@@ -452,6 +483,7 @@ onBeforeUnmount(() => {
           size="sm"
           variant="ghost"
           class="cancel-schedule"
+          :loading="isRunning('cancel-schedule')"
           :disabled="busy"
           @click="cancelSchedule"
         >
@@ -489,7 +521,7 @@ onBeforeUnmount(() => {
               <template v-if="order.isMovable(name)" #before>
                 <span
                   class="grip"
-                  draggable="true"
+                  :draggable="!busy"
                   title="Seret untuk mengurutkan"
                   @dragstart="order.onDragStart($event, name)"
                   @dragend="order.onDragEnd"
@@ -512,45 +544,46 @@ onBeforeUnmount(() => {
                     <AppIcon :name="order.isHidden(name) ? 'eyeOff' : 'eye'" :size="18" />
                   </button>
                   <ActionMenu :label="`Urutan ${page.sections[name].label}`" :disabled="busy">
-                    <button
-                      type="button"
+                    <BaseButton
                       :disabled="order.position(name) === 0"
+                      disabled-reason="Sudah di urutan pertama."
                       :aria-label="`Naikkan ${page.sections[name].label}`"
                       @click="order.move(name, order.position(name) - 1)"
                     >
                       <AppIcon name="chevU" :size="18" />Naikkan
-                    </button>
-                    <button
-                      type="button"
+                    </BaseButton>
+                    <BaseButton
                       :disabled="order.position(name) === page.layout.length - 1"
+                      disabled-reason="Sudah di urutan terakhir."
                       :aria-label="`Turunkan ${page.sections[name].label}`"
                       @click="order.move(name, order.position(name) + 1)"
                     >
                       <AppIcon name="chevD" :size="18" />Turunkan
-                    </button>
+                    </BaseButton>
                   </ActionMenu>
                 </div>
               </template>
 
-              <fieldset class="fields" :disabled="busy">
-                <legend class="sr-only">{{ page.sections[name].label }}</legend>
-                <p v-if="page.sections[name].hint" class="hint">{{ page.sections[name].hint }}</p>
-                <CmsField
-                  v-for="(field, fieldName) in page.sections[name].fields"
-                  :key="fieldName"
-                  v-model="form[name][fieldName]"
-                  :field="field"
-                  :path="`${name}.${fieldName}`"
-                  :default-value="defaults[name][fieldName]"
-                  :errors="fieldErrors"
-                />
-                <SeoPreview
-                  v-if="name === 'seo'"
-                  :page-key="page.key"
-                  :route="page.route"
-                  :content="form"
-                />
-              </fieldset>
+              <FormLock :locked="busy">
+                <div class="fields" role="group" :aria-label="page.sections[name].label">
+                  <p v-if="page.sections[name].hint" class="hint">{{ page.sections[name].hint }}</p>
+                  <CmsField
+                    v-for="(field, fieldName) in page.sections[name].fields"
+                    :key="fieldName"
+                    v-model="form[name][fieldName]"
+                    :field="field"
+                    :path="`${name}.${fieldName}`"
+                    :default-value="defaults[name][fieldName]"
+                    :errors="fieldErrors"
+                  />
+                  <SeoPreview
+                    v-if="name === 'seo'"
+                    :page-key="page.key"
+                    :route="page.route"
+                    :content="form"
+                  />
+                </div>
+              </FormLock>
             </CollapseSection>
           </div>
         </form>
@@ -612,7 +645,7 @@ onBeforeUnmount(() => {
             class="inp"
             :min="scheduleMin"
             required
-            :aria-invalid="invalid"
+            :aria-invalid="invalid || Boolean(scheduleError)"
             :aria-describedby="describedBy ?? 'schedule-preview'"
           />
         </FormField>
@@ -623,14 +656,7 @@ onBeforeUnmount(() => {
       </form>
       <template #footer>
         <AppButton variant="ghost" @click="confirm = null">Batal</AppButton>
-        <AppButton
-          icon="clock"
-          class="confirm-schedule"
-          :disabled="Boolean(scheduleError)"
-          @click="schedule"
-        >
-          Jadwalkan
-        </AppButton>
+        <AppButton icon="clock" class="confirm-schedule" @click="schedule"> Jadwalkan </AppButton>
       </template>
     </AppModal>
 
@@ -677,15 +703,30 @@ onBeforeUnmount(() => {
     <AppModal
       :open="Boolean(leaving)"
       title="Tinggalkan tanpa menyimpan?"
+      :busy="isRunning('save')"
       @close="answerLeave(false)"
     >
       <p class="sb2">Ada perubahan di {{ page.label }} yang belum disimpan sebagai draf.</p>
       <template #footer>
-        <AppButton variant="ghost" @click="answerLeave(false)">Tetap di sini</AppButton>
-        <AppButton variant="danger" class="confirm-leave" @click="answerLeave(true)">
+        <AppButton variant="ghost" :disabled="busy" @click="answerLeave(false)"
+          >Tetap di sini</AppButton
+        >
+        <AppButton
+          variant="danger"
+          class="confirm-leave"
+          :disabled="busy"
+          @click="answerLeave(true)"
+        >
           Buang perubahan
         </AppButton>
-        <AppButton icon="check" class="save-leave" :loading="saving" @click="saveAndLeave">
+        <AppButton
+          icon="check"
+          class="save-leave"
+          :loading="isRunning('save')"
+          :disabled="busy || Boolean(uploadReason)"
+          :disabled-reason="uploadReason"
+          @click="saveAndLeave"
+        >
           Simpan draf
         </AppButton>
       </template>

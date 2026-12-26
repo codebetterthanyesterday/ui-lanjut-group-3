@@ -167,6 +167,7 @@ describe('MemberEditorView', () => {
     expect(wrapper.find('.uploader input[type="text"]').element.value).toBe('Potret Junhaikal')
     expect(wrapper.find('.prev-av img').attributes('src')).toBe(photo.url)
 
+    await wrapper.find('input[placeholder="Bandung"]').setValue('Jakarta')
     await wrapper.find('form').trigger('submit')
     await flushPromises()
     expect(JSON.parse(fetchMock.mock.calls[1][1].body).photo_media_id).toBe(21)
@@ -211,6 +212,7 @@ describe('MemberEditorView', () => {
     expect(logos[0].find('img').attributes('src')).toBe('/m/logo.png')
     expect(logos[1].find('.initials').text()).toBe('LR')
 
+    await wrapper.find('input[placeholder="Bandung"]').setValue('Jakarta')
     await wrapper.find('form').trigger('submit')
     await flushPromises()
     expect(
@@ -274,6 +276,42 @@ describe('MemberEditorView', () => {
       expect(profile.about).toBe(DATA.about)
       expect(profile.experiences[0].description).toBe('* a\n* b')
       expect(profile.experiences[1].description).toContain('**API**')
+    })
+
+    it('simpan otomatis tidak mengunci tombol, dan Terbitkan menunggunya selesai', async () => {
+      let finishAutosave
+      const sent = []
+      fetchMock.mockImplementation((url, init = {}) => {
+        if (init.method === 'PUT' && !sent.length) {
+          sent.push('PUT')
+          return new Promise((resolve) => {
+            finishAutosave = () => resolve(jsonResponse(200, { draft_version: 1 }))
+          })
+        }
+        if (['PUT', 'POST'].includes(init.method))
+          sent.push(`${init.method} ${String(url).split('/').pop()}`)
+        return Promise.resolve(jsonResponse(200, { data: DATA, draft_version: 2, slug: 'x' }))
+      })
+      const wrapper = await openMember({ personal: true })
+      const button = (text) =>
+        wrapper
+          .findAll('.editor-bar-actions .btn')
+          .find((item) => item.find('.lbl').text() === text)
+      expect(button('Terbitkan').attributes('aria-disabled')).toBe('true')
+      expect(button('Terbitkan').text()).toContain('Belum ada perubahan untuk diterbitkan.')
+
+      await wrapper.find('input[placeholder="Bandung"]').setValue('Jakarta')
+      await vi.waitFor(() => expect(sent).toHaveLength(1), { timeout: 3000 })
+      expect(button('Terbitkan').attributes('aria-disabled')).toBeUndefined()
+      expect(wrapper.find('.form-lock').element.disabled).toBe(false)
+
+      await button('Terbitkan').trigger('click')
+      await flushPromises()
+      expect(button('Terbitkan').attributes('aria-busy')).toBe('true')
+      expect(sent).toHaveLength(1)
+      finishAutosave()
+      await flushPromises()
+      expect(sent).toEqual(['PUT', 'PUT profile', 'POST publish'])
     })
 
     it('menggeser dan menghapus pengalaman membawa isi serta galatnya', async () => {

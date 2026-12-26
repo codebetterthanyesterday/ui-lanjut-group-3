@@ -259,3 +259,28 @@ describe('composable turunan', () => {
     expect(members.value).toEqual([{ slug: 'fathin' }])
   })
 })
+
+describe('useApi: permintaan tulis bersamaan', () => {
+  it('tidak saling membatalkan dan masing-masing mendapat hasilnya', async () => {
+    const answers = []
+    fetchMock.mockImplementation(
+      (url, { signal }) =>
+        new Promise((resolve, reject) => {
+          signal.addEventListener('abort', () => reject(new DOMException('batal', 'AbortError')))
+          answers.push(resolve)
+        }),
+    )
+    const api = useApi()
+    const first = api.patch('/admin/projects/1', {})
+    const second = api.patch('/admin/projects/2', {})
+    await vi.waitFor(() => expect(answers).toHaveLength(2))
+
+    answers[1](jsonResponse(200, { data: { id: 2 } }))
+    expect(await second).toEqual({ data: { id: 2 } })
+    expect(api.loading.value).toBe(true)
+    answers[0](jsonResponse(200, { data: { id: 1 } }))
+    expect(await first).toEqual({ data: { id: 1 } })
+    expect(api.loading.value).toBe(false)
+    expect(api.error.value).toBeNull()
+  })
+})

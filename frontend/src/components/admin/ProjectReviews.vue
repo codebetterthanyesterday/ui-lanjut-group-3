@@ -8,6 +8,7 @@ import FormField from '@/components/FormField.vue'
 import RichText from '@/components/RichText.vue'
 import MediaImage from '@/components/MediaImage.vue'
 import { apiFetch } from '@/composables/useApi'
+import { useFormState } from '@/composables/useFormState'
 import { useToast } from '@/composables/useToast'
 
 const props = defineProps({
@@ -38,7 +39,8 @@ const current = ref(null)
 const note = ref('')
 const noteError = ref('')
 const problem = ref('')
-const busy = ref(false)
+const { submitting: busy, isRunning, run } = useFormState()
+const reloading = ref(false)
 
 const kindOf = (review) => {
   if (review.kind === 'archive') return 'Minta ditarik dari situs'
@@ -47,11 +49,14 @@ const kindOf = (review) => {
 }
 
 async function load() {
-  failed.value = false
+  reloading.value = true
   try {
     reviews.value = (await apiFetch('/admin/project-reviews')).data ?? []
+    failed.value = false
   } catch {
     failed.value = true
+  } finally {
+    reloading.value = false
   }
 }
 onMounted(async () => {
@@ -92,15 +97,15 @@ const rows = computed(() => {
     .filter(({ before, after }) => before || after.text || after.images?.length)
 })
 
-async function decide(action) {
-  if (busy.value) return
+const decide = (action) => run(action, () => send(action))
+
+async function send(action) {
   noteError.value = problem.value = ''
   if (action === 'return' && !note.value.trim()) {
     noteError.value = 'Tulis apa yang perlu diperbaiki.'
     return
   }
   const { project, conflict } = current.value
-  busy.value = true
   try {
     await apiFetch(`/admin/projects/${project.id}/review`, {
       method: 'POST',
@@ -119,8 +124,6 @@ async function decide(action) {
   } catch (err) {
     problem.value =
       Object.values(err.fieldErrors ?? {}).join(' ') || err.payload?.message || err.message
-  } finally {
-    busy.value = false
   }
 }
 </script>
@@ -133,7 +136,7 @@ async function decide(action) {
     </header>
     <div v-if="failed" class="line">
       <span class="line-text">Antrean tinjauan gagal dimuat.</span>
-      <AppButton size="sm" variant="soft" @click="load">Coba lagi</AppButton>
+      <AppButton size="sm" variant="soft" :loading="reloading" @click="load">Coba lagi</AppButton>
     </div>
     <ul v-else class="plain-list">
       <li v-for="review in reviews" :key="review.id" class="line-item">
@@ -148,7 +151,13 @@ async function decide(action) {
       </li>
     </ul>
 
-    <AppModal :open="Boolean(current)" :title="current?.project.title" wide @close="current = null">
+    <AppModal
+      :open="Boolean(current)"
+      :title="current?.project.title"
+      wide
+      :busy="busy"
+      @close="current = null"
+    >
       <div v-if="current" class="review">
         <p>
           {{ kindOf(current) }}. Ketua: {{ current.lead?.name ?? 'belum ada' }}.
@@ -199,6 +208,7 @@ async function decide(action) {
             class="inp"
             rows="3"
             maxlength="2000"
+            :disabled="busy"
             :aria-invalid="invalid"
             :aria-describedby="describedBy"
           ></textarea>
@@ -206,8 +216,20 @@ async function decide(action) {
         <p v-if="problem" class="alert" role="alert">{{ problem }}</p>
       </div>
       <template #footer>
-        <AppButton variant="ghost" :disabled="busy" @click="decide('return')">Kembalikan</AppButton>
-        <AppButton icon="check" :loading="busy" @click="decide('approve')">Setujui</AppButton>
+        <AppButton
+          variant="ghost"
+          :loading="isRunning('return')"
+          :disabled="busy"
+          @click="decide('return')"
+          >Kembalikan</AppButton
+        >
+        <AppButton
+          icon="check"
+          :loading="isRunning('approve')"
+          :disabled="busy"
+          @click="decide('approve')"
+          >Setujui</AppButton
+        >
       </template>
     </AppModal>
   </section>

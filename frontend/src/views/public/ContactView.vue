@@ -2,9 +2,12 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
+import BaseButton from '@/components/BaseButton.vue'
 import FormField from '@/components/FormField.vue'
+import FormLock from '@/components/FormLock.vue'
 import PageBreadcrumb from '@/components/public/PageBreadcrumb.vue'
 import { resetBreadcrumbLabel, setBreadcrumbLabel } from '@/composables/useBreadcrumb'
+import { useFormState } from '@/composables/useFormState'
 import { useMembers } from '@/composables/useMembers'
 import { CONTACT_NEEDS, useMessages, validateContactForm } from '@/composables/useMessages'
 import { usePageContent } from '@/composables/usePageContent'
@@ -21,6 +24,7 @@ const { content: global } = usePageContent('global')
 const { content: contactPage } = usePageContent('contact')
 const { members, fetchMembers } = useMembers()
 const { sending, sendError, sendFieldErrors, sendMessage } = useMessages()
+const { run } = useFormState()
 
 // Kata-kata halaman (judul, kalimat form, tombol, alur) dari CMS: konten Kontak (E9-10).
 const words = computed(() => contactPage.value.form)
@@ -49,7 +53,7 @@ const serverErrors = computed(() => {
   if (fe.phone) mapped.phone = fe.phone
   if (fe.need) mapped.need = fe.need
   if (fe.body) mapped.body = fe.body
-  if (fe.to_member_id) mapped.to = fe.to_member_id
+  if (fe.to_member_id || fe.to) mapped.to = fe.to_member_id || fe.to
   return mapped
 })
 
@@ -124,7 +128,7 @@ async function handleSubmit() {
   if (Object.keys(clientErrors.value).length > 0) {
     await nextTick()
     document
-      .querySelector('.slot.bad input, .slot.bad button, .story .bad textarea')
+      .querySelector('.slot.bad :is(select, input, button), .story .bad textarea')
       ?.focus()
     return
   }
@@ -147,7 +151,7 @@ async function handleSubmit() {
     if (sendError.value?.status === 422) {
       await nextTick()
       document
-        .querySelector('.slot.bad input, .slot.bad button, .story .bad textarea')
+        .querySelector('.slot.bad :is(select, input, button), .story .bad textarea')
         ?.focus()
       return
     }
@@ -204,7 +208,8 @@ onBeforeUnmount(() => {
       <span>{{ serverBanner }}</span>
     </div>
 
-    <form class="letter" novalidate @submit.prevent="handleSubmit">
+    <form class="letter" novalidate @submit.prevent="run('send', handleSubmit)">
+      <FormLock :locked="sending">
       <p class="sentence">
         {{ words.greeting }}
         <span class="slot" :class="{ bad: showError('to') }">
@@ -325,10 +330,10 @@ onBeforeUnmount(() => {
         </FormField>
 
         <div class="send">
-          <button
+          <BaseButton
             type="submit"
             class="sendbtn"
-            :disabled="sending"
+            :loading="sending"
             :data-cursor="words.send"
           >
             <svg class="ring" viewBox="0 0 200 200" aria-hidden="true">
@@ -355,13 +360,14 @@ onBeforeUnmount(() => {
               <AppIcon v-else name="send" :size="28" />
               {{ sending ? words.sending : words.send }}
             </span>
-          </button>
+          </BaseButton>
 
           <button type="button" class="cancel" @click="handleCancel">
             {{ words.cancel }}
           </button>
         </div>
       </div>
+      </FormLock>
     </form>
 
     <div class="flow3">
@@ -513,7 +519,7 @@ onBeforeUnmount(() => {
   line-height: 1;
 }
 
-.sentence .chips button:hover {
+.sentence .chips button:hover:not(:disabled) {
   border-color: var(--color-ink);
 }
 
@@ -575,13 +581,25 @@ onBeforeUnmount(() => {
     background var(--duration-base);
 }
 
-.sendbtn:hover:not(:disabled) {
+.sendbtn:hover:not(:disabled, [aria-disabled='true']) {
   transform: rotate(-8deg) scale(1.05);
 }
 
-.sendbtn:disabled {
-  opacity: 0.7;
-  cursor: wait;
+.sendbtn[aria-busy='true'] {
+  cursor: progress;
+}
+
+/* Isian terkunci selama pesan dikirim: tetap terbaca, garisnya melemah. */
+.sentence :is(input, select):disabled {
+  border-color: var(--color-line-strong);
+  color: var(--disabled-ink);
+  -webkit-text-fill-color: var(--disabled-ink);
+  opacity: 1;
+}
+
+.sentence .chips button:disabled:not(.on),
+.cancel:disabled {
+  color: var(--disabled-ink);
 }
 
 .sendbtn .in {

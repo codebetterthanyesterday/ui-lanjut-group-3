@@ -138,7 +138,9 @@ describe('MemberDetailView', () => {
     await flushPromises()
 
     expect(wrapper.find('.prole').text()).toContain('Kalender sedang penuh')
-    expect(wrapper.find('.acts button[disabled]').text()).toContain('Sedang tidak menerima proyek')
+    const button = wrapper.find('.acts button[aria-disabled="true"]')
+    expect(button.text()).toContain('Sedang tidak menerima proyek')
+    expect(button.text()).toContain('sedang penuh. Kamu tetap bisa menulis ke tim')
   })
 
   it('404 menampilkan halaman Anggota tidak ditemukan dengan tautan ke tim', async () => {

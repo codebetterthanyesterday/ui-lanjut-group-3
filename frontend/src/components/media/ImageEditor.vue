@@ -11,7 +11,9 @@ import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import AppModal from '@/components/AppModal.vue'
+import FormLock from '@/components/FormLock.vue'
 import { apiFetch } from '@/composables/useApi'
+import { isEqual } from '@/content/diff'
 import { largestCrop, moveCrop, resizeCrop, zoomCrop, zoomOf } from '@/utils/cropGeometry'
 import { canvasToFile, decodeImage, orient, renderEdit } from '@/utils/imageCanvas'
 
@@ -60,6 +62,25 @@ let bitmap = null
 let version = 0
 
 const working = computed(() => props.busy || rendering.value)
+/** Tombol simpan yang ditekan: 'replace' atau 'copy'. */
+const pressed = ref('')
+const initialEdit = () => ({
+  ratio: props.ratio,
+  rotation: 0,
+  flipX: false,
+  flipY: false,
+  brightness: 1,
+  contrast: 1,
+})
+const pristine = computed(
+  () =>
+    isEqual({ ...edit }, initialEdit()) &&
+    isEqual(crop.value, largestCrop(size.value.width, size.value.height, props.ratio)),
+)
+/** Tidak ada yang diubah dan seluruh gambar terpakai, jadi mengganti tidak ada gunanya. */
+const untouched = computed(
+  () => pristine.value && crop.value.w === size.value.width && crop.value.h === size.value.height,
+)
 const zoom = computed(() => zoomOf(crop.value, size.value.width, size.value.height))
 const filter = computed(() => `brightness(${edit.brightness}) contrast(${edit.contrast})`)
 const cropStyle = computed(() => {
@@ -132,14 +153,7 @@ function fitCrop() {
 }
 
 function reset() {
-  Object.assign(edit, {
-    ratio: props.ratio,
-    rotation: 0,
-    flipX: false,
-    flipY: false,
-    brightness: 1,
-    contrast: 1,
-  })
+  Object.assign(edit, initialEdit())
   fitCrop()
   draw()
 }
@@ -216,6 +230,7 @@ function onKey(event, corner = '') {
 
 async function save(replace) {
   if (working.value || !bitmap) return
+  pressed.value = replace ? 'replace' : 'copy'
   rendering.value = true
   localError.value = ''
   try {
@@ -243,7 +258,7 @@ function close() {
 </script>
 
 <template>
-  <AppModal :open="open" title="Edit gambar" wide @close="close">
+  <AppModal :open="open" title="Edit gambar" wide :busy="working" @close="close">
     <div class="editor">
       <p v-if="state === 'loading'" class="note" role="status">Memuat gambar…</p>
       <div v-else-if="state === 'error'" class="note" role="alert">
@@ -251,7 +266,7 @@ function close() {
         <AppButton size="sm" variant="soft" icon="refresh" @click="load">Coba lagi</AppButton>
       </div>
 
-      <template v-else>
+      <FormLock v-else :locked="working">
         <div class="stage">
           <div ref="frame" class="frame">
             <canvas ref="stage" :style="{ filter }" aria-hidden="true"></canvas>
@@ -348,10 +363,17 @@ function close() {
           </label>
           <div class="summary">
             <span>Hasil {{ outputSize }}</span>
-            <AppButton size="sm" variant="ghost" @click="reset">Atur ulang</AppButton>
+            <AppButton
+              size="sm"
+              variant="ghost"
+              :disabled="working || pristine"
+              :disabled-reason="working ? '' : 'Belum ada yang diubah.'"
+              @click="reset"
+              >Atur ulang</AppButton
+            >
           </div>
         </div>
-      </template>
+      </FormLock>
 
       <p v-if="localError || error" class="err" role="alert">{{ localError || error }}</p>
     </div>
@@ -361,12 +383,19 @@ function close() {
       <AppButton
         v-if="replaceable"
         variant="soft"
-        :disabled="working || state !== 'ready'"
+        :loading="working && pressed === 'replace'"
+        :disabled="working || state !== 'ready' || untouched"
+        :disabled-reason="state === 'ready' ? 'Belum ada yang diubah pada gambar ini.' : ''"
         @click="save(true)"
       >
         Ganti gambar asli
       </AppButton>
-      <AppButton icon="check" :loading="working" :disabled="state !== 'ready'" @click="save(false)">
+      <AppButton
+        icon="check"
+        :loading="working && pressed === 'copy'"
+        :disabled="working || state !== 'ready'"
+        @click="save(false)"
+      >
         Simpan sebagai salinan
       </AppButton>
     </template>

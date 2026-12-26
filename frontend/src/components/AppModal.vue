@@ -8,16 +8,19 @@ const stack = []
 import { nextTick, onUnmounted, ref, watch } from 'vue'
 import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
+import BaseButton from '@/components/BaseButton.vue'
 
 /**
  * Dialog modal. Di HP (≤600px) tampil sebagai panel dari bawah (bottom sheet).
- * Props : open (tampil/tidak), title (judul + label aksesibilitas)
+ * Props : open (tampil/tidak), title (judul + label aksesibilitas),
+ *         busy (proses di dialog berjalan: X, Esc, dan klik latar dikunci)
  * Emit  : close  -> dipicu tombol X, klik latar, atau tombol Esc
  * Slot  : head (ganti judul), default (isi), footer (tombol aksi; bawaan "Mengerti")
  */
 const props = defineProps({
   open: { type: Boolean, default: false },
   title: { type: String, default: '' },
+  busy: { type: Boolean, default: false },
   /** Lebih lebar, untuk isi seperti pemilih media dan editor gambar. */
   wide: { type: Boolean, default: false },
 })
@@ -29,7 +32,11 @@ const token = {}
 let locked = false
 
 function onKey(event) {
-  if (event.key === 'Escape' && stack.at(-1) === token) emit('close')
+  if (event.key === 'Escape' && stack.at(-1) === token) close()
+}
+
+function close() {
+  if (!props.busy) emit('close')
 }
 
 function setLocked(value) {
@@ -57,7 +64,7 @@ onUnmounted(() => setLocked(false))
 <template>
   <Teleport to="body">
     <Transition name="modal">
-      <div v-if="open" class="scrim" @click.self="emit('close')">
+      <div v-if="open" class="scrim" @click.self="close">
         <div
           ref="sheet"
           class="sheet"
@@ -72,16 +79,22 @@ onUnmounted(() => setLocked(false))
             <slot name="head">
               <h3>{{ title }}</h3>
             </slot>
-            <button type="button" class="iconbtn" aria-label="Tutup" @click="emit('close')">
+            <BaseButton
+              class="iconbtn"
+              aria-label="Tutup"
+              :disabled="busy"
+              disabled-reason="Tunggu sampai proses ini selesai."
+              @click="close"
+            >
               <AppIcon name="x" />
-            </button>
+            </BaseButton>
           </div>
 
           <slot />
 
           <div class="sf">
             <slot name="footer">
-              <AppButton @click="emit('close')">Mengerti</AppButton>
+              <AppButton @click="close">Mengerti</AppButton>
             </slot>
           </div>
         </div>

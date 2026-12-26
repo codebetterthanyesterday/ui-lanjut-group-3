@@ -1,6 +1,7 @@
 <script setup>
 import AppButton from '@/components/AppButton.vue'
 import FormField from '@/components/FormField.vue'
+import FormLock from '@/components/FormLock.vue'
 import CollapseSection from '@/components/admin/CollapseSection.vue'
 import AdminAvatar from '@/components/admin/AdminAvatar.vue'
 import LogoField from '@/components/admin/LogoField.vue'
@@ -132,60 +133,62 @@ async function submit() {
             {{ error.message }}
           </p>
 
-          <FormField
-            v-slot="{ id, invalid, describedBy }"
-            label="Kata sandi lama"
-            for-id="current-password"
-            :error="errorFor('current_password')"
-            :error-role="''"
-          >
-            <input
-              :id="id"
-              v-model="form.current_password"
-              class="inp"
-              type="password"
-              autocomplete="current-password"
-              :aria-invalid="invalid"
-              :aria-describedby="describedBy"
-            />
-          </FormField>
+          <FormLock :locked="loading">
+            <FormField
+              v-slot="{ id, invalid, describedBy }"
+              label="Kata sandi lama"
+              for-id="current-password"
+              :error="errorFor('current_password')"
+              :error-role="''"
+            >
+              <input
+                :id="id"
+                v-model="form.current_password"
+                class="inp"
+                type="password"
+                autocomplete="current-password"
+                :aria-invalid="invalid"
+                :aria-describedby="describedBy"
+              />
+            </FormField>
 
-          <FormField
-            v-slot="{ id, invalid, describedBy }"
-            label="Kata sandi baru"
-            for-id="new-password"
-            hint="Minimal 8 karakter."
-            :error="errorFor('password')"
-            :error-role="''"
-          >
-            <input
-              :id="id"
-              v-model="form.password"
-              class="inp"
-              type="password"
-              autocomplete="new-password"
-              :aria-invalid="invalid"
-              :aria-describedby="describedBy"
-            />
-          </FormField>
+            <FormField
+              v-slot="{ id, invalid, describedBy }"
+              label="Kata sandi baru"
+              for-id="new-password"
+              hint="Minimal 8 karakter."
+              :error="errorFor('password')"
+              :error-role="''"
+            >
+              <input
+                :id="id"
+                v-model="form.password"
+                class="inp"
+                type="password"
+                autocomplete="new-password"
+                :aria-invalid="invalid"
+                :aria-describedby="describedBy"
+              />
+            </FormField>
 
-          <FormField
-            v-slot="{ id, invalid, describedBy }"
-            label="Ulangi kata sandi baru"
-            for-id="confirm-password"
-            :error="errorFor('password_confirmation')"
-            :error-role="''"
-          >
-            <input
-              :id="id"
-              v-model="form.password_confirmation"
-              class="inp"
-              type="password"
-              autocomplete="new-password"
-              :aria-invalid="invalid"
-              :aria-describedby="describedBy"
-            />
-          </FormField>
+            <FormField
+              v-slot="{ id, invalid, describedBy }"
+              label="Ulangi kata sandi baru"
+              for-id="confirm-password"
+              :error="errorFor('password_confirmation')"
+              :error-role="''"
+            >
+              <input
+                :id="id"
+                v-model="form.password_confirmation"
+                class="inp"
+                type="password"
+                autocomplete="new-password"
+                :aria-invalid="invalid"
+                :aria-describedby="describedBy"
+              />
+            </FormField>
+          </FormLock>
 
           <AppButton type="submit" :loading="loading">Simpan kata sandi</AppButton>
         </form>
@@ -235,7 +238,7 @@ async function submit() {
   gap: 18px;
 }
 
-.password-form > .field {
+.password-form :deep(.field) {
   width: 100%;
   max-width: 420px;
 }

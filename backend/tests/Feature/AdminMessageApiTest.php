@@ -109,6 +109,23 @@ class AdminMessageApiTest extends TestCase
         $this->assertNotNull($message->fresh()->read_at);
     }
 
+    public function test_replied_message_rejects_second_reply_and_status_change(): void
+    {
+        $message = Message::factory()->replied()->create(['reply' => 'Balasan pertama.']);
+
+        $this->postJson("/api/admin/messages/{$message->id}/reply", ['reply' => 'Balasan kedua.'], $this->auth)
+            ->assertConflict()
+            ->assertJsonPath('message', 'Pesan ini sudah dibalas. Muat ulang untuk melihat balasannya.');
+
+        foreach (['sent', 'read'] as $status) {
+            $this->patchJson("/api/admin/messages/{$message->id}/status", ['status' => $status], $this->auth)
+                ->assertConflict();
+        }
+
+        $this->assertSame('Balasan pertama.', $message->fresh()->reply);
+        $this->assertSame('replied', $message->fresh()->status);
+    }
+
     public function test_destroy_soft_deletes_message(): void
     {
         $message = Message::factory()->create();

@@ -175,11 +175,14 @@ describe('isian anggota', () => {
     expect(pick('Fathin').attributes('aria-pressed')).toBe('true')
     await pick('Yudi').trigger('click')
     expect(model.value).toEqual(['fathin', 'yudi'])
-    expect(pick('Adam').attributes('disabled')).toBeDefined()
+    expect(pick('Adam').attributes('aria-disabled')).toBe('true')
+    expect(pick('Adam').text()).toContain('Maksimal 2 anggota.')
+    await pick('Adam').trigger('click')
+    expect(model.value).toEqual(['fathin', 'yudi'])
 
     await pick('Fathin').trigger('click')
     expect(model.value).toEqual(['yudi'])
-    expect(pick('Adam').attributes('disabled')).toBeUndefined()
+    expect(pick('Adam').attributes('aria-disabled')).toBeUndefined()
   })
 
   it('slug yang anggotanya sudah tidak ada tetap tampil dan bisa dilepas', async () => {

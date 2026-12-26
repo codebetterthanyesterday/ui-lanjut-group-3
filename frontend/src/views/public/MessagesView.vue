@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import AppButton from '@/components/AppButton.vue'
 import UiState from '@/components/UiState.vue'
 import PageBreadcrumb from '@/components/public/PageBreadcrumb.vue'
@@ -24,6 +24,9 @@ const {
 } = useMessages()
 
 const lookupRef = ref('')
+const lookupInput = ref(null)
+const lookupError = ref('')
+watch(lookupRef, () => (lookupError.value = ''))
 
 const STATUS_META = {
   sent: { label: 'TERKIRIM', tone: 'var(--color-accent-blue)' },
@@ -53,7 +56,12 @@ function formatDate(iso) {
 
 async function handleLookup() {
   const code = lookupRef.value.trim().toUpperCase()
-  if (!code) return
+  if (loadingTicket.value) return
+  if (!code) {
+    lookupError.value = 'Tulis dulu nomor referensinya, contoh MSG-26-0001.'
+    lookupInput.value?.focus()
+    return
+  }
   const found = await lookupAndRemember(code)
   if (!found) {
     toast(ticketError.value?.message || `Referensi ${code} tidak ditemukan.`, { bad: true })
@@ -82,7 +90,11 @@ onMounted(fetchMyMessages)
           <label class="sr-only" for="lookup-ref">Cari nomor referensi</label>
           <input
             id="lookup-ref"
+            ref="lookupInput"
             v-model="lookupRef"
+            :readonly="loadingTicket"
+            :aria-invalid="Boolean(lookupError)"
+            :aria-describedby="lookupError ? 'lookup-error' : undefined"
             type="text"
             placeholder="Cek ref: MSG-26-0001"
           />
@@ -90,6 +102,9 @@ onMounted(fetchMyMessages)
             Lacak
           </AppButton>
         </form>
+        <p v-if="lookupError" id="lookup-error" class="lookup-error" role="alert">
+          {{ lookupError }}
+        </p>
         <AppButton v-if="myMessages.length" :to="{ name: 'contact' }" variant="accent" icon="plus">
           {{ words.new_button }}
         </AppButton>
@@ -195,6 +210,15 @@ onMounted(fetchMyMessages)
   border: 0;
   background: transparent;
   outline: none;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.psub .lookup-error {
+  order: 1;
+  flex-basis: 100%;
+  max-width: none;
+  color: var(--color-danger);
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
 }

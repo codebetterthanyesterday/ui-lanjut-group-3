@@ -38,6 +38,16 @@ const liveId = computed(
   () => revisions.value.find((rev) => isEqual(rev.content ?? {}, props.published ?? {}))?.id,
 )
 
+/** Revisi yang isinya sudah sama dengan form: memulihkannya tidak mengubah apa pun. */
+const sameAsCurrent = computed(
+  () =>
+    new Set(
+      revisions.value
+        .filter((rev) => !compareContent(props.pageKey, rev.content, props.current).length)
+        .map((rev) => rev.id),
+    ),
+)
+
 const panel = ref(null)
 
 // ---- Bandingkan (E9-20) ----
@@ -214,7 +224,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
                 size="sm"
                 icon="history"
                 class="restore"
-                :disabled="busy"
+                :disabled="busy || sameAsCurrent.has(rev.id)"
+                :disabled-reason="busy ? '' : 'Isi revisi ini sama dengan draf sekarang.'"
                 :aria-label="`Pulihkan revisi ${revisions.length - index} ke draf`"
                 @click="emit('restore', rev)"
               >

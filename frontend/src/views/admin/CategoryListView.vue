@@ -11,15 +11,17 @@ import AppIcon from '@/components/AppIcon.vue'
 import AppModal from '@/components/AppModal.vue'
 import CategoryIcon from '@/components/CategoryIcon.vue'
 import FormField from '@/components/FormField.vue'
+import FormLock from '@/components/FormLock.vue'
 import UiState from '@/components/UiState.vue'
 import ActionMenu from '@/components/admin/ActionMenu.vue'
 import AdminTable from '@/components/admin/AdminTable.vue'
 import LogoField from '@/components/admin/LogoField.vue'
 import { useCategories } from '@/composables/useCategories'
+import { useFormState } from '@/composables/useFormState'
+import { providePendingUploads } from '@/composables/usePendingUploads'
 import { useToast } from '@/composables/useToast'
 
-const { categories, loading, loaded, error, saving, fieldErrors, load, save, remove } =
-  useCategories()
+const { categories, loading, loaded, error, fieldErrors, load, save, remove } = useCategories()
 const { toast } = useToast()
 
 const columns = [
@@ -34,6 +36,16 @@ const editing = ref(null) // null = tertutup, {} = baru, kategori = ubah
 const form = reactive({ name: '', icon: null })
 const isNew = computed(() => !editing.value?.id)
 const localError = ref('')
+const { uploading } = providePendingUploads()
+const { submitting, isRunning, run, saveReason } = useFormState({
+  dirty: () =>
+    form.name !== (editing.value?.name ?? '') ||
+    (form.icon?.id ?? null) !== (editing.value?.icon_media_id ?? editing.value?.icon?.id ?? null),
+})
+const saveBlock = computed(() => {
+  if (uploading.value) return 'Tunggu sampai ikon selesai diunggah.'
+  return isNew.value ? '' : saveReason.value
+})
 
 function openForm(category = {}) {
   editing.value = category
@@ -49,7 +61,9 @@ function openForm(category = {}) {
   fieldErrors.value = {}
 }
 
-async function submit() {
+const submit = () => (saveBlock.value ? toast(saveBlock.value) : run('save', saveCategory))
+
+async function saveCategory() {
   localError.value = form.name.trim() ? '' : 'Nama kategori wajib diisi.'
   if (localError.value) return
   const {
@@ -79,8 +93,10 @@ const deleting = ref(null)
 
 async function confirmDelete() {
   const target = deleting.value
+  const result = await run('delete', () => remove(target.id))
+  if (!result) return
   deleting.value = null
-  const { ok, error: err } = await remove(target.id)
+  const { ok, error: err } = result
   if (ok) toast(`Kategori “${target.name}” dihapus.`)
   else toast(err?.message ?? 'Gagal menghapus kategori.', { bad: true })
 }
@@ -158,40 +174,50 @@ onMounted(load)
     <AppModal
       :open="Boolean(editing)"
       :title="isNew ? 'Tambah kategori' : `Ubah kategori`"
+      :busy="submitting"
       @close="editing = null"
     >
       <form class="cat-form" novalidate @submit.prevent="submit">
-        <FormField
-          v-slot="{ id, invalid, describedBy }"
-          label="Nama kategori"
-          for-id="category-name"
-          required
-          :error="nameError"
-        >
-          <input
-            :id="id"
-            v-model="form.name"
-            class="inp"
-            maxlength="60"
-            placeholder="Contoh: Web App"
-            :aria-invalid="invalid"
-            :aria-describedby="describedBy"
+        <FormLock :locked="submitting">
+          <FormField
+            v-slot="{ id, invalid, describedBy }"
+            label="Nama kategori"
+            for-id="category-name"
+            required
+            :error="nameError"
+          >
+            <input
+              :id="id"
+              v-model="form.name"
+              class="inp"
+              maxlength="60"
+              placeholder="Contoh: Web App"
+              :aria-invalid="invalid"
+              :aria-describedby="describedBy"
+            />
+          </FormField>
+          <LogoField
+            v-model="form.icon"
+            :org="form.name"
+            label="Ikon kategori"
+            noun="ikon"
+            :error="fieldErrors.icon_media_id || ''"
           />
-        </FormField>
-        <LogoField
-          v-model="form.icon"
-          :org="form.name"
-          label="Ikon kategori"
-          noun="ikon"
-          :error="fieldErrors.icon_media_id || ''"
-        />
-        <p class="hint">
-          Tanpa ikon, filter Karya memakai lingkaran berwarna dengan huruf awal kategori.
-        </p>
+          <p class="hint">
+            Tanpa ikon, filter Karya memakai lingkaran berwarna dengan huruf awal kategori.
+          </p>
+        </FormLock>
       </form>
       <template #footer>
-        <AppButton variant="ghost" @click="editing = null">Batal</AppButton>
-        <AppButton icon="check" class="save" :loading="saving" @click="submit">
+        <AppButton variant="ghost" :disabled="submitting" @click="editing = null">Batal</AppButton>
+        <AppButton
+          icon="check"
+          class="save"
+          :loading="isRunning('save')"
+          :disabled="Boolean(saveBlock)"
+          :disabled-reason="saveBlock"
+          @click="submit"
+        >
           {{ isNew ? 'Tambah' : 'Simpan' }}
         </AppButton>
       </template>
@@ -200,12 +226,19 @@ onMounted(load)
     <AppModal
       :open="Boolean(deleting)"
       :title="`Hapus kategori “${deleting?.name ?? ''}”?`"
+      :busy="submitting"
       @close="deleting = null"
     >
       <p class="sb2">{{ deleteText }}</p>
       <template #footer>
-        <AppButton variant="ghost" @click="deleting = null">Batal</AppButton>
-        <AppButton variant="danger" icon="trash" class="confirm-delete" @click="confirmDelete">
+        <AppButton variant="ghost" :disabled="submitting" @click="deleting = null">Batal</AppButton>
+        <AppButton
+          variant="danger"
+          icon="trash"
+          class="confirm-delete"
+          :loading="isRunning('delete')"
+          @click="confirmDelete"
+        >
           Hapus kategori
         </AppButton>
       </template>

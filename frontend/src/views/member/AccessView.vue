@@ -5,6 +5,7 @@ import AuthShell from '@/components/AuthShell.vue'
 import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import FormField from '@/components/FormField.vue'
+import FormLock from '@/components/FormLock.vue'
 import { apiFetch } from '@/composables/useApi'
 
 const route = useRoute()
@@ -68,96 +69,98 @@ async function submit() {
         </p>
       </div>
       <template v-else>
-        <FormField
-          v-if="!activate"
-          v-slot="{ id, invalid, describedBy }"
-          label="Email login"
-          for-id="access-email"
-          :error="fieldErrors.email || ''"
-          :error-role="''"
-        >
-          <input
-            :id="id"
-            v-model.trim="form.email"
-            class="inp"
-            required
-            type="email"
-            autocomplete="email"
-            placeholder="nama@email.com"
-            :aria-invalid="invalid"
-            :aria-describedby="describedBy"
-          />
-        </FormField>
-        <template v-if="!forgot">
+        <FormLock :locked="busy">
           <FormField
+            v-if="!activate"
             v-slot="{ id, invalid, describedBy }"
-            label="Kata sandi baru"
-            for-id="access-password"
-            :error="fieldErrors.password || ''"
+            label="Email login"
+            for-id="access-email"
+            :error="fieldErrors.email || ''"
             :error-role="''"
           >
-            <div class="password-wrap">
-              <input
-                :id="id"
-                v-model="form.password"
-                class="inp"
-                minlength="8"
-                maxlength="72"
-                :type="showPassword ? 'text' : 'password'"
-                autocomplete="new-password"
-                placeholder="Minimal 8 karakter"
-                required
-                :aria-invalid="invalid"
-                :aria-describedby="describedBy"
-              />
-              <button
-                type="button"
-                class="reveal"
-                :aria-label="showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'"
-                :aria-pressed="showPassword"
-                @click="showPassword = !showPassword"
-              >
-                <AppIcon :name="showPassword ? 'eyeOff' : 'eye'" :size="21" />
-              </button>
-            </div>
+            <input
+              :id="id"
+              v-model.trim="form.email"
+              class="inp"
+              required
+              type="email"
+              autocomplete="email"
+              placeholder="nama@email.com"
+              :aria-invalid="invalid"
+              :aria-describedby="describedBy"
+            />
           </FormField>
-          <FormField
-            v-slot="{ id, invalid, describedBy }"
-            label="Ulangi kata sandi"
-            for-id="access-confirmation"
-            :error="fieldErrors.password_confirmation || ''"
-            :error-role="''"
-          >
-            <div class="password-wrap">
-              <input
-                :id="id"
-                v-model="form.password_confirmation"
-                class="inp"
-                minlength="8"
-                maxlength="72"
-                :type="showConfirmation ? 'text' : 'password'"
-                autocomplete="new-password"
-                placeholder="Ulangi kata sandi baru"
-                required
-                :aria-invalid="invalid"
-                :aria-describedby="describedBy"
-              />
-              <button
-                type="button"
-                class="reveal"
-                :aria-label="
-                  showConfirmation
-                    ? 'Sembunyikan konfirmasi kata sandi'
-                    : 'Tampilkan konfirmasi kata sandi'
-                "
-                :aria-pressed="showConfirmation"
-                @click="showConfirmation = !showConfirmation"
-              >
-                <AppIcon :name="showConfirmation ? 'eyeOff' : 'eye'" :size="21" />
-              </button>
-            </div>
-          </FormField>
-        </template>
+          <template v-if="!forgot">
+            <FormField
+              v-slot="{ id, invalid, describedBy }"
+              label="Kata sandi baru"
+              for-id="access-password"
+              :error="fieldErrors.password || ''"
+              :error-role="''"
+            >
+              <div class="password-wrap">
+                <input
+                  :id="id"
+                  v-model="form.password"
+                  class="inp"
+                  minlength="8"
+                  maxlength="72"
+                  :type="showPassword ? 'text' : 'password'"
+                  autocomplete="new-password"
+                  placeholder="Minimal 8 karakter"
+                  required
+                  :aria-invalid="invalid"
+                  :aria-describedby="describedBy"
+                />
+                <button
+                  type="button"
+                  class="reveal"
+                  :aria-label="showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'"
+                  :aria-pressed="showPassword"
+                  @click="showPassword = !showPassword"
+                >
+                  <AppIcon :name="showPassword ? 'eyeOff' : 'eye'" :size="21" />
+                </button>
+              </div>
+            </FormField>
+            <FormField
+              v-slot="{ id, invalid, describedBy }"
+              label="Ulangi kata sandi"
+              for-id="access-confirmation"
+              :error="fieldErrors.password_confirmation || ''"
+              :error-role="''"
+            >
+              <div class="password-wrap">
+                <input
+                  :id="id"
+                  v-model="form.password_confirmation"
+                  class="inp"
+                  minlength="8"
+                  maxlength="72"
+                  :type="showConfirmation ? 'text' : 'password'"
+                  autocomplete="new-password"
+                  placeholder="Ulangi kata sandi baru"
+                  required
+                  :aria-invalid="invalid"
+                  :aria-describedby="describedBy"
+                />
+                <button
+                  type="button"
+                  class="reveal"
+                  :aria-label="
+                    showConfirmation
+                      ? 'Sembunyikan konfirmasi kata sandi'
+                      : 'Tampilkan konfirmasi kata sandi'
+                  "
+                  :aria-pressed="showConfirmation"
+                  @click="showConfirmation = !showConfirmation"
+                >
+                  <AppIcon :name="showConfirmation ? 'eyeOff' : 'eye'" :size="21" />
+                </button>
+              </div>
+            </FormField>
+          </template>
+        </FormLock>
         <p v-if="error" class="alert" role="alert">{{ error }}</p>
         <AppButton type="submit" block :loading="busy" icon-right="arrowR">{{
           forgot ? 'Kirim tautan' : 'Simpan kata sandi'

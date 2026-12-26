@@ -25,6 +25,10 @@ async function mountEditor(path = '/admin/projects/new', id = null) {
   return { wrapper, router }
 }
 
+/** Teks tombol tanpa alasan nonaktif yang disembunyikan. */
+const labelOf = (button) => (button.find('.lbl').exists() ? button.find('.lbl') : button).text()
+const titleInput = (wrapper) => wrapper.find('input[placeholder*="Sistem Informasi"]')
+
 const openSections = (wrapper) =>
   wrapper.findAll('.collapse.open .collapse-title').map((title) => title.text())
 
@@ -349,13 +353,14 @@ describe('ProjectEditorView', () => {
     const press = async (wrapper, text) => {
       await wrapper
         .findAll('button')
-        .find((b) => b.text() === text)
+        .find((b) => labelOf(b) === text)
         .trigger('click')
       await flushPromises()
     }
 
     it('mengirim versi, tetapi tidak mengirim tim yang tidak diubah', async () => {
       const { wrapper, state } = await open()
+      await titleInput(wrapper).setValue('Judul baru')
       await save(wrapper)
       expect(state.puts[0].version).toBe(3)
       expect(state.puts[0]).not.toHaveProperty('members')
@@ -368,7 +373,8 @@ describe('ProjectEditorView', () => {
       expect(select.element.value).toBe('1')
       await select.setValue('2')
       const chip = wrapper.findAll('.member-chip').find((c) => c.text().includes('Eko'))
-      expect(chip.attributes('disabled')).toBeDefined()
+      expect(chip.attributes('aria-disabled')).toBe('true')
+      expect(chip.text()).toContain('Ganti ketuanya dulu')
       await save(wrapper)
       expect(state.puts[0]).toMatchObject({
         lead_member_id: 2,
@@ -400,6 +406,7 @@ describe('ProjectEditorView', () => {
         'Dari ketua',
       )
       expect(wrapper.text()).not.toContain('diubah orang lain')
+      await titleInput(wrapper).setValue('Judul baru')
       await save(wrapper)
       expect(state.puts[1].version).toBe(4)
     })
@@ -412,7 +419,7 @@ describe('ProjectEditorView', () => {
       const { wrapper } = await open({ ...project, status })
       const bar = wrapper.find('.editor-bar-actions')
       const inMenu = bar.findAll('.action-menu button').map((b) => b.text())
-      const all = bar.findAll('button').map((b) => b.text())
+      const all = bar.findAll('button').map(labelOf)
       expect(inMenu).toEqual(menu)
       expect(all.filter((text) => text && !inMenu.includes(text))).toEqual(actions)
       expect(wrapper.text()).not.toContain('Status publikasi')
@@ -420,6 +427,7 @@ describe('ProjectEditorView', () => {
 
     it('menyimpan proyek terbit tidak mengirim status, jadi tidak ditarik dari situs', async () => {
       const { wrapper, state } = await open()
+      await titleInput(wrapper).setValue('Judul baru')
       await press(wrapper, 'Simpan perubahan')
       expect(state.puts).toHaveLength(1)
       expect(state.puts[0]).not.toHaveProperty('status')
@@ -440,6 +448,44 @@ describe('ProjectEditorView', () => {
       state.current = { ...project, version: 4 }
       await press(wrapper, 'Timpa dengan isianku')
       expect(state.puts[1]).toMatchObject({ status: 'archived', version: 4 })
+    })
+
+    it('tanpa perubahan: Simpan nonaktif dengan alasan, Terbitkan tetap aktif', async () => {
+      const { wrapper, state } = await open({ ...project, status: 'draft' })
+      const find = (text) => wrapper.findAll('button').find((b) => labelOf(b) === text)
+      expect(find('Simpan draf').attributes('aria-disabled')).toBe('true')
+      expect(find('Simpan draf').text()).toContain('Belum ada perubahan untuk disimpan.')
+      expect(find('Terbitkan').attributes('aria-disabled')).toBeUndefined()
+
+      await save(wrapper)
+      expect(state.puts).toHaveLength(0)
+      expect(useToast().toasts.value[0].text).toContain('Belum ada perubahan')
+
+      await titleInput(wrapper).setValue('Judul baru')
+      expect(find('Simpan draf').attributes('aria-disabled')).toBeUndefined()
+    })
+
+    it('spinner hanya di tombol yang ditekan, aksi lain dan isian terkunci', async () => {
+      let answer
+      const slow = new Promise((resolve) => (answer = resolve))
+      const { wrapper, state } = await open({ ...project, status: 'draft' }, [slow])
+      const find = (text) => wrapper.findAll('button').find((b) => labelOf(b) === text)
+      await titleInput(wrapper).setValue('Judul baru')
+      find('Simpan draf').trigger('click')
+      find('Simpan draf').trigger('click')
+      await find('Terbitkan').trigger('click')
+      await flushPromises()
+
+      expect(state.puts).toHaveLength(1)
+      expect(find('Simpan draf').attributes('aria-busy')).toBe('true')
+      expect(find('Terbitkan').attributes('aria-busy')).toBeUndefined()
+      expect(find('Terbitkan').element.disabled).toBe(true)
+      expect(wrapper.find('.form-lock').element.disabled).toBe(true)
+
+      answer(jsonResponse(500, { message: 'x' }))
+      await flushPromises()
+      expect(find('Terbitkan').element.disabled).toBe(false)
+      expect(titleInput(wrapper).element.value).toBe('Judul baru')
     })
 
     it('memberi tahu perubahan ketua yang menunggu dan menautkan ke tinjauannya', async () => {

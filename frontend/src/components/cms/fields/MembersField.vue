@@ -1,6 +1,7 @@
 <script setup>
 // Pilih anggota (mis. pengampu layanan). Nilainya daftar slug, urut sesuai urutan dipilih.
 import { computed, onMounted } from 'vue'
+import BaseButton from '@/components/BaseButton.vue'
 import MemberAvatar from '@/components/MemberAvatar.vue'
 import { useMembers } from '@/composables/useMembers'
 
@@ -11,7 +12,7 @@ const props = defineProps({
 })
 const model = defineModel({ type: Array, default: () => [] })
 
-const { members, loading, loaded, fetchMembers } = useMembers()
+const { members, loading, loaded, error, fetchMembers } = useMembers()
 onMounted(() => {
   if (!loaded.value && !loading.value) fetchMembers()
 })
@@ -32,19 +33,23 @@ function toggle(slug) {
 <template>
   <div :id="id" class="members-field" role="group" :aria-describedby="describedBy">
     <p v-if="loading && !members.length" class="muted">Memuat anggota...</p>
-    <button
+    <p v-else-if="error && !members.length" class="muted" role="alert">
+      Daftar anggota gagal dimuat.
+      <button type="button" class="text-button" @click="fetchMembers()">Coba lagi</button>
+    </p>
+    <BaseButton
       v-for="member in members"
       :key="member.slug"
-      type="button"
       class="pick"
       :class="{ on: selected.has(member.slug) }"
       :aria-pressed="selected.has(member.slug)"
       :disabled="full && !selected.has(member.slug)"
+      :disabled-reason="`Maksimal ${field.max} anggota. Lepas salah satu dulu.`"
       @click="toggle(member.slug)"
     >
       <MemberAvatar :member="member" round />
       {{ member.name }}
-    </button>
+    </BaseButton>
     <button
       v-for="slug in missing"
       :key="slug"
@@ -97,9 +102,9 @@ function toggle(slug) {
   border-color: var(--color-danger);
 }
 
-.pick:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
+.pick[aria-disabled='true'] {
+  background: var(--disabled-bg);
+  color: var(--disabled-ink);
 }
 
 .muted {

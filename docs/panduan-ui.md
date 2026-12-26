@@ -79,7 +79,7 @@ Semua ada di `frontend/src/components/`. Baca komentar di atas tiap file untuk d
 
 | Komponen        | Kegunaan dan contoh |
 | --------------- | ------------------- |
-| `AppButton`     | Semua tombol dan tautan berbentuk tombol. `variant`: primary, accent, soft, ghost, danger. `size="sm"`, `block`, `icon`, `iconRight`, `loading`, `to` (RouterLink), `href`. <br>`<AppButton :to="{ name: 'contact' }" icon-right="arrowR">Hubungi</AppButton>` |
+| `AppButton`     | Semua tombol dan tautan berbentuk tombol. `variant`: primary, accent, soft, ghost, danger. `size="sm"`, `block`, `icon`, `iconRight`, `loading`, `disabled` + `disabledReason`, `to` (RouterLink), `href`. <br>`<AppButton :to="{ name: 'contact' }" icon-right="arrowR">Hubungi</AppButton>` |
 | `AppModal`      | Dialog dan sheet bawah di HP. Props `open`, `title`, event `close`, slot `head`, default, `footer`. <br>`<AppModal :open="ask" title="Hapus proyek?" @close="ask = false">…<template #footer>…</template></AppModal>` |
 | `useToast` + `AppToast` | Notifikasi singkat. `AppToast` sudah dipasang di `App.vue`. <br>`toast('Proyek disimpan')`, `toast('Gagal', { bad: true })`, `toast('Dihapus', { action: { label: 'Urungkan', onClick: restore }, duration: 6000 })` |
 | `UiState`       | Empat keadaan data: `loading`, `error` (+ event `retry`), `empty`, lalu slot default untuk data. `skeleton`: `rows` atau `works`. Slot `empty-actions` untuk tombol di keadaan kosong. |
@@ -151,6 +151,25 @@ Setiap halaman yang memuat data dari API harus menampilkan empat keadaan dengan 
 | Berhasil | Data                                                 | slot default |
 
 Untuk form: tombol kirim memakai `:loading`, pesan dari 422 tampil di bawah kolom yang salah (`fieldErrors.kolom`), dan hasil sukses atau gagal diberitahukan lewat toast.
+
+### Nonaktif dan loading
+
+Warna dan perilakunya diatur di satu tempat: `BaseButton`, yang dipakai `AppButton`, `IconButton`, dan item menu. Jangan menulis gaya `:disabled` sendiri.
+
+| Keadaan                                       | Yang dilakukan                                                                      |
+| --------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Isian belum lengkap atau salah                | Tombol kirim tetap aktif. Saat ditekan, tampilkan galat dan fokus ke isian pertama  |
+| Belum ada perubahan, batas tercapai, di ujung | `disabled` dengan `disabled-reason`. Tombol tetap bisa difokus dan alasannya dibaca |
+| Sedang mengirim                               | `loading` di tombol yang ditekan, tombol lain `disabled`, isian di dalam `FormLock` |
+| Peran tidak berhak atau aksinya tidak relevan | Sembunyikan dengan `v-if`                                                           |
+| Isi terkunci tapi perlu dibaca                | Tampilkan sebagai bacaan dengan pemberitahuan                                       |
+| Jaringan atau server gagal                    | Tombol aktif lagi, isian tidak hilang, pesan galat tampil                           |
+
+- `useFormState({ dirty })` untuk satu form: `run('save', simpan)`, `isRunning('save')`, `submitting`, dan `saveReason`. Panggilan kedua diabaikan selama yang pertama berjalan.
+- `useRowActions()` untuk daftar: status sibuk per baris, jadi satu baris tidak mengunci baris lain.
+- `ActionMenu` dan `AppModal` menerima `busy`. Dialog yang sibuk tidak bisa ditutup.
+- `providePendingUploads()` di editor supaya tombol simpan menunggu unggahan gambar.
+- Status nonaktif bukan pengaman. Backend tetap menolak aksi yang tidak diizinkan.
 
 ## Teks antarmuka
 

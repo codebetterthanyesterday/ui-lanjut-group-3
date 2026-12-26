@@ -1,7 +1,8 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
+import BaseButton from '@/components/BaseButton.vue'
 
 /**
  * Editor daftar skill berbentuk chip dengan tingkat penguasaan (0-100) atau tag teks biasa.
@@ -23,6 +24,11 @@ const emit = defineEmits(['update:modelValue'])
 // Skill baru mulai dari 80; tingkatnya langsung bisa digeser di barisnya.
 const DEFAULT_LEVEL = 80
 const draftName = ref('')
+const fullReason = computed(() =>
+  props.modelValue.length >= props.maxItems
+    ? `Maksimal ${props.maxItems} item. Hapus satu untuk menambah.`
+    : '',
+)
 const localNotice = ref('')
 
 function clampLevel(val) {
@@ -38,10 +44,12 @@ function itemName(item) {
 function addChip() {
   localNotice.value = ''
   const name = draftName.value.trim()
-  if (!name) return
-
-  if (props.modelValue.length >= props.maxItems) {
-    localNotice.value = `Maksimal ${props.maxItems} item.`
+  if (fullReason.value) {
+    localNotice.value = fullReason.value
+    return
+  }
+  if (!name) {
+    localNotice.value = 'Ketik namanya dulu, lalu tekan Tambah.'
     return
   }
 
@@ -137,24 +145,24 @@ function errorFor(index) {
         </span>
         <span class="item-acts">
           <template v-if="editable">
-            <button
-              type="button"
+            <BaseButton
               class="rm"
+              disabled-reason="Sudah di urutan paling atas."
               :disabled="index === 0"
               :aria-label="'Naikkan ' + itemName(item)"
               @click="move(index, -1)"
             >
               <AppIcon name="chevU" :size="16" />
-            </button>
-            <button
-              type="button"
+            </BaseButton>
+            <BaseButton
               class="rm"
+              disabled-reason="Sudah di urutan paling bawah."
               :disabled="index === modelValue.length - 1"
               :aria-label="'Turunkan ' + itemName(item)"
               @click="move(index, 1)"
             >
               <AppIcon name="chevD" :size="16" />
-            </button>
+            </BaseButton>
           </template>
           <button
             type="button"
@@ -179,7 +187,15 @@ function errorFor(index) {
         :aria-label="addLabel"
         @keydown.enter.prevent="addChip"
       />
-      <AppButton variant="soft" size="sm" icon="plus" @click="addChip">Tambah</AppButton>
+      <AppButton
+        variant="soft"
+        size="sm"
+        icon="plus"
+        :disabled="Boolean(fullReason)"
+        :disabled-reason="fullReason"
+        @click="addChip"
+        >Tambah</AppButton
+      >
     </div>
 
     <p v-if="localNotice" class="add-note" role="status">{{ localNotice }}</p>
@@ -290,9 +306,8 @@ output {
   color: var(--color-ink);
 }
 
-.rm:disabled {
-  opacity: 0.3;
-  cursor: not-allowed;
+.rm:is(:disabled, [aria-disabled='true']) {
+  color: var(--disabled-icon);
 }
 
 .chip-err {

@@ -478,9 +478,13 @@
   translate: 18px;
 }
 
-.admin-layout .switch:disabled {
-  opacity: 0.5;
+.admin-layout .switch:is(:disabled, [aria-disabled='true']) {
   cursor: not-allowed;
+}
+
+.admin-layout .switch:is(:disabled, [aria-disabled='true'])::after {
+  background: var(--disabled-bg);
+  box-shadow: inset 0 0 0 1.5px var(--disabled-icon);
 }
 
 .admin-layout .switch:focus-visible {
@@ -502,18 +506,13 @@
   color: var(--color-muted);
 }
 
-.admin-layout .iconbtn:is(:hover, [aria-expanded='true']) {
+.admin-layout .iconbtn:is(:hover, [aria-expanded='true']):not(:disabled, [aria-disabled='true']) {
   background: var(--panel-hover);
   color: var(--color-ink);
 }
 
 .admin-layout .iconbtn:focus-visible {
   border-radius: 50%;
-}
-
-.admin-layout .iconbtn:disabled {
-  opacity: 0.3;
-  cursor: not-allowed;
 }
 
 /* ---------- Tab saringan (CategoryFilter) ---------- */
@@ -580,7 +579,7 @@
   cursor: pointer;
 }
 
-:is(.action-menu, .more-list) > :is(a, button):hover {
+:is(.action-menu, .more-list) > :is(a, button):not(:disabled, [aria-disabled='true']):hover {
   background: var(--panel-hover);
 }
 
@@ -589,13 +588,17 @@
   border-radius: 11px;
 }
 
-:is(.action-menu, .more-list) > button:disabled {
-  opacity: 0.35;
+:is(.action-menu, .more-list) > .danger {
+  color: var(--color-danger);
+}
+
+:is(.action-menu, .more-list) > :is(a, button):is(:disabled, [aria-disabled='true']) {
+  color: var(--disabled-ink);
   cursor: not-allowed;
 }
 
-:is(.action-menu, .more-list) > .danger {
-  color: var(--color-danger);
+:is(.action-menu, .more-list) > :is(:disabled, [aria-disabled='true']) > svg {
+  color: var(--disabled-icon);
 }
 
 :is(.action-menu, .more-list) > hr {
@@ -721,7 +724,7 @@ body:has(.admin-layout) .scrim .sb2 {
   }
 
   /* Tombol tambah cukup ikon; teksnya tetap dibaca pembaca layar. */
-  .admin-layout .ahead .btn:has(svg) {
+  .admin-layout .ahead .btn:has(svg, .spin) {
     width: 44px;
     min-height: 44px;
     padding: 0;

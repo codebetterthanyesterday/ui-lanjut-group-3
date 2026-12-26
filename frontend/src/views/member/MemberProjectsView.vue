@@ -2,9 +2,11 @@
 /** Proyek saya: semua proyek yang diketuai atau diikuti, dan tampilannya di profil publik. */
 import { computed, onMounted, ref } from 'vue'
 import AppButton from '@/components/AppButton.vue'
+import BaseButton from '@/components/BaseButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import CategoryFilter from '@/components/CategoryFilter.vue'
 import FormField from '@/components/FormField.vue'
+import FormLock from '@/components/FormLock.vue'
 import MediaImage from '@/components/MediaImage.vue'
 import ProjectArt from '@/components/ProjectArt.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
@@ -12,6 +14,7 @@ import UiState from '@/components/UiState.vue'
 import ActionMenu from '@/components/admin/ActionMenu.vue'
 import CollapseSection from '@/components/admin/CollapseSection.vue'
 import { apiFetch } from '@/composables/useApi'
+import { useFormState } from '@/composables/useFormState'
 import { useToast } from '@/composables/useToast'
 import { projectState } from '@/utils/teamProject'
 
@@ -29,7 +32,8 @@ const projects = ref(null)
 const shown = ref([])
 const proposals = ref([])
 const error = ref('')
-const busy = ref(false)
+const { submitting, isRunning, run } = useFormState()
+const WAIT = 'Tunggu perubahan sebelumnya selesai disimpan.'
 const filter = ref('all')
 const openProject = ref(null)
 const openProposals = ref(false)
@@ -63,6 +67,17 @@ const describe = (p) =>
     .filter(Boolean)
     .join(' · ')
 
+// Isian tiap proyek dibandingkan dengan yang terakhir tersimpan.
+const saved = ref({})
+const snapshot = (p) =>
+  JSON.stringify([p.contribution || '', Boolean(p.visible), Boolean(p.personal_featured)])
+const remember = (p) => (saved.value[p.id] = snapshot(p))
+const unchanged = (p) => saved.value[p.id] === snapshot(p)
+const saveBlock = (p) => {
+  if (submitting.value) return WAIT
+  return unchanged(p) ? 'Belum ada perubahan untuk disimpan.' : ''
+}
+
 async function load() {
   error.value = ''
   try {
@@ -73,6 +88,7 @@ async function load() {
     shown.value = profile.projects
     proposals.value = profile.proposals
     projects.value = team.data
+    profile.projects.forEach(remember)
   } catch (err) {
     error.value = err.message
   }
@@ -87,14 +103,22 @@ const ordered = computed(() =>
 )
 const canSwap = (a, b) => Boolean(a && b && a.personal_featured === b.personal_featured)
 
-async function move(from, to) {
-  if (busy.value || !canSwap(ordered.value[from], ordered.value[to])) return
+/** Kenapa proyek ini tidak bisa digeser ke posisi `to`. */
+function moveBlock(index, to) {
+  if (submitting.value) return WAIT
+  if (canSwap(ordered.value[index], ordered.value[to])) return ''
+  if (!ordered.value[to]) return `Sudah di urutan ${to < 0 ? 'pertama' : 'terakhir'}.`
+  return 'Proyek unggulan selalu tampil lebih dulu dari yang lain.'
+}
+
+const move = (from, to) => (moveBlock(from, to) ? undefined : run('order', () => reorder(from, to)))
+
+async function reorder(from, to) {
   const next = [...ordered.value]
   next.splice(to, 0, ...next.splice(from, 1))
   const changed = next.filter((project, index) => project.personal_order !== index)
   const before = changed.map((project) => project.personal_order)
   next.forEach((project, index) => (project.personal_order = index))
-  busy.value = true
   try {
     for (const project of changed) {
       await apiFetch('/member/projects/' + project.id, {
@@ -106,21 +130,21 @@ async function move(from, to) {
   } catch (err) {
     changed.forEach((project, index) => (project.personal_order = before[index]))
     toast(err.payload?.message || err.message, { bad: true })
-  } finally {
-    busy.value = false
   }
 }
 
-async function saveContribution(project) {
-  if (busy.value) return
-  busy.value = true
+function saveContribution(project) {
+  if (saveBlock(project)) return toast(saveBlock(project))
+  return run(project.id, () => sendContribution(project))
+}
+
+async function sendContribution(project) {
   try {
     await apiFetch('/member/projects/' + project.id, { method: 'PATCH', body: project })
+    remember(project)
     toast('Kontribusi disimpan')
   } catch (err) {
     toast(err.payload?.message || err.message, { bad: true })
-  } finally {
-    busy.value = false
   }
 }
 </script>
@@ -194,21 +218,25 @@ async function saveContribution(project) {
                 </span>
                 <AppIcon name="chevD" :size="18" class="chev" />
               </button>
-              <ActionMenu v-if="ordered.length > 1" :label="`Urutan ${p.title}`">
-                <button
-                  type="button"
-                  :disabled="busy || !canSwap(p, ordered[index - 1])"
+              <ActionMenu
+                v-if="ordered.length > 1"
+                :label="`Urutan ${p.title}`"
+                :busy="isRunning('order')"
+              >
+                <BaseButton
+                  :disabled="Boolean(moveBlock(index, index - 1))"
+                  :disabled-reason="moveBlock(index, index - 1)"
                   @click="move(index, index - 1)"
                 >
                   <AppIcon name="chevU" :size="18" />Naikkan urutan
-                </button>
-                <button
-                  type="button"
-                  :disabled="busy || !canSwap(p, ordered[index + 1])"
+                </BaseButton>
+                <BaseButton
+                  :disabled="Boolean(moveBlock(index, index + 1))"
+                  :disabled-reason="moveBlock(index, index + 1)"
                   @click="move(index, index + 1)"
                 >
                   <AppIcon name="chevD" :size="18" />Turunkan urutan
-                </button>
+                </BaseButton>
               </ActionMenu>
             </div>
             <form
@@ -216,38 +244,46 @@ async function saveContribution(project) {
               class="stack-form"
               @submit.prevent="saveContribution(p)"
             >
-              <FormField v-slot="{ id }" label="Kontribusi saya">
-                <input
-                  :id="id"
-                  v-model="p.contribution"
-                  class="inp"
-                  maxlength="100"
-                  placeholder="Contoh: Frontend dan integrasi API"
-                />
-              </FormField>
-              <label class="switch-line">
-                <button
-                  type="button"
-                  class="switch"
-                  role="switch"
-                  :aria-checked="Boolean(p.visible)"
-                  aria-label="Tampil di profil"
-                  @click="p.visible = !p.visible"
-                ></button>
-                Tampil di profil
-              </label>
-              <label class="switch-line">
-                <button
-                  type="button"
-                  class="switch"
-                  role="switch"
-                  :aria-checked="Boolean(p.personal_featured)"
-                  aria-label="Unggulan saya"
-                  @click="p.personal_featured = !p.personal_featured"
-                ></button>
-                Unggulan saya
-              </label>
-              <AppButton type="submit" :loading="busy">Simpan kontribusi</AppButton>
+              <FormLock :locked="isRunning(p.id)">
+                <FormField v-slot="{ id }" label="Kontribusi saya">
+                  <input
+                    :id="id"
+                    v-model="p.contribution"
+                    class="inp"
+                    maxlength="100"
+                    placeholder="Contoh: Frontend dan integrasi API"
+                  />
+                </FormField>
+                <label class="switch-line">
+                  <button
+                    type="button"
+                    class="switch"
+                    role="switch"
+                    :aria-checked="Boolean(p.visible)"
+                    aria-label="Tampil di profil"
+                    @click="p.visible = !p.visible"
+                  ></button>
+                  Tampil di profil
+                </label>
+                <label class="switch-line">
+                  <button
+                    type="button"
+                    class="switch"
+                    role="switch"
+                    :aria-checked="Boolean(p.personal_featured)"
+                    aria-label="Unggulan saya"
+                    @click="p.personal_featured = !p.personal_featured"
+                  ></button>
+                  Unggulan saya
+                </label>
+              </FormLock>
+              <AppButton
+                type="submit"
+                :loading="isRunning(p.id)"
+                :disabled="Boolean(saveBlock(p))"
+                :disabled-reason="saveBlock(p)"
+                >Simpan kontribusi</AppButton
+              >
             </form>
           </li>
         </ul>
@@ -327,7 +363,7 @@ async function saveContribution(project) {
   padding: 4px 22px 24px;
 }
 
-.stack-form > .field {
+.stack-form .field {
   width: 100%;
 }
 

@@ -8,9 +8,11 @@ import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import AppModal from '@/components/AppModal.vue'
 import FormField from '@/components/FormField.vue'
+import FormLock from '@/components/FormLock.vue'
 import MemberAvatar from '@/components/MemberAvatar.vue'
 import ActionMenu from '@/components/admin/ActionMenu.vue'
 import { apiFetch } from '@/composables/useApi'
+import { useFormState } from '@/composables/useFormState'
 import { useToast } from '@/composables/useToast'
 
 const props = defineProps({ project: { type: Object, required: true } })
@@ -20,7 +22,8 @@ const { toast } = useToast()
 const colleagues = ref(null)
 const invite = reactive({ member_id: null, contribution: '' })
 const errors = ref({})
-const busy = ref(false)
+const { submitting: busy, isRunning, run: track } = useFormState()
+const colleaguesError = ref('')
 const confirming = ref(null)
 
 const base = computed(() => `/member/team-projects/${props.project.id}`)
@@ -32,13 +35,15 @@ const candidates = computed(() => {
   return (colleagues.value ?? []).filter((m) => !taken.includes(m.id))
 })
 
-onMounted(async () => {
+async function loadColleagues() {
+  colleaguesError.value = ''
   try {
     colleagues.value = (await apiFetch('/member/colleagues')).data
   } catch (err) {
-    toast(err.message, { bad: true })
+    colleaguesError.value = err.message
   }
-})
+}
+onMounted(loadColleagues)
 
 const offered = (member) => member.id === props.project.next_lead?.id
 function statusOf(member) {
@@ -46,9 +51,9 @@ function statusOf(member) {
   return { invited: 'Menunggu jawaban', declined: 'Menolak' }[member.status] ?? ''
 }
 
-async function run(path, method, body, message) {
-  if (busy.value) return false
-  busy.value = true
+const run = (name, ...request) => track(name, () => sendRequest(...request))
+
+async function sendRequest(path, method, body, message) {
   errors.value = {}
   try {
     const { data } = await apiFetch(base.value + path, { method, body })
@@ -59,8 +64,6 @@ async function run(path, method, body, message) {
     errors.value = err.fieldErrors ?? {}
     toast(err.payload?.message || err.message, { bad: true })
     return false
-  } finally {
-    busy.value = false
   }
 }
 
@@ -70,12 +73,14 @@ async function send() {
     return
   }
   const body = { member_id: invite.member_id, contribution: invite.contribution.trim() || null }
-  if (await run('/members', 'POST', body, 'Undangan dikirim'))
+  if (await run('invite', '/members', 'POST', body, 'Undangan dikirim'))
     Object.assign(invite, { member_id: null, contribution: '' })
 }
 
-const remove = (member, message) => run(`/members/${member.id}`, 'DELETE', undefined, message)
-const offer = (id, message) => run('/transfer', 'PUT', { member_id: id }, message)
+const remove = (member, message) =>
+  run(member.id, `/members/${member.id}`, 'DELETE', undefined, message)
+const offer = (member, id, message) =>
+  run(member.id, '/transfer', 'PUT', { member_id: id }, message)
 
 const CONFIRM = {
   remove: {
@@ -90,7 +95,7 @@ const CONFIRM = {
     text: 'Kamu tetap ketua sampai tawaran ini diterima. Setelah itu kamu menjadi kontributor.',
     button: 'Tawarkan',
     variant: 'primary',
-    action: (member) => offer(member.id, 'Tawaran dikirim'),
+    action: (member) => offer(member, member.id, 'Tawaran dikirim'),
   },
 }
 const dialog = computed(() => confirming.value && CONFIRM[confirming.value.kind])
@@ -111,8 +116,16 @@ async function confirm() {
           <small>{{ member.contribution || member.role }}</small>
           <small v-if="statusOf(member)" class="answer">{{ statusOf(member) }}</small>
         </span>
-        <ActionMenu :label="`Aksi untuk ${member.name}`" :disabled="busy">
-          <button v-if="offered(member)" type="button" @click="offer(null, 'Tawaran dibatalkan')">
+        <ActionMenu
+          :label="`Aksi untuk ${member.name}`"
+          :busy="isRunning(member.id)"
+          :disabled="busy"
+        >
+          <button
+            v-if="offered(member)"
+            type="button"
+            @click="offer(member, null, 'Tawaran dibatalkan')"
+          >
             <AppIcon name="x" :size="18" />Batalkan tawaran
           </button>
           <button
@@ -146,56 +159,71 @@ async function confirm() {
     </ul>
 
     <div v-if="candidates.length" class="invite">
-      <FormField
-        v-slot="{ id, invalid, describedBy }"
-        label="Undang anggota"
-        :error="errors.member_id"
-      >
-        <select
-          :id="id"
-          v-model="invite.member_id"
-          class="inp"
-          :aria-invalid="invalid"
-          :aria-describedby="describedBy"
+      <FormLock :locked="isRunning('invite')">
+        <FormField
+          v-slot="{ id, invalid, describedBy }"
+          label="Undang anggota"
+          :error="errors.member_id"
         >
-          <option :value="null">Pilih anggota</option>
-          <option v-for="member in candidates" :key="member.id" :value="member.id">
-            {{ member.name }}
-          </option>
-        </select>
-      </FormField>
-      <FormField
-        v-slot="{ id, invalid, describedBy }"
-        label="Perannya di proyek"
-        :error="errors.contribution"
+          <select
+            :id="id"
+            v-model="invite.member_id"
+            class="inp"
+            :aria-invalid="invalid"
+            :aria-describedby="describedBy"
+          >
+            <option :value="null">Pilih anggota</option>
+            <option v-for="member in candidates" :key="member.id" :value="member.id">
+              {{ member.name }}
+            </option>
+          </select>
+        </FormField>
+        <FormField
+          v-slot="{ id, invalid, describedBy }"
+          label="Perannya di proyek"
+          :error="errors.contribution"
+        >
+          <!-- Enter mengundang; tanpa ini formulir isi proyek di luarnya ikut terkirim. -->
+          <input
+            :id="id"
+            v-model="invite.contribution"
+            class="inp"
+            maxlength="100"
+            placeholder="Contoh: API dan basis data"
+            :aria-invalid="invalid"
+            :aria-describedby="describedBy"
+            @keydown.enter.prevent="send"
+          />
+        </FormField>
+      </FormLock>
+      <AppButton
+        variant="soft"
+        icon="send"
+        :loading="isRunning('invite')"
+        :disabled="busy"
+        @click="send"
+        >Undang</AppButton
       >
-        <!-- Enter mengundang; tanpa ini formulir isi proyek di luarnya ikut terkirim. -->
-        <input
-          :id="id"
-          v-model="invite.contribution"
-          class="inp"
-          maxlength="100"
-          placeholder="Contoh: API dan basis data"
-          :aria-invalid="invalid"
-          :aria-describedby="describedBy"
-          @keydown.enter.prevent="send"
-        />
-      </FormField>
-      <AppButton variant="soft" icon="send" :loading="busy" @click="send">Undang</AppButton>
       <p class="hint">Namanya tampil di situs setelah undangan diterima.</p>
     </div>
     <p v-else-if="colleagues" class="hint">
       Tidak ada anggota lain yang bisa diundang. Hanya anggota yang punya akun yang tampil di sini.
     </p>
 
+    <p v-if="colleaguesError" class="hint" role="alert">
+      Daftar anggota gagal dimuat.
+      <button type="button" class="text-button" @click="loadColleagues">Coba lagi</button>
+    </p>
+
     <AppModal
       :open="Boolean(dialog)"
       :title="dialog?.title(confirming.member.name)"
+      :busy="busy"
       @close="confirming = null"
     >
       <p class="sb2">{{ dialog?.text }}</p>
       <template #footer>
-        <AppButton variant="ghost" @click="confirming = null">Batal</AppButton>
+        <AppButton variant="ghost" :disabled="busy" @click="confirming = null">Batal</AppButton>
         <AppButton :variant="dialog?.variant" :loading="busy" @click="confirm">
           {{ dialog?.button }}
         </AppButton>

@@ -5,6 +5,7 @@ import { routes } from '@/router/routes'
 import { setAuthToken } from '@/composables/useApi'
 import { resetPageContent } from '@/composables/usePageContent'
 import { resetMessagesState, useMessages } from '@/composables/useMessages'
+import { useToast } from '@/composables/useToast'
 import MessagesView from '../MessagesView.vue'
 
 const json = (status, body) =>
@@ -135,5 +136,59 @@ describe('Admin MessagesView', () => {
     const wrapper = await mountInbox()
     expect(wrapper.text()).toContain('Gagal memuat kotak pesan')
     expect(wrapper.text()).toContain('Coba lagi')
+  })
+
+  it('balasan yang sedang dikirim tidak mengunci atau menghapus isian pesan lain', async () => {
+    let answer
+    const open = { ...INITIAL_MESSAGES[1], status: 'read', reply: null }
+    fetch.mockImplementation((url, init) => {
+      const target = String(url)
+      if (target.endsWith('/reply')) return new Promise((resolve) => (answer = resolve))
+      if (init?.method === 'PATCH')
+        return Promise.resolve(json(200, { data: { ...INITIAL_MESSAGES[0], status: 'read' } }))
+      if (target.endsWith('/admin/messages'))
+        return Promise.resolve(json(200, { data: [INITIAL_MESSAGES[0], open] }))
+      return Promise.resolve(json(200, { data: { key: 'global', content: {} } }))
+    })
+    const wrapper = await mountInbox()
+    const send = () => wrapper.find('.reply-form button[type="submit"]')
+    await wrapper.findAll('.msg-row')[0].trigger('click')
+    await flushPromises()
+    await wrapper.find('#reply-body').setValue('Balasan untuk Laras')
+    await wrapper.find('.reply-form').trigger('submit')
+    await flushPromises()
+    expect(send().attributes('aria-busy')).toBe('true')
+
+    await wrapper.findAll('.msg-row')[1].trigger('click')
+    expect(send().attributes('aria-busy')).toBeUndefined()
+    await wrapper.find('#reply-body').setValue('Balasan untuk Andre')
+
+    answer(json(200, { data: { ...INITIAL_MESSAGES[0], status: 'replied', reply: 'x' } }))
+    await flushPromises()
+    expect(wrapper.find('#reply-body').element.value).toBe('Balasan untuk Andre')
+  })
+
+  it('409: menampilkan alasan server lalu memuat ulang daftar', async () => {
+    const reason = 'Pesan ini sudah dibalas. Muat ulang untuk melihat balasannya.'
+    fetch.mockImplementation((url, init) => {
+      const target = String(url)
+      if (target.endsWith('/reply')) return Promise.resolve(json(409, { message: reason }))
+      if (init?.method === 'PATCH')
+        return Promise.resolve(json(200, { data: { ...INITIAL_MESSAGES[0], status: 'read' } }))
+      if (target.endsWith('/admin/messages'))
+        return Promise.resolve(json(200, { data: INITIAL_MESSAGES }))
+      return Promise.resolve(json(200, { data: { key: 'global', content: {} } }))
+    })
+    useToast().toasts.value = []
+    const wrapper = await mountInbox()
+    await wrapper.findAll('.msg-row')[0].trigger('click')
+    await flushPromises()
+    await wrapper.find('#reply-body').setValue('Balasan untuk Laras')
+    await wrapper.find('.reply-form').trigger('submit')
+    await flushPromises()
+
+    expect(useToast().toasts.value[0]).toMatchObject({ text: reason, bad: true })
+    const loads = fetch.mock.calls.filter(([url]) => String(url).endsWith('/admin/messages'))
+    expect(loads).toHaveLength(2)
   })
 })

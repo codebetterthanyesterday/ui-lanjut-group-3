@@ -76,7 +76,7 @@ describe('PageEditorView', () => {
       const { wrapper } = await mountView(PageEditorView, `/admin/pages/${key}`, { pageKey: key })
 
       expect(wrapper.find('h1').text()).toBe(page.label)
-      const legends = wrapper.findAll('legend').map((legend) => legend.text())
+      const legends = wrapper.findAll('.fields').map((legend) => legend.attributes('aria-label'))
       for (const section of Object.values(page.sections)) expect(legends).toContain(section.label)
       for (const [name, section] of Object.entries(page.sections)) {
         for (const field of Object.keys(section.fields)) {
@@ -99,7 +99,7 @@ describe('PageEditorView', () => {
     const lead = wrapper.find('[data-path="hero.title_lead"] input')
     expect(lead.element.value).toBe('Halo')
     const save = wrapper.find('button[type="submit"]')
-    expect(save.attributes('disabled')).toBeDefined()
+    expect(save.attributes('aria-disabled')).toBeDefined()
 
     await wrapper.find('[data-path="hero.lede"] textarea').setValue('Pembuka baru')
     expect(wrapper.text()).toContain('Belum disimpan')
@@ -147,8 +147,11 @@ describe('PageEditorView', () => {
     })
     const { wrapper } = await mountView(PageEditorView, '/admin/pages/home', { pageKey: 'home' })
 
-    const publish = () => wrapper.findAll('button').find((b) => b.text() === 'Terbitkan')
-    expect(publish().attributes('disabled')).toBeDefined()
+    const publish = () =>
+      wrapper
+        .findAll('button')
+        .find((b) => b.find('.lbl').exists() && b.find('.lbl').text() === 'Terbitkan')
+    expect(publish().attributes('aria-disabled')).toBeDefined()
     await wrapper.find('[data-path="hero.lede"] textarea').setValue('Terbit baru')
     await publish().trigger('click')
     expect(calls.some((call) => call.method === 'POST')).toBe(false)
@@ -161,6 +164,34 @@ describe('PageEditorView', () => {
     ])
     expect(useToast().toasts.value.at(-1).text).toContain('Beranda diterbitkan')
     expect(wrapper.find('.editor-bar').text()).toContain('Terbit')
+  })
+
+  it('Terbitkan yang ditekan menampilkan proses dari simpan sampai terbit, isian terkunci', async () => {
+    const pending = []
+    fetch.mockImplementation((url, { method = 'GET' } = {}) =>
+      method === 'GET'
+        ? Promise.resolve(json(200, { data: record('home') }))
+        : new Promise((resolve) => pending.push([method, resolve])),
+    )
+    const { wrapper } = await mountView(PageEditorView, '/admin/pages/home', { pageKey: 'home' })
+    const button = (label) =>
+      wrapper.findAll('.editor-bar .btn').find((item) => item.find('.lbl').text().startsWith(label))
+    await wrapper.find('[data-path="hero.lede"] textarea').setValue('Terbit baru')
+    await button('Terbitkan').trigger('click')
+    document.querySelector('.confirm-publish').click()
+    await flushPromises()
+
+    expect(pending.map(([method]) => method)).toEqual(['PUT'])
+    expect(button('Terbitkan').attributes('aria-busy')).toBe('true')
+    expect(button('Simpan draf').attributes('aria-busy')).toBeUndefined()
+    expect(wrapper.find('.form-lock').element.disabled).toBe(true)
+
+    pending[0][1](json(500, {}))
+    await flushPromises()
+    expect(pending).toHaveLength(1)
+    expect(button('Terbitkan').attributes('aria-busy')).toBeUndefined()
+    // Galat server bukan salah isian, jadi pesannya tidak menyuruh memeriksa isian.
+    expect(useToast().toasts.value.at(-1).text).not.toContain('Periksa kembali isian')
   })
 
   it('Buang draf menghapus draf dan mengembalikan isian ke versi terbit', async () => {
@@ -472,14 +503,17 @@ describe('PageEditorView', () => {
       expect(document.querySelector('#schedule-preview').textContent).toContain(
         'Waktu terbit harus setelah sekarang.',
       )
-      expect(document.querySelector('.confirm-schedule').disabled).toBe(true)
+      // Tetap bisa ditekan: fokus pindah ke isian yang perlu diperbaiki, tidak ada yang dikirim.
+      document.querySelector('.confirm-schedule').click()
+      await flushPromises()
+      expect(document.activeElement.id).toBe('schedule-at')
       expect(calls.some((c) => c.path.endsWith('/schedule'))).toBe(false)
     })
 
     it('Jadwalkan nonaktif bila tidak ada draf maupun perubahan', async () => {
       routeSchedule({ draft: null })
       const { wrapper } = await mountView(PageEditorView, '/admin/pages/home', { pageKey: 'home' })
-      expect(wrapper.find('.open-schedule').attributes('disabled')).toBeDefined()
+      expect(wrapper.find('.open-schedule').attributes('aria-disabled')).toBeDefined()
     })
 
     it('Batalkan jadwal menghapus jadwal; status kembali Ada draf', async () => {

@@ -12,9 +12,13 @@ import { defineAsyncComponent } from 'vue'
 import EditorSkeleton from './rich-text/EditorSkeleton.vue'
 import PlainMarkdown from './rich-text/PlainMarkdown.vue'
 import { editorProps } from './rich-text/props'
+import { useFormLock } from '@/composables/useFormLock'
 
 defineProps(editorProps)
 defineEmits(['update:modelValue'])
+
+// Area tulis bukan input, jadi tidak ikut terkunci oleh <fieldset disabled>.
+const locked = useFormLock()
 
 const EditorCore = defineAsyncComponent({
   loader: () => import('./rich-text/EditorCore.vue').catch(() => PlainMarkdown),
@@ -24,5 +28,9 @@ const EditorCore = defineAsyncComponent({
 </script>
 
 <template>
-  <EditorCore v-bind="$props" @update:model-value="$emit('update:modelValue', $event)" />
+  <EditorCore
+    v-bind="$props"
+    :disabled="disabled || locked"
+    @update:model-value="$emit('update:modelValue', $event)"
+  />
 </template>

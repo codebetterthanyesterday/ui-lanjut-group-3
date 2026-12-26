@@ -5,10 +5,13 @@
  * dan menu tidak pernah terpotong oleh wadahnya. JavaScript hanya menghitung posisinya.
  *
  * Props : label (nama aksesibel pemicu), icon, align ('end' | 'start')
- * Slot  : trigger (isi tombol pemicu), default (tombol/tautan aksi)
+ *         busy (aksi baris sedang berjalan: pemicu menampilkan spinner)
+ * Slot  : trigger (isi tombol pemicu), default (tombol/tautan aksi). Item yang nonaktif tapi perlu alasan
+ *         memakai BaseButton, sehingga tetap bisa dicapai panah keyboard.
  */
 import { ref, useId } from 'vue'
 import AppIcon from '@/components/AppIcon.vue'
+import BaseButton from '@/components/BaseButton.vue'
 
 defineOptions({ inheritAttrs: false })
 const props = defineProps({
@@ -17,6 +20,8 @@ const props = defineProps({
   align: { type: String, default: 'end' },
   triggerClass: { type: String, default: 'iconbtn' },
   disabled: { type: Boolean, default: false },
+  disabledReason: { type: String, default: '' },
+  busy: { type: Boolean, default: false },
 })
 
 const GAP = 6
@@ -27,7 +32,7 @@ const menu = ref(null)
 const open = ref(false)
 
 function place() {
-  const from = trigger.value.getBoundingClientRect()
+  const from = trigger.value.$el.getBoundingClientRect()
   const { offsetWidth: width, offsetHeight: height } = menu.value
   const left = props.align === 'end' ? from.right - width : from.left
   const below = from.bottom + GAP
@@ -52,6 +57,7 @@ function close() {
 
 /** Panah bawah dari pemicu: buka menu lalu masuk ke aksi pertama. */
 function enter(event) {
+  if (props.disabled || props.busy) return
   if (!open.value) menu.value.showPopover?.()
   onArrow(event, 1)
 }
@@ -68,19 +74,21 @@ defineExpose({ close })
 </script>
 
 <template>
-  <button
+  <BaseButton
     ref="trigger"
-    type="button"
     v-bind="$attrs"
     :class="triggerClass"
     :popovertarget="id"
     :aria-label="label"
     :aria-expanded="open"
     :disabled="disabled"
+    :disabled-reason="disabledReason"
+    :loading="busy"
     @keydown.down.prevent="enter"
   >
-    <slot name="trigger"><AppIcon :name="icon" :stroke-width="3" /></slot>
-  </button>
+    <span v-if="busy" class="spinner" aria-hidden="true"></span>
+    <slot v-else name="trigger"><AppIcon :name="icon" :stroke-width="3" /></slot>
+  </BaseButton>
   <div
     :id="id"
     ref="menu"

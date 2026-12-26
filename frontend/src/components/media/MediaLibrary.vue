@@ -20,6 +20,8 @@ import {
 import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import AppModal from '@/components/AppModal.vue'
+import BaseButton from '@/components/BaseButton.vue'
+import IconButton from '@/components/IconButton.vue'
 import MediaImage from '@/components/MediaImage.vue'
 import CategoryFilter from '@/components/CategoryFilter.vue'
 import FilterBar from '@/components/admin/FilterBar.vue'
@@ -27,6 +29,7 @@ import UiState from '@/components/UiState.vue'
 import ImageEditor from './ImageEditor.vue'
 import MediaDetail from './MediaDetail.vue'
 import { useImageEdit } from '@/composables/useImageEdit'
+import { useRowActions } from '@/composables/useRowActions'
 import { useMediaLibrary } from '@/composables/useMediaLibrary'
 import { fitForUpload } from '@/utils/imageCanvas'
 import { useTouch } from '@/composables/useTouch'
@@ -68,7 +71,8 @@ const deleteTargets = ref([])
 const deleting = ref(false)
 /** Yang ditolak server: [{ media, message, usages, can_force }]. */
 const rejected = ref([])
-const restoring = ref(0)
+const { isBusy, run: runRow } = useRowActions()
+const UPLOAD_WAIT = 'Tunggu unggahan selesai atau batalkan dulu.'
 let nextId = 0
 let disposed = false
 let controller = null
@@ -146,11 +150,16 @@ const imageEdit = useImageEdit(props.endpoint, (media, { replace }) => {
 })
 const { editing, busy: editBusy, error: editError } = imageEdit
 
+const openingEditor = ref(false)
 async function openEditor(media) {
+  if (openingEditor.value) return
+  openingEditor.value = true
   try {
     await imageEdit.open(media)
   } catch (err) {
     toast(err.message, { bad: true })
+  } finally {
+    openingEditor.value = false
   }
 }
 
@@ -348,16 +357,15 @@ function closeDelete() {
 }
 
 async function restore(media) {
-  if (restoring.value) return
-  restoring.value = media.id
+  if (isBusy(media.id)) return
   try {
-    await apiFetch(`${props.endpoint}/${media.id}/restore`, { method: 'POST' })
+    await runRow(media.id, () =>
+      apiFetch(`${props.endpoint}/${media.id}/restore`, { method: 'POST' }),
+    )
     library.drop([media.id])
     toast(`${media.original_name} dipulihkan`)
   } catch (err) {
     toast(err.payload?.message || err.message, { bad: true })
-  } finally {
-    restoring.value = 0
   }
 }
 
@@ -397,7 +405,12 @@ const statusLabel = {
   <section class="page media-page">
     <header class="ahead">
       <h1>Media</h1>
-      <AppButton icon="upload" :disabled="uploading || deleting" @click="picker?.click()">
+      <AppButton
+        icon="upload"
+        :disabled="uploading || deleting"
+        :disabled-reason="uploading ? UPLOAD_WAIT : ''"
+        @click="picker?.click()"
+      >
         Pilih berkas
       </AppButton>
     </header>
@@ -447,6 +460,7 @@ const statusLabel = {
           variant="ghost"
           size="sm"
           :disabled="uploading"
+          :disabled-reason="UPLOAD_WAIT"
           @click="clearFinished"
           >Bersihkan yang berhasil</AppButton
         >
@@ -483,15 +497,14 @@ const statusLabel = {
                 : statusLabel[item.status]
             }}
           </span>
-          <button
-            type="button"
-            class="iconbtn"
-            :aria-label="`Keluarkan ${item.file.name} dari antrean`"
+          <IconButton
+            icon="x"
+            :size="18"
+            :label="`Keluarkan ${item.file.name} dari antrean`"
             :disabled="uploading"
+            :disabled-reason="UPLOAD_WAIT"
             @click="discard(item.id)"
-          >
-            <AppIcon name="x" :size="18" />
-          </button>
+          />
         </li>
       </ul>
       <AppButton v-if="uploading" variant="ghost" @click="cancelUpload"
@@ -531,6 +544,8 @@ const statusLabel = {
             size="sm"
             variant="danger"
             icon="trash"
+            :disabled="uploading"
+            :disabled-reason="UPLOAD_WAIT"
             @click="askDelete(files.filter((file) => selected.includes(file.id)))"
           >
             {{ inTrash ? 'Hapus permanen' : 'Hapus' }}
@@ -568,16 +583,16 @@ const statusLabel = {
             class="media-card"
             :class="{ selected: selected.includes(file.id) }"
           >
-            <button
-              type="button"
+            <BaseButton
               class="media-preview"
               :disabled="inTrash"
+              disabled-reason="Pulihkan berkas ini dulu untuk membuka detailnya."
               :aria-label="`Buka detail ${file.original_name}`"
               @click="detail = file"
             >
               <MediaImage v-if="isImage(file)" :src="file.url" alt="" fit="contain" />
               <span v-else class="pdf-preview"><AppIcon name="file" :size="42" /><b>PDF</b></span>
-            </button>
+            </BaseButton>
             <label class="pick">
               <input
                 v-model="selected"
@@ -597,26 +612,24 @@ const statusLabel = {
                   </template>
                 </small>
               </div>
-              <button
+              <IconButton
                 v-if="inTrash"
-                type="button"
-                class="iconbtn"
-                :disabled="Boolean(restoring)"
-                :aria-label="`Pulihkan ${file.original_name}`"
+                icon="history"
+                :size="18"
+                :label="`Pulihkan ${file.original_name}`"
                 title="Pulihkan"
+                :loading="isBusy(file.id)"
                 @click="restore(file)"
-              >
-                <AppIcon name="history" :size="18" />
-              </button>
-              <button
-                type="button"
-                class="iconbtn delete-file"
-                :disabled="uploading || deleting"
-                :aria-label="`${inTrash ? 'Hapus permanen' : 'Hapus'} ${file.original_name}`"
+              />
+              <IconButton
+                class="delete-file"
+                icon="trash"
+                :size="18"
+                :label="`${inTrash ? 'Hapus permanen' : 'Hapus'} ${file.original_name}`"
+                :disabled="uploading || deleting || isBusy(file.id)"
+                :disabled-reason="uploading ? UPLOAD_WAIT : ''"
                 @click="askDelete([file])"
-              >
-                <AppIcon name="trash" :size="18" />
-              </button>
+              />
             </div>
           </li>
         </ul>
@@ -635,6 +648,7 @@ const statusLabel = {
     <MediaDetail
       :media="detail"
       :endpoint="endpoint"
+      :opening-editor="openingEditor"
       @close="detail = null"
       @updated="onUpdated"
       @edit="openEditor"
@@ -654,6 +668,7 @@ const statusLabel = {
     <AppModal
       :open="deleteTargets.length > 0"
       :title="inTrash ? 'Hapus permanen?' : 'Hapus berkas?'"
+      :busy="deleting"
       @close="closeDelete"
     >
       <div v-if="rejected.length" class="rejected" role="alert">
@@ -906,8 +921,7 @@ const statusLabel = {
   overflow: hidden;
   background: var(--color-surface-2);
 }
-.media-preview:disabled {
-  cursor: default;
+.media-preview[aria-disabled='true'] {
   opacity: 0.6;
 }
 .pdf-preview {
@@ -929,10 +943,6 @@ const statusLabel = {
 .delete-file:hover {
   color: var(--color-danger);
   background: var(--color-danger-bg);
-}
-.iconbtn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
 }
 @media (max-width: 860px) {
   .dropzone small {

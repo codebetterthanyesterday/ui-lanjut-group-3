@@ -14,6 +14,7 @@ import { useImageEdit } from '@/composables/useImageEdit'
 import { fitForUpload } from '@/utils/imageCanvas'
 import AppButton from '@/components/AppButton.vue'
 import OrgLogo from '@/components/OrgLogo.vue'
+import { reportUpload } from '@/composables/usePendingUploads'
 import { apiUpload } from '@/composables/useApi'
 import { IMAGE_TYPES, fileProblem, uploadMessage } from '@/utils/mediaFiles'
 
@@ -31,6 +32,8 @@ const props = defineProps({
 const model = defineModel({ type: Object, default: null })
 
 const loading = ref(false)
+reportUpload(loading)
+const opening = ref(false)
 const fileInput = ref(null)
 const localError = ref('')
 
@@ -45,10 +48,13 @@ const { editing, busy: editBusy, error: editError } = imageEdit
 
 async function openEditor() {
   localError.value = ''
+  opening.value = true
   try {
     await imageEdit.open(model.value)
   } catch (err) {
     localError.value = err.message
+  } finally {
+    opening.value = false
   }
 }
 
@@ -88,6 +94,7 @@ async function onFile(event) {
           :accept="IMAGE_TYPES.join(',')"
           class="sr-only"
           :aria-label="`Unggah ${noun} ${org || 'organisasi'}`"
+          :disabled="loading"
           @change="onFile"
         />
         <AppButton
@@ -102,7 +109,15 @@ async function onFile(event) {
         <AppButton size="sm" variant="ghost" :disabled="loading" @click="picking = true">
           Pilih dari Media
         </AppButton>
-        <AppButton v-if="model?.id" size="sm" variant="ghost" icon="crop" @click="openEditor">
+        <AppButton
+          v-if="model?.id"
+          size="sm"
+          variant="ghost"
+          icon="crop"
+          :loading="opening"
+          :disabled="loading"
+          @click="openEditor"
+        >
           Edit
         </AppButton>
         <AppButton
@@ -110,6 +125,7 @@ async function onFile(event) {
           type="button"
           size="sm"
           variant="ghost"
+          :disabled="loading || opening"
           :aria-label="`Lepas ${noun} ${org || 'organisasi'}`"
           @click="model = null"
         >

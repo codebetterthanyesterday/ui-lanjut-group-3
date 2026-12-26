@@ -10,13 +10,13 @@ describe('JourneyLine', () => {
     const wrapper = mount(JourneyLine, { props: { items } })
     const [prev, next] = wrapper.findAll('.ctl button')
     expect(active(wrapper)).toBe('2023')
-    expect(prev.element.disabled).toBe(true)
+    expect(prev.attributes('aria-disabled')).toBe('true')
 
     await next.trigger('click')
     await next.trigger('click')
     expect(active(wrapper)).toBe('2025')
-    expect(next.element.disabled).toBe(true)
-    expect(prev.element.disabled).toBe(false)
+    expect(next.attributes('aria-disabled')).toBe('true')
+    expect(prev.attributes('aria-disabled')).toBeUndefined()
   })
 
   it('klik tahun dan tombol panah memilih peristiwa', async () => {

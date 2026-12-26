@@ -47,6 +47,10 @@ const nameParts = computed(() => {
   return [parts[0] ?? '', parts.slice(1).join(' ')]
 })
 
+const unavailableReason = computed(
+  () =>
+    `Kalender ${nameParts.value[0]} sedang penuh. Kamu tetap bisa menulis ke tim lewat halaman Kontak.`,
+)
 // {nama} diganti nama depan anggota.
 const contactLabel = computed(() =>
   fillText(page.value.labels.contact_button, { nama: nameParts.value[0] }),
@@ -220,7 +224,13 @@ onBeforeUnmount(() => {
           <p v-if="member.bio" class="pbio">“{{ member.bio }}”</p>
 
           <div class="m-acts">
-            <AppButton v-if="!member.available" variant="soft" disabled icon="clock">
+            <AppButton
+              v-if="!member.available"
+              variant="soft"
+              disabled
+              :disabled-reason="unavailableReason"
+              icon="clock"
+            >
               {{ page.labels.unavailable }}
             </AppButton>
             <AppButton
@@ -392,7 +402,14 @@ onBeforeUnmount(() => {
           </div>
 
           <div class="acts">
-            <AppButton v-if="!member.available" variant="soft" block disabled icon="clock">
+            <AppButton
+              v-if="!member.available"
+              variant="soft"
+              block
+              disabled
+              :disabled-reason="unavailableReason"
+              icon="clock"
+            >
               {{ page.labels.unavailable }}
             </AppButton>
             <AppButton

@@ -1,6 +1,7 @@
 <script setup>
 import { ref, watch } from 'vue'
 import AppIcon from '@/components/AppIcon.vue'
+import BaseButton from '@/components/BaseButton.vue'
 import { useWalk } from '@/composables/useWalk'
 
 /** Perjalanan sebagai garis waktu: pilih titik, geser di sepanjang garis, atau pakai panah. */
@@ -43,24 +44,24 @@ const onUp = () => (dragging = false)
 <template>
   <div ref="root" class="years">
     <div class="ctl">
-      <button
-        type="button"
+      <BaseButton
         class="iconbtn"
         aria-label="Peristiwa sebelumnya"
         :disabled="active === 0"
+        disabled-reason="Ini peristiwa pertama."
         @click="select(active - 1)"
       >
         <AppIcon name="arrowL" />
-      </button>
-      <button
-        type="button"
+      </BaseButton>
+      <BaseButton
         class="iconbtn"
         aria-label="Peristiwa berikutnya"
         :disabled="active === items.length - 1"
+        disabled-reason="Ini peristiwa terakhir."
         @click="select(active + 1)"
       >
         <AppIcon name="arrowR" />
-      </button>
+      </BaseButton>
     </div>
     <div class="scroller">
       <ol
@@ -123,10 +124,6 @@ const onUp = () => (dragging = false)
   -webkit-backdrop-filter: var(--pane-blur);
   backdrop-filter: var(--pane-blur);
   box-shadow: var(--pane-shadow);
-}
-.ctl .iconbtn:disabled {
-  opacity: 0.4;
-  cursor: default;
 }
 .scroller {
   overflow-x: auto;

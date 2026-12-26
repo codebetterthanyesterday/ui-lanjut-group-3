@@ -19,6 +19,7 @@ import { apiFetch, apiUpload } from '@/composables/useApi'
 import { useImageEdit } from '@/composables/useImageEdit'
 import { fitForUpload } from '@/utils/imageCanvas'
 import { IMAGE_TYPES, fileProblem, previewUrl, uploadMessage } from '@/utils/mediaFiles'
+import { reportUpload } from '@/composables/usePendingUploads'
 import { useTouch } from '@/composables/useTouch'
 
 const touch = useTouch()
@@ -39,6 +40,7 @@ const emit = defineEmits(['update:modelValue', 'uploaded', 'removed'])
 const fileInput = ref(null)
 const dragging = ref(false)
 const uploading = ref(false)
+reportUpload(uploading)
 const progress = ref(0)
 const localError = ref('')
 const altStatus = ref('')
@@ -120,12 +122,17 @@ const editable = computed(
   () => Boolean(props.modelValue?.id) || /\/storage\/media\//.test(props.modelValue?.url ?? ''),
 )
 
+const opening = ref(false)
+
 async function openEditor() {
   localError.value = ''
+  opening.value = true
   try {
     await imageEdit.open({ ...props.modelValue, alt_text: altText.value.trim() })
   } catch (err) {
     localError.value = err.message
+  } finally {
+    opening.value = false
   }
 }
 
@@ -133,6 +140,11 @@ function onFileChange(event) {
   const file = event.target.files?.[0]
   if (file) handleFile(file)
   event.target.value = ''
+}
+
+function onDragOver(event) {
+  dragging.value = !uploading.value
+  if (event.dataTransfer) event.dataTransfer.dropEffect = uploading.value ? 'none' : 'copy'
 }
 
 function onDrop(event) {
@@ -202,6 +214,7 @@ onBeforeUnmount(() => {
         class="inp"
         type="text"
         placeholder="Contoh: Tangkapan layar halaman utama aplikasi"
+        :disabled="uploading"
         :aria-invalid="invalid"
         :aria-describedby="describedBy"
         @input="onAltInput"
@@ -225,7 +238,7 @@ onBeforeUnmount(() => {
       :class="{ dragging, hasPreview: Boolean(previewSrc) }"
       role="region"
       :aria-label="label"
-      @dragover.prevent="dragging = true"
+      @dragover.prevent="onDragOver"
       @dragleave.prevent="dragging = false"
       @drop.prevent="onDrop"
     >
@@ -243,7 +256,14 @@ onBeforeUnmount(() => {
       <div v-if="previewSrc" class="preview">
         <img :src="previewSrc" :alt="altText || label" />
         <div v-if="!uploading" class="preview-actions">
-          <AppButton v-if="editable" size="sm" variant="soft" icon="crop" @click="openEditor">
+          <AppButton
+            v-if="editable"
+            size="sm"
+            variant="soft"
+            icon="crop"
+            :loading="opening"
+            @click="openEditor"
+          >
             Edit
           </AppButton>
           <AppButton type="button" size="sm" variant="soft" @click="fileInput?.click()">

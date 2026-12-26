@@ -8,6 +8,7 @@ import MemberAvatar from '@/components/MemberAvatar.vue'
 import MemberCard from '@/components/MemberCard.vue'
 import UiState from '@/components/UiState.vue'
 import PageBreadcrumb from '@/components/public/PageBreadcrumb.vue'
+import { useAuth } from '@/composables/useAuth'
 import { getSkillName, useMembers } from '@/composables/useMembers'
 import { usePageContent } from '@/composables/usePageContent'
 import { getDefaults } from '@/content'
@@ -25,6 +26,10 @@ const COUNT_WORDS = [
   'Sembilan',
   'Sepuluh',
 ]
+
+// Pengunjung tidak bisa membuka panel, jadi tombolnya tidak ditawarkan.
+const { isAuthenticated, user } = useAuth()
+const isAdmin = computed(() => isAuthenticated.value && user.value?.role !== 'member')
 
 const {
   members,
@@ -178,7 +183,9 @@ onUnmounted(() => {
       @retry="fetchMembers"
     >
       <template #empty-actions>
-        <AppButton :to="{ name: 'admin-members' }" variant="ghost">Buka dashboard</AppButton>
+        <AppButton v-if="isAdmin" :to="{ name: 'admin-members' }" variant="ghost">
+          Buka dashboard
+        </AppButton>
       </template>
 
       <EmptyState

@@ -1,7 +1,7 @@
 <script setup>
 // Menu navigasi: rute tetap, pengelola hanya mengubah label, urutan, dan tampil/sembunyi.
 import { computed } from 'vue'
-import AppIcon from '@/components/AppIcon.vue'
+import IconButton from '@/components/IconButton.vue'
 
 const ROUTE_NAMES = {
   home: 'Beranda',
@@ -63,24 +63,22 @@ function restore(route) {
         Tampil
       </label>
       <div class="acts">
-        <button
-          type="button"
-          class="iconbtn"
+        <IconButton
+          icon="chevU"
+          label="Naikkan urutan"
+          :size="18"
           :disabled="index === 0"
-          aria-label="Naikkan urutan"
+          disabled-reason="Sudah di urutan pertama."
           @click="move(index, -1)"
-        >
-          <AppIcon name="chevU" :size="18" />
-        </button>
-        <button
-          type="button"
-          class="iconbtn"
+        />
+        <IconButton
+          icon="chevD"
+          label="Turunkan urutan"
+          :size="18"
           :disabled="index === model.length - 1"
-          aria-label="Turunkan urutan"
+          disabled-reason="Sudah di urutan terakhir."
           @click="move(index, 1)"
-        >
-          <AppIcon name="chevD" :size="18" />
-        </button>
+        />
       </div>
     </div>
     <p v-if="missing.length" class="missing">

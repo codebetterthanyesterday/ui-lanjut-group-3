@@ -12,13 +12,24 @@ const props = defineProps({
   hint: { type: String, default: '' },
   optional: { type: Boolean, default: false },
   required: { type: Boolean, default: false },
+  /** Isian tidak bisa diubah; jelaskan sebabnya lewat `note`. */
+  disabled: { type: Boolean, default: false },
+  readonly: { type: Boolean, default: false },
+  /** Teks bantu di bawah isian, dibacakan bersama isiannya. */
+  note: { type: String, default: '' },
   errorRole: { type: String, default: 'alert' },
 })
 
 const autoId = useId()
 const inputId = computed(() => props.forId || `field-${autoId}`)
 const errorId = computed(() => `${inputId.value}-error`)
+const noteId = computed(() => `${inputId.value}-note`)
 const hasError = computed(() => Boolean(props.error))
+const describedBy = computed(
+  () =>
+    [hasError.value && errorId.value, props.note && noteId.value].filter(Boolean).join(' ') ||
+    undefined,
+)
 </script>
 
 <template>
@@ -34,9 +45,12 @@ const hasError = computed(() => Boolean(props.error))
     <slot
       :id="inputId"
       :invalid="hasError"
-      :described-by="hasError ? errorId : undefined"
+      :described-by="describedBy"
+      :disabled="disabled"
+      :readonly="readonly"
     />
 
+    <span v-if="note" :id="noteId" class="field-note">{{ note }}</span>
     <span v-if="hasError" :id="errorId" class="err" :role="errorRole || undefined">{{ error }}</span>
   </div>
 </template>
@@ -100,6 +114,11 @@ const hasError = computed(() => Boolean(props.error))
 .field.bad :deep(.inp) {
   border-color: var(--color-danger);
   background: var(--color-danger-bg);
+}
+
+.field-note {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
 }
 
 .err {

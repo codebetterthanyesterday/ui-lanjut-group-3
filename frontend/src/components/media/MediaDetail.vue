@@ -8,8 +8,10 @@ import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import AppModal from '@/components/AppModal.vue'
 import FormField from '@/components/FormField.vue'
+import FormLock from '@/components/FormLock.vue'
 import MediaImage from '@/components/MediaImage.vue'
 import { apiFetch, apiUpload } from '@/composables/useApi'
+import { useFormState } from '@/composables/useFormState'
 import { useToast } from '@/composables/useToast'
 import { fitForUpload } from '@/utils/imageCanvas'
 import {
@@ -24,13 +26,18 @@ import {
 const props = defineProps({
   media: { type: Object, default: null },
   endpoint: { type: String, required: true },
+  /** Berkas asli sedang diambil untuk editor gambar. */
+  openingEditor: { type: Boolean, default: false },
 })
 const emit = defineEmits(['close', 'updated', 'edit', 'remove'])
 
 const { toast } = useToast()
 const alt = ref('')
 const altError = ref('')
-const busy = ref('')
+const { submitting, isRunning, run, saveReason } = useFormState({
+  dirty: () => alt.value.trim() !== (props.media?.alt_text ?? ''),
+})
+const busy = computed(() => submitting.value || props.openingEditor)
 const picker = ref(null)
 const problem = ref('')
 
@@ -73,17 +80,8 @@ function usageLink({ type, id }) {
   }[type]
 }
 
-async function run(name, task) {
-  if (busy.value) return
-  busy.value = name
-  try {
-    await task()
-  } finally {
-    busy.value = ''
-  }
-}
-
 const saveAlt = () =>
+  !saveReason.value &&
   run('alt', async () => {
     altError.value = ''
     try {
@@ -146,7 +144,7 @@ function close() {
 </script>
 
 <template>
-  <AppModal :open="Boolean(media)" title="Detail berkas" wide @close="close">
+  <AppModal :open="Boolean(media)" title="Detail berkas" wide :busy="busy" @close="close">
     <div v-if="media" class="detail">
       <div class="view">
         <MediaImage v-if="image" :src="media.url" :alt="media.alt_text || ''" fit="contain" eager />
@@ -163,27 +161,30 @@ function close() {
         </dl>
 
         <form v-if="image" class="alt" @submit.prevent="saveAlt">
-          <FormField
-            v-slot="{ id, invalid, describedBy }"
-            label="Teks alternatif"
-            :error="altError"
-          >
-            <input
-              :id="id"
-              v-model="alt"
-              class="inp"
-              maxlength="255"
-              placeholder="Jelaskan isi gambar"
-              :aria-invalid="invalid"
-              :aria-describedby="describedBy"
-            />
-          </FormField>
+          <FormLock :locked="busy">
+            <FormField
+              v-slot="{ id, invalid, describedBy }"
+              label="Teks alternatif"
+              :error="altError"
+            >
+              <input
+                :id="id"
+                v-model="alt"
+                class="inp"
+                maxlength="255"
+                placeholder="Jelaskan isi gambar"
+                :aria-invalid="invalid"
+                :aria-describedby="describedBy"
+              />
+            </FormField>
+          </FormLock>
           <AppButton
             type="submit"
             size="sm"
             variant="soft"
-            :loading="busy === 'alt'"
-            :disabled="alt.trim() === (media.alt_text ?? '')"
+            :loading="isRunning('alt')"
+            :disabled="busy || Boolean(saveReason)"
+            :disabled-reason="saveReason"
           >
             Simpan teks
           </AppButton>
@@ -203,14 +204,23 @@ function close() {
         </section>
 
         <div class="acts">
-          <AppButton v-if="image" size="sm" variant="soft" icon="crop" @click="emit('edit', media)">
+          <AppButton
+            v-if="image"
+            size="sm"
+            variant="soft"
+            icon="crop"
+            :loading="openingEditor"
+            :disabled="busy"
+            @click="emit('edit', media)"
+          >
             Edit gambar
           </AppButton>
           <AppButton
             size="sm"
             variant="soft"
             icon="refresh"
-            :loading="busy === 'replace'"
+            :loading="isRunning('replace')"
+            :disabled="busy"
             @click="picker?.click()"
           >
             Ganti berkas
@@ -219,7 +229,8 @@ function close() {
             size="sm"
             variant="ghost"
             icon="download"
-            :loading="busy === 'download'"
+            :loading="isRunning('download')"
+            :disabled="busy"
             @click="download"
           >
             Unduh
@@ -252,12 +263,12 @@ function close() {
         variant="ghost"
         class="remove"
         icon="trash"
-        :disabled="Boolean(busy)"
+        :disabled="busy"
         @click="emit('remove', media)"
       >
         Hapus
       </AppButton>
-      <AppButton :disabled="Boolean(busy)" @click="close">Selesai</AppButton>
+      <AppButton :disabled="busy" @click="close">Selesai</AppButton>
     </template>
   </AppModal>
 </template>
@@ -329,7 +340,7 @@ dd {
   justify-items: start;
 }
 
-.alt > :first-child {
+.alt .field {
   width: 100%;
 }
 

@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
-import { RouterLink } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
+import BaseButton from '@/components/BaseButton.vue'
 
 /**
  * Tombol serbaguna.
@@ -10,7 +10,8 @@ import AppIcon from '@/components/AppIcon.vue'
  *  - size     : 'sm' untuk tombol kecil (kosong = normal)
  *  - block    : lebar penuh
  *  - icon / iconRight : nama ikon AppIcon di kiri / kanan (kanan bergeser saat hover)
- *  - loading  : tampilkan spinner dan nonaktifkan tombol
+ *  - loading  : spinner menempati ruang ikon; label dan lebar tombol tetap
+ *  - disabled / disabledReason : nonaktif, dan alasannya (lihat BaseButton)
  *  - to       : rute tujuan -> dirender sebagai RouterLink
  *  - href     : URL luar -> dirender sebagai <a>
  * Event click diteruskan apa adanya ke elemen tombol.
@@ -27,39 +28,38 @@ const props = defineProps({
   iconRight: { type: String, default: '' },
   loading: { type: Boolean, default: false },
   disabled: { type: Boolean, default: false },
+  disabledReason: { type: String, default: '' },
   to: { type: [String, Object], default: null },
   href: { type: String, default: '' },
   type: { type: String, default: 'button' },
 })
 
-const classes = computed(() => ['btn', props.variant, props.size, { block: props.block }])
+// Tanpa ikon tidak ada ruang untuk spinner, jadi spinner menutupi label yang disamarkan.
+const veiled = computed(() => props.loading && !props.icon && !props.iconRight)
+const classes = computed(() => [
+  'btn',
+  props.variant,
+  props.size,
+  { block: props.block, veiled: veiled.value },
+])
 </script>
 
 <template>
-  <RouterLink v-if="to" :to="to" :class="classes">
-    <AppIcon v-if="icon" :name="icon" :size="18" />
-    <slot />
-    <AppIcon v-if="iconRight" class="arr" :name="iconRight" :size="18" />
-  </RouterLink>
-
-  <a v-else-if="href" :href="href" :class="classes">
-    <AppIcon v-if="icon" :name="icon" :size="18" />
-    <slot />
-    <AppIcon v-if="iconRight" class="arr" :name="iconRight" :size="18" />
-  </a>
-
-  <button
-    v-else
+  <BaseButton
+    :to="to"
+    :href="href"
     :type="type"
     :class="classes"
-    :disabled="disabled || loading"
-    :aria-busy="loading || undefined"
+    :disabled="disabled"
+    :disabled-reason="disabledReason"
+    :loading="loading"
   >
-    <span v-if="loading" class="spin" aria-hidden="true"></span>
+    <span v-if="loading && (icon || veiled)" class="spin" aria-hidden="true"></span>
     <AppIcon v-else-if="icon" :name="icon" :size="18" />
-    <slot />
-    <AppIcon v-if="iconRight && !loading" class="arr" :name="iconRight" :size="18" />
-  </button>
+    <span class="lbl"><slot /></span>
+    <span v-if="loading && !icon && iconRight" class="spin" aria-hidden="true"></span>
+    <AppIcon v-else-if="iconRight" class="arr" :name="iconRight" :size="18" />
+  </BaseButton>
 </template>
 
 <style scoped>
@@ -99,24 +99,39 @@ const classes = computed(() => ['btn', props.variant, props.size, { block: props
   transition: transform var(--duration-slow) var(--ease-out);
 }
 
-.btn:hover:not(:disabled)::before {
+.btn:hover:not(:disabled, [aria-disabled='true'])::before {
   transform: none;
 }
 
-.btn:active:not(:disabled) {
+.btn:active:not(:disabled, [aria-disabled='true']) {
   transform: scale(0.95);
 }
 
-.btn:disabled {
+.btn:is(:disabled, [aria-disabled='true']) {
   cursor: not-allowed;
-  opacity: 0.5;
+}
+
+.lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
+}
+
+.veiled .lbl {
+  opacity: 0;
+}
+
+.veiled .spin {
+  position: absolute;
+  inset: 0;
+  margin: auto;
 }
 
 .btn .arr {
   transition: transform 0.35s var(--ease-out);
 }
 
-.btn:hover .arr {
+.btn:hover:not(:disabled, [aria-disabled='true']) .arr {
   transform: translateX(4px);
 }
 
@@ -129,7 +144,7 @@ const classes = computed(() => ['btn', props.variant, props.size, { block: props
   background: light-dark(var(--palette-lime), var(--palette-paper));
 }
 
-.btn.primary:hover:not(:disabled) {
+.btn.primary:hover:not(:disabled, [aria-disabled='true']) {
   color: var(--color-on-accent);
 }
 
@@ -142,7 +157,7 @@ const classes = computed(() => ['btn', props.variant, props.size, { block: props
   background: var(--palette-dark);
 }
 
-.btn.accent:hover:not(:disabled) {
+.btn.accent:hover:not(:disabled, [aria-disabled='true']) {
   color: var(--palette-lime);
 }
 
@@ -165,13 +180,25 @@ const classes = computed(() => ['btn', props.variant, props.size, { block: props
   background: var(--color-ink);
 }
 
-.btn.ghost:hover:not(:disabled) {
+.btn.ghost:hover:not(:disabled, [aria-disabled='true']) {
   color: var(--color-bg);
 }
 
 .btn.danger {
   background: var(--color-danger);
   color: var(--color-on-danger);
+}
+
+/* Nonaktif: satu tampilan untuk semua varian. Tombol yang loading tetap memakai warnanya. */
+.btn.btn:is(:disabled, [aria-disabled='true']):not([aria-busy='true']) {
+  background: var(--disabled-bg);
+  border-color: transparent;
+  color: var(--disabled-ink);
+}
+
+.btn.btn.ghost:is(:disabled, [aria-disabled='true']):not([aria-busy='true']) {
+  background: transparent;
+  border-color: var(--color-line-strong);
 }
 
 .btn.sm {
@@ -185,8 +212,9 @@ const classes = computed(() => ['btn', props.variant, props.size, { block: props
 }
 
 .spin {
-  width: 16px;
-  height: 16px;
+  flex: none;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   border: 2px solid currentColor;
   border-right-color: transparent;
