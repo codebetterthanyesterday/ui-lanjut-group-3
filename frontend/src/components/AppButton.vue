@@ -112,13 +112,12 @@ const classes = computed(() => [
 }
 
 .lbl {
-  display: contents;
-}
-
-.veiled .lbl {
   display: inline-flex;
   align-items: center;
   gap: inherit;
+}
+
+.veiled .lbl {
   opacity: 0;
 }
 
