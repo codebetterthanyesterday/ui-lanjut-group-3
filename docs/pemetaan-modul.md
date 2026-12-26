@@ -50,6 +50,7 @@ Saat menyelesaikan tugas, perbarui baris yang bersangkutan (hapus tanda *(belum)
 | ------ | --------- | ----- |
 | Props + validator | `components/AppButton.vue` (`variant`, `size`, `to`, `loading`) | E2-03 |
 | Emit + named slot | `components/AppModal.vue` (event `close`, slot `head` dan `footer`) | E2-03 |
+| Satu komponen dasar untuk satu aturan | `components/BaseButton.vue` (`disabled`, `disabledReason`, `loading`), dipakai `AppButton`, `IconButton`, dan item `ActionMenu` | |
 | Slot berlapis untuk keadaan UI | `components/UiState.vue` (slot `loading`, `error`, `empty`, `empty-actions`) | E2-04 |
 | Komponen presentasional dari data | `StatusBadge.vue`, `SkillBadge.vue`, `ProjectArt.vue`, `MemberAvatar.vue` | E2-03, E2-05 |
 | `v-model` pada komponen | `components/ImageUploader.vue`, `ChipInput.vue`, `RepeaterField.vue`, `RichTextEditor.vue`, dan isian CMS di `components/cms/fields/` | E4-04, E5-06, E5-07, E14-02 |
@@ -66,6 +67,8 @@ Saat menyelesaikan tugas, perbarui baris yang bersangkutan (hapus tanda *(belum)
 | State singleton dibagi antarkomponen | `useAuth.js`, `useToast.js`, `useProjectCount` di `useProjects.js` | E1-06, E2-03, E2-05 |
 | `watch` ke localStorage | `useTheme.js` (tema tersimpan) | E2-01 |
 | `computed` untuk data turunan | `useProjects.js`, `useMembers.js` | E1-04 |
+| Status form dan status per baris | `composables/useFormState.js` (`dirty`, `submitting`, `run`) dan `useRowActions.js`; klik ganda tidak mengirim dua kali | |
+| `provide`/`inject` | `composables/useFormLock.js` (editor teks ikut terkunci) dan `usePendingUploads.js` (tombol simpan menunggu unggahan) | |
 | `computed` filter/urut + CRUD | *(belum)* `useProjects`, `useMembers` versi lengkap | E3-03, E5-03 |
 | `watch` deep + draf otomatis | `composables/useDraft.js`; membuka editor tanpa mengubah isi tidak membuat draf | E4-07, E14-03 |
 | Data turunan dari teks | `content/thin.js`: penanda `_kata_` dibaca situs (`ThinText.vue`) dan editor lewat fungsi yang sama | E14-05 |
@@ -78,6 +81,7 @@ Saat menyelesaikan tugas, perbarui baris yang bersangkutan (hapus tanda *(belum)
 | ------ | --------- | ----- |
 | Alur login → kembali ke tujuan | `views/admin/LoginView.vue` + `router/guards.js` (`router.push(redirect)`) | E1-06 |
 | Validasi form per kolom + error 422 | `views/admin/AccountView.vue` (ganti kata sandi) | E1-08 |
+| Umpan balik saat menunggu dan gagal | Tombol yang ditekan berputar, isian terkunci, lalu terbuka lagi dengan isi tetap; diuji di `e2e/status-nonaktif.spec.js` | |
 | Konfirmasi keluar lewat modal | `layouts/AdminLayout.vue` + `AppModal` | E2-03 |
 | Transisi arah maju/mundur | `router/transition.js` | E2-07 |
 | Form kontak berbentuk kalimat → tiket sukses | *(belum)* `views/public/ContactView.vue` | E6-02, E6-03 |
