@@ -116,7 +116,6 @@ textarea {
 }
 
 .iconbtn.iconbtn.iconbtn:is(:disabled, [aria-disabled='true']):not([aria-busy='true']) {
-  background: transparent;
   color: var(--disabled-icon);
 }
 

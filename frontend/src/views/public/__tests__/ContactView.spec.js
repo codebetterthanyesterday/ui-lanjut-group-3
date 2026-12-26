@@ -132,4 +132,23 @@ describe('ContactView', () => {
     expect(wrapper.find('.banner-err').exists()).toBe(true)
     expect(wrapper.find('#c-name').element.value).toBe('Laras Wijaya')
   })
+
+  it('klik kirim berkali-kali hanya mengirim satu pesan dan isian terkunci selama proses', async () => {
+    serve()
+    const { wrapper } = await mountAt('/contact')
+    await wrapper.find('#c-name').setValue('Laras Wijaya')
+    await wrapper.find('#c-email').setValue('laras@kopinusa.id')
+    await wrapper.find('#c-phone').setValue('081234567890')
+    await wrapper.find('.chips button').trigger('click')
+    await wrapper.find('#c-body').setValue('Halo, kami ingin berdiskusi pembuatan web katalog.')
+
+    wrapper.find('form').trigger('submit')
+    await wrapper.find('form').trigger('submit')
+    expect(wrapper.find('.form-lock').element.disabled).toBe(true)
+    expect(wrapper.find('.sendbtn').attributes('aria-busy')).toBe('true')
+    await flushPromises()
+
+    const posts = fetch.mock.calls.filter(([, init]) => init?.method === 'POST')
+    expect(posts).toHaveLength(1)
+  })
 })

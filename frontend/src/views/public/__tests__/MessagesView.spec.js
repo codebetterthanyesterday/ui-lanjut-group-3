@@ -67,4 +67,18 @@ describe('MessagesView (publik)', () => {
     expect(wrapper.text()).toContain('DIBALAS')
     expect(wrapper.text()).toContain('Halo, siap kita diskusikan besok!')
   })
+
+  it('Lacak tanpa nomor referensi menjelaskan apa yang kurang', async () => {
+    fetch.mockResolvedValue(json(200, { data: { key: 'global', content: {} } }))
+    const router = createRouter({ history: createMemoryHistory(), routes })
+    await router.push('/messages')
+    const wrapper = mount(MessagesView, { global: { plugins: [router] } })
+    await flushPromises()
+
+    await wrapper.find('.lookup').trigger('submit')
+    expect(wrapper.find('#lookup-error').text()).toContain('nomor referensinya')
+    expect(wrapper.find('#lookup-ref').attributes('aria-invalid')).toBe('true')
+    await wrapper.find('#lookup-ref').setValue('M')
+    expect(wrapper.find('#lookup-error').exists()).toBe(false)
+  })
 })
