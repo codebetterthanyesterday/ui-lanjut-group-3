@@ -83,7 +83,11 @@ test('editor: menyimpan proyek terbit tidak mengubah statusnya, mengarsipkan lew
 
   await page.goto('/admin/projects/1')
   await expect(page.getByRole('button', { name: 'Terbitkan' })).toHaveCount(0)
-  await page.getByRole('button', { name: 'Simpan perubahan' }).click()
+  const save = page.getByRole('button', { name: 'Simpan perubahan' })
+  await expect(save).toBeDisabled()
+  await expect(save).toHaveAccessibleDescription('Belum ada perubahan untuk disimpan.')
+  await page.getByLabel(/Judul/).first().fill('Judul baru')
+  await save.click()
   await expect(page).toHaveURL(/\/admin\/projects$/)
   expect(saves[0]).not.toHaveProperty('status')
 
