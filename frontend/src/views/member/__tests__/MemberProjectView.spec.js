@@ -84,7 +84,9 @@ async function render(path) {
   await flushPromises()
   return { wrapper, router }
 }
-const button = (wrapper, text) => wrapper.findAll('button').find((b) => b.text() === text)
+// Alasan nonaktif ikut terbaca di teks tombol, jadi yang dicocokkan labelnya.
+const labelOf = (b) => (b.find('.lbl').exists() ? b.find('.lbl') : b).text()
+const button = (wrapper, text) => wrapper.findAll('button').find((b) => labelOf(b) === text)
 const press = async (wrapper, text) => {
   await button(wrapper, text).trigger('click')
   await flushPromises()
@@ -96,7 +98,7 @@ const field = (wrapper, label) => {
 const dialogPress = async (wrapper, text) => {
   await wrapper
     .findAll('[role=dialog] .btn')
-    .find((b) => b.text() === text)
+    .find((b) => labelOf(b) === text)
     .trigger('click')
   await flushPromises()
 }
@@ -127,6 +129,51 @@ describe('daftar proyek anggota', () => {
   })
 })
 
+describe('tampilan di profil', () => {
+  const shown = (id, extra = {}) => ({
+    id,
+    title: `Proyek ${id}`,
+    contribution: 'UI',
+    visible: true,
+    personal_featured: false,
+    personal_order: id,
+    ...extra,
+  })
+
+  it('menjelaskan urutan yang tidak bisa digeser dan simpan yang belum ada perubahannya', async () => {
+    api({
+      'GET /member/team-projects': { data: [project()] },
+      'GET /member/projects': {
+        projects: [shown(1, { personal_featured: true }), shown(2), shown(3)],
+        proposals: [],
+      },
+    })
+    const { wrapper } = await render('/member/projects')
+    const move = (row, text) =>
+      wrapper
+        .findAll('.project-head')
+        [row].findAll('button')
+        .find((b) => b.text().startsWith(text))
+    expect(move(0, 'Naikkan').text()).toContain('Sudah di urutan pertama.')
+    expect(move(1, 'Naikkan').text()).toContain('Proyek unggulan selalu tampil lebih dulu')
+    expect(move(1, 'Turunkan').attributes('aria-disabled')).toBeUndefined()
+
+    await wrapper.findAll('.project-head .line')[1].trigger('click')
+    const save = () => button(wrapper, 'Simpan kontribusi')
+    expect(save().attributes('aria-disabled')).toBe('true')
+    await wrapper.find('form').trigger('submit')
+    expect(writes).toHaveLength(0)
+
+    await field(wrapper, 'Kontribusi saya').setValue('API')
+    expect(save().attributes('aria-disabled')).toBeUndefined()
+    await wrapper.find('form').trigger('submit')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    expect(writes).toHaveLength(1)
+    expect(save().text()).toContain('Belum ada perubahan untuk disimpan.')
+  })
+})
+
 describe('editor proyek ketua', () => {
   it('membuat draf dengan judul saja lalu tetap di editor', async () => {
     api({ 'POST /member/team-projects': { data: project({ body: null }) } })
@@ -136,7 +183,7 @@ describe('editor proyek ketua', () => {
     await press(wrapper, 'Simpan')
     expect(writes[0].body).toMatchObject({ title: 'Pantau', contribution: 'QA' })
     expect(router.currentRoute.value.params.id).toBe('7')
-    expect(button(wrapper, 'Simpan').attributes('disabled')).toBeDefined()
+    expect(button(wrapper, 'Simpan').attributes('aria-disabled')).toBe('true')
     await press(wrapper, 'Ajukan')
     expect(toast).toHaveBeenLastCalledWith('Lengkapi dulu: Cerita proyek', { bad: true })
     expect(writes).toHaveLength(1)
@@ -186,7 +233,8 @@ describe('editor proyek ketua', () => {
       'PUT /member/team-projects/7': { data: project(published) },
     })
     const { wrapper } = await render('/member/projects/7')
-    expect(button(wrapper, 'Ajukan').attributes('disabled')).toBeDefined()
+    expect(button(wrapper, 'Ajukan').attributes('aria-disabled')).toBe('true')
+    expect(button(wrapper, 'Ajukan').text()).toContain('Pilih dulu versi yang dipakai')
     await press(wrapper, 'Pakai perubahanku')
     await press(wrapper, 'Simpan')
     expect(writes[0].body.rebase).toBe(true)

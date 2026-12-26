@@ -3,11 +3,13 @@ import { ref, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { apiFetch } from '@/composables/useApi'
 import { useAuth } from '@/composables/useAuth'
+import { useFormState } from '@/composables/useFormState'
 import { useSections } from '@/composables/useSections'
 import { useTouch } from '@/composables/useTouch'
 import { useToast } from '@/composables/useToast'
 import { deviceName } from '@/utils/deviceName'
 import FormField from '@/components/FormField.vue'
+import FormLock from '@/components/FormLock.vue'
 import MemberAvatar from '@/components/MemberAvatar.vue'
 import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
@@ -23,9 +25,11 @@ const { user } = useAuth(),
 const page = route.name.slice(3)
 const data = ref(null),
   error = ref(''),
-  busy = ref(false),
   phone = ref(useTouch() && window.innerWidth <= 860)
 const password = ref({})
+const passwordErrors = ref({})
+const { submitting: busy, isRunning, run: track } = useFormState()
+const WAIT = 'Tunggu proses sebelumnya selesai.'
 const DATE = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' })
 const date = (value) => (value ? DATE.format(new Date(value)) : 'Belum pernah')
 const profile = computed(() => data.value?.profile)
@@ -81,24 +85,28 @@ async function load() {
   }
 }
 onMounted(load)
-async function run(path, method, body, message, after) {
-  if (busy.value) return
-  busy.value = true
-  try {
-    await apiFetch(path, { method, body })
-    toast(message)
-    if (after) await after()
-    else await load()
-  } catch (e) {
-    toast(e.payload?.message || e.message, { bad: true })
-  } finally {
-    busy.value = false
-  }
-}
+const run = (name, path, method, body, message, after = load) =>
+  track(name, async () => {
+    passwordErrors.value = {}
+    try {
+      await apiFetch(path, { method, body })
+      toast(message)
+      await after()
+    } catch (e) {
+      passwordErrors.value = e.fieldErrors ?? {}
+      toast(e.payload?.message || e.message, { bad: true })
+    }
+  })
+const savePassword = () =>
+  run('password', '/auth/password', 'PUT', password.value, 'Kata sandi diperbarui', () => {
+    password.value = {}
+    return load()
+  })
 function restore(id) {
   if (profile.value.has_draft && !window.confirm('Ganti draf saat ini dengan revisi ini?')) return
   const { version, draft_version } = profile.value
   run(
+    id,
     '/member/profile/revisions/' + id + '/restore',
     'POST',
     { version, draft_version },
@@ -205,7 +213,14 @@ function restore(id) {
                 <b>{{ date(row.created_at) }}</b>
                 <small>{{ index === 0 ? 'Revisi terakhir' : `Versi #${row.id}` }}</small>
               </span>
-              <AppButton variant="soft" size="sm" :disabled="busy" @click="restore(row.id)">
+              <AppButton
+                variant="soft"
+                size="sm"
+                :loading="isRunning(row.id)"
+                :disabled="busy"
+                :disabled-reason="WAIT"
+                @click="restore(row.id)"
+              >
                 Pulihkan sebagai draf
               </AppButton>
             </div>
@@ -229,49 +244,64 @@ function restore(id) {
           title="Kata sandi"
           :summary="`Email login ${user?.email ?? ''}`"
         >
-          <form
-            class="stack-form flush password"
-            @submit.prevent="
-              run('/auth/password', 'PUT', password, 'Kata sandi diperbarui', () => {
-                password = {}
-                return load()
-              })
-            "
-          >
+          <form class="stack-form flush password" @submit.prevent="savePassword">
             <p class="line-meta">Email login: {{ user?.email }}, terpisah dari email publik.</p>
-            <FormField v-slot="{ id }" label="Kata sandi saat ini">
-              <input
-                :id="id"
-                v-model="password.current_password"
-                class="inp"
-                autocomplete="current-password"
-                type="password"
-                required
-              />
-            </FormField>
-            <FormField v-slot="{ id }" label="Kata sandi baru" hint="Minimal 8 karakter">
-              <input
-                :id="id"
-                v-model="password.password"
-                class="inp"
-                autocomplete="new-password"
-                type="password"
-                minlength="8"
-                maxlength="72"
-                required
-              />
-            </FormField>
-            <FormField v-slot="{ id }" label="Konfirmasi kata sandi">
-              <input
-                :id="id"
-                v-model="password.password_confirmation"
-                class="inp"
-                autocomplete="new-password"
-                type="password"
-                required
-              />
-            </FormField>
-            <AppButton type="submit" :loading="busy">Perbarui kata sandi</AppButton>
+            <FormLock :locked="isRunning('password')">
+              <FormField
+                v-slot="{ id, invalid, describedBy }"
+                label="Kata sandi saat ini"
+                :error="passwordErrors.current_password"
+              >
+                <input
+                  :id="id"
+                  v-model="password.current_password"
+                  class="inp"
+                  :aria-invalid="invalid"
+                  :aria-describedby="describedBy"
+                  autocomplete="current-password"
+                  type="password"
+                  required
+                />
+              </FormField>
+              <FormField
+                v-slot="{ id, invalid, describedBy }"
+                label="Kata sandi baru"
+                hint="Minimal 8 karakter"
+                :error="passwordErrors.password"
+              >
+                <input
+                  :id="id"
+                  v-model="password.password"
+                  class="inp"
+                  :aria-invalid="invalid"
+                  :aria-describedby="describedBy"
+                  autocomplete="new-password"
+                  type="password"
+                  minlength="8"
+                  maxlength="72"
+                  required
+                />
+              </FormField>
+              <FormField
+                v-slot="{ id, invalid, describedBy }"
+                label="Konfirmasi kata sandi"
+                :error="passwordErrors.password_confirmation"
+              >
+                <input
+                  :id="id"
+                  v-model="password.password_confirmation"
+                  class="inp"
+                  :aria-invalid="invalid"
+                  :aria-describedby="describedBy"
+                  autocomplete="new-password"
+                  type="password"
+                  required
+                />
+              </FormField>
+            </FormLock>
+            <AppButton type="submit" :loading="isRunning('password')" :disabled="busy"
+              >Perbarui kata sandi</AppButton
+            >
           </form>
         </CollapseSection>
         <CollapseSection
@@ -295,7 +325,10 @@ function restore(id) {
                 v-if="s.id !== data.current"
                 variant="soft"
                 size="sm"
-                @click="run('/auth/sessions/' + s.id, 'DELETE', undefined, 'Sesi dicabut')"
+                :loading="isRunning(s.id)"
+                :disabled="busy"
+                :disabled-reason="WAIT"
+                @click="run(s.id, '/auth/sessions/' + s.id, 'DELETE', undefined, 'Sesi dicabut')"
               >
                 Cabut sesi
               </AppButton>
@@ -356,11 +389,11 @@ function restore(id) {
   padding: 0;
 }
 
-.stack-form > .field {
+.stack-form .field {
   width: 100%;
 }
 
-.password > .field {
+.password .field {
   max-width: 420px;
 }
 

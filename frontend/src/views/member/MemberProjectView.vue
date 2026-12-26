@@ -9,6 +9,8 @@ import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import AppModal from '@/components/AppModal.vue'
 import FormField from '@/components/FormField.vue'
+import FormLock from '@/components/FormLock.vue'
+import IconButton from '@/components/IconButton.vue'
 import PreviewFrame from '@/components/PreviewFrame.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
 import UiState from '@/components/UiState.vue'
@@ -23,7 +25,9 @@ import ProjectTeam from '@/components/member/ProjectTeam.vue'
 import { apiFetch } from '@/composables/useApi'
 import { useAuth } from '@/composables/useAuth'
 import { setBreadcrumbLabel } from '@/composables/useBreadcrumb'
+import { useFormState } from '@/composables/useFormState'
 import { useLeaveGuard } from '@/composables/useLeaveGuard'
+import { providePendingUploads } from '@/composables/usePendingUploads'
 import { useSections } from '@/composables/useSections'
 import { useToast } from '@/composables/useToast'
 import { useTouch } from '@/composables/useTouch'
@@ -53,7 +57,6 @@ const { user } = useAuth()
 const project = ref(null)
 const categories = ref([])
 const loadError = ref('')
-const busy = ref(false)
 const fieldErrors = ref({})
 /** Pesan 409: isi di server lebih baru daripada yang dibuka di sini. */
 const stale = ref('')
@@ -117,6 +120,8 @@ const contributionDirty = computed(() => contribution.value.trim() !== savedCont
 const isDirty = computed(
   () => Boolean(editing.value) && (contentDirty.value || contributionDirty.value),
 )
+const { submitting: busy, isRunning, run: track, saveReason } = useFormState({ dirty: isDirty })
+const { uploading } = providePendingUploads()
 const { asking: askingLeave, answer: answerLeave } = useLeaveGuard(isDirty)
 
 const missing = computed(() => missingFields({ ...form, contribution: contribution.value }))
@@ -129,9 +134,20 @@ const teammates = computed(
 const myContribution = computed(
   () => project.value?.members.find((m) => m.id === user.value?.member_id)?.contribution ?? '',
 )
-const canSubmit = computed(
-  () => !conflict.value && (!published.value || project.value.has_changes || contentDirty.value),
-)
+/** Alasan yang berlaku untuk semua tombol simpan, ajukan, dan pratinjau. */
+const block = computed(() => {
+  if (uploading.value) return 'Tunggu sampai gambar selesai diunggah.'
+  return conflict.value ? 'Pilih dulu versi yang dipakai di pemberitahuan atas.' : ''
+})
+const saveBlock = computed(() => block.value || (rebase.value ? '' : saveReason.value))
+const submitBlock = computed(() => {
+  if (block.value) return block.value
+  return !published.value || project.value.has_changes || contentDirty.value
+    ? ''
+    : 'Belum ada perubahan untuk diajukan.'
+})
+/** Pratinjau menyimpan dulu bila ada perubahan, jadi ikut terhalang. */
+const previewBlock = computed(() => (!previewing.value && isDirty.value ? block.value : ''))
 
 /** Pasang jawaban server sebagai isi terbaru halaman ini. */
 function apply(data) {
@@ -214,19 +230,18 @@ const versions = () => ({
 })
 
 /** Jalankan satu tindakan; galatnya ditampilkan di tempat. Mengembalikan true bila berhasil. */
-async function run(action) {
-  if (busy.value) return false
-  busy.value = true
-  fieldErrors.value = {}
-  try {
-    await action()
-    return true
-  } catch (err) {
-    fail(err)
-    return false
-  } finally {
-    busy.value = false
-  }
+async function run(name, action) {
+  const ok = await track(name, async () => {
+    fieldErrors.value = {}
+    try {
+      await action()
+      return true
+    } catch (err) {
+      fail(err)
+      return false
+    }
+  })
+  return Boolean(ok)
 }
 
 async function persist() {
@@ -268,7 +283,9 @@ function titled() {
 }
 
 async function save() {
-  if (titled() && (await run(persist)))
+  // Lewat Enter di dalam form, alasannya tetap perlu disampaikan.
+  if (saveBlock.value) return toast(saveBlock.value)
+  if (titled() && (await run('save', persist)))
     toast(published.value ? 'Perubahan disimpan, belum diajukan' : 'Draf disimpan')
 }
 
@@ -278,7 +295,7 @@ async function togglePreview() {
     return
   }
   if (isDirty.value || isNew.value) {
-    if (conflict.value || !titled() || !(await run(persist))) return
+    if (block.value || !titled() || !(await run('preview', persist))) return
   }
   previewing.value = true
 }
@@ -344,13 +361,13 @@ function ask(kind) {
 
 async function confirm() {
   const { action, done } = dialog.value
-  const ok = await run(action)
+  const ok = await run(confirming.value, action)
   confirming.value = ''
   if (ok) toast(done)
 }
 
 async function withdraw() {
-  if (await run(() => replaceWith('/submission', 'DELETE'))) toast('Pengajuan ditarik')
+  if (await run('withdraw', () => replaceWith('/submission', 'DELETE'))) toast('Pengajuan ditarik')
 }
 
 const join = (...parts) => parts.filter(Boolean).join(' · ') || 'Belum diisi'
@@ -406,32 +423,39 @@ const summaries = computed(() => ({
             <AppIcon name="trash" :size="18" />Hapus draf
           </button>
         </ActionMenu>
-        <button
-          type="button"
-          class="iconbtn"
-          :aria-pressed="previewing"
-          :aria-label="previewing ? 'Kembali mengubah' : 'Pratinjau'"
+        <IconButton
+          :icon="previewing ? 'edit' : 'eye'"
+          :size="20"
+          :label="previewing ? 'Kembali mengubah' : 'Pratinjau'"
           :title="previewing ? 'Kembali mengubah' : 'Pratinjau'"
-          :disabled="busy"
+          :aria-pressed="previewing"
+          :loading="isRunning('preview')"
+          :disabled="busy || Boolean(previewBlock)"
+          :disabled-reason="previewBlock"
           @click="togglePreview"
-        >
-          <AppIcon :name="previewing ? 'edit' : 'eye'" />
-        </button>
+        />
         <AppButton
           variant="soft"
-          :disabled="busy || conflict || (!isDirty && !rebase)"
+          :loading="isRunning('save')"
+          :disabled="busy || Boolean(saveBlock)"
+          :disabled-reason="saveBlock"
           @click="save"
         >
           Simpan
         </AppButton>
-        <AppButton icon="send" :loading="busy" :disabled="!canSubmit" @click="ask('submit')">
+        <AppButton
+          icon="send"
+          :disabled="busy || Boolean(submitBlock)"
+          :disabled-reason="submitBlock"
+          @click="ask('submit')"
+        >
           Ajukan
         </AppButton>
       </template>
       <AppButton
         v-else-if="project?.is_lead && locked"
         variant="soft"
-        :loading="busy"
+        :loading="isRunning('withdraw')"
         @click="withdraw"
       >
         Tarik pengajuan
@@ -447,13 +471,24 @@ const summaries = computed(() => ({
     >
       <div v-if="stale" class="notice danger" role="alert">
         <span>{{ stale }}</span>
-        <AppButton size="sm" variant="soft" @click="load">Muat ulang</AppButton>
+        <AppButton
+          size="sm"
+          variant="soft"
+          :loading="isRunning('reload')"
+          :disabled="busy"
+          @click="run('reload', load)"
+          >Muat ulang</AppButton
+        >
       </div>
       <div v-else-if="project && editing && conflict" class="notice danger" role="alert">
         <span>Admin mengubah versi terbit setelah perubahanmu dibuat.</span>
         <span>
-          <AppButton size="sm" variant="ghost" @click="ask('discard')">Pakai versi admin</AppButton>
-          <AppButton size="sm" variant="soft" @click="rebase = true">Pakai perubahanku</AppButton>
+          <AppButton size="sm" variant="ghost" :disabled="busy" @click="ask('discard')"
+            >Pakai versi admin</AppButton
+          >
+          <AppButton size="sm" variant="soft" :disabled="busy" @click="rebase = true"
+            >Pakai perubahanku</AppButton
+          >
         </span>
       </div>
       <p v-if="locked" class="notice" role="status">
@@ -534,19 +569,21 @@ const summaries = computed(() => ({
               :summary="summaries[section.key]"
               :invalid="invalidSections.has(section.key)"
             >
-              <component
-                :is="section.component"
-                :model-value="form"
-                v-bind="
-                  section.key === 'info'
-                    ? { categories, personal: true }
-                    : section.key === 'gallery'
-                      ? { endpoint: '/member/media' }
-                      : { personal: true }
-                "
-                :error-for="errorFor"
-                @update:model-value="Object.assign(form, $event)"
-              />
+              <FormLock :locked="busy">
+                <component
+                  :is="section.component"
+                  :model-value="form"
+                  v-bind="
+                    section.key === 'info'
+                      ? { categories, personal: true }
+                      : section.key === 'gallery'
+                        ? { endpoint: '/member/media' }
+                        : { personal: true }
+                  "
+                  :error-for="errorFor"
+                  @update:model-value="Object.assign(form, $event)"
+                />
+              </FormLock>
             </CollapseSection>
             <CollapseSection
               v-model:open="open.team"
@@ -554,23 +591,25 @@ const summaries = computed(() => ({
               :summary="summaries.team"
               :invalid="invalidSections.has('team')"
             >
-              <FormField
-                v-slot="{ id: fieldId, invalid, describedBy }"
-                label="Kontribusi saya"
-                :error="errorFor('contribution')"
-              >
-                <input
-                  :id="fieldId"
-                  v-model="contribution"
-                  class="inp"
-                  maxlength="100"
-                  placeholder="Contoh: Frontend dan integrasi API"
-                  :aria-invalid="invalid"
-                  :aria-describedby="describedBy"
-                />
-              </FormField>
-              <ProjectTeam v-if="project" :project="project" class="team" @updated="mergeTeam" />
-              <p v-else class="team-hint">Simpan draf dulu untuk mengundang anggota lain.</p>
+              <FormLock :locked="busy">
+                <FormField
+                  v-slot="{ id: fieldId, invalid, describedBy }"
+                  label="Kontribusi saya"
+                  :error="errorFor('contribution')"
+                >
+                  <input
+                    :id="fieldId"
+                    v-model="contribution"
+                    class="inp"
+                    maxlength="100"
+                    placeholder="Contoh: Frontend dan integrasi API"
+                    :aria-invalid="invalid"
+                    :aria-describedby="describedBy"
+                  />
+                </FormField>
+                <ProjectTeam v-if="project" :project="project" class="team" @updated="mergeTeam" />
+                <p v-else class="team-hint">Simpan draf dulu untuk mengundang anggota lain.</p>
+              </FormLock>
             </CollapseSection>
           </div>
         </form>
@@ -592,10 +631,10 @@ const summaries = computed(() => ({
       </div>
     </UiState>
 
-    <AppModal :open="Boolean(dialog)" :title="dialog?.title" @close="confirming = ''">
+    <AppModal :open="Boolean(dialog)" :title="dialog?.title" :busy="busy" @close="confirming = ''">
       <p class="sb2">{{ dialog?.text }}</p>
       <template #footer>
-        <AppButton variant="ghost" @click="confirming = ''">Batal</AppButton>
+        <AppButton variant="ghost" :disabled="busy" @click="confirming = ''">Batal</AppButton>
         <AppButton
           :variant="dialog?.danger ? 'danger' : 'primary'"
           :loading="busy"
