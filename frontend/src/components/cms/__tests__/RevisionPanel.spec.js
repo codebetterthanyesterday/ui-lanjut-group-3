@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
+import { mergeContent } from '@/composables/usePageContent'
 import { getDefaults } from '@/content'
 import { clone } from '@/content/diff'
 import RevisionPanel from '../RevisionPanel.vue'
@@ -66,6 +67,17 @@ describe('RevisionPanel', () => {
 
     await wrapper.setProps({ busy: true })
     expect(wrapper.find('.restore').attributes('disabled')).toBeDefined()
+  })
+
+  it('Pulihkan nonaktif dengan alasan bila isi revisi sama dengan form', async () => {
+    const wrapper = await mountPanel({
+      current: mergeContent(getDefaults('home'), REVISIONS[1].content),
+    })
+    const restore = wrapper.find('button[aria-label="Pulihkan revisi 1 ke draf"]')
+    expect(restore.attributes('aria-disabled')).toBe('true')
+    expect(restore.text()).toContain('Isi revisi ini sama dengan draf sekarang.')
+    await restore.trigger('click')
+    expect(wrapper.emitted('restore')).toBeUndefined()
   })
 
   it('galat memuat bisa dicoba lagi', async () => {
