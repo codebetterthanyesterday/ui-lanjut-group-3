@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import AppButton from '@/components/AppButton.vue'
+import BaseButton from '@/components/BaseButton.vue'
 import FormField from '@/components/FormField.vue'
 import MemberAvatar from '@/components/MemberAvatar.vue'
 
@@ -95,19 +96,19 @@ function removeMember(id) {
     <div class="picker">
       <p class="section-label">Pilih anggota tim yang terlibat</p>
       <div class="member-chips">
-        <button
+        <BaseButton
           v-for="member in availableMembers"
           :key="member.id"
-          type="button"
           class="member-chip"
           :class="{ selected: isSelected(member.id) }"
           :aria-pressed="isSelected(member.id)"
           :disabled="isLead(member.id)"
+          disabled-reason="Ketua selalu bagian dari tim. Ganti ketuanya dulu untuk melepas."
           @click="toggleMember(member)"
         >
           <MemberAvatar :member="member" round />
           <span>{{ member.name }}</span>
-        </button>
+        </BaseButton>
       </div>
       <p class="hint">
         Anggota baru yang punya akun perlu menerima undangan sebelum namanya tampil di situs.

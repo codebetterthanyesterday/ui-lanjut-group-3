@@ -108,6 +108,23 @@ textarea {
   border: 1px solid var(--color-line);
 }
 
+/* Penanda proses untuk tombol ikon dan menu */
+.spinner {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spinner 0.7s linear infinite;
+}
+
+@keyframes spinner {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 /* ---------- Kendali nonaktif ----------
  * Berlaku untuk `disabled` asli, `aria-disabled`, dan isian di dalam fieldset terkunci.
  * Tombol yang sedang loading (aria-busy) tetap memakai warna aslinya. */

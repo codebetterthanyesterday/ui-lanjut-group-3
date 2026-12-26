@@ -221,6 +221,38 @@ describe('ProjectListView', () => {
     expect(useToast().toasts.value[0].bad).toBe(true)
   })
 
+  it('aksi di dua baris berjalan bersamaan tanpa saling membatalkan', async () => {
+    const answers = {}
+    fetchMock.mockImplementation((url, { method, signal } = {}) => {
+      if (method !== 'PATCH')
+        return Promise.resolve(
+          jsonResponse(200, { data: PROJECTS, meta: { current_page: 1, last_page: 1, total: 2 } }),
+        )
+      return new Promise((resolve, reject) => {
+        signal.addEventListener('abort', () => reject(new DOMException('batal', 'AbortError')))
+        answers[String(url).split('/').pop()] = resolve
+      })
+    })
+    const { wrapper } = await mountList()
+    const star = (row) => wrapper.findAll('tbody tr')[row].find('.star')
+    await star(0).trigger('click')
+    await star(0).trigger('click')
+    await star(1).trigger('click')
+    await flushPromises()
+
+    expect(Object.keys(answers)).toEqual(['1', '2'])
+    expect(star(0).attributes('aria-busy')).toBe('true')
+    expect(fetchMock.mock.calls.filter(([, init]) => init?.method === 'PATCH')).toHaveLength(2)
+
+    answers[2](jsonResponse(200, { data: { ...PROJECTS[1], featured: true } }))
+    await flushPromises()
+    expect(star(1).attributes('aria-busy')).toBeUndefined()
+    expect(star(0).attributes('aria-busy')).toBe('true')
+    answers[1](jsonResponse(200, { data: PROJECTS[0] }))
+    await flushPromises()
+    expect(useToast().toasts.value.some((item) => item.bad)).toBe(false)
+  })
+
   it('hapus proyek membuka AppModal, menghapus di tampilan, dan memanggil DELETE setelah 6 detik', async () => {
     vi.useFakeTimers()
     fetchMock

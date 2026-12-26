@@ -3,6 +3,8 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
+import BaseButton from '@/components/BaseButton.vue'
+import IconButton from '@/components/IconButton.vue'
 import AppModal from '@/components/AppModal.vue'
 import CategoryFilter from '@/components/CategoryFilter.vue'
 import ProjectArt from '@/components/ProjectArt.vue'
@@ -13,6 +15,7 @@ import AdminTable from '@/components/admin/AdminTable.vue'
 import FilterBar from '@/components/admin/FilterBar.vue'
 import ProjectReviews from '@/components/admin/ProjectReviews.vue'
 import { useProjects } from '@/composables/useProjects'
+import { useRowActions } from '@/composables/useRowActions'
 import { useToast } from '@/composables/useToast'
 import { useTouch } from '@/composables/useTouch'
 
@@ -47,7 +50,8 @@ const {
   reorderProjects,
 } = useProjects()
 
-const busyId = ref(null)
+const { isBusy, isRunning, run } = useRowActions()
+const WAIT = 'Tunggu perubahan sebelumnya selesai disimpan.'
 const deleteTarget = ref(null)
 const pendingDeletes = new Map()
 
@@ -137,7 +141,10 @@ const canReorderFeatured = computed(
   () => !hasActiveFilter.value && featuredProjects.value.length > 1,
 )
 
-async function moveFeaturedProject(fromIndex, toIndex) {
+const reordering = computed(() => isBusy('urutan'))
+const moveFeaturedProject = (from, to) => run('urutan', () => saveOrder(from, to))
+
+async function saveOrder(fromIndex, toIndex) {
   if (!canReorderFeatured.value) return
   const list = [...featuredProjects.value]
   if (fromIndex < 0 || fromIndex >= list.length) return
@@ -207,11 +214,9 @@ function goToPage(nextPage) {
 }
 
 async function handleStatusChange(row, nextStatus) {
-  if (!nextStatus || nextStatus === row.status || busyId.value === row.id) return
+  if (!nextStatus || nextStatus === row.status || isBusy(row.id)) return
 
-  busyId.value = row.id
-  const updated = await updateProjectStatus(row.id, nextStatus)
-  busyId.value = null
+  const updated = await run(row.id, () => updateProjectStatus(row.id, nextStatus), 'status')
 
   if (!updated) {
     toast(saveError.value?.message || 'Gagal mengubah status proyek.', { bad: true })
@@ -222,11 +227,9 @@ async function handleStatusChange(row, nextStatus) {
 }
 
 async function handleToggleFeatured(row) {
-  if (busyId.value === row.id) return
+  if (isBusy(row.id)) return
 
-  busyId.value = row.id
-  const updated = await toggleProjectFeatured(row.id, !row.featured)
-  busyId.value = null
+  const updated = await run(row.id, () => toggleProjectFeatured(row.id, !row.featured), 'pilihan')
 
   if (!updated) {
     toast(saveError.value?.message || 'Gagal mengubah status unggulan.', { bad: true })
@@ -358,7 +361,7 @@ onMounted(load)
         <AdminTable
           :columns="columns"
           :rows="projects"
-          :draggable-rows="(row) => canReorderFeatured && Boolean(row.featured)"
+          :draggable-rows="(row) => canReorderFeatured && !reordering && Boolean(row.featured)"
           caption="Daftar proyek portofolio"
           @reorder="({ fromIndex, toIndex }) => moveFeaturedProject(fromIndex, toIndex)"
         >
@@ -399,19 +402,21 @@ onMounted(load)
               :label="`Ubah status ${row.title}`"
               align="start"
               trigger-class="status-button"
-              :disabled="busyId === row.id"
+              :busy="isRunning(row.id, 'status')"
+              :disabled="isBusy(row.id)"
             >
               <template #trigger>
                 <StatusBadge kind="project" :status="row.status || 'draft'" />
                 <AppIcon name="chevD" :size="14" />
               </template>
-              <button
+              <BaseButton
                 v-for="(label, value) in STATUS_LABELS"
                 :key="value"
-                type="button"
                 class="status-option"
                 :data-status="value"
                 :aria-pressed="(row.status || 'draft') === value"
+                :disabled="(row.status || 'draft') === value"
+                :disabled-reason="`Status proyek ini sudah ${label}.`"
                 @click="handleStatusChange(row, value)"
               >
                 {{ label }}
@@ -421,7 +426,7 @@ onMounted(load)
                   :size="16"
                   class="checked"
                 />
-              </button>
+              </BaseButton>
             </ActionMenu>
             <!-- HP: kolom Kategori dan Tahun tidak muat, jadi ikut di baris status. -->
             <span class="line-meta row-meta">
@@ -431,22 +436,21 @@ onMounted(load)
 
           <template #cell-actions="{ row, index }">
             <div class="acts">
-              <button
-                type="button"
-                class="iconbtn star"
+              <IconButton
+                icon="star"
+                class="star"
                 :class="{ on: row.featured }"
-                :disabled="busyId === row.id"
+                :loading="isRunning(row.id, 'pilihan')"
+                :disabled="isBusy(row.id)"
                 :aria-pressed="Boolean(row.featured)"
-                :aria-label="
+                :label="
                   row.featured
                     ? `Hapus ${row.title} dari pilihan`
                     : `Tandai ${row.title} sebagai pilihan`
                 "
                 :title="row.featured ? 'Karya pilihan' : 'Jadikan pilihan'"
                 @click="handleToggleFeatured(row)"
-              >
-                <AppIcon name="star" :size="18" />
-              </button>
+              />
               <ActionMenu :label="`Aksi ${row.title}`">
                 <RouterLink :to="{ name: 'admin-project-edit', params: { id: row.id } }">
                   <AppIcon name="edit" :size="18" />Ubah
@@ -458,33 +462,33 @@ onMounted(load)
                   <AppIcon name="arrowUR" :size="18" />Lihat di situs
                 </RouterLink>
                 <template v-if="canReorderFeatured && row.featured">
-                  <button
-                    type="button"
-                    :disabled="index === 0 || busyId === row.id"
+                  <BaseButton
+                    :disabled="index === 0 || reordering"
+                    :disabled-reason="reordering ? WAIT : 'Sudah di urutan pertama.'"
                     :aria-label="`Naikkan urutan pilihan ${row.title}`"
                     @click="moveFeaturedProject(index, index - 1)"
                   >
                     <AppIcon name="chevU" :size="18" />Naikkan urutan
-                  </button>
-                  <button
-                    type="button"
-                    :disabled="index === featuredProjects.length - 1 || busyId === row.id"
+                  </BaseButton>
+                  <BaseButton
+                    :disabled="index === featuredProjects.length - 1 || reordering"
+                    :disabled-reason="reordering ? WAIT : 'Sudah di urutan terakhir.'"
                     :aria-label="`Turunkan urutan pilihan ${row.title}`"
                     @click="moveFeaturedProject(index, index + 1)"
                   >
                     <AppIcon name="chevD" :size="18" />Turunkan urutan
-                  </button>
+                  </BaseButton>
                 </template>
                 <hr />
-                <button
-                  type="button"
+                <BaseButton
                   class="danger delete-btn"
-                  :disabled="busyId === row.id"
+                  :disabled="isBusy(row.id)"
+                  :disabled-reason="WAIT"
                   :aria-label="`Hapus ${row.title}`"
                   @click="deleteTarget = row"
                 >
                   <AppIcon name="trash" :size="18" />Hapus
-                </button>
+                </BaseButton>
               </ActionMenu>
             </div>
           </template>
@@ -509,6 +513,7 @@ onMounted(load)
               size="sm"
               icon="chevL"
               :disabled="meta.current_page <= 1"
+              disabled-reason="Ini halaman pertama."
               @click="goToPage(meta.current_page - 1)"
             >
               Sebelumnya
@@ -518,6 +523,7 @@ onMounted(load)
               size="sm"
               icon-right="chevR"
               :disabled="meta.current_page >= meta.last_page"
+              disabled-reason="Ini halaman terakhir."
               @click="goToPage(meta.current_page + 1)"
             >
               Berikutnya

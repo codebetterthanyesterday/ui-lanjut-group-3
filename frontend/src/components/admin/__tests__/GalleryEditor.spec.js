@@ -52,8 +52,8 @@ describe('GalleryEditor', () => {
     expect(model(wrapper)[1].caption).toBe('Dasbor panitia')
 
     expect(
-      wrapper.find('[aria-label="Pindahkan gambar 1 ke atas"]').attributes('disabled'),
-    ).toBeDefined()
+      wrapper.find('[aria-label="Pindahkan gambar 1 ke atas"]').attributes('aria-disabled'),
+    ).toBe('true')
     await wrapper.find('[aria-label="Pindahkan gambar 1 ke bawah"]').trigger('click')
     expect(model(wrapper).map((i) => i.media_id)).toEqual([2, 1, 3])
     await wrapper.find('[aria-label="Pindahkan gambar 3 ke atas"]').trigger('click')

@@ -75,7 +75,7 @@ describe('ActionMenu', () => {
     menu.element.showPopover = vi.fn()
     await wrapper.setProps({ busy: true })
     expect(trigger.attributes('aria-busy')).toBe('true')
-    expect(trigger.find('.menu-spin').exists()).toBe(true)
+    expect(trigger.find('.spinner').exists()).toBe(true)
     await trigger.trigger('keydown', { key: 'ArrowDown' })
     expect(menu.element.showPopover).not.toHaveBeenCalled()
   })

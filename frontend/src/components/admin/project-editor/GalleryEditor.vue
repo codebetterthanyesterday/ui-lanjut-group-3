@@ -11,6 +11,7 @@
 import { computed, ref } from 'vue'
 import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
+import BaseButton from '@/components/BaseButton.vue'
 import ImageUploader from '@/components/ImageUploader.vue'
 import MediaImage from '@/components/MediaImage.vue'
 import ImageEditor from '@/components/media/ImageEditor.vue'
@@ -92,14 +93,19 @@ const imageEdit = useImageEdit(props.endpoint, (media) => {
 })
 const { editing, busy: editBusy, error: editError } = imageEdit
 const editFailure = ref('')
+/** Gambar yang editornya sedang disiapkan; urutan dikunci karena hasilnya menempel ke indeks. */
+const opening = ref(-1)
 
 async function openEditor(index) {
   editIndex = index
   editFailure.value = ''
+  opening.value = index
   try {
     await imageEdit.open({ id: items.value[index].media_id })
   } catch (err) {
     editFailure.value = err.message
+  } finally {
+    opening.value = -1
   }
 }
 </script>
@@ -140,35 +146,38 @@ async function openEditor(index) {
           {{ errorFor(`gallery.${index}.caption`) || errorFor(`gallery.${index}.media_id`) }}
         </p>
         <div class="actions">
-          <button
-            type="button"
+          <BaseButton
             class="icon"
-            :disabled="index === 0"
+            :disabled="index === 0 || opening >= 0"
+            :disabled-reason="index === 0 ? 'Gambar ini sudah paling depan.' : ''"
             :aria-label="`Pindahkan gambar ${index + 1} ke atas`"
             @click="move(index, -1)"
           >
             <AppIcon name="chevL" :size="16" />
-          </button>
-          <button
-            type="button"
+          </BaseButton>
+          <BaseButton
             class="icon"
-            :disabled="index === items.length - 1"
+            :disabled="index === items.length - 1 || opening >= 0"
+            :disabled-reason="index === items.length - 1 ? 'Gambar ini sudah paling belakang.' : ''"
             :aria-label="`Pindahkan gambar ${index + 1} ke bawah`"
             @click="move(index, 1)"
           >
             <AppIcon name="chevR" :size="16" />
-          </button>
-          <button
-            type="button"
+          </BaseButton>
+          <BaseButton
             class="icon"
+            :loading="opening === index"
+            :disabled="opening >= 0"
             :aria-label="`Edit gambar ${index + 1}`"
             @click="openEditor(index)"
           >
-            <AppIcon name="crop" :size="16" />
-          </button>
+            <span v-if="opening === index" class="spinner" aria-hidden="true"></span>
+            <AppIcon v-else name="crop" :size="16" />
+          </BaseButton>
           <button
             type="button"
             class="remove"
+            :disabled="opening >= 0"
             :aria-label="`Hapus gambar ${index + 1} dari galeri`"
             @click="remove(index)"
           >
@@ -371,9 +380,8 @@ header p,
   color: var(--color-danger);
 }
 
-.icon:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
+:is(.icon, .remove):is(:disabled, [aria-disabled='true']):not([aria-busy='true']) {
+  color: var(--disabled-icon);
 }
 
 .err {

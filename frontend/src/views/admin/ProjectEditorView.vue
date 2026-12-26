@@ -4,6 +4,7 @@ import { RouterLink, onBeforeRouteLeave, useRouter } from 'vue-router'
 import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import AppModal from '@/components/AppModal.vue'
+import FormLock from '@/components/FormLock.vue'
 import ProjectArt from '@/components/ProjectArt.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
 import UiState from '@/components/UiState.vue'
@@ -17,7 +18,9 @@ import ProjectTabStory from '@/components/admin/project-editor/ProjectTabStory.v
 import ProjectTabTeam from '@/components/admin/project-editor/ProjectTabTeam.vue'
 import { apiFetch } from '@/composables/useApi'
 import { useDraft } from '@/composables/useDraft'
+import { useFormState } from '@/composables/useFormState'
 import { useMembers } from '@/composables/useMembers'
+import { providePendingUploads } from '@/composables/usePendingUploads'
 import { useProjects } from '@/composables/useProjects'
 import { hasContent, plainText } from '@/utils/richText'
 import { useSections } from '@/composables/useSections'
@@ -61,7 +64,6 @@ const {
   projects,
   loadingDetail,
   detailError,
-  saving,
   saveError,
   fieldErrors,
   fetchAdminProject,
@@ -108,6 +110,15 @@ const leaveModalOpen = ref(false)
 let resolveLeave = null
 
 const isDirty = computed(() => !allowLeave.value && JSON.stringify(form) !== snapshot.value)
+
+const { submitting, isRunning, run, saveReason } = useFormState({ dirty: isDirty })
+const { uploading } = providePendingUploads()
+const UPLOAD_REASON = 'Tunggu sampai gambar selesai diunggah.'
+
+/** Terbitkan mengubah status, jadi tetap aktif walau isinya tidak berubah. */
+const publishBlock = computed(() => (uploading.value ? UPLOAD_REASON : ''))
+/** Proyek baru tetap bisa ditekan supaya isian yang kurang ditunjukkan. */
+const saveBlock = computed(() => publishBlock.value || (isNew.value ? '' : saveReason.value))
 
 function markClean() {
   snapshot.value = JSON.stringify(form)
@@ -270,8 +281,8 @@ async function loadInitial() {
     // Pengamat draf baru berjalan pada tick berikutnya; isi dari server bukan perubahan pengguna.
     await nextTick()
     resume()
+    markClean()
   }
-  markClean()
 }
 
 onMounted(() => {
@@ -357,27 +368,26 @@ const leadNotice = computed(() => {
 
 // ---- Bentrok: proyek berubah di server sejak dibuka di sini ----
 const stale = computed(() => !isNew.value && saveError.value?.status === 409)
-const resolving = ref(false)
 /** Status tujuan dari simpan terakhir, supaya "Timpa" mengulang aksi yang sama. */
 let lastTarget = null
 
-async function reloadServer() {
-  clearDraft()
-  saveError.value = null
-  await loadInitial()
-}
+const reloadServer = () =>
+  run('reload', async () => {
+    clearDraft()
+    saveError.value = null
+    await loadInitial()
+  })
 
-async function overwrite() {
-  resolving.value = true
+const overwrite = () => run('overwrite', loadThenSave)
+
+async function loadThenSave() {
   try {
     const { data } = await apiFetch(`/admin/projects/${encodeURIComponent(props.id)}`)
     form.version = data.version
     form.team_version = data.team_version
-    await submit(lastTarget)
+    await save(lastTarget)
   } catch (err) {
     toast(err.message, { bad: true })
-  } finally {
-    resolving.value = false
   }
 }
 
@@ -388,7 +398,14 @@ const SAVED_AS = {
 }
 
 /** Tanpa `target`, status tidak dikirim sehingga proyek terbit tetap terbit. */
-async function submit(target = null) {
+function submit(target = null) {
+  const reason = target ? publishBlock.value : saveBlock.value
+  // Lewat Enter di dalam form, tombolnya tidak ikut tertekan sehingga alasannya disampaikan di sini.
+  if (reason) return toast(reason)
+  return run(target ?? 'save', () => save(target))
+}
+
+async function save(target) {
   localErrors.title = form.title.trim() ? '' : 'Judul proyek wajib diisi.'
   if (localErrors.title) {
     reveal('info')
@@ -427,7 +444,13 @@ async function submit(target = null) {
         <span v-if="isDirty"> · Belum disimpan</span>
       </template>
       <template v-if="isNew || server">
-        <ActionMenu v-if="!isNew" label="Aksi lain" :disabled="saving">
+        <ActionMenu
+          v-if="!isNew"
+          label="Aksi lain"
+          :busy="isRunning('draft') || isRunning('archived')"
+          :disabled="submitting || uploading"
+          :disabled-reason="publishBlock"
+        >
           <button v-if="status !== 'draft'" type="button" @click="submit('draft')">
             <AppIcon name="refresh" :size="18" />Kembalikan ke draf
           </button>
@@ -435,14 +458,33 @@ async function submit(target = null) {
             <AppIcon name="archive" :size="18" />Arsipkan
           </button>
         </ActionMenu>
-        <AppButton v-if="status === 'published'" icon="check" :loading="saving" @click="submit()">
+        <AppButton
+          v-if="status === 'published'"
+          icon="check"
+          :loading="isRunning('save')"
+          :disabled="submitting || Boolean(saveBlock)"
+          :disabled-reason="saveBlock"
+          @click="submit()"
+        >
           Simpan perubahan
         </AppButton>
         <template v-else>
-          <AppButton variant="soft" :disabled="saving" @click="submit()">
+          <AppButton
+            variant="soft"
+            :loading="isRunning('save')"
+            :disabled="submitting || Boolean(saveBlock)"
+            :disabled-reason="saveBlock"
+            @click="submit()"
+          >
             {{ status === 'draft' ? 'Simpan draf' : 'Simpan' }}
           </AppButton>
-          <AppButton icon="check" :loading="saving" @click="submit('published')">
+          <AppButton
+            icon="check"
+            :loading="isRunning('published')"
+            :disabled="submitting || uploading"
+            :disabled-reason="publishBlock"
+            @click="submit('published')"
+          >
             Terbitkan
           </AppButton>
         </template>
@@ -453,8 +495,12 @@ async function submit(target = null) {
       <div v-if="hasDraft" class="notice draft-banner" role="status">
         <span>Ada draf otomatis yang belum disimpan.</span>
         <span>
-          <AppButton size="sm" variant="ghost" @click="discardDraft">Buang</AppButton>
-          <AppButton size="sm" variant="primary" @click="applyDraft">Pulihkan draf</AppButton>
+          <AppButton size="sm" variant="ghost" :disabled="submitting" @click="discardDraft"
+            >Buang</AppButton
+          >
+          <AppButton size="sm" variant="primary" :disabled="submitting" @click="applyDraft"
+            >Pulihkan draf</AppButton
+          >
         </span>
       </div>
       <div v-if="stale" class="notice danger" role="alert">
@@ -463,12 +509,19 @@ async function submit(target = null) {
           <AppButton
             size="sm"
             variant="ghost"
-            :disabled="saving || resolving"
+            :loading="isRunning('reload')"
+            :disabled="submitting"
             @click="reloadServer"
           >
             Pakai versi terbaru
           </AppButton>
-          <AppButton size="sm" variant="soft" :loading="saving || resolving" @click="overwrite">
+          <AppButton
+            size="sm"
+            variant="soft"
+            :loading="isRunning('overwrite')"
+            :disabled="submitting"
+            @click="overwrite"
+          >
             Timpa dengan isianku
           </AppButton>
         </span>
@@ -503,14 +556,16 @@ async function submit(target = null) {
               :summary="summaries[section.key]"
               :invalid="invalidSections.has(section.key)"
             >
-              <component
-                :is="section.component"
-                :model-value="form"
-                :categories="categories"
-                :available-members="availableMembers"
-                :error-for="errorFor"
-                @update:model-value="Object.assign(form, $event)"
-              />
+              <FormLock :locked="submitting">
+                <component
+                  :is="section.component"
+                  :model-value="form"
+                  :categories="categories"
+                  :available-members="availableMembers"
+                  :error-for="errorFor"
+                  @update:model-value="Object.assign(form, $event)"
+                />
+              </FormLock>
             </CollapseSection>
           </div>
         </form>

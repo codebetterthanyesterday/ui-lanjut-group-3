@@ -86,7 +86,7 @@ defineExpose({ close })
     :loading="busy"
     @keydown.down.prevent="enter"
   >
-    <span v-if="busy" class="menu-spin" aria-hidden="true"></span>
+    <span v-if="busy" class="spinner" aria-hidden="true"></span>
     <slot v-else name="trigger"><AppIcon :name="icon" :stroke-width="3" /></slot>
   </BaseButton>
   <div
@@ -122,21 +122,6 @@ defineExpose({ close })
   -webkit-backdrop-filter: var(--glass-filter);
   backdrop-filter: var(--glass-filter);
   opacity: 0;
-}
-
-.menu-spin {
-  width: 18px;
-  height: 18px;
-  border: 2px solid currentColor;
-  border-right-color: transparent;
-  border-radius: 50%;
-  animation: menu-spin 0.7s linear infinite;
-}
-
-@keyframes menu-spin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 
 .action-menu.placed {
