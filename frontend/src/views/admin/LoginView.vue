@@ -1,5 +1,7 @@
 <script setup>
+import BaseButton from '@/components/BaseButton.vue'
 import FormField from '@/components/FormField.vue'
+import FormLock from '@/components/FormLock.vue'
 import AuthShell from '@/components/AuthShell.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import { reactive, ref } from 'vue'
@@ -86,65 +88,67 @@ async function submit() {
       <p v-if="error && error.status !== 422" class="alert" role="alert">
         {{ error.message }}
       </p>
-      <FormField
-        v-slot="{ id, invalid, describedBy }"
-        label="Email"
-        for-id="login-email"
-        :error="errorFor('email')"
-        :error-role="''"
-      >
-        <input
-          :id="id"
-          v-model.trim="form.email"
-          class="inp"
-          type="email"
-          name="email"
-          autocomplete="username"
-          placeholder="nama@email.com"
-          :aria-invalid="invalid"
-          :aria-describedby="describedBy"
-          @input="localErrors.email = ''"
-        />
-      </FormField>
-      <FormField
-        v-slot="{ id, invalid, describedBy }"
-        label="Kata sandi"
-        for-id="login-password"
-        :error="errorFor('password')"
-        :error-role="''"
-      >
-        <div class="password-wrap">
+      <FormLock :locked="loading">
+        <FormField
+          v-slot="{ id, invalid, describedBy }"
+          label="Email"
+          for-id="login-email"
+          :error="errorFor('email')"
+          :error-role="''"
+        >
           <input
             :id="id"
-            v-model="form.password"
+            v-model.trim="form.email"
             class="inp"
-            :type="passwordVisible ? 'text' : 'password'"
-            name="password"
-            autocomplete="current-password"
-            placeholder="Masukkan kata sandi"
+            type="email"
+            name="email"
+            autocomplete="username"
+            placeholder="nama@email.com"
             :aria-invalid="invalid"
             :aria-describedby="describedBy"
-            @input="localErrors.password = ''"
+            @input="localErrors.email = ''"
           />
-          <button
-            type="button"
-            class="reveal-toggle"
-            :aria-label="passwordVisible ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'"
-            :aria-pressed="passwordVisible"
-            @click="passwordVisible = !passwordVisible"
-          >
-            <AppIcon :name="passwordVisible ? 'eyeOff' : 'eye'" :size="21" />
-          </button>
-        </div>
-      </FormField>
+        </FormField>
+        <FormField
+          v-slot="{ id, invalid, describedBy }"
+          label="Kata sandi"
+          for-id="login-password"
+          :error="errorFor('password')"
+          :error-role="''"
+        >
+          <div class="password-wrap">
+            <input
+              :id="id"
+              v-model="form.password"
+              class="inp"
+              :type="passwordVisible ? 'text' : 'password'"
+              name="password"
+              autocomplete="current-password"
+              placeholder="Masukkan kata sandi"
+              :aria-invalid="invalid"
+              :aria-describedby="describedBy"
+              @input="localErrors.password = ''"
+            />
+            <button
+              type="button"
+              class="reveal-toggle"
+              :aria-label="passwordVisible ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'"
+              :aria-pressed="passwordVisible"
+              @click="passwordVisible = !passwordVisible"
+            >
+              <AppIcon :name="passwordVisible ? 'eyeOff' : 'eye'" :size="21" />
+            </button>
+          </div>
+        </FormField>
+      </FormLock>
       <RouterLink to="/forgot-password" class="forgot">Lupa kata sandi?</RouterLink>
-      <button
-        ref="slider"
+      <BaseButton
+        :ref="(button) => (slider = button?.$el ?? null)"
         type="submit"
         class="slide-submit"
         aria-label="Masuk"
         :class="{ dragging: sliding }"
-        :disabled="loading"
+        :loading="loading"
         :style="{ '--slide-progress': slideProgress, '--slide-width': slideWidth + 'px' }"
         @pointerdown="slideStart"
         @pointermove="slideMove"
@@ -156,7 +160,7 @@ async function submit() {
         <span class="slide-thumb" aria-hidden="true"><AppIcon name="arrowR" :size="22" /></span>
         <span class="slide-label">{{ loading ? 'Memproses…' : 'Geser untuk masuk' }}</span>
         <span class="slide-hint" aria-hidden="true">atau ketuk</span>
-      </button>
+      </BaseButton>
     </form>
     <RouterLink to="/" class="back"
       ><AppIcon name="arrowL" :size="18" /> Kembali ke situs</RouterLink
@@ -265,9 +269,8 @@ async function submit() {
   touch-action: pan-y;
   user-select: none;
 }
-.slide-submit:disabled {
-  opacity: 0.65;
-  cursor: wait;
+.slide-submit[aria-busy='true'] {
+  cursor: progress;
 }
 .slide-fill {
   position: absolute;
@@ -309,7 +312,7 @@ async function submit() {
 .slide-submit.dragging .slide-fill {
   transition: none;
 }
-.slide-submit:hover:not(:disabled):not(.dragging) .slide-thumb {
+.slide-submit:hover:not([aria-disabled='true'], .dragging) .slide-thumb {
   transform: translateX(5px);
 }
 @media (prefers-reduced-motion: reduce) {

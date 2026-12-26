@@ -7,6 +7,7 @@ import UiState from '@/components/UiState.vue'
 import AdminTable from '@/components/admin/AdminTable.vue'
 import { useApi } from '@/composables/useApi'
 import { useMessages } from '@/composables/useMessages'
+import { useRowActions } from '@/composables/useRowActions'
 import { useToast } from '@/composables/useToast'
 
 const { toast } = useToast()
@@ -15,7 +16,8 @@ const listApi = useApi()
 const actionApi = useApi()
 
 const typeFilter = ref('all')
-const busyKey = ref('')
+const { isBusy, isRunning, run } = useRowActions()
+const keyOf = (item) => `${item.type}-${item.id}`
 const forceDeleteTarget = ref(null)
 
 const items = computed(() => listApi.data.value?.data ?? [])
@@ -66,10 +68,12 @@ function load() {
 }
 
 async function handleRestore(item) {
-  const key = `${item.type}-${item.id}`
-  busyKey.value = key
-  const res = await actionApi.post(`/admin/trash/${item.type}/${item.id}/restore`)
-  busyKey.value = ''
+  if (isBusy(keyOf(item))) return
+  const res = await run(
+    keyOf(item),
+    () => actionApi.post(`/admin/trash/${item.type}/${item.id}/restore`),
+    'restore',
+  )
 
   if (!res) {
     toast(actionApi.error.value?.message || 'Gagal memulihkan data', { bad: true })
@@ -83,18 +87,26 @@ async function handleRestore(item) {
   }
 }
 
+const deletingNow = computed(
+  () => Boolean(forceDeleteTarget.value) && isRunning(keyOf(forceDeleteTarget.value), 'delete'),
+)
+
 async function confirmForceDelete() {
   const target = forceDeleteTarget.value
-  if (!target) return
+  if (!target || isBusy(keyOf(target))) return
+
+  const failure = await run(
+    keyOf(target),
+    async () => {
+      await actionApi.del(`/admin/trash/${target.type}/${target.id}`)
+      return actionApi.error.value
+    },
+    'delete',
+  )
   forceDeleteTarget.value = null
 
-  const key = `${target.type}-${target.id}`
-  busyKey.value = key
-  await actionApi.del(`/admin/trash/${target.type}/${target.id}`)
-  busyKey.value = ''
-
-  if (actionApi.error.value) {
-    toast(actionApi.error.value?.message || 'Gagal menghapus permanen', { bad: true })
+  if (failure) {
+    toast(failure.message || 'Gagal menghapus permanen', { bad: true })
     return
   }
 
@@ -160,7 +172,8 @@ onMounted(load)
                 size="sm"
                 variant="soft"
                 icon="refresh"
-                :loading="busyKey === `${row.type}-${row.id}`"
+                :loading="isRunning(keyOf(row), 'restore')"
+                :disabled="isBusy(keyOf(row))"
                 @click="handleRestore(row)"
               >
                 Pulihkan
@@ -169,7 +182,7 @@ onMounted(load)
                 size="sm"
                 variant="ghost"
                 icon="trash"
-                :disabled="busyKey === `${row.type}-${row.id}`"
+                :disabled="isBusy(keyOf(row))"
                 @click="forceDeleteTarget = row"
               >
                 Hapus permanen
@@ -183,6 +196,7 @@ onMounted(load)
     <AppModal
       :open="Boolean(forceDeleteTarget)"
       title="Hapus permanen?"
+      :busy="deletingNow"
       @close="forceDeleteTarget = null"
     >
       <p class="sb2">
@@ -190,8 +204,10 @@ onMounted(load)
         dikembalikan lagi.
       </p>
       <template #footer>
-        <AppButton variant="ghost" @click="forceDeleteTarget = null">Batal</AppButton>
-        <AppButton variant="danger" icon="trash" @click="confirmForceDelete">
+        <AppButton variant="ghost" :disabled="deletingNow" @click="forceDeleteTarget = null"
+          >Batal</AppButton
+        >
+        <AppButton variant="danger" icon="trash" :loading="deletingNow" @click="confirmForceDelete">
           Hapus permanen
         </AppButton>
       </template>

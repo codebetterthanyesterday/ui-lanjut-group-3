@@ -7,6 +7,7 @@ import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
+import BaseButton from '@/components/BaseButton.vue'
 import FormField from '@/components/FormField.vue'
 import MemberAvatar from '@/components/MemberAvatar.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
@@ -15,10 +16,11 @@ import CollapseSection from '@/components/admin/CollapseSection.vue'
 import { useApi } from '@/composables/useApi'
 import { useMembers } from '@/composables/useMembers'
 import { setUnreadCount, useMessages } from '@/composables/useMessages'
+import { useRowActions } from '@/composables/useRowActions'
 import { useToast } from '@/composables/useToast'
 
 const { toast } = useToast()
-const { replyMessage, saving: replying, saveError: messageError } = useMessages()
+const { replyMessage, saveError: messageError } = useMessages()
 const { toggleAvailability, saveError: memberError } = useMembers()
 const api = useApi()
 const dashboard = ref(null)
@@ -48,6 +50,7 @@ const waiting = computed(() =>
 const openId = ref(null)
 const replyText = ref('')
 const replyError = ref('')
+const replies = useRowActions()
 
 function toggleMessage(message) {
   openId.value = openId.value === message.id ? null : message.id
@@ -58,24 +61,30 @@ function toggleMessage(message) {
 async function sendReply(message) {
   const text = replyText.value.trim()
   replyError.value = text.length < 5 ? 'Balasan minimal 5 karakter.' : ''
-  if (replyError.value) return
-  const updated = await replyMessage(message.id, text)
+  if (replyError.value || replies.isBusy(message.id)) return
+  const updated = await replies.run(message.id, () => replyMessage(message.id, text))
+  // Selama balasan dikirim, admin bisa saja sudah membuka pesan lain.
+  const stillOpen = openId.value === message.id
   if (!updated) {
-    replyError.value = messageError.value?.message || 'Gagal mengirim balasan.'
+    const failure = messageError.value
+    const problem = failure?.payload?.message || failure?.message || 'Gagal mengirim balasan.'
+    if (stillOpen) replyError.value = problem
+    else toast(problem, { bad: true })
     return
   }
   toast('Balasan terkirim')
-  openId.value = null
+  if (stillOpen) openId.value = null
   loadDashboard()
 }
 
 // ---- Ketersediaan tim ----
-const busyMember = ref(null)
+const teamRows = useRowActions()
 
 async function toggleMember(member) {
-  busyMember.value = member.id
-  const updated = await toggleAvailability(member.id, !member.available)
-  busyMember.value = null
+  if (teamRows.isBusy(member.id)) return
+  const updated = await teamRows.run(member.id, () =>
+    toggleAvailability(member.id, !member.available),
+  )
   if (!updated) {
     toast(memberError.value?.message || 'Gagal mengubah ketersediaan.', { bad: true })
     return
@@ -189,12 +198,13 @@ onMounted(loadDashboard)
                           v-model="replyText"
                           class="inp"
                           rows="3"
+                          :disabled="replies.isBusy(m.id)"
                           :aria-invalid="invalid"
                           :aria-describedby="describedBy"
                         ></textarea>
                       </template>
                     </FormField>
-                    <AppButton type="submit" icon="send" :loading="replying">
+                    <AppButton type="submit" icon="send" :loading="replies.isBusy(m.id)">
                       Kirim balasan
                     </AppButton>
                   </form>
@@ -257,15 +267,14 @@ onMounted(loadDashboard)
                 <li v-for="m in dashboard.members.items" :key="m.id">
                   <MemberAvatar :member="m" round class="team-avatar" />
                   <b>{{ m.name }}</b>
-                  <button
-                    type="button"
+                  <BaseButton
                     class="switch"
                     role="switch"
                     :aria-checked="Boolean(m.available)"
                     :aria-label="`${m.name} menerima proyek`"
-                    :disabled="busyMember === m.id"
+                    :loading="teamRows.isBusy(m.id)"
                     @click="toggleMember(m)"
-                  ></button>
+                  />
                 </li>
               </ul>
             </section>

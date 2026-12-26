@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import AppButton from '@/components/AppButton.vue'
+import BaseButton from '@/components/BaseButton.vue'
 import ActionMenu from '@/components/admin/ActionMenu.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import AppModal from '@/components/AppModal.vue'
@@ -11,6 +12,7 @@ import UiState from '@/components/UiState.vue'
 import AdminTable from '@/components/admin/AdminTable.vue'
 import FilterBar from '@/components/admin/FilterBar.vue'
 import { MEMBER_ROLES, useMembers } from '@/composables/useMembers'
+import { useRowActions } from '@/composables/useRowActions'
 import { useToast } from '@/composables/useToast'
 import { useTouch } from '@/composables/useTouch'
 
@@ -41,7 +43,8 @@ const {
   reorderMembers,
 } = useMembers()
 
-const busyId = ref(null)
+const { isBusy, run } = useRowActions()
+const WAIT = 'Tunggu perubahan sebelumnya selesai disimpan.'
 const deleteTarget = ref(null)
 const pendingDeletes = new Map()
 
@@ -112,7 +115,10 @@ const hasActiveFilter = computed(
 
 const canReorder = computed(() => !hasActiveFilter.value && sortedMembers.value.length > 1)
 
-async function moveMember(fromIndex, toIndex) {
+const reordering = computed(() => isBusy('urutan'))
+const moveMember = (from, to) => run('urutan', () => saveOrder(from, to))
+
+async function saveOrder(fromIndex, toIndex) {
   if (!canReorder.value || fromIndex === toIndex) return
   if (toIndex < 0 || toIndex >= sortedMembers.value.length) return
 
@@ -141,10 +147,8 @@ async function load() {
 }
 
 async function handleToggleAvailable(row) {
-  if (busyId.value === row.id) return
-  busyId.value = row.id
-  const updated = await toggleAvailability(row.id, !row.available)
-  busyId.value = null
+  if (isBusy(row.id)) return
+  const updated = await run(row.id, () => toggleAvailability(row.id, !row.available))
 
   if (!updated) {
     toast(saveError.value?.message || 'Gagal mengubah ketersediaan anggota.', { bad: true })
@@ -249,7 +253,7 @@ onMounted(load)
           <AdminTable
             :columns="columns"
             :rows="sortedMembers"
-            :draggable-rows="canReorder"
+            :draggable-rows="canReorder && !reordering"
             caption="Daftar anggota tim"
             @reorder="({ fromIndex, toIndex }) => moveMember(fromIndex, toIndex)"
           >
@@ -283,15 +287,14 @@ onMounted(load)
 
             <template #cell-available="{ row }">
               <div class="avail-cell">
-                <button
-                  type="button"
+                <BaseButton
                   class="switch"
                   role="switch"
                   :aria-checked="Boolean(row.available)"
                   :aria-label="`Ketersediaan ${row.name}`"
-                  :disabled="busyId === row.id"
+                  :loading="isBusy(row.id)"
                   @click="handleToggleAvailable(row)"
-                ></button>
+                />
                 {{ row.available ? 'Tersedia' : 'Sibuk' }}
               </div>
             </template>
@@ -312,33 +315,33 @@ onMounted(load)
                   <AppIcon name="arrowUR" :size="18" />Lihat profil
                 </RouterLink>
                 <template v-if="canReorder">
-                  <button
-                    type="button"
-                    :disabled="index === 0 || busyId === row.id"
+                  <BaseButton
+                    :disabled="index === 0 || reordering"
+                    :disabled-reason="reordering ? WAIT : 'Sudah di urutan pertama.'"
                     :aria-label="`Naikkan urutan ${row.name}`"
                     @click="moveMember(index, index - 1)"
                   >
                     <AppIcon name="chevU" :size="18" />Naikkan urutan
-                  </button>
-                  <button
-                    type="button"
-                    :disabled="index === sortedMembers.length - 1 || busyId === row.id"
+                  </BaseButton>
+                  <BaseButton
+                    :disabled="index === sortedMembers.length - 1 || reordering"
+                    :disabled-reason="reordering ? WAIT : 'Sudah di urutan terakhir.'"
                     :aria-label="`Turunkan urutan ${row.name}`"
                     @click="moveMember(index, index + 1)"
                   >
                     <AppIcon name="chevD" :size="18" />Turunkan urutan
-                  </button>
+                  </BaseButton>
                 </template>
                 <hr />
-                <button
-                  type="button"
+                <BaseButton
                   class="danger delete-btn"
-                  :disabled="busyId === row.id"
+                  :disabled="isBusy(row.id)"
+                  :disabled-reason="WAIT"
                   :aria-label="`Hapus ${row.name}`"
                   @click="deleteTarget = row"
                 >
                   <AppIcon name="trash" :size="18" />Hapus
-                </button>
+                </BaseButton>
               </ActionMenu>
             </template>
           </AdminTable>

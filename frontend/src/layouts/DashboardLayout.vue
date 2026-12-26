@@ -16,6 +16,7 @@ import AdminBreadcrumb from '@/components/admin/AdminBreadcrumb.vue'
 import ThemePicker from '@/components/admin/ThemePicker.vue'
 import { useAuth } from '@/composables/useAuth'
 import { useBreadcrumb, resetBreadcrumbLabel } from '@/composables/useBreadcrumb'
+import { useFormState } from '@/composables/useFormState'
 import { useMessages } from '@/composables/useMessages'
 import { useToast } from '@/composables/useToast'
 import { pageLeft } from '@/router/transition'
@@ -131,17 +132,23 @@ watch(
 // ---- Keluar lewat dialog konfirmasi agar tidak terpencet tanpa sengaja ----
 const { toast } = useToast()
 const askLogout = ref(false)
+const { submitting: leaving, run } = useFormState()
 
 function openLogout() {
   moreOpen.value = false
   askLogout.value = true
 }
 
-async function handleLogout() {
-  askLogout.value = false
-  // Navigasi portal terlebih dahulu agar guard draf belum tersimpan tetap berlaku.
-  if (props.personal && (await router.push({ name: 'home' }))) return
+const handleLogout = () => run('logout', endSession)
+
+async function endSession() {
+  if (props.personal) {
+    // Navigasi portal terlebih dahulu agar guard draf belum tersimpan tetap berlaku.
+    askLogout.value = false
+    if (await router.push({ name: 'home' })) return
+  }
   await logout()
+  askLogout.value = false
   toast('Kamu sudah keluar')
   router.replace({ name: 'login' })
 }
@@ -309,11 +316,18 @@ async function handleLogout() {
       <template #footer><span></span></template>
     </AppModal>
 
-    <AppModal :open="askLogout" title="Keluar dari dashboard?" @close="askLogout = false">
+    <AppModal
+      :open="askLogout"
+      title="Keluar dari dashboard?"
+      :busy="leaving"
+      @close="askLogout = false"
+    >
       <p class="sb2">Kamu perlu masuk lagi untuk mengelola portofolio.</p>
       <template #footer>
-        <AppButton variant="ghost" @click="askLogout = false">Batal</AppButton>
-        <AppButton icon="logout" class="confirm-logout" @click="handleLogout">Keluar</AppButton>
+        <AppButton variant="ghost" :disabled="leaving" @click="askLogout = false">Batal</AppButton>
+        <AppButton icon="logout" class="confirm-logout" :loading="leaving" @click="handleLogout"
+          >Keluar</AppButton
+        >
       </template>
     </AppModal>
   </div>

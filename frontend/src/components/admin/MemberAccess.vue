@@ -8,6 +8,7 @@ import FormField from '@/components/FormField.vue'
 import UiState from '@/components/UiState.vue'
 import { apiFetch } from '@/composables/useApi'
 import { useAuth } from '@/composables/useAuth'
+import { useFormState } from '@/composables/useFormState'
 import { useToast } from '@/composables/useToast'
 
 const props = defineProps({ member: { type: Object, required: true } })
@@ -15,7 +16,7 @@ const { user, fetchMe } = useAuth()
 const { toast } = useToast()
 const state = ref(null)
 const loading = ref(false)
-const busy = ref(false)
+const { submitting: busy, isRunning, run } = useFormState()
 const email = ref('')
 const loadError = ref('')
 const error = ref('')
@@ -76,10 +77,9 @@ watch(open, (value) => {
 })
 
 async function send(path, body, method = 'PATCH', message = 'Perubahan disimpan') {
-  if (busy.value || loading.value || loadError.value) return
+  if (loading.value || loadError.value) return
   error.value = ''
   emailError.value = ''
-  busy.value = true
   try {
     await apiFetch(base + path, { method, body })
     await load()
@@ -88,21 +88,18 @@ async function send(path, body, method = 'PATCH', message = 'Perubahan disimpan'
   } catch (e) {
     emailError.value = path === '/invite' ? e.fieldErrors?.email || '' : ''
     if (!emailError.value) error.value = e.payload?.message || e.message
-  } finally {
-    busy.value = false
   }
 }
 
 function invite() {
-  if (!email.value || busy.value) return
-  send(
-    '/invite',
-    { email: email.value },
-    'POST',
-    isOwnEmail.value
-      ? 'Akun admin berhasil dihubungkan.'
-      : 'Undangan dibuat. Periksa email atau log lokal.',
-  )
+  if (!email.value) {
+    emailError.value = 'Email wajib diisi.'
+    return
+  }
+  const message = isOwnEmail.value
+    ? 'Akun admin berhasil dihubungkan.'
+    : 'Undangan dibuat. Periksa email atau log lokal.'
+  return run('invite', () => send('/invite', { email: email.value }, 'POST', message))
 }
 
 const accountActions = {
@@ -168,9 +165,9 @@ function closeConfirmation() {
 
 async function confirmAction() {
   const action = confirmation.value
-  if (!action || busy.value) return
+  if (!action) return
+  await run('confirm', () => send(action.path, action.body, action.method, action.message))
   closeConfirmation()
-  await send(action.path, action.body, action.method, action.message)
 }
 
 const proposalStatus = {
@@ -238,9 +235,13 @@ const proposalStatus = {
                 />
               </FormField>
               <div class="invite-actions">
-                <AppButton type="submit" :loading="busy" :disabled="loading" icon="mail">{{
-                  inviteLabel
-                }}</AppButton>
+                <AppButton
+                  type="submit"
+                  :loading="isRunning('invite')"
+                  :disabled="loading"
+                  icon="mail"
+                  >{{ inviteLabel }}</AppButton
+                >
               </div>
             </form>
 
@@ -378,6 +379,7 @@ const proposalStatus = {
     <AppModal
       :open="Boolean(confirmation)"
       :title="confirmation?.title || ''"
+      :busy="busy"
       @close="closeConfirmation"
     >
       <p class="sb2">
@@ -385,10 +387,13 @@ const proposalStatus = {
       </p>
       <p class="sb2">{{ confirmation?.text }}</p>
       <template #footer>
-        <AppButton variant="ghost" @click="closeConfirmation">Batal</AppButton>
-        <AppButton :variant="confirmation?.danger ? 'danger' : 'primary'" @click="confirmAction">{{
-          confirmation?.label
-        }}</AppButton>
+        <AppButton variant="ghost" :disabled="busy" @click="closeConfirmation">Batal</AppButton>
+        <AppButton
+          :variant="confirmation?.danger ? 'danger' : 'primary'"
+          :loading="isRunning('confirm')"
+          @click="confirmAction"
+          >{{ confirmation?.label }}</AppButton
+        >
       </template>
     </AppModal>
   </CollapseSection>

@@ -3,6 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { routes } from '@/router/routes'
 import { setAuthToken } from '@/composables/useApi'
+import { useToast } from '@/composables/useToast'
 import TrashView from '../TrashView.vue'
 
 const json = (status, body) =>
@@ -12,6 +13,7 @@ const json = (status, body) =>
   })
 
 beforeEach(() => {
+  useToast().toasts.value = []
   setAuthToken('token-admin')
   vi.stubGlobal('fetch', vi.fn())
 })
@@ -60,5 +62,34 @@ describe('Admin TrashView', () => {
     await flushPromises()
 
     expect(wrapper.text()).toContain('Tempat sampah kosong')
+  })
+
+  it('dua baris diproses bersamaan dan yang gagal tidak dilaporkan berhasil', async () => {
+    const items = [5, 6].map((id) => ({ id, type: 'message', title: `Pesan ${id}` }))
+    const answers = {}
+    fetch.mockImplementation((url, { method, signal } = {}) => {
+      if (method !== 'POST') return Promise.resolve(json(200, { data: items }))
+      return new Promise((resolve, reject) => {
+        signal.addEventListener('abort', () => reject(new DOMException('batal', 'AbortError')))
+        answers[String(url).match(/message\/(\d+)/)[1]] = resolve
+      })
+    })
+    const router = createRouter({ history: createMemoryHistory(), routes })
+    await router.push('/admin/trash')
+    const wrapper = mount(TrashView, { global: { plugins: [router] } })
+    await flushPromises()
+
+    const restore = (row) => wrapper.findAll('tbody tr')[row].findAll('button')[0]
+    await restore(0).trigger('click')
+    await restore(1).trigger('click')
+    await flushPromises()
+    expect(restore(0).attributes('aria-busy')).toBe('true')
+    expect(restore(1).attributes('aria-busy')).toBe('true')
+
+    answers[5](json(500, { message: 'x' }))
+    await flushPromises()
+    expect(useToast().toasts.value.map((item) => item.bad)).toEqual([true])
+    expect(restore(0).attributes('aria-busy')).toBeUndefined()
+    expect(restore(1).attributes('aria-busy')).toBe('true')
   })
 })

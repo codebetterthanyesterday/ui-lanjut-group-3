@@ -14,6 +14,7 @@ import UiState from '@/components/UiState.vue'
 import FilterBar from '@/components/admin/FilterBar.vue'
 import { useMessages } from '@/composables/useMessages'
 import { usePageContent } from '@/composables/usePageContent'
+import { useRowActions } from '@/composables/useRowActions'
 import { useToast } from '@/composables/useToast'
 
 const { toast } = useToast()
@@ -25,7 +26,6 @@ const {
   loading,
   loaded,
   error,
-  saving,
   saveError,
   fieldErrors,
   search,
@@ -44,6 +44,9 @@ const selectedId = ref(null)
 const replyText = ref('')
 const replyTouched = ref(false)
 const deleteTarget = ref(null)
+/** Galat balasan dari server, hanya untuk pesan yang sedang dibuka. */
+const replyFailure = ref('')
+const { isBusy, isRunning, run } = useRowActions()
 
 const selectedMessage = computed(
   () => messages.value.find((m) => m.id === selectedId.value) ?? null,
@@ -96,7 +99,7 @@ const replyClientError = computed(() => {
   return ''
 })
 
-const replyError = computed(() => replyClientError.value || fieldErrors.value.reply || '')
+const replyError = computed(() => replyClientError.value || replyFailure.value)
 
 function recipientName(message) {
   if (!message) return ''
@@ -130,6 +133,7 @@ async function openMessage(message) {
   selectedId.value = message.id
   replyText.value = ''
   replyTouched.value = false
+  replyFailure.value = ''
 
   if (message.status === 'sent') {
     await markAsRead(message.id)
@@ -142,35 +146,51 @@ async function handleSendReply() {
 
   replyTouched.value = true
   const trimmed = replyText.value.trim()
-  if (trimmed.length < 5) return
+  if (trimmed.length < 5 || isBusy(target.id)) return
+  replyFailure.value = ''
 
-  const updated = await replyMessage(target.id, trimmed)
+  const updated = await run(target.id, () => replyMessage(target.id, trimmed), 'reply')
+  // Selama balasan dikirim, admin bisa saja sudah membuka pesan lain.
+  const stillOpen = selectedId.value === target.id
   if (!updated) {
-    toast(saveError.value?.message || 'Gagal mengirim balasan', { bad: true })
+    if (stillOpen) replyFailure.value = fieldErrors.value.reply || ''
+    reportFailure('Gagal mengirim balasan')
     return
   }
 
-  replyText.value = ''
-  replyTouched.value = false
+  if (stillOpen) {
+    replyText.value = ''
+    replyTouched.value = false
+  }
   toast('Balasan terkirim')
 }
 
+/** 409: pesannya sudah dibalas dari tempat lain, jadi daftar dimuat ulang. */
+function reportFailure(fallback) {
+  const failure = saveError.value
+  toast(failure?.payload?.message || failure?.message || fallback, { bad: true })
+  if (failure?.status === 409) fetchAdminMessages()
+}
+
 async function handleToggleRead(message) {
+  if (isBusy(message.id)) return
   const nextStatus = message.status === 'sent' ? 'read' : 'sent'
-  const updated = await updateMessageStatus(message.id, nextStatus)
+  const updated = await run(message.id, () => updateMessageStatus(message.id, nextStatus), 'status')
   if (!updated) {
-    toast(saveError.value?.message || 'Gagal mengubah status pesan', { bad: true })
+    reportFailure('Gagal mengubah status pesan')
     return
   }
   toast(nextStatus === 'read' ? 'Ditandai sudah dibaca' : 'Ditandai belum dibaca')
 }
 
+const deletingNow = computed(() => isRunning(deleteTarget.value?.id, 'delete'))
+
 async function confirmDelete() {
   const target = deleteTarget.value
-  if (!target) return
-  deleteTarget.value = null
+  if (!target || isBusy(target.id)) return
 
-  const ok = await deleteMessage(target.id)
+  const ok = await run(target.id, () => deleteMessage(target.id), 'delete')
+  deleteTarget.value = null
   if (!ok) {
     toast(saveError.value?.message || 'Gagal menghapus pesan', { bad: true })
     return
@@ -259,7 +279,11 @@ onMounted(() => fetchAdminMessages())
                   <h2>{{ selectedMessage.name }}</h2>
                   <p>{{ selectedMessage.need }} untuk {{ recipientName(selectedMessage) }}</p>
                 </div>
-                <ActionMenu label="Aksi pesan" :disabled="saving">
+                <ActionMenu
+                  label="Aksi pesan"
+                  :busy="isRunning(selectedMessage.id, 'status')"
+                  :disabled="isBusy(selectedMessage.id)"
+                >
                   <button
                     v-if="selectedMessage.status !== 'replied'"
                     type="button"
@@ -307,13 +331,20 @@ onMounted(() => fetchAdminMessages())
                       v-model="replyText"
                       class="inp"
                       rows="4"
+                      :disabled="isBusy(selectedMessage.id)"
                       :aria-invalid="invalid"
                       :aria-describedby="describedBy"
                     ></textarea>
                   </template>
                 </FormField>
                 <p class="hint">Muncul di halaman Pesan saya milik pengirim.</p>
-                <AppButton type="submit" icon="send" :loading="saving">Kirim balasan</AppButton>
+                <AppButton
+                  type="submit"
+                  icon="send"
+                  :loading="isRunning(selectedMessage.id, 'reply')"
+                  :disabled="isBusy(selectedMessage.id)"
+                  >Kirim balasan</AppButton
+                >
               </form>
             </template>
           </aside>
@@ -322,14 +353,21 @@ onMounted(() => fetchAdminMessages())
     </div>
 
     <!-- Konfirmasi hapus -->
-    <AppModal :open="Boolean(deleteTarget)" title="Hapus pesan?" @close="deleteTarget = null">
+    <AppModal
+      :open="Boolean(deleteTarget)"
+      title="Hapus pesan?"
+      :busy="deletingNow"
+      @close="deleteTarget = null"
+    >
       <p class="sb2">
         Pesan dari <strong>{{ deleteTarget?.name }}</strong> ({{ deleteTarget?.reference }}) akan
         dipindahkan ke tempat sampah.
       </p>
       <template #footer>
-        <AppButton variant="ghost" @click="deleteTarget = null">Batal</AppButton>
-        <AppButton variant="danger" icon="trash" :loading="saving" @click="confirmDelete">
+        <AppButton variant="ghost" :disabled="deletingNow" @click="deleteTarget = null"
+          >Batal</AppButton
+        >
+        <AppButton variant="danger" icon="trash" :loading="deletingNow" @click="confirmDelete">
           Hapus pesan
         </AppButton>
       </template>
