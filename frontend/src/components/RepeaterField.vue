@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
+import BaseButton from '@/components/BaseButton.vue'
 
 /**
  * RepeaterField serbaguna (v-model array): tambah, ubah, hapus, dan geser urutan item.
@@ -96,26 +97,24 @@ function headingFor(item, index) {
           <b v-else class="rep-title">{{ headingFor(item, index) }}</b>
 
           <div class="rep-acts">
-            <button
-              type="button"
+            <BaseButton
               class="iconbtn"
+              disabled-reason="Sudah di urutan paling atas."
               :disabled="index === 0"
               aria-label="Naikkan urutan"
-              title="Naikkan urutan"
               @click="move(index, -1)"
             >
               <AppIcon name="chevU" :size="18" />
-            </button>
-            <button
-              type="button"
+            </BaseButton>
+            <BaseButton
               class="iconbtn"
+              disabled-reason="Sudah di urutan paling bawah."
               :disabled="index === modelValue.length - 1"
               aria-label="Turunkan urutan"
-              title="Turunkan urutan"
               @click="move(index, 1)"
             >
               <AppIcon name="chevD" :size="18" />
-            </button>
+            </BaseButton>
             <button
               type="button"
               class="iconbtn danger-btn"
@@ -140,6 +139,7 @@ function headingFor(item, index) {
         size="sm"
         icon="plus"
         :disabled="modelValue.length >= maxItems"
+        :disabled-reason="`Maksimal ${maxItems} item. Hapus satu untuk menambah.`"
         @click="add"
       >
         {{ addLabel }}

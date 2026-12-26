@@ -57,4 +57,26 @@ describe('ActionMenu', () => {
     await menu.trigger('keydown', { key: 'ArrowDown' })
     expect(document.activeElement).toBe(edit)
   })
+
+  it('item nonaktif yang punya alasan tetap bisa dicapai panah', async () => {
+    wrapper = mount(ActionMenu, {
+      props: { label: 'Aksi' },
+      slots: { default: '<button aria-disabled="true">Naik</button><button>Hapus</button>' },
+      attachTo: document.body,
+    })
+    const menu = wrapper.find('.action-menu')
+    menu.element.removeAttribute('popover')
+    await wrapper.find('button').trigger('keydown', { key: 'ArrowDown' })
+    expect(document.activeElement.textContent).toBe('Naik')
+  })
+
+  it('busy: pemicu menampilkan spinner dan menu tidak terbuka', async () => {
+    const { trigger, menu } = render()
+    menu.element.showPopover = vi.fn()
+    await wrapper.setProps({ busy: true })
+    expect(trigger.attributes('aria-busy')).toBe('true')
+    expect(trigger.find('.menu-spin').exists()).toBe(true)
+    await trigger.trigger('keydown', { key: 'ArrowDown' })
+    expect(menu.element.showPopover).not.toHaveBeenCalled()
+  })
 })

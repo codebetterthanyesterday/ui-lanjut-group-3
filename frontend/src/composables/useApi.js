@@ -176,18 +176,29 @@ export function useApi() {
   const fieldErrors = ref({})
   const loading = ref(false)
   let controller = null
+  let pending = 0
 
+  /**
+   * Permintaan baca yang baru menggantikan yang lama. Permintaan tulis tidak pernah saling
+   * membatalkan: server mungkin sudah menjalankannya, jadi hasilnya harus tetap ditunggu.
+   */
   async function request(path, options = {}) {
-    controller?.abort()
-    controller = new AbortController()
-    const current = controller
+    const current = new AbortController()
+    if ((options.method ?? 'GET') === 'GET') {
+      controller?.abort()
+      controller = current
+    }
 
+    pending++
     loading.value = true
     error.value = null
     fieldErrors.value = {}
     try {
       const result = await apiFetch(path, { ...options, signal: current.signal })
       data.value = result
+      // Permintaan lain yang gagal lebih dulu tidak boleh terbaca sebagai kegagalan yang ini.
+      error.value = null
+      fieldErrors.value = {}
       return result
     } catch (err) {
       if (err?.name === 'AbortError') return null
@@ -196,10 +207,9 @@ export function useApi() {
       fieldErrors.value = error.value.fieldErrors ?? {}
       return null
     } finally {
-      if (controller === current) {
-        loading.value = false
-        controller = null
-      }
+      pending--
+      loading.value = pending > 0
+      if (controller === current) controller = null
     }
   }
 

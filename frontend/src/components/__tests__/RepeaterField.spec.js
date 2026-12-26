@@ -54,10 +54,12 @@ describe('RepeaterField', () => {
 
     // Tombol naik pada baris pertama disabled, tombol turun memindahkan ke posisi 2
     const rows = wrapper.findAll('.rep-row')
-    expect(rows[0].find('button[aria-label="Naikkan urutan"]').attributes('disabled')).toBeDefined()
-    expect(
-      rows[2].find('button[aria-label="Turunkan urutan"]').attributes('disabled'),
-    ).toBeDefined()
+    expect(rows[0].find('button[aria-label="Naikkan urutan"]').attributes('aria-disabled')).toBe(
+      'true',
+    )
+    expect(rows[2].find('button[aria-label="Turunkan urutan"]').attributes('aria-disabled')).toBe(
+      'true',
+    )
 
     await rows[0].find('button[aria-label="Turunkan urutan"]').trigger('click')
     expect(wrapper.findAll('.rep-title').map((el) => el.text())).toEqual([

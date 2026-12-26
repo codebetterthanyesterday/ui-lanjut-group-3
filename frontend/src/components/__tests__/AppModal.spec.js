@@ -79,4 +79,21 @@ describe('AppModal', () => {
     await nextTick()
     expect(document.documentElement.style.overflow).toBe('')
   })
+
+  it('busy mengunci X, klik latar, dan Esc sampai proses selesai', async () => {
+    mountModal({ busy: true })
+    const x = sheet().querySelector('[aria-label="Tutup"]')
+    const closeAll = () => {
+      x.click()
+      document.body.querySelector('.scrim').click()
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    }
+    closeAll()
+    expect(x.getAttribute('aria-disabled')).toBe('true')
+    expect(wrapper.emitted('close')).toBeUndefined()
+
+    await wrapper.setProps({ busy: false })
+    closeAll()
+    expect(wrapper.emitted('close')).toHaveLength(3)
+  })
 })

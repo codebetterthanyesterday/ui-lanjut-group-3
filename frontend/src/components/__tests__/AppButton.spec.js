@@ -23,11 +23,15 @@ describe('AppButton', () => {
     expect(wrapper.classes()).toEqual(expect.arrayContaining(['ghost', 'sm', 'block']))
   })
 
-  it('loading: spinner tampil, tombol nonaktif, ikon kanan disembunyikan', () => {
-    const wrapper = mount(AppButton, { props: { loading: true, iconRight: 'arrowR' } })
+  it('loading: spinner menggantikan ikon, label tetap, klik diabaikan', () => {
+    const wrapper = mount(AppButton, {
+      props: { loading: true, iconRight: 'arrowR' },
+      slots: { default: 'Kirim' },
+    })
 
     expect(wrapper.find('.spin').exists()).toBe(true)
-    expect(wrapper.find('button').attributes('disabled')).toBeDefined()
+    expect(wrapper.find('button').attributes('aria-disabled')).toBe('true')
+    expect(wrapper.find('.lbl').text()).toBe('Kirim')
     expect(wrapper.find('button').attributes('aria-busy')).toBe('true')
     expect(wrapper.find('.arr').exists()).toBe(false)
   })

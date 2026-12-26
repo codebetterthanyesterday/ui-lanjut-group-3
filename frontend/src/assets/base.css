@@ -95,17 +95,43 @@ textarea {
     transform var(--duration-fast) var(--ease-spring);
 }
 
-.iconbtn:hover {
+.iconbtn:not(:disabled, [aria-disabled='true']):hover {
   background: var(--color-surface-2);
 }
 
-.iconbtn:active {
+.iconbtn:not(:disabled, [aria-disabled='true']):active {
   transform: scale(0.88);
 }
 
 .iconbtn.solid {
   background: var(--color-surface);
   border: 1px solid var(--color-line);
+}
+
+/* ---------- Kendali nonaktif ----------
+ * Berlaku untuk `disabled` asli, `aria-disabled`, dan isian di dalam fieldset terkunci.
+ * Tombol yang sedang loading (aria-busy) tetap memakai warna aslinya. */
+:is(button, a, input, select, textarea):is(:disabled, [aria-disabled='true']) {
+  cursor: not-allowed;
+}
+
+.iconbtn.iconbtn.iconbtn:is(:disabled, [aria-disabled='true']):not([aria-busy='true']) {
+  background: transparent;
+  color: var(--disabled-icon);
+}
+
+.inp.inp.inp.inp:disabled {
+  background-color: var(--disabled-bg);
+  border-color: var(--color-line-strong);
+  color: var(--disabled-ink);
+  /* Safari memudarkan teks isian nonaktif dengan caranya sendiri. */
+  -webkit-text-fill-color: var(--disabled-ink);
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+:is(input[type='checkbox'], input[type='radio'], input[type='range']):disabled {
+  opacity: 0.6;
 }
 
 /* ---------- Tipografi halaman (dipakai bersama halaman publik) ---------- */
