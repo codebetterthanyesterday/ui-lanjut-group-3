@@ -12,13 +12,17 @@ test('admin menyimpan pengaturan dan perubahan tampil di halaman publik', async 
   await page.route('**/api/projects*', (route) =>
     route.fulfill({ json: { data: [], meta: { total: 0 } } }),
   )
+  await page.route('**/api/features', (route) =>
+    route.fulfill({ json: { data: { presentation: false } } }),
+  )
   await mockPages(page, {
     validate: (key, content) =>
       content.contact?.email === 'email-salah' ? { 'contact.email': ['Email tidak valid.'] } : null,
   })
 
-  // Alamat lama tetap bekerja: dialihkan ke editor Global.
+  // Halaman Pengaturan menunjukkan jalan ke editor Global.
   await page.goto('/admin/settings')
+  await page.getByRole('link', { name: /Identitas, kontak, dan media sosial/ }).click()
   await expect(page).toHaveURL('/admin/pages/global')
 
   await page.getByRole('button', { name: 'Buka semua' }).click()

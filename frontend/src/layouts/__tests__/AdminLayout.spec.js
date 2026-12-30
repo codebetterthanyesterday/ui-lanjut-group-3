@@ -76,6 +76,7 @@ describe('AdminLayout', () => {
       'Media',
       'Tampilan situs',
       'Akun & keamanan',
+      'Pengaturan',
       'Tempat sampah',
       'Lihat situs',
     ])

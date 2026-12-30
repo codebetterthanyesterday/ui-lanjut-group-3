@@ -241,8 +241,8 @@ export const routes = [
       {
         path: 'settings',
         name: 'admin-settings',
-        // Pengaturan situs lama (E2-08) kini bagian dari Tampilan situs > Global (E9-12).
-        redirect: { name: 'admin-page-edit', params: { key: 'global' } },
+        component: () => import('@/views/admin/SettingsView.vue'),
+        meta: { title: 'Pengaturan' },
       },
       {
         path: 'account',

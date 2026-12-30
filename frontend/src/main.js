@@ -6,6 +6,7 @@ import { createApp } from 'vue'
 import App from './App.vue'
 import router from './router'
 import { onUnauthorized } from './composables/useApi'
+import { useFeatures } from './composables/useFeatures'
 import { startPreviewListener } from './composables/usePageContent'
 
 // Token tidak berlaku lagi: kembali ke halaman login sambil mengingat tujuan.
@@ -21,6 +22,9 @@ onUnauthorized(() => {
 
 // Di dalam iframe pratinjau editor CMS: terima draf lewat postMessage.
 startPreviewListener()
+
+// Sakelar fitur dari Pengaturan (mis. mode presentasi). Aplikasi tidak menunggunya.
+useFeatures().loadFeatures()
 
 const app = createApp(App)
 

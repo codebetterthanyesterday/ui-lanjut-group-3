@@ -4,6 +4,7 @@ import { RouterLink, useRoute } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
 import LogoMark from '@/components/LogoMark.vue'
 import MemberAvatar from '@/components/MemberAvatar.vue'
+import PresentationToggle from '@/components/presentation/PresentationToggle.vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 import { useClock } from '@/composables/useClock'
 import { useMessages } from '@/composables/useMessages'
@@ -114,6 +115,7 @@ const memberCount = computed(() => props.members.length || null)
       </nav>
 
       <span class="clock">{{ time }} WIB</span>
+      <PresentationToggle />
       <ThemeToggle />
       <RouterLink
         :to="{ name: 'messages' }"
