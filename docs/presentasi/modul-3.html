@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Modul 3 | 3’s Studio</title>
+  <link rel="stylesheet" href="slide.css">
+</head>
+<body>
+  <main>
+    <section class="slide dark" id="sampul">
+      <p class="eyebrow">3’s Studio / Pengembangan UI Lanjut</p>
+      <h1>Antarmuka dari <mark>komponen</mark></h1>
+      <p>Props, emit, slot, v-model, dan komponen dinamis.</p>
+      <footer>Modul 3 / Deopatria</footer>
+      <aside class="notes"><p>Sebutkan inti modul ini: tampilan dipecah menjadi bagian kecil yang bisa dipakai ulang, dan bagian itu saling bicara lewat props dan emit.</p></aside>
+    </section>
+    <section class="slide tight lime" id="gambaran">
+      <p class="eyebrow">Gambaran</p>
+      <h2>Data turun lewat props, kejadian naik lewat emit</h2>
+      <ol class="flow"><li class=hot><strong>ProjectsView</strong>Halaman. Memegang data dan filter</li><li><strong>ProjectCard</strong>Menerima <code>:project</code> lalu menggambarnya</li></ol><ol class="flow"><li><strong>CategoryFilter</strong>Menampilkan pilihan kategori</li><li class=hot><strong>ProjectsView</strong>Mendengar <code>update:model-value</code> lalu memuat data</li></ol><div class="cols three"><div class="box"><p class="big">98</p><p>komponen di <code>components/</code></p></div><div class="box"><p class="big">23</p><p>file memakai <code>FormField</code></p></div><div class="box"><p class="big">24</p><p>file memakai <code>UiState</code></p></div></div>
+      <footer>Sumber <a href="../../frontend/src/views/public/ProjectsView.vue">ProjectsView.vue</a>. Dihitung 31 Desember 2026</footer>
+      <aside class="notes"><p>Komponen anak tidak mengubah data induknya. Ia menerima props, lalu memberi kabar lewat emit.</p><p>Dengan pola ini kita tahu di mana data berubah: selalu di induk.</p></aside>
+    </section>
+    <section class="slide tight" id="props">
+      <p class="eyebrow">Props</p>
+      <h2>Satu kartu, tiga tempat pemakaian</h2>
+      <div class="cols "><div class="stack"><figure class="shot"><img src="gambar/karya-kartu.jpg" alt="Tiga kartu proyek di halaman Karya"><figcaption>Halaman Karya</figcaption></figure></div><div class="stack"><pre><code style="font:inherit"><i>// ProjectCard.vue</i>
+const props = defineProps({
+  project: { type: Object, <b>required: true</b> },
+  preview: { type: Boolean, default: false },
+})</code></pre><pre><code style="font:inherit">&lt;ProjectCard
+  v-for="project in sortedProjects"
+  :key="project.slug || project.id"
+  <b>:project="project"</b>
+/&gt;</code></pre><p>Dipakai di halaman Karya, profil anggota, dan detail proyek.</p></div></div>
+      <footer>Sumber <a href="../../frontend/src/components/ProjectCard.vue">ProjectCard.vue</a>, <a href="../../frontend/src/views/public/ProjectsView.vue">ProjectsView.vue</a></footer>
+      <aside class="notes"><p>Kartu hanya tahu satu hal, yaitu objek proyek. Kalau desain kartu berubah, cukup ubah satu file dan ketiga halaman ikut berubah.</p></aside>
+    </section>
+    <section class="slide tight dark" id="formfield">
+      <p class="eyebrow">Bedah komponen / FormField</p>
+      <h2>Label, galat, dan aksesibilitas ditulis sekali</h2>
+      <div class="cols "><div class="stack"><pre><code style="font:inherit"><i>&lt;!-- FormField.vue, dipendekkan --&gt;</i>
+&lt;label :for="inputId"&gt;{{ label }}&lt;/label&gt;
+&lt;slot
+  <b>:id="inputId"</b>
+  <b>:invalid="hasError"</b>
+  <b>:described-by="describedBy"</b>
+/&gt;
+&lt;span v-if="hasError" :id="errorId"
+      class="err" role="alert"&gt;{{ error }}&lt;/span&gt;</code></pre></div><div class="stack"><pre><code style="font:inherit"><i>&lt;!-- pemakaian --&gt;</i>
+&lt;FormField label="Cerita proyek"
+  <b>v-slot="{ id, invalid, describedBy }"</b>
+  :error="errorFor('body')"&gt;
+  &lt;RichTextEditor :id="id"
+    :invalid="invalid"
+    :described-by="describedBy" ... /&gt;
+&lt;/FormField&gt;</code></pre><p>Isiannya bebas: input, pilihan, atau editor teks. FormField mengirim <code>id</code> dan status galat lewat <strong>scoped slot</strong>.</p></div></div>
+      <footer>Sumber <a href="../../frontend/src/components/FormField.vue">FormField.vue</a>, <a href="../../frontend/src/components/admin/project-editor/ProjectTabStory.vue">ProjectTabStory.vue</a></footer>
+      <aside class="notes"><p>FormField mengurus label, petunjuk, dan pesan galat. Isiannya dititipkan lewat slot.</p><p>Slot ini mengirim data balik ke pemakainya, namanya scoped slot. Karena itu label selalu terhubung ke isian yang benar dan pembaca layar membacakan galatnya.</p></aside>
+    </section>
+    <section class="slide tight" id="emit">
+      <p class="eyebrow">Emit dan v-model</p>
+      <h2>v-model adalah props ditambah emit</h2>
+      <div class="cols "><div class="stack"><pre><code style="font:inherit"><i>// CategoryFilter.vue: cara lengkap</i>
+defineProps({ <b>modelValue</b>: String, ... })
+defineEmits(<b>['update:modelValue'</b>])
+
+&lt;button @click="$emit(
+  'update:modelValue', option.value)"&gt;</code></pre></div><div class="stack"><pre><code style="font:inherit"><i>// CmsField.vue: cara ringkas Vue 3.4+</i>
+const model = <b>defineModel</b>({ type: null })
+
+&lt;component :is="component"
+  v-model="model" ... /&gt;</code></pre></div></div><div class="cols"><div class="box"><h3>Dipakai di</h3><p>ImageUploader, ChipInput, RepeaterField, RichTextEditor, dan isian CMS.</p></div><div class="box"><h3>Kenapa dipisah di halaman Karya</h3><p>Saat kategori dipilih, halaman juga perlu mengubah alamat dan memuat data. Karena itu dipakai <code>:model-value</code> dan <code>@update:model-value</code>.</p></div></div>
+      <footer>Sumber <a href="../../frontend/src/components/CategoryFilter.vue">CategoryFilter.vue</a>, <a href="../../frontend/src/components/cms/CmsField.vue">CmsField.vue</a></footer>
+      <aside class="notes"><p>v-model hanyalah singkatan. Di baliknya ada props modelValue dan event update:modelValue. defineModel menulis keduanya dalam satu baris.</p></aside>
+    </section>
+    <section class="slide tight" id="uploader">
+      <p class="eyebrow">Bedah komponen / ImageUploader</p>
+      <h2>Unggah gambar lewat satu v-model</h2>
+      <div class="cols "><div class="stack"><figure class="shot"><img src="gambar/editor-gambar.jpg" alt="Editor proyek dengan area unggah gambar"><figcaption>Bagian Gambar di editor proyek</figcaption></figure></div><div class="stack"><ol class="flow"><li><strong>Pilih</strong>Tarik, klik, atau ambil dari Media</li><li><strong>Periksa</strong>Jenis file dan teks alternatif</li><li class=hot><strong>Kirim</strong>FormData dengan progres</li></ol><ul class="points"><li><strong>Nilainya</strong> <code>{ id, url, alt_text }</code> atau <code>null</code>.</li><li><strong>Emit</strong> <code>update:modelValue</code>, <code>uploaded</code>, <code>removed</code>.</li><li><strong>Gagal?</strong> Pesan muncul di kolomnya dan tombol Coba lagi mengirim file yang sama.</li><li><strong>Teks alternatif wajib</strong> supaya gambar terbaca pembaca layar.</li></ul></div></div>
+      <footer>Sumber <a href="../../frontend/src/components/ImageUploader.vue">ImageUploader.vue</a>, <a href="../../frontend/src/utils/mediaFiles.js">mediaFiles.js</a></footer>
+      <aside class="notes"><p>Dari luar, ImageUploader terlihat seperti input biasa: cukup v-model. Di dalamnya ada pratinjau, progres, batal, dan coba lagi.</p><p>Tombol Lepas hanya mengosongkan isian. Filenya tetap ada di Media karena mungkin dipakai di tempat lain.</p></aside>
+    </section>
+    <section class="slide tight" id="slot">
+      <p class="eyebrow">Slot</p>
+      <h2>Kerangka tabel tetap, isi sel dititipkan</h2>
+      <div class="cols "><div class="stack"><pre><code style="font:inherit"><i>&lt;!-- AdminTable.vue --&gt;</i>
+&lt;td v-for="col in columns" :key="col.key"&gt;
+  &lt;slot <b>:name="`cell-${col.key}`"</b>
+        :row="row" :value="row?.[col.key]"&gt;
+    {{ row?.[col.key] ?? '—' }}
+  &lt;/slot&gt;
+&lt;/td&gt;</code></pre><pre><code style="font:inherit"><i>&lt;!-- ProjectListView.vue --&gt;</i>
+&lt;template <b>#cell-category="{ row }"</b>&gt;
+  &lt;span&gt;{{ row.category || '—' }}&lt;/span&gt;
+&lt;/template&gt;</code></pre></div><div class="stack"><figure class="shot"><img src="gambar/proyek-tabel.jpg" alt="Tabel daftar proyek di panel admin"><figcaption>Tabel yang sama dipakai untuk proyek, anggota, kategori, dan tempat sampah</figcaption></figure><p>AppModal memakai pola yang sama dengan slot <code>head</code>, isi, dan <code>footer</code>.</p></div></div>
+      <footer>Sumber <a href="../../frontend/src/components/admin/AdminTable.vue">AdminTable.vue</a>, <a href="../../frontend/src/components/AppModal.vue">AppModal.vue</a>, <a href="../../frontend/src/views/admin/ProjectListView.vue">ProjectListView.vue</a></footer>
+      <aside class="notes"><p>AdminTable tidak tahu apa itu proyek. Ia hanya menyediakan baris dan kolom, lalu tiap halaman mengisi selnya sendiri lewat named slot.</p></aside>
+    </section>
+    <section class="slide tight lime" id="dinamis">
+      <p class="eyebrow">Komponen dinamis</p>
+      <h2>Lima bagian editor dari satu &lt;component :is&gt;</h2>
+      <div class="cols "><div class="stack"><pre><code style="font:inherit">const SECTIONS = [
+  { key: 'info', title: 'Informasi',
+    component: ProjectTabInfo },
+  { key: 'story', title: 'Cerita',
+    component: ProjectTabStory },
+  <i>// Gambar, Tim, SEO</i>
+]</code></pre><pre><code style="font:inherit">&lt;component
+  <b>:is="section.component"</b>
+  :model-value="form"
+  :error-for="errorFor"
+  @update:model-value="Object.assign(form, $event)"
+/&gt;</code></pre></div><div class="stack"><figure class="shot"><img src="gambar/editor.jpg" alt="Editor proyek dengan pratinjau di kanan"><figcaption>Editor proyek. Tiap bagian bisa dibuka dan diciutkan.</figcaption></figure><p>Awalnya bagian ini berbentuk tab. Sekarang bisa dibuka bersamaan supaya galat di bagian lain tetap terlihat.</p></div></div>
+      <footer>Sumber <a href="../../frontend/src/views/admin/ProjectEditorView.vue">ProjectEditorView.vue</a>, <a href="../../frontend/src/components/cms/CmsField.vue">CmsField.vue</a></footer>
+      <aside class="notes"><p>Menambah bagian baru cukup membuat satu komponen dan satu baris di daftar SECTIONS.</p><p>Editor CMS memakai cara yang sama untuk memilih jenis isian: teks, gambar, daftar, atau tag.</p></aside>
+    </section>
+  </main>
+  <script src="slide.js"></script>
+</body>
+</html>

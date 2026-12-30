@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Modul 4 | 3’s Studio</title>
+  <link rel="stylesheet" href="slide.css">
+</head>
+<body>
+  <main>
+    <section class="slide dark" id="sampul">
+      <p class="eyebrow">3’s Studio / Pengembangan UI Lanjut</p>
+      <h1>State lewat <mark>composable</mark></h1>
+      <p>Satu sumber data, computed untuk turunan, dan watch untuk menyimpan.</p>
+      <footer>Modul 4 / Adam</footer>
+      <aside class="notes"><p>Sebutkan inti modul ini: satu data punya satu tempat tinggal, dan semua tampilan dihitung dari sana.</p></aside>
+    </section>
+    <section class="slide tight" id="kenapa">
+      <p class="eyebrow">Gambaran</p>
+      <h2>State tinggal di composable, bukan Pinia</h2>
+      <div class="cols"><div class="box blue stack"><h3>State bersama</h3><p>Ditulis <strong>di luar</strong> fungsi. Semua komponen membaca nilai yang sama.</p><pre><code style="font:inherit">const <b>unreadCount</b> = ref(0)
+
+export function useMessages() {
+  return { unreadCount, ... }
+}</code></pre><p>Contoh: login, tema, notifikasi, pesan belum dibaca.</p></div><div class="box sage stack"><h3>State per pemakaian</h3><p>Ditulis <strong>di dalam</strong> fungsi. Tiap pemanggil punya salinannya sendiri.</p><pre><code style="font:inherit">export function useProjects() {
+  const <b>search</b> = ref('')
+  return { search, ... }
+}</code></pre><p>Contoh: pencarian di halaman Karya tidak memengaruhi panel admin.</p></div></div>
+      <footer>Sumber <a href="../../frontend/src/composables/useMessages.js">useMessages.js</a>, <a href="../../frontend/src/composables/useProjects.js">useProjects.js</a></footer>
+      <aside class="notes"><p>Modul 4 menyimpan state di composable, dan kami mengikutinya. Kebutuhan kami cukup dengan ref dan computed bawaan Vue, jadi tidak perlu tambahan Pinia.</p><p>Kuncinya ada di letak ref. Di luar fungsi berarti dibagi, di dalam fungsi berarti milik sendiri.</p></aside>
+    </section>
+    <section class="slide tight lime" id="alur">
+      <p class="eyebrow">Alur data</p>
+      <h2>Dari API sampai ke kartu proyek</h2>
+      <ol class="flow"><li><strong>Laravel</strong><code>GET /api/projects</code></li><li><strong>useApi</strong><code>loading</code>, <code>error</code>, <code>data</code></li><li class=hot><strong>useProjects</strong><code>items</code> lalu <code>filteredProjects</code> dan <code>sortedProjects</code></li><li><strong>ProjectsView</strong>Memilih yang tampil</li><li><strong>ProjectCard</strong>Menggambar satu proyek</li></ol><div class="cols "><div class="stack"><pre><code style="font:inherit"><i>// useProjects.js</i>
+const items = shallowRef([])
+<b>watch</b>(listApi.data, (payload) =&gt; {
+  items.value = Array.isArray(payload?.data)
+    ? payload.data : []
+}, { flush: 'sync' })</code></pre></div><div class="stack"><pre><code style="font:inherit"><i>// ProjectsView.vue</i>
+const { sortedProjects, search, loading,
+        error, fetchProjects } = <b>useProjects()</b>
+
+onMounted(() =&gt; loadProjects(initialCategory))</code></pre></div></div>
+      <footer>Sumber <a href="../../frontend/src/composables/useApi.js">useApi.js</a>, <a href="../../frontend/src/composables/useProjects.js">useProjects.js</a>, <a href="../../frontend/src/views/public/ProjectsView.vue">ProjectsView.vue</a></footer>
+      <aside class="notes"><p>Data mengalir satu arah. Halaman tidak pernah memanggil fetch sendiri. Saat filter berubah, hanya hasil hitungannya yang berubah, bukan data aslinya.</p></aside>
+    </section>
+    <section class="slide tight" id="computed">
+      <p class="eyebrow">Computed</p>
+      <h2>Pencarian adalah hasil hitungan, bukan salinan data</h2>
+      <div class="cols "><div class="stack"><pre><code style="font:inherit">const <b>filteredProjects</b> = computed(() =&gt;
+  items.value.filter((project) =&gt;
+    matchesSearch(project, search.value) &amp;&amp;
+    matchesCategory(project, category.value) &amp;&amp;
+    matchesStatus(project, status.value) &amp;&amp;
+    (!featuredOnly.value || isFeatured(project)),
+  ),
+)
+
+const <b>sortedProjects</b> = computed(() =&gt;
+  [...filteredProjects.value]
+    .sort((a, b) =&gt;
+      compareProjects(a, b, sortBy.value)),
+)</code></pre><p><code>[...]</code> menyalin dulu karena <code>sort()</code> mengubah array asli.</p></div><div class="stack"><figure class="shot"><img src="gambar/karya-cari.jpg" alt="Hasil pencarian vue di halaman Karya"><figcaption>Mencari “vue” langsung menyaring kartu. Teknologi ikut dicari.</figcaption></figure></div></div>
+      <footer>Sumber <a href="../../frontend/src/composables/useProjects.js">useProjects.js</a></footer>
+      <aside class="notes"><p>computed menghitung ulang hanya bila salah satu bahannya berubah. Mengetik satu huruf mengubah search, lalu daftarnya ikut berubah.</p><p>Jika ditanya beda computed dan fungsi biasa: hasil computed disimpan sampai bahannya berubah.</p></aside>
+    </section>
+    <section class="slide tight" id="kosong">
+      <p class="eyebrow">Interaksi</p>
+      <h2>Hasil kosong tetap memberi jalan keluar</h2>
+      <div class="cols wide-left"><div class="stack"><figure class="shot"><img src="gambar/karya-kosong.jpg" alt="Pesan Proyek tidak ditemukan dengan tombol Hapus filter"><figcaption>Pencarian tanpa hasil</figcaption></figure></div><div class="stack"><ul class="points"><li><strong>Belum ada data</strong> dan <strong>tidak ada yang cocok</strong> adalah dua keadaan berbeda dengan pesan berbeda.</li><li>Tombol Hapus filter memanggil <code>resetFilters()</code> lalu memuat ulang bila perlu.</li></ul><pre><code style="font:inherit">function resetFilters() {
+  search.value = ''
+  category.value = 'all'
+  status.value = 'all'
+  featuredOnly.value = false
+  sortBy.value = 'featured'
+}</code></pre></div></div>
+      <footer>Sumber <a href="../../frontend/src/components/EmptyState.vue">EmptyState.vue</a>, <a href="../../frontend/src/composables/useProjects.js">useProjects.js</a></footer>
+      <aside class="notes"><p>Pengguna tidak dibiarkan melihat halaman kosong. Kami menjelaskan sebabnya dan memberi tombol untuk kembali ke daftar penuh.</p></aside>
+    </section>
+    <section class="slide tight dark" id="watch">
+      <p class="eyebrow">Watch</p>
+      <h2>Perubahan disimpan tanpa tombol simpan</h2>
+      <div class="cols "><div class="stack"><h3>Tema: watch biasa</h3><pre><code style="font:inherit"><b>watch</b>(theme, (value) =&gt; {
+  applyTheme(value)
+  if (value === 'system')
+    localStorage.removeItem(THEME_KEY)
+  else localStorage.setItem(THEME_KEY, value)
+}, { <b>immediate: true</b> })</code></pre><p><code>immediate</code> memasang tema sejak aplikasi dibuka.</p></div><div class="stack"><h3>Draf editor: watch mendalam</h3><pre><code style="font:inherit"><b>watch</b>(source, (next) =&gt; {
+  writeDraft(next)
+}, { <b>deep: true</b> })</code></pre><p><code>deep</code> diperlukan karena yang berubah adalah isi di dalam objek form, bukan objeknya.</p><p>Bila browser tertutup, draf bisa dipulihkan saat editor dibuka lagi.</p></div></div>
+      <footer>Sumber <a href="../../frontend/src/composables/useTheme.js">useTheme.js</a>, <a href="../../frontend/src/composables/useDraft.js">useDraft.js</a>. Kode dipendekkan</footer>
+      <aside class="notes"><p>watch dipakai untuk efek samping, misalnya menyimpan ke localStorage. Untuk menghitung nilai, kami memakai computed.</p><p>Demo: ganti tema, lalu muat ulang halaman. Temanya tetap sama.</p></aside>
+    </section>
+    <section class="slide tight" id="bersama">
+      <p class="eyebrow">Satu sumber data</p>
+      <h2>Angka di menu dan di halaman selalu sama</h2>
+      <div class="cols wide-left"><div class="stack"><figure class="shot"><img src="gambar/dashboard.jpg" alt="Dashboard dengan satu pesan baru"><figcaption>Angka 1 di menu Pesan dan di kartu Pesan baru</figcaption></figure></div><div class="stack"><ul class="points"><li><code>unreadCount</code> disimpan sekali di <code>useMessages</code>.</li><li>Menu di layout dan halaman pesan membaca nilai yang sama.</li><li>Begitu pesan dibuka, statusnya menjadi Dibaca dan angka di menu turun tanpa memuat ulang halaman.</li></ul><pre><code style="font:inherit">setUnreadCount(next.sent)</code></pre></div></div>
+      <footer>Sumber <a href="../../frontend/src/composables/useMessages.js">useMessages.js</a>, <a href="../../frontend/src/layouts/DashboardLayout.vue">DashboardLayout.vue</a></footer>
+      <aside class="notes"><p>Jika angka disimpan di dua tempat, cepat atau lambat isinya berbeda. Karena sumbernya satu, menu dan halaman tidak mungkin berselisih.</p></aside>
+    </section>
+    <section class="slide tight lime" id="hapus">
+      <p class="eyebrow">CRUD dan konfirmasi</p>
+      <h2>Hapus proyek: konfirmasi dulu, masih bisa diurungkan</h2>
+      <ol class="flow"><li><strong>Tekan Hapus</strong>Dialog konfirmasi terbuka</li><li><strong>Setuju</strong>Baris hilang dari layar, data disimpan sementara</li><li class=hot><strong>6 detik</strong>Tombol Urungkan di notifikasi</li><li><strong>Kirim</strong><code>DELETE</code> ke Laravel</li><li><strong>Gagal?</strong>Baris dikembalikan ke posisi semula</li></ol><div class="cols "><div class="stack"><pre><code style="font:inherit">const snapshot = <b>removeLocalProject</b>(target.id)
+const timerId = setTimeout(
+  () =&gt; commitDelete(target.id), UNDO_DELAY_MS)</code></pre></div><div class="stack"><pre><code style="font:inherit">const deleted = await deleteProject(projectId)
+if (!deleted) <b>restoreLocalProject</b>(
+  pending.snapshot.project, pending.snapshot.index)</code></pre></div></div>
+      <footer>Sumber <a href="../../frontend/src/views/admin/ProjectListView.vue">ProjectListView.vue</a>, <a href="../../frontend/src/composables/useProjects.js">useProjects.js</a>, <a href="../../frontend/src/components/AppModal.vue">AppModal.vue</a></footer>
+      <aside class="notes"><p>Layar berubah lebih dulu supaya terasa cepat. Permintaan ke server baru dikirim setelah enam detik, dan bila gagal barisnya kembali.</p></aside>
+    </section>
+  </main>
+  <script src="slide.js"></script>
+</body>
+</html>
