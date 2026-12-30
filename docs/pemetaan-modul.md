@@ -66,6 +66,7 @@ Saat menyelesaikan tugas, perbarui baris yang bersangkutan (hapus tanda *(belum)
 | Composable dengan state reaktif | `composables/useApi.js` (`data`, `loading`, `error`, `fieldErrors`) | E1-04 |
 | State singleton dibagi antarkomponen | `useAuth.js`, `useToast.js`, `useProjectCount` di `useProjects.js` | E1-06, E2-03, E2-05 |
 | `watch` ke localStorage | `useTheme.js` (tema tersimpan) | E2-01 |
+| Satu sumber untuk sakelar fitur | `useFeatures.js` dan `usePresentation.js`: halaman Pengaturan, header, dan panel membaca nilai yang sama | |
 | `computed` untuk data turunan | `useProjects.js`, `useMembers.js` | E1-04 |
 | Status form dan status per baris | `composables/useFormState.js` (`dirty`, `submitting`, `run`) dan `useRowActions.js`; klik ganda tidak mengirim dua kali | |
 | `provide`/`inject` | `composables/useFormLock.js` (editor teks ikut terkunci) dan `usePendingUploads.js` (tombol simpan menunggu unggahan) | |

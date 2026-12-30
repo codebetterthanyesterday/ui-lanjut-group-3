@@ -135,6 +135,7 @@ Pola yang dipakai untuk endpoint baru:
 - **member_experiences**: `member_id`, `period`, `title`, `org`, `description`, `sort_order`.
 - **categories**: `name`, `slug`.
 - **projects**: `slug`, `title`, `summary`, `body`, `category_id`, `year`, `client`, `tone`, `status` (draft, published, archived), `is_featured`, `sort_order`, `highlights` (JSON), `stack` (JSON), `seo_title`, `seo_description`, `cover_media_id`, `published_at` (terisi otomatis saat pertama kali Terbit), soft delete.
+- **features**: `key` (mis. `presentation`), `enabled`, `updated_by`. Fitur tanpa baris memakai bawaan di `Feature::DEFAULTS`.
 - **project_member**: pivot `project_id`, `member_id`, `contribution`, `sort_order`.
 
 `photo_media_id` dan `cover_media_id` belum memakai foreign key. Keduanya disambungkan ke tabel `media` di tugas E4-02.
@@ -150,6 +151,8 @@ Dokumentasi lengkap setiap endpoint (body, contoh respons sukses dan galat, toke
 | GET    | `/api/projects/{slug}`       | Detail proyek Terbit beserta `members`. Draf atau arsip → 404 |
 | GET    | `/api/members`               | Anggota beserta `project_count` (proyek Terbit) |
 | GET    | `/api/members/{slug}`        | Detail anggota beserta `experiences` dan `projects` Terbit |
+| GET    | `/api/features`              | Sakelar fitur, mis. `{ presentation: false }` |
+| PUT    | `/api/admin/features`        | Ubah sakelar fitur dari halaman Pengaturan |
 | POST   | `/api/admin/login`           | `{ email, password }` → `{ token, expires_at, user }` |
 | GET    | `/api/admin/me`              | Admin yang sedang login |
 | POST   | `/api/admin/logout`          | Mencabut token |

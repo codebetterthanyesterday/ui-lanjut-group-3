@@ -2168,6 +2168,488 @@
               "body": "{\n    \"message\": \"The contact.email field must be a valid email address. (and 1 more error)\",\n    \"errors\": {\n        \"contact.email\": [\n            \"The contact.email field must be a valid email address.\"\n        ],\n        \"social.github\": [\n            \"The social.github field must be a valid URL.\"\n        ]\n    }\n}"
             }
           ]
+        },
+        {
+          "id": "68cb85e0-82d6-5361-ae3a-876f2d86b7c7",
+          "name": "Aktifkan mode presentasi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Mode presentasi aktif', function () {",
+                  "    pm.expect(pm.response.json().data.presentation).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/features",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "features"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"presentation\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Sakelar di halaman Pengaturan admin. Semua fitur dikirim sekaligus; saat ini hanya `presentation`.\n**Kemungkinan galat**\n- `401` token tidak ada / kedaluwarsa\n- `403` akun anggota, bukan admin\n- `422` fitur tidak dikirim atau bukan boolean\n"
+          },
+          "response": [
+            {
+              "id": "4a6a2164-eefd-5c1c-8a08-970d6470abd4",
+              "name": "200 Fitur aktif",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/features",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "features"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"presentation\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Sakelar di halaman Pengaturan admin. Semua fitur dikirim sekaligus; saat ini hanya `presentation`.\n**Kemungkinan galat**\n- `401` token tidak ada / kedaluwarsa\n- `403` akun anggota, bukan admin\n- `422` fitur tidak dikirim atau bukan boolean\n"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": {\n        \"presentation\": true\n    }\n}"
+            },
+            {
+              "id": "6f5e2900-fa9b-5228-82d4-e6e51011b0ae",
+              "name": "401 Tanpa token",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/features",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "features"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"presentation\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Sakelar di halaman Pengaturan admin. Semua fitur dikirim sekaligus; saat ini hanya `presentation`.\n**Kemungkinan galat**\n- `401` token tidak ada / kedaluwarsa\n- `403` akun anggota, bukan admin\n- `422` fitur tidak dikirim atau bukan boolean\n"
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "id": "074b11a8-153b-557e-a218-7603bee3bc04",
+          "name": "Ambil sakelar fitur",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Mode presentasi aktif', function () {",
+                  "    pm.expect(pm.response.json().data.presentation).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/features",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "features"
+              ]
+            },
+            "description": "Dibaca frontend saat aplikasi dibuka. `presentation` menentukan apakah tombol Presentasi terlihat. Bawaannya `false`."
+          },
+          "response": [
+            {
+              "id": "aa79fb90-bd7f-52be-9b8f-80b9083d1567",
+              "name": "200 Sakelar fitur",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/features",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "features"
+                  ]
+                },
+                "description": "Dibaca frontend saat aplikasi dibuka. `presentation` menentukan apakah tombol Presentasi terlihat. Bawaannya `false`."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": {\n        \"presentation\": true\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "772c790c-fc24-5393-a8b1-2463f3fd5ab9",
+          "name": "Simpan sakelar fitur (gagal validasi)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test('Galat per kolom', function () {",
+                  "    pm.expect(pm.response.json().errors).to.have.property('presentation');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/features",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "features"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"presentation\": \"mungkin\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Nilainya harus boolean."
+          },
+          "response": [
+            {
+              "id": "e14b4c97-2175-53c2-8e94-bdc006255385",
+              "name": "422 Validasi gagal",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/features",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "features"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"presentation\": \"mungkin\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Nilainya harus boolean."
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"message\": \"The presentation field must be true or false.\",\n    \"errors\": {\n        \"presentation\": [\n            \"The presentation field must be true or false.\"\n        ]\n    }\n}"
+            }
+          ]
+        },
+        {
+          "id": "14ba420f-a838-5c1c-915f-d519d944088f",
+          "name": "Nonaktifkan mode presentasi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Mode presentasi nonaktif', function () {",
+                  "    pm.expect(pm.response.json().data.presentation).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/features",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "features"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"presentation\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Mengembalikan keadaan bawaan supaya koleksi bisa dijalankan berulang."
+          },
+          "response": [
+            {
+              "id": "e159fd13-1b94-580a-8637-9c9b9f8705f3",
+              "name": "200 Fitur nonaktif",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/features",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "features"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"presentation\": false\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Mengembalikan keadaan bawaan supaya koleksi bisa dijalankan berulang."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Cache-Control",
+                  "value": "no-cache, private"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"data\": {\n        \"presentation\": false\n    }\n}"
+            }
+          ]
         }
       ],
       "auth": {

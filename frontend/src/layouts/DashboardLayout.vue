@@ -14,6 +14,7 @@ import ActionMenu from '@/components/admin/ActionMenu.vue'
 import AdminAvatar from '@/components/admin/AdminAvatar.vue'
 import AdminBreadcrumb from '@/components/admin/AdminBreadcrumb.vue'
 import ThemePicker from '@/components/admin/ThemePicker.vue'
+import PresentationToggle from '@/components/presentation/PresentationToggle.vue'
 import { useAuth } from '@/composables/useAuth'
 import { useBreadcrumb, resetBreadcrumbLabel } from '@/composables/useBreadcrumb'
 import { useFormState } from '@/composables/useFormState'
@@ -74,6 +75,7 @@ const moreItems = items.filter((item) => !menu.dock.includes(item.name))
 const accountLinks = computed(() =>
   [
     { to: { name: account }, label: 'Akun & keamanan', icon: 'user' },
+    !props.personal && { to: { name: 'admin-settings' }, label: 'Pengaturan', icon: 'sliders' },
     !props.personal && { to: { name: 'admin-trash' }, label: 'Tempat sampah', icon: 'trash' },
     !props.personal &&
       user.value?.member_id && { to: '/member', label: 'Portal saya', icon: 'users' },
@@ -226,6 +228,7 @@ async function endSession() {
         </div>
       </nav>
 
+      <PresentationToggle :wide="!mini" />
       <div class="me">
         <ActionMenu label="Menu akun" align="start" trigger-class="me-button">
           <template #trigger>
@@ -257,6 +260,7 @@ async function endSession() {
           >3’s Studio <small>{{ personal ? 'Anggota' : 'Admin' }}</small></span
         >
       </RouterLink>
+      <PresentationToggle class="bar-toggle" />
       <RouterLink :to="{ name: account }" class="account-btn" aria-label="Akun">
         <AdminAvatar :user="user" :size="36" />
       </RouterLink>

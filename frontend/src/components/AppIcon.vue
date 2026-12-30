@@ -1,6 +1,9 @@
 <script setup>
 // Ikon garis 24x24 (stroke mengikuti warna teks). Tambah ikon baru di objek PATHS.
 const PATHS = {
+  present: 'M3 4h18M5 4v11h14V4M12 15v3M8 21l4-3 4 3',
+  play: 'M7 4l13 8-13 8z',
+  pause: 'M8 5v14M16 5v14',
   chart: 'M3 3v18h18M7 15l4-4 3 3 6-6',
   grid: 'M4 4h6v6H4zM14 4h6v6h-6zM14 14h6v6h-6zM4 14h6v6H4z',
   tag: 'M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82zM7 7h.01',
