@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Modul 5 dan 6 | 3’s Studio</title>
+  <link rel="stylesheet" href="slide.css">
+</head>
+<body>
+  <main>
+    <section class="slide dark" id="sampul">
+      <p class="eyebrow">3’s Studio / Pengembangan UI Lanjut</p>
+      <h1>Alur pengguna dan <mark>integrasi API</mark></h1>
+      <p>Dari tujuan pengunjung sampai data tersimpan di Laravel.</p>
+      <footer>Modul 5 dan 6 / Rizki</footer>
+      <aside class="notes"><p>Dua modul ini satu cerita: Modul 5 merancang alurnya, Modul 6 membuat alur itu benar-benar menyimpan data.</p></aside>
+    </section>
+    <section class="slide tight lime" id="alur-kontak">
+      <p class="eyebrow">Modul 5 / alur kontak</p>
+      <h2>Tujuan pengunjung: menghubungi tim</h2>
+      <ol class="flow"><li><strong>Buka Kontak</strong>Dari menu atau profil anggota</li><li><strong>Isi kalimat</strong>Nama, email, HP, kebutuhan, cerita</li><li class=hot><strong>Diperiksa</strong>Vue lebih dulu, lalu Laravel</li><li><strong>Tersimpan</strong>Laravel membuat nomor referensi</li><li><strong>Tiket</strong>Bukti terkirim dan jalan ke Pesan saya</li></ol><div class="cols three"><div class="box"><h3>Isian salah</h3><p>Tetap di form. Pesan muncul di kolomnya dan kursor pindah ke galat pertama.</p></div><div class="box"><h3>Server gagal</h3><p>Isian tidak hilang. Pengunjung bisa langsung mengirim lagi.</p></div><div class="box"><h3>Anggota penuh</h3><p>Tujuan dialihkan ke tim beserta penjelasannya.</p></div></div>
+      <footer>Sumber <a href="../../frontend/src/views/public/ContactView.vue">ContactView.vue</a>, <a href="../../frontend/src/views/public/ContactTicketView.vue">ContactTicketView.vue</a></footer>
+      <aside class="notes"><p>Alur dirancang dari tujuan pengguna, bukan dari halaman. Setiap langkah yang bisa gagal punya jalan keluar.</p></aside>
+    </section>
+    <section class="slide tight" id="validasi">
+      <p class="eyebrow">Modul 5 / validasi</p>
+      <h2>Kesalahan muncul di tempatnya</h2>
+      <div class="cols "><div class="stack"><figure class="shot"><img src="gambar/kontak-galat.jpg" alt="Form kontak dengan pesan galat di tiap kolom"><figcaption>Form dikirim saat masih kosong</figcaption></figure></div><div class="stack"><pre><code style="font:inherit">const clientErrors = computed(() =&gt;
+  <b>validateContactForm</b>(form))
+
+const errors = computed(() =&gt; ({
+  ...clientErrors.value,
+  ...<b>serverErrors</b>.value,
+}))</code></pre><ul class="points"><li><strong>Vue</strong> memeriksa lebih dulu supaya pengunjung cepat tahu.</li><li><strong>Laravel</strong> memeriksa lagi karena API bisa dipanggil tanpa form.</li><li>Galat 422 dipetakan ke kolom yang sama, jadi tampilannya tidak berbeda.</li></ul></div></div>
+      <footer>Sumber <a href="../../frontend/src/views/public/ContactView.vue">ContactView.vue</a>, <a href="../../frontend/src/composables/useMessages.js">useMessages.js</a>, <a href="../../backend/app/Http/Requests/StoreMessageRequest.php">StoreMessageRequest.php</a></footer>
+      <aside class="notes"><p>Jika ditanya kenapa validasi dua kali: validasi di browser untuk kenyamanan, validasi di server untuk keamanan.</p></aside>
+    </section>
+    <section class="slide tight" id="tiket">
+      <p class="eyebrow">Modul 5 / navigasi programatik</p>
+      <h2>Berhasil berarti ada buktinya</h2>
+      <div class="cols "><div class="stack"><pre><code style="font:inherit">const created = await sendMessage(payload)
+if (!created) return   <i>// tampilkan galat</i>
+
+resetForm()
+toast('Pesan terkirim')
+await <b>router.push</b>({
+  name: 'contact-ticket',
+  params: { refCode: created.reference },
+})</code></pre><p>Halaman pindah hanya setelah server menjawab 201. Nomor referensi dibuat Laravel, bukan di browser.</p></div><div class="stack"><figure class="shot"><img src="gambar/tiket.jpg" alt="Halaman Terkirim dengan nomor referensi"><figcaption>Tiket dengan nomor MSG-26-0001</figcaption></figure></div></div>
+      <footer>Sumber <a href="../../frontend/src/views/public/ContactView.vue">ContactView.vue</a>, <a href="../../frontend/src/views/public/ContactTicketView.vue">ContactTicketView.vue</a>, <a href="../../backend/app/Models/Message.php">Message.php</a>. Kode dipendekkan</footer>
+      <aside class="notes"><p>Setelah terkirim, pengunjung tidak ditinggal di form kosong. router.push membuka tiket yang nomornya bisa dipakai untuk memantau balasan.</p></aside>
+    </section>
+    <section class="slide tight" id="balas">
+      <p class="eyebrow">Modul 5 / alur balasan</p>
+      <h2>Pesan berpindah status, kedua pihak ikut tahu</h2>
+      <ol class="flow"><li><strong>Baru</strong><code>sent</code>. Angka di menu admin bertambah</li><li><strong>Dibaca</strong><code>read</code>. Otomatis saat admin membukanya</li><li class=hot><strong>Dibalas</strong><code>replied</code>. Balasan tersimpan bersama pesan</li></ol><div class="cols wide-right"><div class="stack"><figure class="shot"><img src="gambar/pesan.jpg" alt="Kotak pesan dengan daftar di kiri dan isi di kanan"><figcaption>Admin membaca dan membalas di satu layar</figcaption></figure></div><div class="stack"><table><thead><tr><th>Langkah</th><th>Permintaan</th></tr></thead><tbody><tr><td>Daftar pesan</td><td><code>GET /api/admin/messages</code></td></tr><tr><td>Tandai dibaca</td><td><code>PATCH /api/admin/messages/{id}/status</code></td></tr><tr><td>Kirim balasan</td><td><code>POST /api/admin/messages/{id}/reply</code></td></tr><tr><td>Pengunjung memantau</td><td><code>GET /api/messages/{referensi}</code></td></tr></tbody></table><p>Pengunjung melihat balasan di Pesan saya. Nomor referensinya disimpan di localStorage.</p></div></div>
+      <footer>Sumber <a href="../../frontend/src/views/admin/MessagesView.vue">MessagesView.vue</a>, <a href="../../frontend/src/views/public/MessagesView.vue">MessagesView.vue</a>, <a href="../../frontend/src/composables/useMessages.js">useMessages.js</a></footer>
+      <aside class="notes"><p>Admin tidak perlu menekan tombol tandai dibaca. Membuka pesan sudah cukup.</p><p>Jika ditanya soal email: balasan ditampilkan di situs, belum dikirim lewat email.</p></aside>
+    </section>
+    <section class="slide tight dark" id="useapi">
+      <p class="eyebrow">Modul 6 / satu pintu</p>
+      <h2>Semua permintaan melewati useApi</h2>
+      <div class="cols "><div class="stack"><pre><code style="font:inherit">const BASE_URL =
+  import.meta.env.<b>VITE_API_URL</b> ?? '/api'
+
+if (authToken.value)
+  headers.Authorization =
+    `<b>Bearer</b> ${authToken.value}`
+
+response = await <b>fetch</b>(buildUrl(path, query), init)
+if (response.ok) return payload
+throw failure(response.status, payload)</code></pre></div><div class="stack"><table><thead><tr><th>Yang diurus</th><th>Hasilnya</th></tr></thead><tbody><tr><td>Alamat server</td><td>Cukup diganti di <code>.env</code></td></tr><tr><td>Token</td><td>Terkirim otomatis setelah login</td></tr><tr><td>Keadaan</td><td><code>loading</code>, <code>error</code>, <code>data</code></td></tr><tr><td>Galat 422</td><td>Menjadi <code>fieldErrors</code> per kolom</td></tr><tr><td>Permintaan lama</td><td>Dibatalkan bila ada permintaan baca yang baru</td></tr></tbody></table><p>Halaman memanggil <code>get</code>, <code>post</code>, <code>put</code>, <code>patch</code>, atau <code>del</code>.</p></div></div>
+      <footer>Sumber <a href="../../frontend/src/composables/useApi.js">useApi.js</a>, <a href="../../frontend/.env.example">.env.example</a>. Kode dipendekkan</footer>
+      <aside class="notes"><p>Modul 6 memakai fetch langsung. Kami membungkusnya dalam satu composable supaya token dan penanganan galat tidak ditulis ulang di tiap halaman.</p></aside>
+    </section>
+    <section class="slide tight" id="keadaan">
+      <p class="eyebrow">Modul 6 / empat keadaan UI</p>
+      <h2>Memuat, gagal, kosong, dan berhasil</h2>
+      <div class="cols four"><figure class="shot"><img src="gambar/tim-memuat.jpg" alt="Kerangka pemuatan halaman Tim"><figcaption><strong>Memuat.</strong> Kerangka mengikuti bentuk daftar</figcaption></figure><figure class="shot"><img src="gambar/tim-gagal.jpg" alt="Pesan gagal memuat anggota"><figcaption><strong>Gagal.</strong> Penjelasan dan tombol Coba lagi</figcaption></figure><figure class="shot"><img src="gambar/tim-kosong.jpg" alt="Pesan belum ada anggota"><figcaption><strong>Kosong.</strong> Permintaan berhasil, datanya belum ada</figcaption></figure><figure class="shot"><img src="gambar/tim.jpg" alt="Daftar anggota tim"><figcaption><strong>Berhasil.</strong> Data anggota tampil</figcaption></figure></div><pre><code style="font:inherit">&lt;UiState :loading="loading" :error="error" :empty="members.length === 0" <b>@retry="fetchMembers"</b>&gt;
+  <i>&lt;!-- tampilan saat data berhasil dimuat --&gt;</i>
+&lt;/UiState&gt;</code></pre>
+      <footer>Sumber <a href="../../frontend/src/components/UiState.vue">UiState.vue</a>, <a href="../../frontend/src/views/public/TeamView.vue">TeamView.vue</a>. Kode dipendekkan</footer>
+      <aside class="notes"><p>Bisa didemokan langsung. Nyalakan mode presentasi, buka langkah Data dari API, lalu pilih Lambat, Gagal, atau Kosong. Server tidak perlu dimatikan.</p></aside>
+    </section>
+    <section class="slide tight lime" id="status">
+      <p class="eyebrow">Modul 6 / kode status</p>
+      <h2>Laravel menjawab, Vue menerjemahkan</h2>
+      <table><thead><tr><th>Kode</th><th>Arti</th><th>Contoh</th><th>Yang dilihat pengguna</th></tr></thead><tbody><tr><td><strong>200</strong></td><td>Berhasil</td><td>Membaca daftar proyek</td><td>Data tampil</td></tr><tr><td><strong>201</strong></td><td>Data dibuat</td><td>Mengirim pesan kontak</td><td>Tiket dengan nomor referensi</td></tr><tr><td><strong>204</strong></td><td>Berhasil tanpa isi</td><td>Menghapus proyek</td><td>Baris hilang dari daftar</td></tr><tr><td><strong>401</strong></td><td>Belum masuk</td><td>Token habis saat membuka panel</td><td>Kembali ke halaman masuk, tujuan diingat</td></tr><tr><td><strong>404</strong></td><td>Tidak ditemukan</td><td>Proyek draf dibuka dari situs publik</td><td>Penjelasan bahwa datanya tidak ada</td></tr><tr><td><strong>422</strong></td><td>Isian salah</td><td>Nomor HP tidak sesuai format</td><td>Pesan di bawah kolomnya</td></tr></tbody></table><p>Draf sengaja dibalas 404, bukan 403, supaya orang luar tidak tahu proyek itu ada.</p>
+      <footer>Sumber <a href="../../backend/routes/api.php">api.php</a>, <a href="../../frontend/src/composables/useApi.js">useApi.js</a>, <a href="../../postman/README.md">README.md</a></footer>
+      <aside class="notes"><p>Hafalkan tiga yang paling sering ditanya: 401 belum masuk, 404 tidak ada, 422 isian salah.</p><p>Semua endpoint beserta contoh jawabannya ada di koleksi Postman.</p></aside>
+    </section>
+  </main>
+  <script src="slide.js"></script>
+</body>
+</html>
