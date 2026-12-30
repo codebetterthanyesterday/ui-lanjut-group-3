@@ -73,7 +73,7 @@ const countOf = (n) => MATERIALS.filter((m) => m.m === n).length
                 </tr>
               </tbody>
             </table>
-            <small class="foot">Per 22 Desember 2026, dari docs/rekap-scrum.md.</small>
+            <small class="foot">Per 31 Desember 2026, dari docs/rekap-scrum.md.</small>
           </template>
           <a v-if="it.link" :href="it.link" target="_blank" rel="noopener">{{ it.linkText }}</a>
           <button v-if="it.step != null" type="button" class="link" @click="emit('jump', it.step)">
