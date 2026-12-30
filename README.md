@@ -19,6 +19,7 @@ Anggota yang baru mengambil tugas cukup membaca dokumen berikut secara berurutan
 5. [docs/testing.md](docs/testing.md): cara menulis dan menjalankan unit test, functional test, dan test backend.
 6. [docs/pemetaan-modul.md](docs/pemetaan-modul.md): materi Modul 0 sampai 6 diterapkan di file mana (bahan presentasi).
 7. [docs/mode-presentasi.md](docs/mode-presentasi.md): panel panduan demo, penilaian, dan peta modul di dalam aplikasi.
+8. [docs/presentasi/](docs/presentasi/index.html): slide per modul beserta catatan pembicara. Buka `index.html` langsung di browser, tekan `N` untuk catatan.
 8. [postman/README.md](postman/README.md): dokumentasi seluruh endpoint API di Postman, cara mengimpor, dan aturan mendokumentasikan endpoint baru.
 
 Backlog ada di [GitHub Issues](https://github.com/codebetterthanyesterday/ui-lanjut-group-3/issues) dan board [GitHub Projects](https://github.com/users/codebetterthanyesterday/projects/1).
