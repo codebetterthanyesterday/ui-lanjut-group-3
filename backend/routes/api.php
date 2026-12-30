@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\Admin\PageRevisionController;
 use App\Http\Controllers\Api\Admin\ProjectController as AdminProjectController;
 use App\Http\Controllers\Api\Admin\ProjectReviewController;
 use App\Http\Controllers\Api\Admin\TrashController;
+use App\Http\Controllers\Api\FeatureController;
 use App\Http\Controllers\Api\MemberController;
 use App\Http\Controllers\Api\MessageController;
 use App\Http\Controllers\Api\PageContentController;
@@ -43,6 +44,9 @@ Route::get('/messages/{reference}', [MessageController::class, 'show'])
 
 Route::get('/site-settings', [SiteSettingsController::class, 'show'])->name('site-settings.show');
 
+// Sakelar fitur (mis. mode presentasi), dibaca semua halaman.
+Route::get('/features', [FeatureController::class, 'show'])->name('features.show');
+
 // Konten halaman pengunjung (CMS Tampilan): hanya versi Terbit.
 Route::get('/pages/{key}', [PageContentController::class, 'show'])
     ->whereIn('key', PageContent::KEYS)
@@ -61,6 +65,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('/profile', [AuthController::class, 'updateProfile'])->name('profile');
 
         Route::put('/site-settings', [SiteSettingsController::class, 'update'])->name('site-settings.update');
+        Route::put('/features', [FeatureController::class, 'update'])->name('features.update');
 
         // CMS Tampilan: draf, terbitkan, jadwalkan, buang draf per halaman.
         Route::get('/pages', [AdminPageContentController::class, 'index'])->name('pages.index');
