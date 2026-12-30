@@ -83,9 +83,9 @@ export const RUBRIC = [
   },
 ]
 
-/** Snapshot 22 Desember 2026 dari docs/rekap-scrum.md: [nama, tugas selesai, ditugaskan, PR, commit] */
+/** Snapshot 31 Desember 2026 dari docs/rekap-scrum.md: [nama, tugas selesai, ditugaskan, PR, commit] */
 export const CONTRIBUTION = [
-  ['Fathin', 43, 45, 64, 83],
+  ['Fathin', 51, 53, 85, 153],
   ['Yudi', 11, 12, 5, 5],
   ['Adam', 11, 12, 7, 7],
   ['Deopatria', 11, 12, 1, 9],
