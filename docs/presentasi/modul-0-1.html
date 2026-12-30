@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Modul 0 dan 1 | 3’s Studio</title>
+  <link rel="stylesheet" href="slide.css">
+</head>
+<body>
+  <main>
+    <section class="slide dark" id="sampul">
+      <p class="eyebrow">3’s Studio / Pengembangan UI Lanjut</p>
+      <h1>Fondasi, <mark>navigasi</mark>, dan kerja tim</h1>
+      <p>Setup Vue dan Vite, router, arsitektur aplikasi, serta cara tim mengelola tugas.</p>
+      <footer>Modul 0 dan 1 / Fathin</footer>
+      <aside class="notes"><p>Buka dengan satu kalimat: 3’s Studio adalah web portofolio Kelompok 3, berisi portofolio tim dan portofolio tiap anggota, dengan data dari API Laravel.</p></aside>
+    </section>
+    <section class="slide tight" id="setup">
+      <p class="eyebrow">Modul 0</p>
+      <h2>Satu proyek Vue 3 dan Vite, tiap folder punya satu tugas</h2>
+      <div class="cols "><div class="stack"><pre><code style="font:inherit">frontend/src/
+├── views/        <b>halaman</b> (publik, admin, anggota)
+├── components/   bagian yang dipakai ulang
+├── composables/  <b>state dan logika</b> bersama
+├── layouts/      kerangka publik dan panel
+├── router/       rute, guard, transisi
+└── assets/       token desain dan gaya dasar</code></pre></div><div class="stack"><pre><code style="font:inherit"><i>// vite.config.js</i>
+export default defineConfig({
+  plugins: [vue(), vueDevTools()],
+  resolve: {
+    alias: {
+      <b>'@'</b>: fileURLToPath(
+        new URL('./src', import.meta.url)),
+    },
+  },
+})</code></pre><p>Alias <code>@</code> membuat alamat impor pendek dan tidak berubah saat file dipindah.</p></div></div>
+      <footer>Sumber <a href="../../frontend/vite.config.js">vite.config.js</a>, <a href="../../frontend/src/main.js">main.js</a></footer>
+      <aside class="notes"><p>Proyek dibuat dengan Vue 3 dan Vite seperti di Modul 0. Kami menambah ESLint, Prettier, Vitest, dan Playwright.</p><p>Folder dibagi menurut tugasnya, jadi enam orang jarang menyentuh file yang sama.</p><p>Jika ditanya kenapa Vite: server pengembangan cepat menyala dan perubahan langsung terlihat tanpa memuat ulang halaman.</p></aside>
+    </section>
+    <section class="slide tight lime" id="arsitektur">
+      <p class="eyebrow">Arsitektur aplikasi</p>
+      <h2>Vue mengurus tampilan, Laravel mengurus data</h2>
+      <ol class="flow"><li><strong>Browser</strong>Pengunjung, anggota, dan admin</li><li class=hot><strong>Vue 3</strong>Router, komponen, composable. Port 5173</li><li><strong>useApi</strong>Satu pintu fetch. Mengirim token dan menangani galat</li><li class=hot><strong>Laravel 11</strong>Validasi, hak akses, API Resource. Port 8000</li><li><strong>SQLite</strong>Anggota, proyek, pesan, isi halaman</li></ol><div class="cols three"><div class="box"><h3>Rute publik</h3><p><code>/api/projects</code>, <code>/api/members</code>. Hanya konten yang sudah terbit.</p></div><div class="box"><h3>Rute admin</h3><p><code>/api/admin/*</code>. Wajib token Sanctum.</p></div><div class="box"><h3>Bentuk data</h3><p>JSON dari API Resource, jadi isi tabel tidak langsung terbuka ke browser.</p></div></div>
+      <footer>Sumber <a href="../arsitektur.md">arsitektur.md</a>, <a href="../../frontend/src/composables/useApi.js">useApi.js</a>, <a href="../../backend/routes/api.php">api.php</a></footer>
+      <aside class="notes"><p>Frontend dan backend berjalan terpisah dan hanya bertemu lewat JSON. Modul memakai MockAPI, kami menggantinya dengan Laravel supaya login, validasi, dan penyimpanan data benar-benar berjalan.</p><p>Semua panggilan melewati useApi, sehingga token dan pesan galat cukup ditangani di satu tempat.</p></aside>
+    </section>
+    <section class="slide tight" id="nested">
+      <p class="eyebrow">Modul 1 / rute bertingkat</p>
+      <h2>Layout menjadi induk, halaman menjadi anak</h2>
+      <div class="cols "><div class="stack"><pre><code style="font:inherit">{
+  path: '/',
+  component: <b>PublicLayout</b>,
+  children: [
+    { path: '', name: 'home', component: () =&gt;
+        import('@/views/public/HomeView.vue') },
+    { path: 'team', name: 'team', ... },
+    { path: 'team/:slug', name: 'member-detail',
+      <b>props: true</b>, ... },
+  ],
+},
+{
+  path: '/admin',
+  component: <b>AdminLayout</b>,
+  children: [ ... ],
+}</code></pre></div><div class="stack"><figure class="shot"><img src="gambar/dashboard.jpg" alt="Dashboard admin dengan menu di kiri"><figcaption>Menu di kiri milik layout. Hanya bagian kanan yang diganti RouterView.</figcaption></figure><p><code>import()</code> membuat kode halaman baru diunduh saat halaman itu dibuka.</p></div></div>
+      <footer>Sumber <a href="../../frontend/src/router/routes.js">routes.js</a>, <a href="../../frontend/src/layouts/PublicLayout.vue">PublicLayout.vue</a>, <a href="../../frontend/src/layouts/AdminLayout.vue">AdminLayout.vue</a></footer>
+      <aside class="notes"><p>Ada tiga kelompok rute: publik, admin, dan anggota. Tiap kelompok punya layout induk dengan RouterView di dalamnya.</p><p>Karena layout tidak dibuat ulang, menu tetap di tempatnya saat pindah halaman.</p></aside>
+    </section>
+    <section class="slide tight" id="dinamis">
+      <p class="eyebrow">Modul 1 / rute dinamis</p>
+      <h2>Satu halaman profil untuk semua anggota</h2>
+      <div class="cols wide-left"><div class="stack"><figure class="shot"><img src="gambar/profil.jpg" alt="Halaman profil Fathin dengan breadcrumb Beranda, Tim, nama anggota"><figcaption>/team/fathin</figcaption></figure></div><div class="stack"><ul class="points"><li><strong>Parameter.</strong> <code>:slug</code> di alamat masuk ke halaman sebagai props karena <code>props: true</code>.</li><li><strong>Breadcrumb.</strong> Induk dibaca dari <code>meta.parent</code> di rute. Nama anggota dipasang setelah datanya datang.</li><li><strong>Navbar aktif.</strong> RouterLink menandai halaman yang sedang dibuka. Di HP, menu yang sama menjadi dock di bawah.</li></ul><pre><code style="font:inherit"><i>// setelah data dimuat</i>
+setBreadcrumbLabel(member.name)</code></pre></div></div>
+      <footer>Sumber <a href="../../frontend/src/views/public/MemberDetailView.vue">MemberDetailView.vue</a>, <a href="../../frontend/src/composables/useBreadcrumb.js">useBreadcrumb.js</a>, <a href="../../frontend/src/components/public/SiteHeader.vue">SiteHeader.vue</a></footer>
+      <aside class="notes"><p>Alamat /team/fathin dan /team/yudi memakai file yang sama. Yang berbeda hanya slug di alamat.</p><p>Breadcrumb tidak ditulis ulang di tiap halaman. Induknya sudah tercatat di rute.</p></aside>
+    </section>
+    <section class="slide tight dark" id="guard">
+      <p class="eyebrow">Modul 1 / navigation guard</p>
+      <h2>Panel terkunci sebelum pengguna masuk</h2>
+      <div class="cols "><div class="stack"><pre><code style="font:inherit">export async function authGuard(to) {
+  <i>// rute tanpa requiresAuth boleh lewat</i>
+  if (!to.matched.some(
+    (r) =&gt; r.meta.<b>requiresAuth</b>)) return true
+
+  if (!isAuthenticated.value) {
+    clearSession()
+    return {
+      name: 'login',
+      query: { <b>redirect: to.fullPath</b> },
+    }
+  }
+  <i>// lalu periksa peran: admin atau anggota</i>
+}</code></pre><p>Setelah masuk, pengguna kembali ke alamat yang tadi dituju. Alamat luar situs ditolak.</p></div><div class="stack"><figure class="shot"><img src="gambar/login.jpg" alt="Halaman masuk"><figcaption>Buka /admin/projects tanpa login, lalu diarahkan ke /login?redirect=/admin/projects</figcaption></figure></div></div>
+      <footer>Sumber <a href="../../frontend/src/router/guards.js">guards.js</a>, <a href="../../frontend/src/composables/useAuth.js">useAuth.js</a></footer>
+      <aside class="notes"><p>Guard berjalan sebelum setiap perpindahan halaman. Rute yang bertanda requiresAuth hanya terbuka bila token masih berlaku.</p><p>Kode di slide dipendekkan. Versi lengkapnya juga memastikan anggota tidak bisa membuka panel admin.</p><p>Jika ditanya soal keamanan: guard hanya mengatur tampilan. Pengamanan datanya tetap di Laravel, yang membalas 401 tanpa token.</p></aside>
+    </section>
+    <section class="slide tight" id="transisi">
+      <p class="eyebrow">Modul 1 / transisi dan 404</p>
+      <h2>Arah gerak memberi tahu posisi pengguna</h2>
+      <div class="cols "><div class="stack"><div class="cols"><div class="box limebox"><h3>Masuk lebih dalam</h3><p>Tim (depth 1) ke profil (depth 2): tirai naik.</p></div><div class="box sage"><h3>Kembali</h3><p>Profil (depth 2) ke Tim (depth 1): tirai turun.</p></div></div><pre><code style="font:inherit">if (depthA !== depthB)
+  return depthB &gt; depthA ? <b>'fwd'</b> : <b>'back'</b></code></pre><p>Alamat yang tidak dikenal ditangkap rute <code>/:pathMatch(.*)*</code> dan tetap memberi jalan pulang.</p></div><div class="stack"><figure class="shot"><img src="gambar/404.jpg" alt="Halaman 404 dengan tombol ke Beranda"><figcaption>Halaman 404 dengan tombol ke Beranda</figcaption></figure></div></div>
+      <footer>Sumber <a href="../../frontend/src/router/transition.js">transition.js</a>, <a href="../../frontend/src/components/PageWipe.vue">PageWipe.vue</a>, <a href="../../frontend/src/views/NotFoundView.vue">NotFoundView.vue</a></footer>
+      <aside class="notes"><p>Tiap rute punya angka kedalaman di meta. Dari angka itu tirai tahu harus naik atau turun, dan posisi scroll dipulihkan saat pengguna menekan tombol kembali.</p></aside>
+    </section>
+    <section class="slide tight" id="scrum">
+      <p class="eyebrow">Manajemen tim</p>
+      <h2>Satu issue, satu branch, satu pull request</h2>
+      <ol class="flow"><li><strong>Issue</strong>Kriteria selesai, SP, penanggung jawab</li><li><strong>Branch</strong>Dibuat dari main terbaru</li><li class=hot><strong>Pull request</strong>Template yang sama, Playwright berjalan otomatis</li><li><strong>Merge</strong>Issue tertutup dan kartu pindah ke Done</li></ol><table><thead><tr><th>Sprint</th><th>Jadwal</th><th>Fokus</th><th class=num>Tugas selesai</th><th class=num>SP selesai</th></tr></thead><tbody><tr><td>1</td><td>7–13 Des</td><td>Fondasi Vue dan Laravel, router, API inti</td><td class=num>22 dari 22</td><td class=num>83</td></tr><tr><td>2</td><td>14–20 Des</td><td>Halaman publik, login, editor proyek</td><td class=num>23 dari 23</td><td class=num>93</td></tr><tr><td>3</td><td>21–27 Des</td><td>CMS, draf, unit test dan E2E</td><td class=num>32 dari 32</td><td class=num>107</td></tr><tr><td>4</td><td>28 Des–3 Jan</td><td>Media, richtext, mode presentasi, slide</td><td class=num>29 dari 36</td><td class=num>94</td></tr></tbody></table>
+      <footer>Board <a href="https://github.com/users/codebetterthanyesterday/projects/1">GitHub Projects</a>. Data 31 Desember 2026, menurut sprint yang tertulis di issue</footer>
+      <aside class="notes"><p>Kami memakai Scrum dengan sprint satu minggu. Jira diganti GitHub Projects supaya issue, branch, dan pull request saling terhubung.</p><p>Sebagian tugas selesai lebih awal dari jadwal sprint-nya. Tujuh tugas yang tersisa pada tanggal itu adalah rekap dan slide ini.</p></aside>
+    </section>
+    <section class="slide tight lime" id="kontribusi">
+      <p class="eyebrow">Tabel kontribusi</p>
+      <h2>Siapa mengerjakan apa</h2>
+      <table><thead><tr><th>Anggota</th><th>Bagian utama</th><th class=num>Tugas selesai</th><th class=num>SP</th><th class=num>PR di-merge</th><th class=num>Commit</th></tr></thead><tbody><tr><td>Fathin</td><td>Fondasi, autentikasi, CMS halaman, gambar, richtext</td><td class=num>51 dari 53</td><td class=num>178</td><td class=num>85</td><td class=num>153</td></tr><tr><td>Yudi</td><td>Halaman publik dan sistem desain</td><td class=num>11 dari 12</td><td class=num>38</td><td class=num>5</td><td class=num>5</td></tr><tr><td>Adam</td><td>Katalog dan kelola proyek</td><td class=num>11 dari 12</td><td class=num>39</td><td class=num>7</td><td class=num>7</td></tr><tr><td>Deopatria</td><td>Editor proyek dan media</td><td class=num>11 dari 12</td><td class=num>39</td><td class=num>1</td><td class=num>9</td></tr><tr><td>Junhaikal</td><td>Profil anggota dan testing</td><td class=num>11 dari 12</td><td class=num>39</td><td class=num>1</td><td class=num>1</td></tr><tr><td>Rizki</td><td>Kontak, kotak pesan, ikhtisar</td><td class=num>11 dari 12</td><td class=num>44</td><td class=num>1</td><td class=num>5</td></tr></tbody></table><p class="small">Tugas dan SP dihitung dari penanggung jawab issue. PR dihitung dari akun pembuka, commit dari penulis di <code>main</code>. Sebagian tugas halaman publik yang ditugaskan ke Yudi dikerjakan Fathin.</p>
+      <footer>Data 31 Desember 2026. Rincian di <a href="../rekap-scrum.md">rekap-scrum.md</a></footer>
+      <aside class="notes"><p>Angka ini diambil dari GitHub. SP menunjukkan tugas yang ditanggung, sedangkan PR dan commit menunjukkan riwayat Git.</p><p>Jika ditanya kenapa PR Fathin jauh lebih banyak: Fathin memecah pekerjaan menjadi banyak PR kecil dan mengerjakan epic tambahan. Beberapa anggota menggabungkan seluruh pekerjaannya dalam satu PR besar.</p></aside>
+    </section>
+    <section class="slide tight" id="evaluasi">
+      <p class="eyebrow">Evaluasi</p>
+      <h2>Yang berjalan baik dan yang perlu diperbaiki</h2>
+      <div class="cols three"><div class="box sage stack"><h3>Berjalan baik</h3><ul class="points"><li>Semua modul diterapkan di aplikasi yang sama.</li><li>API sungguhan dengan login dan validasi.</li><li>Test berjalan otomatis di setiap pull request.</li></ul></div><div class="box blue stack"><h3>Kendala</h3><ul class="points"><li>Pembagian commit dan PR belum merata.</li><li>Pull request di-merge tanpa review tertulis di GitHub.</li><li>Notula sprint tidak dicatat sejak awal.</li></ul></div><div class="box limebox stack"><h3>Berikutnya</h3><ul class="points"><li>Wajibkan satu reviewer sebelum merge.</li><li>Pecah tugas menjadi PR yang lebih kecil.</li><li>Deploy, karena aplikasi masih berjalan lokal.</li></ul></div></div>
+      <footer>Berdasarkan 100 pull request yang sudah di-merge sampai 31 Desember 2026</footer>
+      <aside class="notes"><p>Sampaikan evaluasi ini dengan jujur. Datanya bisa dilihat siapa pun di GitHub, jadi lebih baik kami yang menyebutkannya lebih dulu beserta rencana perbaikannya.</p><p>Testing tidak dibahas di modul, jadi bagian itu kami pelajari sendiri.</p></aside>
+    </section>
+  </main>
+  <script src="slide.js"></script>
+</body>
+</html>
