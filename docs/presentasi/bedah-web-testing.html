@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bedah web dan testing | 3’s Studio</title>
+  <link rel="stylesheet" href="slide.css">
+</head>
+<body>
+  <main>
+    <section class="slide dark" id="sampul">
+      <p class="eyebrow">3’s Studio / Pengembangan UI Lanjut</p>
+      <h1>Bedah web dan <mark>pengujian</mark></h1>
+      <p>Alur pengunjung dan admin, lalu bukti bahwa keduanya berjalan.</p>
+      <footer>Bedah web dan testing / Junhaikal</footer>
+      <aside class="notes"><p>Jelaskan urutannya: pertama kita bedah aplikasinya, lalu kita buktikan dengan test.</p></aside>
+    </section>
+    <section class="slide tight" id="peta">
+      <p class="eyebrow">Bedah web</p>
+      <h2>Tiga pengguna, satu aplikasi</h2>
+      <div class="cols three"><div class="box blue stack"><h3>Pengunjung</h3><ul class="points"><li>Beranda, Tentang, Tim, Karya</li><li>Profil tiap anggota</li><li>Form kontak, tiket, Pesan saya</li></ul></div><div class="box sage stack"><h3>Anggota</h3><ul class="points"><li>Profil dan media sendiri</li><li>Proyek milik sendiri</li><li>Mengajukan proyek untuk ditinjau</li></ul></div><div class="box limebox stack"><h3>Admin</h3><ul class="points"><li>Proyek, anggota, kategori, media</li><li>Kotak pesan dan balasan</li><li>Tampilan situs dan peninjauan proyek</li></ul></div></div><p>Semua memakai komponen, composable, dan API yang sama. Yang membedakan adalah hak akses di Laravel dan guard di router.</p>
+      <footer>Sumber <a href="../../frontend/src/router/routes.js">routes.js</a>, <a href="../../backend/routes/api.php">api.php</a>, <a href="../../backend/routes/portal.php">portal.php</a></footer>
+      <aside class="notes"><p>Mulai dari siapa penggunanya. Pengunjung melihat, anggota mengelola miliknya, admin mengelola semuanya.</p></aside>
+    </section>
+    <section class="slide tight lime" id="pengunjung">
+      <p class="eyebrow">Demo pengunjung</p>
+      <h2>Dari Beranda sampai pesan terkirim</h2>
+      <div class="cols four"><figure class="shot"><img src="gambar/beranda.jpg" alt="1. Beranda: kenal tim"><figcaption>1. Beranda: kenal tim</figcaption></figure><figure class="shot"><img src="gambar/tim.jpg" alt="2. Tim: pilih anggota"><figcaption>2. Tim: pilih anggota</figcaption></figure><figure class="shot"><img src="gambar/karya-kartu.jpg" alt="3. Karya: lihat proyek"><figcaption>3. Karya: lihat proyek</figcaption></figure><figure class="shot"><img src="gambar/tiket.jpg" alt="4. Kontak: dapat nomor referensi"><figcaption>4. Kontak: dapat nomor referensi</figcaption></figure></div><ul class="points"><li>Buka Beranda, gulir sampai pita anggota.</li><li>Klik Tim, lalu satu anggota. Perhatikan alamat dan breadcrumb.</li><li>Buka Karya, cari “vue”.</li><li>Isi form kontak. Simpan nomor referensinya untuk demo admin.</li></ul>
+      <footer>Data di gambar berasal dari seeder</footer>
+      <aside class="notes"><p>Lakukan demo ini langsung di aplikasi. Slide ini hanya cadangan bila aplikasi bermasalah.</p></aside>
+    </section>
+    <section class="slide tight" id="admin">
+      <p class="eyebrow">Demo admin</p>
+      <h2>Dari login sampai pesan dibalas</h2>
+      <div class="cols four"><figure class="shot"><img src="gambar/login.jpg" alt="1. Masuk lewat guard"><figcaption>1. Masuk lewat guard</figcaption></figure><figure class="shot"><img src="gambar/dashboard.jpg" alt="2. Ikhtisar"><figcaption>2. Ikhtisar</figcaption></figure><figure class="shot"><img src="gambar/editor.jpg" alt="3. Ubah proyek, lihat pratinjau"><figcaption>3. Ubah proyek, lihat pratinjau</figcaption></figure><figure class="shot"><img src="gambar/pesan.jpg" alt="4. Balas pesan"><figcaption>4. Balas pesan</figcaption></figure></div><ul class="points"><li>Buka <code>/admin/projects</code> tanpa login, lalu masuk. Tujuan semula langsung terbuka.</li><li>Ubah judul proyek dan lihat pratinjaunya ikut berubah.</li><li>Buka pesan dari demo tadi, tulis balasan.</li><li>Kembali ke Pesan saya di situs. Balasannya sudah tampil.</li></ul>
+      <footer>Sumber <a href="../../frontend/src/views/admin/ProjectEditorView.vue">ProjectEditorView.vue</a>, <a href="../../frontend/src/views/admin/MessagesView.vue">MessagesView.vue</a></footer>
+      <aside class="notes"><p>Tunjukkan hubungan kedua sisi: pesan yang tadi dikirim pengunjung sekarang ada di kotak masuk admin, dan balasannya kembali ke pengunjung.</p></aside>
+    </section>
+    <section class="slide tight" id="strategi">
+      <p class="eyebrow">Strategi testing</p>
+      <h2>Tiap lapisan menjawab pertanyaan yang berbeda</h2>
+      <table><thead><tr><th>Jenis</th><th>Alat</th><th>Pertanyaannya</th><th>Hasil</th></tr></thead><tbody><tr><td><strong>Unit test</strong></td><td>Vitest dan Vue Test Utils</td><td>Apakah satu composable atau komponen benar?</td><td>808 lulus di 105 berkas</td></tr><tr><td><strong>Functional test</strong></td><td>Playwright</td><td>Apakah pengguna bisa menyelesaikan alurnya?</td><td>194 skenario: 179 lulus, 15 dilewati</td></tr><tr><td><strong>Test API</strong></td><td>PHPUnit</td><td>Apakah Laravel membalas dengan benar?</td><td>299 lulus, 1.672 pemeriksaan</td></tr></tbody></table><div class="cols"><div class="box"><h3>Banyak yang kecil</h3><p>Unit test selesai sekitar setengah menit, jadi dijalankan sesering mungkin.</p></div><div class="box"><h3>Alur penting diuji utuh</h3><p>Functional test memakai Chromium di ukuran desktop dan HP.</p></div></div>
+      <footer>Dijalankan ulang 31 Desember 2026. Panduan di <a href="../testing.md">testing.md</a></footer>
+      <aside class="notes"><p>Rubrik meminta unit test dan functional test. Kami menambah test API karena backend-nya juga buatan sendiri.</p><p>Lima belas test dilewati dengan sengaja karena hanya berlaku di satu ukuran layar, misalnya dock yang hanya ada di HP.</p><p>Vitest masih melaporkan galat di luar test: editor teks memakai fungsi pengukuran yang tidak dimiliki jsdom. Semua 808 test tetap lulus.</p></aside>
+    </section>
+    <section class="slide tight dark" id="unit">
+      <p class="eyebrow">Unit test</p>
+      <h2>Menguji composable tanpa server</h2>
+      <div class="cols "><div class="stack"><pre><code style="font:inherit">beforeEach(() =&gt;
+  vi.stubGlobal(<b>'fetch'</b>, vi.fn()))
+
+it('memuat anggota dari API', async () =&gt; {
+  fetch.mockResolvedValueOnce(json(200, {
+    data: [{ slug: 'yudi', name: 'Yudi' }],
+  }))
+
+  const { members, fetchMembers } = useMembers()
+  await fetchMembers()
+
+  <b>expect(members.value).toHaveLength(1)</b>
+})</code></pre></div><div class="stack"><ol class="flow"><li><strong>Siapkan</strong>Ganti fetch dengan tiruan</li><li><strong>Jalankan</strong>Panggil composable</li><li class=hot><strong>Periksa</strong>Bandingkan hasilnya</li></ol><ul class="points"><li>Server tidak dinyalakan, jadi hasilnya selalu sama.</li><li>Galat seperti 401, 422, dan jaringan putus bisa dibuat dengan mudah.</li><li>Komponen diuji dengan <code>mount</code>: props masuk, lalu teks dan event diperiksa.</li></ul></div></div>
+      <footer>Contoh dari <a href="../testing.md">testing.md</a>. Sumber <a href="../../frontend/src/composables/__tests__/useMembers.spec.js">useMembers.spec.js</a>, <a href="../../frontend/src/composables/__tests__/useApi.spec.js">useApi.spec.js</a></footer>
+      <aside class="notes"><p>Tiga langkahnya selalu sama: siapkan, jalankan, periksa. Di sini fetch diganti tiruan, jadi yang diuji hanya logika kami.</p></aside>
+    </section>
+    <section class="slide tight" id="e2e">
+      <p class="eyebrow">Functional test</p>
+      <h2>Menguji seperti pengguna sungguhan</h2>
+      <div class="cols "><div class="stack"><pre><code style="font:inherit">await page.goto('/contact/rizki')
+
+<i>// kirim kosong dulu</i>
+await page.getByRole('button',
+  { name: 'Kirim' }).click()
+await expect(page.getByText(
+  <b>'Nama wajib diisi'</b>)).toBeVisible()
+
+<i>// isi form, kirim lagi, lalu:</i>
+await expect(page).toHaveURL(
+  <b>'/contact/tiket/MSG-26-0001'</b>)
+await expect(page.getByRole('heading',
+  { name: 'Terkirim!' })).toBeVisible()</code></pre></div><div class="stack"><ul class="points"><li>Elemen dicari lewat peran dan teks yang dilihat pengguna, bukan nama kelas CSS.</li><li>API ditiru dengan <code>page.route</code>, jadi cepat dan tidak bergantung pada database.</li><li>Tiap alur dijalankan di 1280×800 dan Pixel 7.</li></ul><div class="box"><h3>Alur yang diuji</h3><p>Login, kontak sampai tiket, terbitkan proyek, unggah gambar, kategori, pengaturan, navigasi, dan mode presentasi.</p></div></div></div>
+      <footer>Sumber <a href="../../frontend/e2e/kontak-pesan.spec.js">kontak-pesan.spec.js</a>, <a href="../../frontend/playwright.config.js">playwright.config.js</a></footer>
+      <aside class="notes"><p>Baca kodenya seperti cerita: buka halaman kontak, tekan kirim saat kosong, pesan galat muncul, lalu isi dan sampai di tiket.</p></aside>
+    </section>
+    <section class="slide tight lime" id="ci">
+      <p class="eyebrow">Otomatis</p>
+      <h2>GitHub menjalankan functional test di setiap pull request</h2>
+      <ol class="flow"><li><strong>Push</strong>Branch dikirim ke GitHub</li><li><strong>GitHub Actions</strong>Pasang dependensi dan Chromium</li><li class=hot><strong>Playwright</strong>194 test, dua ukuran layar</li><li><strong>Hasil</strong>Centang hijau atau laporan dengan tangkapan layar</li></ol><div class="cols"><div><pre><code style="font:inherit">cd frontend
+npx vitest run         # unit test
+npm run test:e2e       # functional test
+npx playwright show-report
+
+cd ../backend
+php artisan test       # test API</code></pre></div><div class="box stack"><h3>Yang ditunjukkan</h3><ul class="points"><li>Terminal dengan hasil <code>npx vitest run</code>.</li><li>Laporan HTML Playwright.</li><li>Tab Checks pada satu pull request.</li></ul></div></div>
+      <footer>Sumber <a href="../../.github/workflows/playwright.yml">playwright.yml</a> dan <a href="https://github.com/codebetterthanyesterday/ui-lanjut-group-3/actions">riwayat GitHub Actions</a></footer>
+      <aside class="notes"><p>Unit test dan test API masih dijalankan di laptop sebelum pull request. Yang otomatis di GitHub adalah Playwright.</p><p>Siapkan laporan Playwright sebelum presentasi karena menjalankan semuanya butuh beberapa menit.</p></aside>
+    </section>
+  </main>
+  <script src="slide.js"></script>
+</body>
+</html>
