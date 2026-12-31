@@ -13,9 +13,9 @@ Jumlah per 31 Desember 2026:
 
 | Suite | Hasil |
 | ----- | ----- |
-| Vitest | 816 test di 105 berkas |
+| Vitest | 818 test di 105 berkas |
 | Playwright | 194 test di 26 berkas: 179 lulus, 15 dilewati karena khusus desktop atau khusus HP |
-| PHPUnit | 303 test, 1.712 assertion |
+| PHPUnit | 306 test, 1.788 assertion |
 
 ## Unit test (Vitest)
 
