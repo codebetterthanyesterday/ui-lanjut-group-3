@@ -161,6 +161,19 @@ describe('PagePreview', () => {
       expect(wrapper.emitted('fullscreen')).toEqual([[true], [false]])
     })
 
+    it('Tab berputar di dalam layar penuh', async () => {
+      const { wrapper } = await mountPreview()
+      const guards = () => wrapper.findAll('.preview > [tabindex="0"]')
+      expect(guards()).toHaveLength(0)
+
+      await toggle(wrapper).trigger('click')
+      await flushPromises()
+      guards()[1].element.focus()
+      expect(document.activeElement).toBe(wrapper.find('.seg button').element)
+      guards()[0].element.focus()
+      expect(document.activeElement).toBe(wrapper.find('iframe').element)
+    })
+
     it('Esc keluar dari layar penuh; listener dilepas setelahnya', async () => {
       const { wrapper } = await mountPreview()
       const add = vi.spyOn(window, 'addEventListener')

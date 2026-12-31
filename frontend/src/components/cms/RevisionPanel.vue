@@ -15,6 +15,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import UiState from '@/components/UiState.vue'
+import { useDialogFocus } from '@/composables/useDialogFocus'
 import { usePageRevisions } from '@/composables/usePageRevisions'
 import { getPage } from '@/content'
 import { compareContent, formatValue } from '@/content/compare'
@@ -49,6 +50,7 @@ const sameAsCurrent = computed(
 )
 
 const panel = ref(null)
+const { enter, leave, focusFirst, focusLast } = useDialogFocus(panel)
 
 // ---- Bandingkan (E9-20) ----
 const sections = getPage(props.pageKey).sections
@@ -88,14 +90,18 @@ function onKey(event) {
 onMounted(() => {
   load()
   window.addEventListener('keydown', onKey)
-  panel.value?.focus({ preventScroll: true })
+  enter()
 })
 
-onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKey)
+  leave()
+})
 </script>
 
 <template>
   <div class="scrim" @click.self="emit('close')">
+    <span class="sr-only" tabindex="0" @focus="focusLast"></span>
     <aside
       ref="panel"
       class="panel"
@@ -236,6 +242,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
         </ol>
       </UiState>
     </aside>
+    <span class="sr-only" tabindex="0" @focus="focusFirst"></span>
   </div>
 </template>
 

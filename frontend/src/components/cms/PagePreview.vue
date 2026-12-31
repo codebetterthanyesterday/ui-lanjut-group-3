@@ -14,6 +14,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
 import { apiFetch } from '@/composables/useApi'
+import { useDialogFocus } from '@/composables/useDialogFocus'
 import {
   PREVIEW_ESCAPE,
   PREVIEW_FOCUS,
@@ -128,6 +129,9 @@ function onMessage(event) {
 
 // ---- Layar penuh (E9-23) ----
 const WIDE = '(min-width: 1200px)'
+// Tab berputar di dalam layar penuh, tidak ke editor yang tertutup di belakangnya.
+const overlay = ref(null)
+const { focusFirst, focusLast } = useDialogFocus(overlay)
 let previousOverflow = ''
 let previousDevice = 'mobile'
 
@@ -195,12 +199,14 @@ onBeforeUnmount(() => {
 
 <template>
   <div
+    ref="overlay"
     class="preview"
     :class="{ fullscreen }"
     :role="fullscreen ? 'dialog' : undefined"
     :aria-modal="fullscreen ? 'true' : undefined"
     :aria-label="fullscreen ? 'Pratinjau layar penuh' : undefined"
   >
+    <span v-if="fullscreen" class="sr-only" tabindex="0" @focus="focusLast"></span>
     <div class="tools">
       <b>Pratinjau</b>
       <div class="seg" role="group" aria-label="Ukuran layar pratinjau">
@@ -262,6 +268,7 @@ onBeforeUnmount(() => {
       {{ touch ? 'Ketuk' : 'Klik' }} teks di pratinjau untuk langsung ke isiannya. Perubahan belum
       disimpan dan belum dilihat pengunjung.
     </p>
+    <span v-if="fullscreen" class="sr-only" tabindex="0" @focus="focusFirst"></span>
   </div>
 </template>
 
