@@ -69,7 +69,7 @@ onUnmounted(() => setLocked(false))
   <Teleport to="body">
     <Transition name="modal">
       <div v-if="open" class="scrim" @click.self="close">
-        <span class="sr-only" tabindex="0" @focus="focusLast"></span>
+        <span class="sr-only" tabindex="0" data-focus-guard @focus="focusLast"></span>
         <div
           ref="sheet"
           class="sheet"
@@ -103,7 +103,7 @@ onUnmounted(() => setLocked(false))
             </slot>
           </div>
         </div>
-        <span class="sr-only" tabindex="0" @focus="focusFirst"></span>
+        <span class="sr-only" tabindex="0" data-focus-guard @focus="focusFirst"></span>
       </div>
     </Transition>
   </Teleport>

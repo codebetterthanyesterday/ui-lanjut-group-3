@@ -1,7 +1,8 @@
 import { nextTick } from 'vue'
 
+// Penjaga fokus dikecualikan: memfokuskannya akan memanggil penjaga di ujung lain tanpa henti.
 const FOCUSABLE =
-  'a[href], button, input, select, textarea, iframe, [contenteditable="true"], [tabindex]'
+  'a[href], button, input, select, textarea, iframe, [contenteditable="true"], [tabindex]:not([data-focus-guard])'
 
 // Dialog yang sudah ditutup bisa masih ada di DOM selama animasi keluar.
 const closed = new WeakSet()
@@ -24,8 +25,8 @@ function canReturnTo(element) {
  * Fokus keyboard untuk dialog modal (Modul 4):
  * - enter() memindahkan fokus ke dialog dan mengingat elemen pembukanya.
  * - leave() mengembalikan fokus ke pembuka itu, kecuali fokus sudah dipindahkan ke tempat lain.
- * - focusFirst()/focusLast() dipasang di dua penjaga fokus sebelum dan sesudah dialog, supaya
- *   Tab dan Shift+Tab berputar di dalamnya.
+ * - focusFirst()/focusLast() dipasang di dua penjaga fokus (data-focus-guard) di awal dan akhir
+ *   dialog, supaya Tab dan Shift+Tab berputar di dalamnya.
  *
  * @param dialog ref ke elemen dialog (role="dialog", tabindex="-1")
  */
