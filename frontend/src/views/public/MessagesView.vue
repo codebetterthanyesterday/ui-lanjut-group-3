@@ -58,7 +58,7 @@ async function handleLookup() {
   const code = lookupRef.value.trim().toUpperCase()
   if (loadingTicket.value) return
   if (!code) {
-    lookupError.value = 'Tulis dulu nomor referensinya, contoh MSG-26-0001.'
+    lookupError.value = 'Tulis dulu nomor referensinya, contoh MSG-26-K7P2QX.'
     lookupInput.value?.focus()
     return
   }
@@ -96,7 +96,7 @@ onMounted(fetchMyMessages)
             :aria-invalid="Boolean(lookupError)"
             :aria-describedby="lookupError ? 'lookup-error' : undefined"
             type="text"
-            placeholder="Cek ref: MSG-26-0001"
+            placeholder="Cek ref: MSG-26-K7P2QX"
           />
           <AppButton type="submit" variant="soft" size="sm" :loading="loadingTicket">
             Lacak

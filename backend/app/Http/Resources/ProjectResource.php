@@ -56,6 +56,11 @@ class ProjectResource extends JsonResource
                 ...$media->toImage($this->title),
                 'caption' => $media->pivot->caption,
             ])),
+            // SEO dipakai judul tab dan meta tag di halaman detail (frontend: router/title.js).
+            $this->mergeWhen($isAdmin || $this->relationLoaded('gallery'), fn () => [
+                'seo_title' => $this->seo_title,
+                'seo_description' => $this->seo_description,
+            ]),
             $this->mergeWhen($isAdmin, fn () => [
                 'category_id' => $this->category_id,
                 'status' => $this->status,
@@ -67,8 +72,6 @@ class ProjectResource extends JsonResource
                 'pending_review' => $this->whenLoaded('pendingReview', fn () => $this->pendingReview?->kind),
                 'sort_order' => $this->sort_order,
                 'cover_media_id' => $this->cover_media_id,
-                'seo_title' => $this->seo_title,
-                'seo_description' => $this->seo_description,
                 'created_at' => $this->created_at?->toIso8601String(),
                 'updated_at' => $this->updated_at?->toIso8601String(),
             ]),

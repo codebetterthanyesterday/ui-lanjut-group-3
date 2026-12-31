@@ -168,10 +168,14 @@ describe('PagePreview', () => {
 
       await toggle(wrapper).trigger('click')
       await flushPromises()
+      const focused = vi.fn()
+      wrapper.element.addEventListener('focusin', focused)
       guards()[1].element.focus()
       expect(document.activeElement).toBe(wrapper.find('.seg button').element)
       guards()[0].element.focus()
       expect(document.activeElement).toBe(wrapper.find('iframe').element)
+      // Penjaga lalu tujuannya, dua kali. Lebih dari itu berarti kedua penjaga saling memanggil.
+      expect(focused.mock.calls.length).toBeLessThanOrEqual(4)
     })
 
     it('Esc keluar dari layar penuh; listener dilepas setelahnya', async () => {

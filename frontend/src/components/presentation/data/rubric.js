@@ -6,7 +6,7 @@ export const RUBRIC = [
     title: 'Testing',
     weight: 10,
     tone: 'sage',
-    note: 'Hasil per 30 Desember 2026.',
+    note: 'Hasil per 31 Desember 2026.',
     items: [
       {
         title: 'Functional test',
@@ -17,13 +17,13 @@ export const RUBRIC = [
       },
       {
         title: 'Unit test',
-        proof: '808 test Vitest di 105 berkas.',
+        proof: '818 test Vitest di 105 berkas.',
         file: 'frontend/src/**/__tests__',
         cmd: 'npx vitest run',
       },
       {
         title: 'Tambahan: test API',
-        proof: '299 test PHPUnit untuk endpoint Laravel.',
+        proof: '306 test PHPUnit untuk endpoint Laravel.',
         file: 'backend/tests/Feature',
         cmd: 'php artisan test',
       },

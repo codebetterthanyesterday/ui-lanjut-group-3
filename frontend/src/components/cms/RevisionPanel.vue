@@ -101,7 +101,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="scrim" @click.self="emit('close')">
-    <span class="sr-only" tabindex="0" @focus="focusLast"></span>
+    <span class="sr-only" tabindex="0" data-focus-guard @focus="focusLast"></span>
     <aside
       ref="panel"
       class="panel"
@@ -242,7 +242,7 @@ onBeforeUnmount(() => {
         </ol>
       </UiState>
     </aside>
-    <span class="sr-only" tabindex="0" @focus="focusFirst"></span>
+    <span class="sr-only" tabindex="0" data-focus-guard @focus="focusFirst"></span>
   </div>
 </template>
 

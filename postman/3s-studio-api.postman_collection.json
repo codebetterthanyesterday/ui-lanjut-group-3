@@ -1443,6 +1443,9 @@
                   "});",
                   "pm.test('Cerita punya versi HTML', function () {",
                   "    pm.expect(pm.response.json().data).to.have.property('body_html');",
+                  "});",
+                  "pm.test('Ada isian SEO', function () {",
+                  "    pm.expect(pm.response.json().data).to.include.keys('seo_title', 'seo_description');",
                   "});"
                 ]
               }
@@ -1466,7 +1469,7 @@
                 "{{project_slug}}"
               ]
             },
-            "description": "Halaman studi kasus `/projects/:slug`. Variabel `project_slug` diisi otomatis oleh *Daftar proyek*.\n\n`cover` (E10-01): sampul dari pustaka Media `{id, url, alt, width, height}` atau `null` bila tidak ada; `alt` jatuh ke judul proyek bila alt_text kosong. Frontend menampilkan ilustrasi ProjectArt sebagai placeholder.\n\n`gallery` (E10-03): galeri berurutan `[{id, url, alt, width, height, caption}]`, hanya di detail (publik & admin), tidak di daftar supaya ringan. Simpan lewat body `gallery: [{media_id, caption}]` (maks. 20, urutan = urutan array; id dari **10 Admin Media → Unggah gambar**). Kirim `[]` untuk mengosongkan, atau jangan kirim `gallery` agar tidak berubah. Media yang dihapus otomatis keluar dari galeri.\n\n`body_html` (E14-01): `body` yang berisi Markdown diubah menjadi HTML aman untuk ditampilkan, atau `null` bila kosong. HTML mentah di-escape, gambar dan tautan selain http, https, mailto, dan alamat situs dibuang. Hanya ada di detail, tidak pernah disimpan, dan diabaikan bila ikut dikirim."
+            "description": "Halaman studi kasus `/projects/:slug`. Variabel `project_slug` diisi otomatis oleh *Daftar proyek*.\n\n`cover` (E10-01): sampul dari pustaka Media `{id, url, alt, width, height}` atau `null` bila tidak ada; `alt` jatuh ke judul proyek bila alt_text kosong. Frontend menampilkan ilustrasi ProjectArt sebagai placeholder.\n\n`gallery` (E10-03): galeri berurutan `[{id, url, alt, width, height, caption}]`, hanya di detail (publik & admin), tidak di daftar supaya ringan. Simpan lewat body `gallery: [{media_id, caption}]` (maks. 20, urutan = urutan array; id dari **10 Admin Media → Unggah gambar**). Kirim `[]` untuk mengosongkan, atau jangan kirim `gallery` agar tidak berubah. Media yang dihapus otomatis keluar dari galeri.\n\n`body_html` (E14-01): `body` yang berisi Markdown diubah menjadi HTML aman untuk ditampilkan, atau `null` bila kosong. HTML mentah di-escape, gambar dan tautan selain http, https, mailto, dan alamat situs dibuang. Hanya ada di detail, tidak pernah disimpan, dan diabaikan bila ikut dikirim.\n\n`seo_title` dan `seo_description`: isian SEO dari editor proyek, atau `null` bila kosong. Hanya ada di detail. Frontend memakainya untuk judul tab dan meta description, lalu jatuh ke `title` dan `summary`."
           },
           "response": [
             {
@@ -1506,7 +1509,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"data\": {\n        \"id\": 1,\n        \"slug\": \"gatra-tiket\",\n        \"title\": \"Gatra Tiket\",\n        \"summary\": \"Platform tiket acara komunitas dengan kuota real-time.\",\n        \"body\": \"Gatra membantu komunitas menjual tiket tanpa ribet. Panitia membuat acara, mengatur kuota, lalu memantau penjualan dari dashboard. Pengunjung membeli tiket dalam tiga langkah dan menerima QR langsung di HP.\",\n        \"body_html\": \"<p>Gatra membantu komunitas menjual tiket tanpa ribet. Panitia membuat acara, mengatur kuota, lalu memantau penjualan dari dashboard. Pengunjung membeli tiket dalam tiga langkah dan menerima QR langsung di HP.</p>\",\n        \"category\": \"Web App\",\n        \"category_slug\": \"web-app\",\n        \"category_icon\": {\n            \"id\": 1,\n            \"url\": \"http://localhost:8001/storage/media/2026/12/IF2PuNnqOmksYasAwAY4KMdh3dBW1KPZTHMdLqqy.png\",\n            \"alt\": \"Ikon Web App\",\n            \"width\": 256,\n            \"height\": 256\n        },\n        \"year\": 2026,\n        \"client\": \"Komunitas Musik Bandung\",\n        \"tone\": \"blue\",\n        \"featured\": true,\n        \"highlights\": [\n            \"Alur beli tiket 3 langkah dengan validasi per kolom\",\n            \"Dashboard panitia dengan metrik penjualan\",\n            \"REST API Laravel + autentikasi Sanctum\"\n        ],\n        \"stack\": [\n            \"Vue 3\",\n            \"Laravel\",\n            \"MySQL\",\n            \"Vitest\"\n        ],\n        \"published_at\": \"2026-12-09T10:49:07+07:00\",\n        \"cover\": {\n            \"id\": 1,\n            \"url\": \"http://localhost:8001/storage/media/2026/12/z1lsJTwU8ksDeSfx5OeOpr1nxZZ8FsuGmx9NDuug.jpg\",\n            \"alt\": \"Dasbor penjualan di layar laptop\",\n            \"width\": 800,\n            \"height\": 600\n        },\n        \"gallery\": [\n            {\n                \"id\": 1,\n                \"url\": \"http://localhost:8001/storage/media/2026/12/UCpQ8UciYdByfUydjNeAKYCY9J4lqenUK49yHqf8.jpg\",\n                \"alt\": \"Halaman masuk Gatra\",\n                \"width\": 800,\n                \"height\": 600,\n                \"caption\": \"Halaman masuk dengan validasi per kolom\"\n            },\n            {\n                \"id\": 2,\n                \"url\": \"http://localhost:8001/storage/media/2026/12/pZVYEuku1rkb3fJMohsSRh8Alkf973W5lsb2F8XY.jpg\",\n                \"alt\": \"Gatra Tiket\",\n                \"width\": 800,\n                \"height\": 600,\n                \"caption\": null\n            }\n        ],\n        \"members\": [\n            {\n                \"slug\": \"fathin\",\n                \"name\": \"Fathin Abrar Athaullah\",\n                \"role\": \"Fullstack Developer\",\n                \"tone\": \"lime\",\n                \"photo\": {\n                    \"id\": 1,\n                    \"url\": \"http://localhost:8001/storage/media/2026/12/mUyMYEbhNVxpUBzqMj9XMWH9bCM464iE4D6Z3qI3.jpg\",\n                    \"alt\": \"Potret Fathin Abrar\",\n                    \"width\": 600,\n                    \"height\": 720\n                },\n                \"contribution\": \"Frontend & router\"\n            },\n            {\n                \"slug\": \"junhaikal\",\n                \"name\": \"Junhaikal\",\n                \"role\": \"Backend Developer\",\n                \"tone\": \"blue\",\n                \"photo\": null,\n                \"contribution\": \"API & autentikasi\"\n            },\n            {\n                \"slug\": \"yudi\",\n                \"name\": \"Yudi\",\n                \"role\": \"UI/UX Designer\",\n                \"tone\": \"blue\",\n                \"photo\": null,\n                \"contribution\": \"Desain antarmuka\"\n            }\n        ]\n    }\n}"
+              "body": "{\n    \"data\": {\n        \"id\": 1,\n        \"slug\": \"gatra-tiket\",\n        \"title\": \"Gatra Tiket\",\n        \"summary\": \"Platform tiket acara komunitas dengan kuota real-time.\",\n        \"body\": \"Gatra membantu komunitas menjual tiket tanpa ribet. Panitia membuat acara, mengatur kuota, lalu memantau penjualan dari dashboard. Pengunjung membeli tiket dalam tiga langkah dan menerima QR langsung di HP.\",\n        \"body_html\": \"<p>Gatra membantu komunitas menjual tiket tanpa ribet. Panitia membuat acara, mengatur kuota, lalu memantau penjualan dari dashboard. Pengunjung membeli tiket dalam tiga langkah dan menerima QR langsung di HP.</p>\",\n        \"category\": \"Web App\",\n        \"category_slug\": \"web-app\",\n        \"category_icon\": {\n            \"id\": 1,\n            \"url\": \"http://localhost:8001/storage/media/2026/12/IF2PuNnqOmksYasAwAY4KMdh3dBW1KPZTHMdLqqy.png\",\n            \"alt\": \"Ikon Web App\",\n            \"width\": 256,\n            \"height\": 256\n        },\n        \"year\": 2026,\n        \"client\": \"Komunitas Musik Bandung\",\n        \"tone\": \"blue\",\n        \"featured\": true,\n        \"highlights\": [\n            \"Alur beli tiket 3 langkah dengan validasi per kolom\",\n            \"Dashboard panitia dengan metrik penjualan\",\n            \"REST API Laravel + autentikasi Sanctum\"\n        ],\n        \"stack\": [\n            \"Vue 3\",\n            \"Laravel\",\n            \"MySQL\",\n            \"Vitest\"\n        ],\n        \"published_at\": \"2026-12-09T10:49:07+07:00\",\n        \"cover\": {\n            \"id\": 1,\n            \"url\": \"http://localhost:8001/storage/media/2026/12/z1lsJTwU8ksDeSfx5OeOpr1nxZZ8FsuGmx9NDuug.jpg\",\n            \"alt\": \"Dasbor penjualan di layar laptop\",\n            \"width\": 800,\n            \"height\": 600\n        },\n        \"gallery\": [\n            {\n                \"id\": 1,\n                \"url\": \"http://localhost:8001/storage/media/2026/12/UCpQ8UciYdByfUydjNeAKYCY9J4lqenUK49yHqf8.jpg\",\n                \"alt\": \"Halaman masuk Gatra\",\n                \"width\": 800,\n                \"height\": 600,\n                \"caption\": \"Halaman masuk dengan validasi per kolom\"\n            },\n            {\n                \"id\": 2,\n                \"url\": \"http://localhost:8001/storage/media/2026/12/pZVYEuku1rkb3fJMohsSRh8Alkf973W5lsb2F8XY.jpg\",\n                \"alt\": \"Gatra Tiket\",\n                \"width\": 800,\n                \"height\": 600,\n                \"caption\": null\n            }\n        ],\n        \"seo_title\": null,\n        \"seo_description\": null,\n        \"members\": [\n            {\n                \"slug\": \"fathin\",\n                \"name\": \"Fathin Abrar Athaullah\",\n                \"role\": \"Fullstack Developer\",\n                \"tone\": \"lime\",\n                \"photo\": {\n                    \"id\": 1,\n                    \"url\": \"http://localhost:8001/storage/media/2026/12/mUyMYEbhNVxpUBzqMj9XMWH9bCM464iE4D6Z3qI3.jpg\",\n                    \"alt\": \"Potret Fathin Abrar\",\n                    \"width\": 600,\n                    \"height\": 720\n                },\n                \"contribution\": \"Frontend & router\"\n            },\n            {\n                \"slug\": \"junhaikal\",\n                \"name\": \"Junhaikal\",\n                \"role\": \"Backend Developer\",\n                \"tone\": \"blue\",\n                \"photo\": null,\n                \"contribution\": \"API & autentikasi\"\n            },\n            {\n                \"slug\": \"yudi\",\n                \"name\": \"Yudi\",\n                \"role\": \"UI/UX Designer\",\n                \"tone\": \"blue\",\n                \"photo\": null,\n                \"contribution\": \"Desain antarmuka\"\n            }\n        ]\n    }\n}"
             }
           ]
         },
@@ -5877,9 +5880,12 @@
                   "pm.test(\"Status 201 Pesan dibuat dengan referensi MSG-\", function () {",
                   "    pm.response.to.have.status(201);",
                   "    const data = pm.response.json().data;",
-                  "    pm.expect(data.reference).to.match(/^MSG-\\d{2}-\\d{4}$/);",
+                  "    pm.expect(data.reference).to.match(/^MSG-\\d{2}-[A-HJKMNP-Z2-9]{6}$/);",
                   "    pm.collectionVariables.set(\"message_id\", String(data.id));",
                   "    pm.collectionVariables.set(\"message_ref\", data.reference);",
+                  "});",
+                  "pm.test(\"Data pribadi pengirim tidak ikut dikirim\", function () {",
+                  "    pm.expect(pm.response.json().data).to.not.have.any.keys(\"name\", \"email\", \"phone\");",
                   "});"
                 ]
               }
@@ -5918,7 +5924,7 @@
                 }
               }
             },
-            "description": "Mengirim pesan kontak publik (opsional `to_member_id` untuk anggota tertentu) dan menghasilkan nomor referensi `MSG-YY-xxxx`."
+            "description": "Mengirim pesan kontak publik (opsional `to_member_id` untuk anggota tertentu) dan menghasilkan nomor referensi `MSG-YY-XXXXXX`. Enam karakter terakhir acak, supaya tiket orang lain tidak bisa ditebak.\n\nNama, email, dan nomor HP pengirim tidak ikut dikirim karena tiket bisa dibuka tanpa login. Data itu hanya ada di endpoint admin.\n\nMaksimal 20 pesan per menit, selebihnya **429**."
           },
           "response": [
             {
@@ -5965,7 +5971,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"data\": {\n        \"id\": 1,\n        \"reference\": \"MSG-26-0001\",\n        \"to_member_id\": null,\n        \"to_member\": null,\n        \"name\": \"Laras Wijaya\",\n        \"email\": \"laras@kopinusa.id\",\n        \"phone\": \"081234567890\",\n        \"need\": \"Website\",\n        \"body\": \"Halo tim, kami butuh website katalog untuk tiga cabang kedai kopi.\",\n        \"status\": \"sent\",\n        \"reply\": null,\n        \"read_at\": null,\n        \"replied_at\": null,\n        \"created_at\": \"2026-12-09T10:00:00+00:00\",\n        \"updated_at\": \"2026-12-09T10:00:00+00:00\"\n    }\n}"
+              "body": "{\n    \"data\": {\n        \"id\": 1,\n        \"reference\": \"MSG-26-K7P2QX\",\n        \"to_member_id\": null,\n        \"to_member\": null,\n        \"need\": \"Website\",\n        \"body\": \"Halo tim, kami butuh website katalog untuk tiga cabang kedai kopi.\",\n        \"status\": \"sent\",\n        \"reply\": null,\n        \"read_at\": null,\n        \"replied_at\": null,\n        \"created_at\": \"2026-12-09T10:00:00+00:00\",\n        \"updated_at\": \"2026-12-09T10:00:00+00:00\"\n    }\n}"
             }
           ]
         },
@@ -5981,6 +5987,9 @@
                   "pm.test(\"Status 200 Tiket ditemukan\", function () {",
                   "    pm.response.to.have.status(200);",
                   "    pm.expect(pm.response.json().data.reference).to.eql(pm.collectionVariables.get(\"message_ref\"));",
+                  "});",
+                  "pm.test(\"Data pribadi pengirim tidak ikut dikirim\", function () {",
+                  "    pm.expect(pm.response.json().data).to.not.have.any.keys(\"name\", \"email\", \"phone\");",
                   "});"
                 ]
               }
@@ -6007,7 +6016,7 @@
                 "{{message_ref}}"
               ]
             },
-            "description": "Membaca status dan balasan pesan berdasarkan nomor referensi `MSG-YY-xxxx` untuk halaman Pesan saya."
+            "description": "Membaca status dan balasan pesan berdasarkan nomor referensi `MSG-YY-XXXXXX` untuk halaman Pesan saya. Huruf kecil juga diterima.\n\nNama, email, dan nomor HP pengirim tidak ikut dikirim karena tiket bisa dibuka tanpa login. Data itu hanya ada di endpoint admin.\n\nMaksimal 60 permintaan per menit, selebihnya **429**."
           },
           "response": [
             {
@@ -6042,7 +6051,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"data\": {\n        \"id\": 1,\n        \"reference\": \"MSG-26-0001\",\n        \"status\": \"sent\"\n    }\n}"
+              "body": "{\n    \"data\": {\n        \"id\": 1,\n        \"reference\": \"MSG-26-K7P2QX\",\n        \"to_member_id\": null,\n        \"to_member\": null,\n        \"need\": \"Website\",\n        \"body\": \"Halo tim, kami butuh website katalog untuk tiga cabang kedai kopi.\",\n        \"status\": \"sent\",\n        \"reply\": null,\n        \"read_at\": null,\n        \"replied_at\": null,\n        \"created_at\": \"2026-12-09T10:00:00+00:00\",\n        \"updated_at\": \"2026-12-09T10:00:00+00:00\"\n    }\n}"
             }
           ]
         },
@@ -6350,7 +6359,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"data\": {\n        \"id\": 1,\n        \"reference\": \"MSG-26-0001\",\n        \"to_member_id\": null,\n        \"to_member\": null,\n        \"name\": \"Laras Wijaya\",\n        \"email\": \"laras@kopinusa.id\",\n        \"phone\": \"081234567890\",\n        \"need\": \"Website\",\n        \"body\": \"Halo tim, kami butuh website katalog untuk tiga cabang kedai kopi.\",\n        \"status\": \"sent\",\n        \"reply\": null,\n        \"read_at\": null,\n        \"replied_at\": null,\n        \"created_at\": \"2026-12-09T22:41:31+07:00\",\n        \"updated_at\": \"2026-12-09T22:41:31+07:00\"\n    }\n}"
+              "body": "{\n    \"data\": {\n        \"id\": 1,\n        \"reference\": \"MSG-26-K7P2QX\",\n        \"to_member_id\": null,\n        \"to_member\": null,\n        \"name\": \"Laras Wijaya\",\n        \"email\": \"laras@kopinusa.id\",\n        \"phone\": \"081234567890\",\n        \"need\": \"Website\",\n        \"body\": \"Halo tim, kami butuh website katalog untuk tiga cabang kedai kopi.\",\n        \"status\": \"sent\",\n        \"reply\": null,\n        \"read_at\": null,\n        \"replied_at\": null,\n        \"created_at\": \"2026-12-09T22:41:31+07:00\",\n        \"updated_at\": \"2026-12-09T22:41:31+07:00\"\n    }\n}"
             }
           ]
         },
@@ -6459,7 +6468,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"data\": {\n        \"id\": 1,\n        \"reference\": \"MSG-26-0001\",\n        \"to_member_id\": null,\n        \"to_member\": null,\n        \"name\": \"Laras Wijaya\",\n        \"email\": \"laras@kopinusa.id\",\n        \"phone\": \"081234567890\",\n        \"need\": \"Website\",\n        \"body\": \"Halo tim, kami butuh website katalog untuk tiga cabang kedai kopi.\",\n        \"status\": \"read\",\n        \"reply\": null,\n        \"read_at\": \"2026-12-09T22:41:31+07:00\",\n        \"replied_at\": null,\n        \"created_at\": \"2026-12-09T22:41:31+07:00\",\n        \"updated_at\": \"2026-12-09T22:41:31+07:00\"\n    }\n}"
+              "body": "{\n    \"data\": {\n        \"id\": 1,\n        \"reference\": \"MSG-26-K7P2QX\",\n        \"to_member_id\": null,\n        \"to_member\": null,\n        \"name\": \"Laras Wijaya\",\n        \"email\": \"laras@kopinusa.id\",\n        \"phone\": \"081234567890\",\n        \"need\": \"Website\",\n        \"body\": \"Halo tim, kami butuh website katalog untuk tiga cabang kedai kopi.\",\n        \"status\": \"read\",\n        \"reply\": null,\n        \"read_at\": \"2026-12-09T22:41:31+07:00\",\n        \"replied_at\": null,\n        \"created_at\": \"2026-12-09T22:41:31+07:00\",\n        \"updated_at\": \"2026-12-09T22:41:31+07:00\"\n    }\n}"
             }
           ]
         },
@@ -6568,7 +6577,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"data\": {\n        \"id\": 1,\n        \"reference\": \"MSG-26-0001\",\n        \"to_member_id\": null,\n        \"to_member\": null,\n        \"name\": \"Laras Wijaya\",\n        \"email\": \"laras@kopinusa.id\",\n        \"phone\": \"081234567890\",\n        \"need\": \"Website\",\n        \"body\": \"Halo tim, kami butuh website katalog untuk tiga cabang kedai kopi.\",\n        \"status\": \"replied\",\n        \"reply\": \"Halo Laras, terima kasih. Kami siap berdiskusi minggu depan.\",\n        \"read_at\": \"2026-12-09T22:41:31+07:00\",\n        \"replied_at\": \"2026-12-09T22:41:31+07:00\",\n        \"created_at\": \"2026-12-09T22:41:31+07:00\",\n        \"updated_at\": \"2026-12-09T22:41:31+07:00\"\n    }\n}"
+              "body": "{\n    \"data\": {\n        \"id\": 1,\n        \"reference\": \"MSG-26-K7P2QX\",\n        \"to_member_id\": null,\n        \"to_member\": null,\n        \"name\": \"Laras Wijaya\",\n        \"email\": \"laras@kopinusa.id\",\n        \"phone\": \"081234567890\",\n        \"need\": \"Website\",\n        \"body\": \"Halo tim, kami butuh website katalog untuk tiga cabang kedai kopi.\",\n        \"status\": \"replied\",\n        \"reply\": \"Halo Laras, terima kasih. Kami siap berdiskusi minggu depan.\",\n        \"read_at\": \"2026-12-09T22:41:31+07:00\",\n        \"replied_at\": \"2026-12-09T22:41:31+07:00\",\n        \"created_at\": \"2026-12-09T22:41:31+07:00\",\n        \"updated_at\": \"2026-12-09T22:41:31+07:00\"\n    }\n}"
             }
           ]
         },
@@ -6723,7 +6732,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"data\": [\n        {\n            \"id\": 1,\n            \"type\": \"message\",\n            \"type_label\": \"Pesan\",\n            \"title\": \"Laras Wijaya\",\n            \"subtitle\": \"MSG-26-0001 · Website\",\n            \"deleted_at\": \"2026-12-09T22:41:31+07:00\"\n        }\n    ],\n    \"counts\": {\n        \"all\": 3,\n        \"message\": 1,\n        \"project\": 1,\n        \"member\": 1,\n        \"media\": 0\n    }\n}"
+              "body": "{\n    \"data\": [\n        {\n            \"id\": 1,\n            \"type\": \"message\",\n            \"type_label\": \"Pesan\",\n            \"title\": \"Laras Wijaya\",\n            \"subtitle\": \"MSG-26-K7P2QX · Website\",\n            \"deleted_at\": \"2026-12-09T22:41:31+07:00\"\n        }\n    ],\n    \"counts\": {\n        \"all\": 3,\n        \"message\": 1,\n        \"project\": 1,\n        \"member\": 1,\n        \"media\": 0\n    }\n}"
             }
           ]
         },

@@ -6,7 +6,7 @@ import AppIcon from '@/components/AppIcon.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import MemberAvatar from '@/components/MemberAvatar.vue'
 import ProjectGallery from '@/components/public/ProjectGallery.vue'
-import { setRouteImage } from '@/router/title'
+import { setRouteImage, setRouteSeo } from '@/router/title'
 import CategoryIcon from '@/components/CategoryIcon.vue'
 import MediaImage from '@/components/MediaImage.vue'
 import RichText from '@/components/RichText.vue'
@@ -72,8 +72,16 @@ async function load(slug) {
 }
 
 watch(() => props.slug, load, { immediate: true })
-// Gambar berbagi (E10-04): sampul proyek dipakai bila SEO halaman tidak punya gambar.
-watch(project, (value) => setRouteImage(value?.cover), { immediate: true })
+// Judul tab dan meta description mengikuti proyek. Sampulnya menjadi gambar berbagi (E10-04)
+// bila SEO halaman tidak punya gambar.
+watch(
+  project,
+  (value) => {
+    setRouteSeo(value)
+    setRouteImage(value?.cover)
+  },
+  { immediate: true },
+)
 onBeforeUnmount(resetBreadcrumbLabel)
 </script>
 

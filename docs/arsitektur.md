@@ -148,9 +148,11 @@ Dokumentasi lengkap setiap endpoint (body, contoh respons sukses dan galat, toke
 | ------ | ---------------------------- | ---------- |
 | GET    | `/api/ping`                  | Cek koneksi |
 | GET    | `/api/projects`              | Proyek Terbit. Query `?category=` (slug atau nama), `?featured=1`. Respons `{ data: [...], meta: { total } }` |
-| GET    | `/api/projects/{slug}`       | Detail proyek Terbit beserta `members`. Draf atau arsip → 404 |
+| GET    | `/api/projects/{slug}`       | Detail proyek Terbit beserta `members`, `seo_title`, dan `seo_description`. Draf atau arsip → 404 |
 | GET    | `/api/members`               | Anggota beserta `project_count` (proyek Terbit) |
 | GET    | `/api/members/{slug}`        | Detail anggota beserta `experiences` dan `projects` Terbit |
+| POST   | `/api/messages`              | Kirim pesan kontak. Balasannya berisi nomor tiket acak, mis. `MSG-26-K7P2QX` |
+| GET    | `/api/messages/{reference}`  | Status dan balasan tiket tanpa login, jadi tanpa nama, email, dan nomor HP pengirim |
 | GET    | `/api/features`              | Sakelar fitur, mis. `{ presentation: false }` |
 | PUT    | `/api/admin/features`        | Ubah sakelar fitur dari halaman Pengaturan |
 | POST   | `/api/admin/login`           | `{ email, password }` → `{ token, expires_at, user }` |

@@ -7,6 +7,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * Bentuk JSON pesan kontak untuk tiket publik, halaman "Pesan saya", dan kotak pesan admin.
+ * Data pribadi pengirim hanya dikirim ke admin, karena tiket publik bisa dibuka tanpa login.
  */
 class MessageResource extends JsonResource
 {
@@ -27,9 +28,11 @@ class MessageResource extends JsonResource
                 'tone' => $this->toMember->tone,
                 'deleted' => $this->toMember->trashed(),
             ] : null),
-            'name' => $this->name,
-            'email' => $this->email,
-            'phone' => $this->phone,
+            $this->mergeWhen($request->is('api/admin/*'), fn () => [
+                'name' => $this->name,
+                'email' => $this->email,
+                'phone' => $this->phone,
+            ]),
             'need' => $this->need,
             'body' => $this->body,
             'status' => $this->status,

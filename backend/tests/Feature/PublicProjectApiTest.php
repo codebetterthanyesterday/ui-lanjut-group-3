@@ -110,6 +110,17 @@ class PublicProjectApiTest extends TestCase
             ->assertJsonPath('data.members', []);
     }
 
+    public function test_detail_sends_seo_for_the_browser_title(): void
+    {
+        $project = Project::factory()->create(['seo_title' => 'Peta banjir langsung', 'seo_description' => 'Pantau genangan.']);
+
+        $this->getJson("/api/projects/{$project->slug}")
+            ->assertOk()
+            ->assertJsonPath('data.seo_title', 'Peta banjir langsung')
+            ->assertJsonPath('data.seo_description', 'Pantau genangan.')
+            ->assertJsonMissingPath('data.status');
+    }
+
     public function test_detail_does_not_leak_drafts_or_archives(): void
     {
         $draft = Project::factory()->draft()->create();

@@ -27,20 +27,48 @@ class PublicMessageApiTest extends TestCase
     {
         $response = $this->postJson('/api/messages', $this->validPayload())
             ->assertCreated()
-            ->assertJsonPath('data.name', 'Laras Wijaya')
-            ->assertJsonPath('data.phone', '081234567890')
             ->assertJsonPath('data.need', 'Website')
             ->assertJsonPath('data.status', 'sent')
             ->assertJsonPath('data.to_member_id', null)
             ->assertJsonPath('data.to_member', null);
 
         $ref = $response->json('data.reference');
-        $this->assertMatchesRegularExpression('/^MSG-\d{2}-\d{4}$/', $ref);
+        $this->assertMatchesRegularExpression('/^MSG-\d{2}-[A-HJKMNP-Z2-9]{6}$/', $ref);
         $this->assertDatabaseHas('messages', [
             'reference' => $ref,
+            'name' => 'Laras Wijaya',
             'email' => 'laras@kopinusa.id',
+            'phone' => '081234567890',
             'status' => 'sent',
         ]);
+    }
+
+    public function test_public_ticket_hides_sender_contact_and_reference_is_not_sequential(): void
+    {
+        $first = $this->postJson('/api/messages', $this->validPayload())->assertCreated();
+        $second = $this->postJson('/api/messages', $this->validPayload())->assertCreated();
+        $ticket = $this->getJson('/api/messages/'.$first->json('data.reference'))
+            ->assertOk()
+            ->assertJsonPath('data.need', 'Website');
+
+        foreach ([$first, $ticket] as $response) {
+            foreach (['name', 'email', 'phone'] as $key) {
+                $response->assertJsonMissingPath("data.$key");
+            }
+        }
+        $code = fn ($response) => substr($response->json('data.reference'), 7);
+        $this->assertNotSame($code($first), $code($second));
+        $this->getJson('/api/messages/MSG-'.now()->format('y').'-0001')->assertNotFound();
+    }
+
+    public function test_ticket_lookup_is_rate_limited_without_blocking_new_messages(): void
+    {
+        for ($i = 0; $i < 60; $i++) {
+            $this->getJson('/api/messages/MSG-26-TEBAK2')->assertNotFound();
+        }
+
+        $this->getJson('/api/messages/MSG-26-TEBAK2')->assertTooManyRequests();
+        $this->postJson('/api/messages', $this->validPayload())->assertCreated();
     }
 
     public function test_visitor_can_send_message_to_specific_member(): void

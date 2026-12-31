@@ -33,6 +33,9 @@ class Message extends Model
         'Lainnya',
     ];
 
+    /** Tanpa 0, O, 1, I, dan L supaya nomor tiket tidak salah baca saat diketik ulang. */
+    private const REFERENCE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+
     protected $fillable = [
         'reference',
         'to_member_id',
@@ -62,17 +65,16 @@ class Message extends Model
     }
 
     /**
-     * Buat nomor referensi unik berformat MSG-YY-xxxx (mis. MSG-26-0001).
+     * Buat nomor referensi unik berformat MSG-YY-XXXXXX (mis. MSG-26-K7P2QX).
+     * Kodenya acak, bukan nomor urut, supaya tiket orang lain tidak bisa ditebak.
      */
     public static function generateReference(): string
     {
-        $year = now()->format('y');
-        $prefix = "MSG-{$year}-";
-        $seq = ((int) static::withTrashed()->max('id')) + 1;
-
         do {
-            $candidate = $prefix.str_pad((string) $seq, 4, '0', STR_PAD_LEFT);
-            $seq++;
+            $candidate = 'MSG-'.now()->format('y').'-';
+            for ($i = 0; $i < 6; $i++) {
+                $candidate .= self::REFERENCE_CHARS[random_int(0, strlen(self::REFERENCE_CHARS) - 1)];
+            }
         } while (static::withTrashed()->where('reference', $candidate)->exists());
 
         return $candidate;

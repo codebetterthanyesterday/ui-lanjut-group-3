@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createRouter, createMemoryHistory } from 'vue-router'
 import { routes } from '@/router/routes'
+import { installDocumentTitle } from '@/router/title'
 import ProjectDetailView from '../ProjectDetailView.vue'
 import { resetBreadcrumbLabel } from '@/composables/useBreadcrumb'
 import { resetPageContent } from '@/composables/usePageContent'
@@ -169,6 +170,31 @@ describe('ProjectDetailView', () => {
 
     expect(wrapper.find('h1.ptitle2').text()).toBe('Sehatku Design System')
     expect(wrapper.find('[aria-current="page"]').text()).toBe('Sehatku Design System')
+  })
+
+  it('judul tab memakai judul SEO proyek, atau judul proyek bila SEO kosong', async () => {
+    const other = { ...ALL_PROJECTS[2], seo_title: null }
+    fetchMock.mockImplementation((url) => {
+      const target = String(url)
+      if (target.endsWith('/projects/gatra-tiket')) {
+        return Promise.resolve(jsonResponse(200, { data: { ...DETAIL, seo_title: 'Tiket acara' } }))
+      }
+      if (target.endsWith('/projects/sehatku-design-system')) {
+        return Promise.resolve(jsonResponse(200, { data: other }))
+      }
+      return Promise.resolve(jsonResponse(200, { data: ALL_PROJECTS }))
+    })
+
+    const { wrapper, router } = await mountDetail('gatra-tiket')
+    const doc = { title: '' }
+    installDocumentTitle(router, doc)
+    await flushPromises()
+    expect(doc.title).toBe('Tiket acara')
+
+    await router.push('/projects/sehatku-design-system')
+    await wrapper.setProps({ slug: 'sehatku-design-system' })
+    await flushPromises()
+    expect(doc.title).toBe("Sehatku Design System · 3's Studio")
   })
 
   it('404 menampilkan halaman Proyek tidak ditemukan dengan tautan ke daftar karya', async () => {

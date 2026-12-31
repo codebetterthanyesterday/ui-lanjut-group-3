@@ -40,6 +40,7 @@ Route::post('/messages', [MessageController::class, 'store'])
     ->name('messages.store');
 Route::get('/messages/{reference}', [MessageController::class, 'show'])
     ->where('reference', '[Mm][Ss][Gg]-[A-Za-z0-9-]+')
+    ->middleware('throttle:60,1,tiket:')
     ->name('messages.show');
 
 Route::get('/site-settings', [SiteSettingsController::class, 'show'])->name('site-settings.show');
