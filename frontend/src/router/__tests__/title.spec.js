@@ -9,6 +9,7 @@ import {
   resolveSeo,
   setMetaTags,
   setRouteImage,
+  setRouteSeo,
 } from '@/router/title'
 import { resetPageContent } from '@/composables/usePageContent'
 
@@ -90,6 +91,25 @@ describe('SEO per halaman (E9-16)', () => {
         global,
       }),
     ).toMatchObject({ title: 'Tim kami', description: 'Bawaan situs.' })
+  })
+
+  it('SEO proyek menang atas SEO halaman, lalu jatuh ke judul dan ringkasan proyek', () => {
+    const global = { identity: { name: 'Studio' }, seo: { description: 'Bawaan situs.' } }
+    const page = { seo: { title: 'Semua karya', description: 'Deskripsi halaman.' } }
+    const project = { title: 'Gatra Tiket', summary: 'Tiket acara komunitas.' }
+    const seo = { seo_title: 'Tiket tanpa ribet', seo_description: 'Beli tiket 3 langkah.' }
+
+    expect(resolveSeo({ page, global, entity: { ...project, ...seo } })).toMatchObject({
+      title: 'Tiket tanpa ribet',
+      description: 'Beli tiket 3 langkah.',
+    })
+    expect(resolveSeo({ page, global, entity: project })).toMatchObject({
+      title: 'Semua karya',
+      description: 'Deskripsi halaman.',
+    })
+    expect(
+      resolveSeo({ routeTitle: 'Detail Proyek', global, entity: { ...project, seo_title: ' ' } }),
+    ).toMatchObject({ title: 'Gatra Tiket · Studio', description: 'Tiket acara komunitas.' })
   })
 
   it('setMetaTags membuat tag sekali lalu memperbaruinya', () => {
@@ -202,7 +222,7 @@ describe('gambar berbagi / Open Graph (E10-04)', () => {
     expect(meta('property="og:image"')).toHaveLength(1)
   })
 
-  it('gambar entitas dari halaman detail dipakai lalu direset saat pindah rute', async () => {
+  it('gambar dan SEO entitas dari halaman detail dipakai lalu direset saat pindah rute', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(() => Promise.resolve(json({ data: { content: {} } }))),
@@ -220,7 +240,9 @@ describe('gambar berbagi / Open Graph (E10-04)', () => {
 
     await router.push('/projects/gatra')
     setRouteImage({ url: '/storage/sampul.jpg', alt: 'Sampul' })
+    setRouteSeo({ title: 'Gatra Tiket', seo_title: 'Tiket tanpa ribet' })
     await flushPromises()
+    expect(document.title).toBe('Tiket tanpa ribet')
     expect(og()).toBe(`${window.location.origin}/storage/sampul.jpg`)
     expect(document.head.querySelector('meta[property="og:type"]').getAttribute('content')).toBe(
       'article',
@@ -228,6 +250,7 @@ describe('gambar berbagi / Open Graph (E10-04)', () => {
 
     await router.push('/')
     await flushPromises()
+    expect(document.title).toBe("3's Studio")
     expect(og()).toBe(`${window.location.origin}/og-default.png`)
   })
 })
