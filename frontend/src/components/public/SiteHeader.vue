@@ -52,7 +52,13 @@ const memberCount = computed(() => props.members.length || null)
         <AppIcon name="arrowL" />
       </RouterLink>
 
-      <RouterLink :to="{ name: 'home' }" class="logo" :class="{ 'd-only': parent }">
+      <!-- Di HP nama merek disembunyikan, jadi tautannya butuh nama sendiri. -->
+      <RouterLink
+        :to="{ name: 'home' }"
+        class="logo"
+        :class="{ 'd-only': parent }"
+        :aria-label="global.identity.name"
+      >
         <LogoMark />
         <span class="d-only">{{ global.identity.name }}</span>
       </RouterLink>
