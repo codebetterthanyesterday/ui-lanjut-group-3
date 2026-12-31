@@ -24,6 +24,7 @@ cd frontend
 npm run test:unit                 # mode watch
 npx vitest run                    # sekali jalan
 npx vitest run src/composables    # hanya satu folder
+npx vitest --ui                   # tampilan di browser, cocok untuk demo
 ```
 
 Letakkan file test di folder `__tests__/` di samping file yang diuji, dengan nama `NamaFile.spec.js`.
