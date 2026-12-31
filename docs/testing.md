@@ -9,13 +9,13 @@ Rubrik menilai dua jenis test: **unit test** dan **functional test**. Backend ju
 | Feature test API | PHPUnit (Laravel)            | `backend/tests/Feature/*Test.php`        | `php artisan test` |
 | Uji API terdokumentasi | Postman + Newman         | `postman/*.json`                         | `npx newman run postman/3s-studio-api.postman_collection.json -e postman/lokal.postman_environment.json` |
 
-Jumlah per 30 Desember 2026:
+Jumlah per 31 Desember 2026:
 
 | Suite | Hasil |
 | ----- | ----- |
-| Vitest | 808 test di 105 berkas |
+| Vitest | 816 test di 105 berkas |
 | Playwright | 194 test di 26 berkas: 179 lulus, 15 dilewati karena khusus desktop atau khusus HP |
-| PHPUnit | 299 test, 1.672 assertion |
+| PHPUnit | 303 test, 1.712 assertion |
 
 ## Unit test (Vitest)
 
