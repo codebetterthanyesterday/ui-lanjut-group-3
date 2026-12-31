@@ -29,6 +29,7 @@
     "@playwright/test": "^1.63.0",
     "@vitejs/plugin-vue": "^6.0.8",
     "@vitest/eslint-plugin": "^1.6.27",
+    "@vitest/ui": "^4.1.12",
     "@vue/test-utils": "^2.5.0",
     "eslint": "^10.10.0",
     "eslint-config-prettier": "^10.1.8",
