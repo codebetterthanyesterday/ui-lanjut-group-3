@@ -107,6 +107,24 @@ describe('RevisionPanel', () => {
     expect(wrapper.emitted('close')).toHaveLength(3)
   })
 
+  it('Tab berputar di dalam panel dan fokus kembali ke pembukanya setelah ditutup', async () => {
+    const trigger = document.createElement('button')
+    document.body.append(trigger)
+    trigger.focus()
+    const wrapper = await mountPanel()
+    expect(document.activeElement).toBe(wrapper.find('.panel').element)
+
+    const [before, after] = wrapper.findAll('.scrim > [tabindex="0"]')
+    after.element.focus()
+    expect(document.activeElement.getAttribute('aria-label')).toBe('Tutup riwayat')
+    before.element.focus()
+    expect(document.activeElement.className).toContain('restore')
+
+    wrapper.unmount()
+    await flushPromises()
+    expect(document.activeElement).toBe(trigger)
+  })
+
   describe('Bandingkan (E9-20)', () => {
     const draft = (lede) => {
       const form = clone(getDefaults('home'))

@@ -226,4 +226,53 @@ class PortalTest extends TestCase
         $this->deleteJson("/api/member/media/$id")->assertForbidden();
         $this->getJson('/api/member/media?trashed=1')->assertJsonCount(0, 'data');
     }
+
+    public function test_akun_bersama_masuk_ganti_sandi_dan_keluar(): void
+    {
+        $user = User::factory()->create(['role' => 'member']);
+        Member::factory()->create(['user_id' => $user->id]);
+        $login = fn (string $password) => $this->postJson('/api/auth/login', ['email' => $user->email, 'password' => $password]);
+        $token = $login('password')->assertOk()->json('token');
+        $other = $login('password')->assertOk()->json('token');
+        $as = function (string $token) {
+            $this->app['auth']->forgetGuards();
+
+            return $this->withToken($token);
+        };
+
+        $as($token)->getJson('/api/auth/me')->assertOk()->assertJsonFragment(['email' => $user->email]);
+        $sessions = $as($token)->getJson('/api/auth/sessions')->assertOk()->assertJsonCount(2, 'sessions');
+        $this->assertContains($sessions->json('current'), array_column($sessions->json('sessions'), 'id'));
+
+        $as($token)->putJson('/api/auth/password', ['current_password' => 'password', 'password' => 'rahasia-baru', 'password_confirmation' => 'rahasia-baru'])->assertOk();
+        $as($other)->getJson('/api/auth/me')->assertUnauthorized();
+        $as($token)->postJson('/api/auth/logout')->assertSuccessful();
+        $as($token)->getJson('/api/auth/me')->assertUnauthorized();
+        $login('rahasia-baru')->assertOk();
+    }
+
+    public function test_draf_profil_dapat_dibuang(): void
+    {
+        $m = $this->login();
+        $this->putJson('/api/member/profile', ['version' => 1, 'draft_version' => 0, 'profile' => ['name' => 'Draf']])->assertOk();
+        $this->deleteJson('/api/member/profile', ['version' => 1, 'draft_version' => 0])->assertConflict();
+        $this->deleteJson('/api/member/profile', ['version' => 1, 'draft_version' => 1])->assertNoContent();
+        $this->getJson('/api/member/profile')->assertJsonPath('data.name', $m->name)->assertJsonPath('data.has_draft', false);
+    }
+
+    public function test_admin_melihat_akun_dan_memulihkan_revisi_anggota(): void
+    {
+        $m = $this->login();
+        $v = ['version' => 1, 'draft_version' => 1];
+        $this->putJson('/api/member/profile', ['version' => 1, 'draft_version' => 0, 'profile' => ['name' => 'Nama baru']])->assertOk();
+        $this->postJson('/api/member/profile/publish', $v)->assertOk();
+        $id = $this->getJson('/api/member/profile/revisions')->json('0.id');
+        $this->postJson("/api/admin/members/$m->id/revisions/$id/restore", ['version' => 2, 'draft_version' => 2])->assertForbidden();
+
+        Sanctum::actingAs(User::factory()->create());
+        $this->getJson("/api/admin/members/$m->id/account")->assertOk()->assertJsonFragment(['email' => $m->account->email]);
+        $this->postJson("/api/admin/members/$m->id/revisions/$id/restore", ['version' => 2, 'draft_version' => 2])->assertNoContent();
+        $this->getJson("/api/members/$m->slug")->assertJsonPath('data.name', 'Nama baru');
+        $this->assertSame($m->name, $m->fresh()->draft['name']);
+    }
 }

@@ -54,6 +54,11 @@ afterEach(() => {
 })
 
 describe('PublicLayout', () => {
+  it('tautan logo di header bernama merek situs walau tulisannya disembunyikan di HP', async () => {
+    ;({ wrapper } = await mountAt('/'))
+    expect(wrapper.find('.hdr .logo').attributes('aria-label')).toBe("3's Studio")
+  })
+
   it('navbar desktop berisi Tentang, Tim, Karya, Kontak', async () => {
     ;({ wrapper } = await mountAt('/'))
     const links = wrapper.findAll('.navlinks > a, .navlinks > .dd > a').map((a) => a.text())

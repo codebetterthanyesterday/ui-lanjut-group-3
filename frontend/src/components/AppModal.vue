@@ -5,13 +5,15 @@ const stack = []
 </script>
 
 <script setup>
-import { nextTick, onUnmounted, ref, watch } from 'vue'
+import { onUnmounted, ref, watch } from 'vue'
 import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import BaseButton from '@/components/BaseButton.vue'
+import { useDialogFocus } from '@/composables/useDialogFocus'
 
 /**
  * Dialog modal. Di HP (≤600px) tampil sebagai panel dari bawah (bottom sheet).
+ * Tab berputar di dalam dialog, dan fokus kembali ke tombol pembuka setelah ditutup.
  * Props : open (tampil/tidak), title (judul + label aksesibilitas),
  *         busy (proses di dialog berjalan: X, Esc, dan klik latar dikunci)
  * Emit  : close  -> dipicu tombol X, klik latar, atau tombol Esc
@@ -27,6 +29,7 @@ const props = defineProps({
 const emit = defineEmits(['close'])
 
 const sheet = ref(null)
+const { enter, leave, focusFirst, focusLast } = useDialogFocus(sheet)
 
 const token = {}
 let locked = false
@@ -47,9 +50,10 @@ function setLocked(value) {
   document.documentElement.style.overflow = stack.length ? 'hidden' : ''
   if (value) {
     window.addEventListener('keydown', onKey)
-    nextTick(() => sheet.value?.focus({ preventScroll: true }))
+    enter()
   } else {
     window.removeEventListener('keydown', onKey)
+    leave()
   }
 }
 
@@ -65,6 +69,7 @@ onUnmounted(() => setLocked(false))
   <Teleport to="body">
     <Transition name="modal">
       <div v-if="open" class="scrim" @click.self="close">
+        <span class="sr-only" tabindex="0" @focus="focusLast"></span>
         <div
           ref="sheet"
           class="sheet"
@@ -98,6 +103,7 @@ onUnmounted(() => setLocked(false))
             </slot>
           </div>
         </div>
+        <span class="sr-only" tabindex="0" @focus="focusFirst"></span>
       </div>
     </Transition>
   </Teleport>

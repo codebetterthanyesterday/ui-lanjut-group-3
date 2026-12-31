@@ -96,4 +96,86 @@ describe('AppModal', () => {
     closeAll()
     expect(wrapper.emitted('close')).toHaveLength(3)
   })
+
+  describe('fokus keyboard', () => {
+    const guards = () => document.body.querySelectorAll('.scrim > [tabindex="0"]')
+
+    function addTrigger(html = '<button>Buka</button>') {
+      const holder = document.createElement('div')
+      holder.innerHTML = html
+      document.body.append(holder)
+      const button = holder.querySelector('button')
+      button.focus()
+      return button
+    }
+
+    it('fokus masuk ke dialog lalu kembali ke tombol pembuka setelah ditutup', async () => {
+      const trigger = addTrigger()
+      mountModal()
+      await nextTick()
+      expect(document.activeElement).toBe(sheet())
+
+      await wrapper.setProps({ open: false })
+      await nextTick()
+      expect(document.activeElement).toBe(trigger)
+    })
+
+    it('Tab dan Shift+Tab berputar di dalam dialog, elemen nonaktif dilewati', async () => {
+      mountModal(
+        {},
+        { footer: '<button class="yes">Hapus</button><button disabled>Nonaktif</button>' },
+      )
+      await nextTick()
+      const [before, after] = guards()
+
+      after.focus()
+      expect(document.activeElement.getAttribute('aria-label')).toBe('Tutup')
+      before.focus()
+      expect(document.activeElement.className).toBe('yes')
+    })
+
+    it('dibuka dari menu aksi: fokus kembali ke tombol menunya', async () => {
+      const item = addTrigger(
+        '<div popover="auto" id="menu-1" style="display: block"><button>Hapus</button></div><a href="#" popovertarget="menu-1">Aksi</a>',
+      )
+      expect(document.activeElement).toBe(item)
+      mountModal()
+      await nextTick()
+
+      await wrapper.setProps({ open: false })
+      await nextTick()
+      expect(document.activeElement.textContent).toBe('Aksi')
+    })
+
+    it('dialog yang menggantikan dialog lain mengembalikan fokus ke pembuka pertama', async () => {
+      const trigger = addTrigger()
+      mountModal({}, { footer: '<button class="next">Lanjut</button>' })
+      await nextTick()
+      sheet().querySelector('.next').focus()
+
+      const second = mount(AppModal, { props: { open: false, title: 'Yakin?' } })
+      await Promise.all([second.setProps({ open: true }), wrapper.setProps({ open: false })])
+      await nextTick()
+      expect(document.activeElement.getAttribute('aria-label')).toBe('Yakin?')
+
+      await second.setProps({ open: false })
+      await nextTick()
+      expect(document.activeElement).toBe(trigger)
+      second.unmount()
+    })
+
+    it('fokus yang sudah dipindahkan ke isian lain tidak direbut kembali', async () => {
+      addTrigger()
+      const field = document.createElement('input')
+      document.body.append(field)
+      mountModal()
+      await nextTick()
+
+      const closing = wrapper.setProps({ open: false })
+      field.focus()
+      await closing
+      await nextTick()
+      expect(document.activeElement).toBe(field)
+    })
+  })
 })
