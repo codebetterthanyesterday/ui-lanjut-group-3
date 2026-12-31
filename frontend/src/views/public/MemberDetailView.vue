@@ -58,6 +58,8 @@ const contactLabel = computed(() =>
 
 const projectsList = computed(() => member.value?.projects ?? [])
 const experiencesList = computed(() => member.value?.experiences ?? [])
+// Email anggota, atau email kontak tim. Keduanya kosong -> barisnya tidak tampil.
+const email = computed(() => member.value?.email || global.value.contact.email)
 const skillsList = computed(() => member.value?.skills ?? [])
 
 const tabs = computed(() => [
@@ -247,13 +249,13 @@ onBeforeUnmount(() => {
           </div>
 
           <div class="spec">
-            <div>
+            <div v-if="member.city">
               <small>Kota</small>
-              <b>{{ member.city || 'Indonesia' }}</b>
+              <b>{{ member.city }}</b>
             </div>
-            <div>
+            <div v-if="email">
               <small>Email</small>
-              <b class="mail">{{ member.email || global.contact.email }}</b>
+              <b class="mail">{{ email }}</b>
             </div>
             <div>
               <small>GitHub</small>
@@ -398,7 +400,7 @@ onBeforeUnmount(() => {
           <div class="mini">
             <span class="muted mini-k">Portofolio anggota</span>
             <span class="mini-r">{{ member.role }}</span>
-            <span class="muted mini-c">{{ member.city || 'Indonesia' }}, Indonesia</span>
+            <span v-if="member.city" class="muted mini-c">{{ member.city }}, Indonesia</span>
           </div>
 
           <div class="acts">
@@ -426,8 +428,6 @@ onBeforeUnmount(() => {
               Kembali ke tim
             </AppButton>
           </div>
-
-          <p class="note">Biasanya membalas dalam 1 hari kerja</p>
         </aside>
       </div>
     </template>
@@ -822,13 +822,6 @@ onBeforeUnmount(() => {
   background: var(--color-surface);
 }
 
-.pside .note {
-  font-weight: var(--weight-semibold);
-  color: var(--color-muted);
-  font-size: 14.5px;
-  text-align: center;
-}
-
 .pside .mini {
   display: none;
 }
@@ -873,8 +866,7 @@ onBeforeUnmount(() => {
   }
 
   .pside .pic .chip,
-  .pside .acts,
-  .pside .note {
+  .pside .acts {
     display: none;
   }
 

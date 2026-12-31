@@ -89,7 +89,7 @@ afterEach(() => {
 })
 
 describe('MemberDetailView', () => {
-  it('menampilkan loading lalu profil anggota, bio, skill meter, tautan sosial, dan breadcrumb', async () => {
+  it('menampilkan loading lalu profil anggota, bio, skill meter, tautan sosial, breadcrumb, dan menyembunyikan isian kosong', async () => {
     fetchMock.mockResolvedValue(jsonResponse(200, { data: DETAIL }))
 
     const { wrapper } = await mountDetail()
@@ -109,6 +109,24 @@ describe('MemberDetailView', () => {
     expect(meters[0].text()).toContain('Vue.js')
     expect(meters[0].findAll('.seg10 i.on')).toHaveLength(9)
     expect(wrapper.find('.acts a[href="/contact/fathin"]').exists()).toBe(true)
+
+    // Isian yang belum diisi tidak menampilkan baris atau teks pengganti.
+    fetchMock.mockResolvedValue(
+      jsonResponse(200, {
+        data: { ...DETAIL, city: null, email: null, skills: [], experiences: [] },
+      }),
+    )
+    const { wrapper: sparse } = await mountDetail('/team/fathin?tab=experiences')
+    await flushPromises()
+
+    const labels = sparse.findAll('.spec small').map((el) => el.text())
+    expect(labels).toEqual(['GitHub', 'Proyek aktif'])
+    expect(sparse.text()).not.toContain('Indonesia')
+    expect(sparse.text()).toContain('Belum ada pengalaman')
+
+    await sparse.findAll('[role="tab"]')[0].trigger('click')
+    await flushPromises()
+    expect(sparse.find('.meter').exists()).toBe(false)
   })
 
   it('berpindah antar tab Tentang, Proyek, dan Pengalaman serta menyinkronkan query tab', async () => {

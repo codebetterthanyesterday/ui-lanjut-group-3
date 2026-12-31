@@ -35,7 +35,7 @@ composer install
 cp .env.example .env
 php artisan key:generate
 touch database/database.sqlite          # Windows: type nul > database\database.sqlite
-php artisan migrate:fresh --seed        # skema + akun admin + 6 anggota + 7 proyek contoh
+php artisan migrate:fresh --seed        # skema + akun admin + 6 anggota + 1 proyek tim
 php artisan serve --port=8000           # http://localhost:8000/api/ping
 
 # Terminal 2: Vue
@@ -49,7 +49,7 @@ Masuk ke dashboard di `http://localhost:5173/admin/login` dengan `admin@portofol
 
 **Portal anggota** tersedia di `/login`. Lihat [panduan aktivasi dan penggunaan](docs/portal-anggota.md).
 
-Untuk memperbarui instalasi yang sudah berisi data, cadangkan database lalu jalankan `php artisan migrate` dari backend. Gunakan `migrate:fresh --seed` hanya jika seluruh data lokal memang boleh dihapus dan diganti dengan data contoh.
+Untuk memperbarui instalasi yang sudah berisi data, cadangkan database lalu jalankan `php artisan migrate` dari backend. Gunakan `migrate:fresh --seed` hanya jika seluruh data lokal memang boleh dihapus dan diganti dengan data awal.
 
 Masalah yang sering muncul:
 

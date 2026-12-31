@@ -110,24 +110,8 @@ export default {
     timeline: {
       title: 'Perjalanan',
       title_thin: '',
-      // TODO isi dari tim: tahun dan peristiwa nyata.
-      items: [
-        {
-          year: '2024',
-          title: 'Tim terbentuk',
-          text: 'Proyek pertama: Ruang Kelas untuk sekolah mitra.',
-        },
-        {
-          year: '2025',
-          title: 'Klien pertama',
-          text: 'Sehatku dan Kopi Kala jadi proyek luar kampus pertama.',
-        },
-        {
-          year: '2026',
-          title: 'Portofolio ini',
-          text: 'Vue 3 + Laravel dengan data dinamis dari API.',
-        },
-      ],
+      // Kosong sampai tim mengisi peristiwa nyata dari CMS; seksinya otomatis tidak tampil.
+      items: [],
     },
     layout: { order: ['values', 'team_photo', 'steps', 'timeline'], hidden: [] },
     seo: { title: '', description: '', image: { url: '', alt: '' } },

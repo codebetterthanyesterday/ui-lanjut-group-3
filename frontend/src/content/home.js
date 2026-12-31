@@ -70,9 +70,9 @@ export default {
       title_thin: 'produk digital',
       title_tail: 'yang enak dipakai.',
       lede: "3's Studio adalah enam mahasiswa dengan peran berbeda. Kami mengerjakan riset, desain, frontend Vue, backend Laravel, sampai pengujian.",
-      // TODO isi dari tim: kota dan tahun mulai yang sebenarnya.
-      cities: ['Bandung', 'Yogyakarta', 'Malang', 'Surabaya', 'Semarang'],
-      since: 2024,
+      // Kosong sampai tim mengisi data asli dari CMS; teksnya otomatis tidak tampil.
+      cities: [],
+      since: null,
       primary_cta: 'Lihat karya',
       secondary_cta: 'Ngobrol dulu',
       image: { url: '', alt: '' },
@@ -129,7 +129,7 @@ export default {
       kicker: 'Punya ide yang mau diwujudkan?',
       title: 'Ayo',
       title_thin: 'ngobrol.',
-      text: 'Ceritakan kebutuhanmu dalam satu kalimat. Kami balas dalam 1 sampai 2 hari kerja.',
+      text: 'Ceritakan kebutuhanmu dalam satu kalimat. Balasannya muncul di halaman Pesan saya.',
       button: 'Mulai menulis',
     },
     layout: { order: ['members', 'stack', 'featured', 'services', 'contact_cta'], hidden: [] },

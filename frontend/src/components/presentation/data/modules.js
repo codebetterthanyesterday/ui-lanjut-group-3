@@ -80,7 +80,7 @@ export const MATERIALS = [
     id: 'breadcrumb',
     m: 1,
     title: 'Breadcrumb penanda lokasi',
-    to: '/projects/gatra-tiket',
+    to: '/projects/portofolio-3s-studio',
     text: 'Jalurnya disusun dari meta.parent di rute, jadi tidak ditulis ulang di tiap halaman.',
     files: [
       'frontend/src/composables/useBreadcrumb.js',
@@ -140,7 +140,7 @@ export const MATERIALS = [
     id: 'fpattern',
     m: 2,
     title: 'F-pattern di halaman detail',
-    to: '/projects/gatra-tiket',
+    to: '/projects/portofolio-3s-studio',
     text: 'Judul di kiri atas, data ringkas berjajar, lalu isi mengalir ke bawah.',
     files: ['frontend/src/views/public/ProjectDetailView.vue'],
     on: [{ route: 'project-detail', sel: '.pspec' }],

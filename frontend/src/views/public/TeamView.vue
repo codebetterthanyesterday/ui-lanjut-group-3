@@ -219,7 +219,8 @@ onUnmounted(() => {
           <b v-if="peekSkills">{{ peekSkills }}</b>
           <b v-else>{{ peekMember.role }}</b>
           <span>
-            {{ peekMember.city || 'Indonesia' }} · {{ peekMember.project_count ?? 0 }} proyek aktif
+            <template v-if="peekMember.city">{{ peekMember.city }} · </template
+            >{{ peekMember.project_count ?? 0 }} proyek aktif
           </span>
         </div>
       </template>

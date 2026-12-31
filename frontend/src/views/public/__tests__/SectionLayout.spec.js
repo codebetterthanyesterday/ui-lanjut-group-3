@@ -64,7 +64,10 @@ describe('urutan & visibilitas seksi', () => {
 
   it('Tentang: perjalanan sebelum nilai, foto tim disembunyikan, isinya tetap ada di konten', async () => {
     serve({
-      about: { layout: { order: ['timeline', 'values', 'steps'], hidden: ['team_photo'] } },
+      about: {
+        timeline: { items: [{ year: '2026', title: 'Portofolio', text: '' }] },
+        layout: { order: ['timeline', 'values', 'steps'], hidden: ['team_photo'] },
+      },
     })
     const wrapper = await mountAt(AboutView, '/about')
     const headings = wrapper.findAll('h2').map((h) => h.text())
