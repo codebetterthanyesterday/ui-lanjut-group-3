@@ -37,3 +37,11 @@ class FetchBackedXhr {
 }
 
 globalThis.XMLHttpRequest = FetchBackedXhr
+
+// jsdom tidak menghitung tata letak, jadi Range tidak punya fungsi ukur yang dipanggil editor
+// teks (ProseMirror) saat menggulir ke kursor. Beri ukuran nol, sama seperti Element di jsdom.
+// Test di lingkungan Node tidak punya Range sama sekali.
+if (globalThis.Range) {
+  Range.prototype.getClientRects ??= () => []
+  Range.prototype.getBoundingClientRect ??= () => new DOMRect()
+}

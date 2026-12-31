@@ -312,6 +312,9 @@ describe('MemberEditorView', () => {
       finishAutosave()
       await flushPromises()
       expect(sent).toEqual(['PUT', 'PUT profile', 'POST publish'])
+      // Tunggu halaman profil selesai dimuat supaya impornya tidak tertinggal setelah test berakhir.
+      const { currentRoute } = wrapper.vm.$router
+      await vi.waitFor(() => expect(currentRoute.value.path).toBe('/team/x'), { timeout: 4000 })
     })
 
     it('menggeser dan menghapus pengalaman membawa isi serta galatnya', async () => {
