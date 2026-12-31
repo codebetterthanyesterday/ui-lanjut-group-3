@@ -62,7 +62,7 @@ describe('AboutView', () => {
     }
   })
 
-  it('nilai, tahap kerja, dan perjalanan dirender dari nilai bawaan', async () => {
+  it('nilai dan tahap kerja dirender dari nilai bawaan, perjalanan kosong tidak tampil', async () => {
     const wrapper = await mountAbout()
 
     expect(wrapper.findAll('.val h3').map((h) => h.text())).toEqual(
@@ -70,9 +70,9 @@ describe('AboutView', () => {
     )
     expect(wrapper.findAll('.step')).toHaveLength(4)
     expect(wrapper.findAll('.step')[3].classes()).toContain('dark')
-    expect(wrapper.findAll('.yr-i b').map((b) => b.text())).toEqual(
-      ABOUT.timeline.items.map((t) => t.year),
-    )
+    expect(ABOUT.timeline.items).toEqual([])
+    expect(wrapper.find('.yr-i').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('Perjalanan')
   })
 })
 

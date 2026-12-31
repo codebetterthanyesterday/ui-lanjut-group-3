@@ -70,7 +70,7 @@ const subtitle = computed(() => {
   if (page.value.intro.lede) return page.value.intro.lede
   const total = cachedTotal.value ?? meta.value?.total
   if (!loaded.value || total == null) return 'Katalog proyek yang pernah dikerjakan tim.'
-  return `${total} proyek terbit: web app, mobile, desain, sampai API.`
+  return `${total} proyek terbit.`
 })
 
 async function loadProjects(selectedCategory = category.value) {

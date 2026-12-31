@@ -7,7 +7,7 @@
       "note": "Pengembangan UI Lanjut"
     },
     "contact": {
-      "email": "halo@3s-studio.test"
+      "email": ""
     },
     "social": {
       "github": "",
@@ -95,14 +95,8 @@
       "title_thin": "produk digital",
       "title_tail": "yang enak dipakai.",
       "lede": "3's Studio adalah enam mahasiswa dengan peran berbeda. Kami mengerjakan riset, desain, frontend Vue, backend Laravel, sampai pengujian.",
-      "cities": [
-        "Bandung",
-        "Yogyakarta",
-        "Malang",
-        "Surabaya",
-        "Semarang"
-      ],
-      "since": 2024,
+      "cities": [],
+      "since": null,
       "primary_cta": "Lihat karya",
       "secondary_cta": "Ngobrol dulu",
       "image": {
@@ -174,7 +168,7 @@
       "kicker": "Punya ide yang mau diwujudkan?",
       "title": "Ayo",
       "title_thin": "ngobrol.",
-      "text": "Ceritakan kebutuhanmu dalam satu kalimat. Kami balas dalam 1 sampai 2 hari kerja.",
+      "text": "Ceritakan kebutuhanmu dalam satu kalimat. Balasannya muncul di halaman Pesan saya.",
       "button": "Mulai menulis"
     },
     "layout": {
@@ -259,23 +253,7 @@
     "timeline": {
       "title": "Perjalanan",
       "title_thin": "",
-      "items": [
-        {
-          "year": "2024",
-          "title": "Tim terbentuk",
-          "text": "Proyek pertama: Ruang Kelas untuk sekolah mitra."
-        },
-        {
-          "year": "2025",
-          "title": "Klien pertama",
-          "text": "Sehatku dan Kopi Kala jadi proyek luar kampus pertama."
-        },
-        {
-          "year": "2026",
-          "title": "Portofolio ini",
-          "text": "Vue 3 + Laravel dengan data dinamis dari API."
-        }
-      ]
+      "items": []
     },
     "layout": {
       "order": [
@@ -409,7 +387,7 @@
       "body_placeholder": "Masalah yang ingin diselesaikan, target waktu, dan kisaran anggaran.",
       "send": "Kirim",
       "sending": "Mengirim",
-      "ring": "KIRIM PESAN · BALASAN 1-2 HARI ·",
+      "ring": "KIRIM PESAN · CERITAKAN IDEMU ·",
       "cancel": "Batal",
       "unavailable": "{nama} sedang penuh, jadi pesan diarahkan ke {tim}."
     },

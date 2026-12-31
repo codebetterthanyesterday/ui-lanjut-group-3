@@ -47,6 +47,8 @@ function problems(field, value, path) {
         out.push(`${path}: ${value.length} > ${field.max} karakter`)
       break
     case 'number':
+      // null = belum diisi, jadi teksnya tidak tampil.
+      if (value === null) break
       if (value < field.min || value > field.max)
         out.push(`${path}: di luar ${field.min}-${field.max}`)
       break

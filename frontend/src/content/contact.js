@@ -72,7 +72,7 @@ export default {
       body_placeholder: 'Masalah yang ingin diselesaikan, target waktu, dan kisaran anggaran.',
       send: 'Kirim',
       sending: 'Mengirim',
-      ring: 'KIRIM PESAN · BALASAN 1-2 HARI ·',
+      ring: 'KIRIM PESAN · CERITAKAN IDEMU ·',
       cancel: 'Batal',
       unavailable: '{nama} sedang penuh, jadi pesan diarahkan ke {tim}.',
     },

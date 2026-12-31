@@ -1,9 +1,20 @@
 import { expect, test } from '@playwright/test'
 
-/** Halaman Tentang: tangga cara kerja dan garis waktu. Konten bawaan dipakai karena API kosong. */
+/** Halaman Tentang: tangga cara kerja dan garis waktu. Cara kerja memakai konten bawaan, garis waktu diisi dari CMS. */
+const TIMELINE = [
+  { year: '2024', title: 'Awal', text: '' },
+  { year: '2025', title: 'Tengah', text: '' },
+  { year: '2026', title: 'Kini', text: '' },
+]
+
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.route('**/api/**', (route) => route.fulfill({ status: 404, json: {} }))
+  await page.route('**/api/pages/about', (route) =>
+    route.fulfill({
+      json: { data: { key: 'about', content: { timeline: { items: TIMELINE } } } },
+    }),
+  )
   await page.goto('/about')
 })
 

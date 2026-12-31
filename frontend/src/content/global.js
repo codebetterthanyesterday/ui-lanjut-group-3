@@ -55,7 +55,7 @@ export default {
       tagline: 'Tugas besar Pengembangan UI Lanjut, dibuat sungguh-sungguh.',
       note: 'Pengembangan UI Lanjut',
     },
-    contact: { email: 'halo@3s-studio.test' },
+    contact: { email: '' },
     social: { github: '', instagram: '', linkedin: '' },
     nav: {
       header: [

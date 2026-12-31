@@ -82,6 +82,6 @@ Reviewer membuka branch secara lokal, menjalankan langkah "Cara menguji" di desk
 
 Tulis masukan sebagai komentar di baris kode yang bersangkutan. Setujui (Approve) bila sudah sesuai.
 
-## Data contoh
+## Data awal
 
-`php artisan migrate:fresh --seed` mengisi database dari `backend/database/seeders/data/members.php` dan `projects.php`. Nama anggota sudah asli, tetapi peran, bio, skill, kota, dan pengalaman masih isian sementara. Setiap anggota diharapkan mengganti datanya sendiri di `members.php` lewat pull request kecil (`chore(seed): data profil Nama`).
+`php artisan migrate:fresh --seed` mengisi database dari `backend/database/seeders/data/members.php` dan `projects.php`. Kota, keahlian, dan pengalaman sengaja dikosongkan sampai ada data asli. Setiap anggota diharapkan melengkapi datanya sendiri di `members.php` lewat pull request kecil (`chore(seed): data profil Nama`).

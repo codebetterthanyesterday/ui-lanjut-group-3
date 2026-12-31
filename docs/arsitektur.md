@@ -115,7 +115,7 @@ app/
 database/
 ├── migrations/                    skema tabel
 └── seeders/                       AdminSeeder, MemberSeeder, ProjectSeeder
-    └── data/                      members.php, projects.php (isi data contoh)
+    └── data/                      members.php, projects.php (isi data awal)
 routes/api.php                     semua endpoint
 tests/Feature/                     feature test per endpoint
 ```

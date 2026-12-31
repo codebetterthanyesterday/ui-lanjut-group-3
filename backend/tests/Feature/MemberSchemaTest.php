@@ -21,7 +21,10 @@ class MemberSchemaTest extends TestCase
 
         $first = Member::ordered()->first();
         $this->assertSame($rows[0]['slug'], $first->slug);
-        $this->assertSame(['name' => $rows[0]['skills'][0][0], 'level' => $rows[0]['skills'][0][1]], $first->skills[0]);
+        $this->assertSame(
+            array_map(fn (array $skill) => ['name' => $skill[0], 'level' => $skill[1]], $rows[0]['skills']),
+            $first->skills,
+        );
         $this->assertCount(count($rows[0]['experiences']), $first->experiences);
     }
 

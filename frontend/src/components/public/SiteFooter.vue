@@ -40,7 +40,7 @@ const socialLinks = computed(() =>
           <h4>{{ global.footer.contact_title }}</h4>
           <RouterLink :to="{ name: 'contact' }">{{ global.footer.contact_link }}</RouterLink>
           <RouterLink :to="{ name: 'messages' }">Pesan saya</RouterLink>
-          <span class="t">{{ global.contact.email }}</span>
+          <span v-if="global.contact.email" class="t">{{ global.contact.email }}</span>
           <a v-for="link in socialLinks" :key="link.name" :href="link.url">{{ link.name }}</a>
         </div>
         <div>

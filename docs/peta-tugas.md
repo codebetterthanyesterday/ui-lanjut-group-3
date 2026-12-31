@@ -122,6 +122,6 @@ Urutan yang disarankan: **E6-01 → E6-02 → E6-03 → E6-04 → E6-05 → E6-0
 
 ## Untuk semua anggota
 
-- Ganti data profilmu sendiri di `backend/database/seeders/data/members.php` (peran, bio, skill, kota, pengalaman, tautan sosial). Isi saat ini masih sementara.
+- Lengkapi data profilmu sendiri di `backend/database/seeders/data/members.php` (peran, bio, skill, kota, pengalaman, tautan sosial). Kota, keahlian, dan pengalaman masih kosong.
 - Perbarui [pemetaan-modul.md](pemetaan-modul.md) saat tugasmu menerapkan materi modul, karena dokumen ini menjadi bahan presentasi.
 - Perbarui tabel di dokumen ini bila urutan atau ketergantungan tugas berubah.
