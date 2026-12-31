@@ -17,6 +17,8 @@ afterEach(() => vi.unstubAllGlobals())
 
 async function mountPreview(pageKey, content) {
   const router = createRouter({ history: createMemoryHistory(), routes })
+  // Buka halaman dulu supaya router tidak memuat beranda di latar setelah test berakhir.
+  await router.push('/team')
   const wrapper = mount(SeoPreview, {
     props: { pageKey, route: pageKey === 'project-detail' ? 'project-detail' : 'team', content },
     global: { plugins: [router] },
@@ -36,7 +38,10 @@ describe('SeoPreview: kartu berbagi', () => {
     const wrapper = await mountPreview('team', team({ url: '/storage/og-tim.jpg', alt: 'Tim' }))
     const card = wrapper.find('.share')
     expect(card.find('.media-image').attributes('style')).toContain('aspect-ratio: 1.91 / 1')
-    expect(card.find('img:not(.fallback)').attributes()).toMatchObject({ src: '/storage/og-tim.jpg', alt: 'Tim' })
+    expect(card.find('img:not(.fallback)').attributes()).toMatchObject({
+      src: '/storage/og-tim.jpg',
+      alt: 'Tim',
+    })
     expect(card.find('.share-title').text()).toBe('Kenalan dengan tim')
     expect(card.find('.share-desc').text()).toBe('Enam orang, satu studio.')
     expect(wrapper.text()).toContain('Gambar berbagi halaman ini.')
