@@ -395,4 +395,16 @@ class TeamProjectTest extends TestCase
         $this->getJson('/api/member/colleagues')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $other->id);
         $this->postJson(self::URL."/$id/members", ['member_id' => $noAccount->id])->assertJsonValidationErrors('member_id');
     }
+
+    public function test_lead_discards_changes_and_keeps_published_version(): void
+    {
+        [$lead, $other] = [$this->member(), $this->member()];
+        $id = $this->published($lead);
+        $this->join($id, $lead, $other);
+        $this->as($lead)->putJson(self::URL."/$id", ['title' => 'Judul baru'] + $this->versions($id))->assertOk()->assertJsonPath('data.has_changes', true);
+
+        $this->as($other)->deleteJson(self::URL."/$id/changes", $this->versions($id))->assertForbidden();
+        $this->as($lead)->deleteJson(self::URL."/$id/changes", $this->versions($id))->assertSuccessful();
+        $this->getJson(self::URL."/$id")->assertJsonPath('data.has_changes', false)->assertJsonPath('data.title', 'Pantau Kebun');
+    }
 }
