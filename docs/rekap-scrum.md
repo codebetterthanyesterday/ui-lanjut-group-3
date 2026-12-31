@@ -32,7 +32,6 @@ Sprint mengikuti milestone pada issue, bukan tanggal pengerjaannya. Banyak tugas
 
 - Tidak ada review tertulis di GitHub pada 102 PR yang sudah di-merge, padahal CONTRIBUTING.md meminta satu reviewer.
 - Ukuran PR berbeda jauh: sebagian anggota menggabungkan seluruh pekerjaannya dalam satu PR.
-- Notula planning, review, dan retrospektif tidak dicatat sejak awal.
 
 ## Cara memperbarui snapshot
 
