@@ -54,7 +54,7 @@ Untuk memperbarui instalasi yang sudah berisi data, cadangkan database lalu jala
 Masalah yang sering muncul:
 
 - **Port 8000 sudah dipakai.** Jalankan `php artisan serve --port=8001`, lalu ubah `VITE_API_URL=http://localhost:8001/api` di `frontend/.env` dan jalankan ulang `npm run dev`.
-- **Muncul peringatan `Deprecated: PDO::MYSQL_ATTR_SSL_CA` di PHP 8.5.** Laravel 11 belum mendukung PHP 8.5. Pakai PHP 8.4 (mis. PHP bawaan MAMP/Laragon/Herd) dengan menaruh foldernya di awal `PATH`.
+- **Muncul peringatan `Deprecated: PDO::MYSQL_ATTR_SSL_CA` di PHP 8.5.** Asalnya dari config bawaan Laravel 11 dan sudah diredam di `backend/bootstrap/app.php`. Bila masih muncul, perbarui kode dari `main`, lalu jalankan `php artisan config:clear`.
 - **Halaman publik menampilkan "Gagal memuat".** Backend belum jalan, atau `VITE_API_URL` tidak sama dengan port backend.
 
 ## Tim
